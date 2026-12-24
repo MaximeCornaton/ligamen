@@ -2,21 +2,6 @@
 # Conversations that start, stop, pause and go on, through the facade as Claude Code calls it.
 . "$(dirname "$0")/lib.sh"
 
-# ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
-ask() { event "$1" UserPromptSubmit; }
-finish() { event "$1" Stop; }
-fail_at() { ask "$1" >/dev/null && event "$1" StopFailure '{"error":"rate_limit"}'; }
-pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && finish "$1"; }
-# offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
-offered() {
-  within "${1:-$base/project}" start new >/dev/null
-  within "${1:-$base/project}" as new list | cut -f1,2,4 | tr '\t' '|' | sort
-  rm -r "$store/new"
-}
-afresh() { rm -rf "${store:?}"; }
-# ended <function...>: runs it as a process that has ended when it returns.
-ended() { in_ended_process "$@"; }
-
 # What is kept.
 check 'the first one is told nothing' is "$(start a)" ''
 event a UserPromptSubmit '{"prompt":"three poems"}'

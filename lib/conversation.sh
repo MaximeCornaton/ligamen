@@ -18,18 +18,22 @@ state_after() {
   esac
 }
 
-# left_as <state> <runs: yes or no> <promise: note, taken or none>: sets HOW the work was left before
-# its end, empty when it was not. It starts no process.
+# left_as <state> <runs: yes, no or unknown> <promise: note, taken or none>: sets HOW the work was left
+# before its end, empty when it was not. It starts no process.
 # Without a promise, an answer is an end. A note says that the work is safe: it is left until another
 # conversation takes it or the person says to forget it, whatever comes next, since a message that no
 # person sent looks like any other. Work that was taken over is left once its conversation has ended.
+# Unknown is offered too, and said as such: hidden, the work of an agent that died would be lost. Whatever
+# is left with unknown is left with no, so how_left asks processes only about what no leaves.
 left_as() {
   case $1:$2:$3 in
     failed:*) HOW='stopped by an error' ;;
     asked:no:*) HOW='cut in the middle of a turn' ;;
     waiting:no:*) HOW='cut while a task or a scheduled job was to wake it' ;;
     *:note) HOW='paused' ;;
+    asked:unknown:* | waiting:unknown:*) HOW='cut, or still at work' ;;
     *:no:taken) HOW='ended with work it had taken over' ;;
+    *:unknown:taken) HOW='holds work it had taken over, and may still be at it' ;;
     *) HOW= ;;
   esac
 }
@@ -119,13 +123,19 @@ look_at() {
   from "$1" state read_state
 }
 
+# The process of an agent that names none, "none", says that the conversation is open and nothing more.
 look_at_process() {
+  if [ "$2" = process.none ]; then
+    [ "$RUNS" = yes ] || RUNS=unknown
+    return
+  fi
   START=
   from "$1" "$2" read_start
   if kill -0 "${2#*.}" 2>/dev/null && [ "$(start_of "${2#*.}")" = "$START" ]; then RUNS=yes; fi
 }
 
-# is_running <id>: sets RUNS, yes when a process that has it open still runs, else no.
+# is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
+# with none to ask about, else no.
 is_running() {
   RUNS=no
   each "$1" process look_at_process

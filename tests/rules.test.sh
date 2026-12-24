@@ -48,14 +48,41 @@ answered|no|taken|ended with work it had taken over
 |no|note|paused
 |yes|taken|
 |no|taken|ended with work it had taken over
+failed|unknown|none|stopped by an error
+asked|unknown|none|cut, or still at work
+asked|unknown|note|paused
+asked|unknown|taken|cut, or still at work
+waiting|unknown|none|cut, or still at work
+waiting|unknown|note|paused
+waiting|unknown|taken|cut, or still at work
+answered|unknown|none|
+answered|unknown|note|paused
+answered|unknown|taken|holds work it had taken over, and may still be at it
+|unknown|none|
+|unknown|note|paused
+|unknown|taken|holds work it had taken over, and may still be at it
 TABLE
+
+# how_left asks processes only about what is left when no.
+for state in failed asked waiting answered ''; do
+  for promise in none note taken; do
+    left_as "$state" no "$promise"
+    [ -z "$HOW" ] || continue
+    for runs in yes unknown; do
+      left_as "$state" "$runs" "$promise"
+      check "nothing is left, $runs, that is not with no: $state, $promise" is "$HOW" ''
+    done
+  done
+done
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
 odd="/a & b?#%=é"
 check 'a tab of VS Code' is "$(decoded "$(link_on claude vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
 check 'a terminal, in its folder' is "$(decoded "$(link_on claude terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
 check 'nothing of a folder reads as a part of the link' is "$(link_on claude terminal x "$odd" | tr -cd '&?#=')" '?=&='
+check 'the Codex app, in its folder' is "$(decoded "$(link_on codex app '$go 1' "$odd")")" "codex://threads/new?prompt=\$go 1&path=$odd"
 check 'another surface has no link' not link_on claude fax x y
+check 'nor that of another agent' not link_on codex vscode x y
 check 'nor what is a path' not link_on claude ../claude/terminal x y
 
 for id in '' '../up' 'a b' 'a/b' '*'; do check "not an id: $id" not is_id "$id"; done
@@ -80,6 +107,24 @@ check 'every event is asked for, and none can hold a conversation' is "$(hooks)"
     echo "${event% *} hook claude $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
   done
 )"
+codex_hooks() { python3 -c 'import json, sys
+manifest = json.load(open(sys.argv[1] + "/.codex-plugin/plugin.json"))
+print(manifest["name"], manifest["hooks"])
+for event, groups in json.load(open(sys.argv[1] + "/" + manifest["hooks"]))["hooks"].items():
+    for hook in groups[0]["hooks"]: print(event, hook.get("timeout"), hook["command"], sorted(hook))' "$root"; }
+# Codex knows no args, and reads no other hooks file than the one its manifest names.
+check 'Codex is asked for its events, each in one line of shell' is "$(codex_hooks)" "$(
+  echo 'ligamen ./hooks/codex.json'
+  for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10'; do
+    case $event in (*None) keys="'command', 'type'" ;; (*) keys="'command', 'timeout', 'type'" ;; esac
+    echo "$event \"\$PLUGIN_ROOT\"/bin/ligamen hook codex ${event% *} [$keys]"
+  done
+)"
+for skill in "$root"/skills/*/; do
+  skill=${skill%/}
+  check "${skill##*/} is named, as Codex asks" grep -qx "name: ${skill##*/}" "$skill/SKILL.md"
+done
+
 for act in 'read *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done
@@ -89,5 +134,6 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
+check 'the core names no agent and no software' is "$(cd "$root" && grep -il 'claude\|codex\|vscode' bin/ligamen lib/*.sh)" ''
 check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing

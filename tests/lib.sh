@@ -9,7 +9,8 @@ export HOME="$base/home o'ne \$x [y]"
 mkdir -p "$HOME" "$base/bin" "$base/project"
 store=$HOME/.ligamen
 export PATH="$base/bin:$PATH"
-unset CLAUDE_CODE_SKIP_PROMPT_HISTORY
+# The tests may run inside an agent.
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CODEX_SESSION_ID PLUGIN_ROOT
 failures=0
 checks=0
 
@@ -62,6 +63,21 @@ in_ended_process() {
   wait "$PID" 2>/dev/null
   unset PID
 }
+
+# ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
+ask() { event "$1" UserPromptSubmit; }
+finish() { event "$1" Stop; }
+fail_at() { ask "$1" >/dev/null && event "$1" StopFailure '{"error":"rate_limit"}'; }
+pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && finish "$1"; }
+# offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
+offered() {
+  within "${1:-$base/project}" start new >/dev/null
+  within "${1:-$base/project}" as new list | cut -f1,2,4 | tr '\t' '|' | sort
+  rm -r "$store/new"
+}
+afresh() { rm -rf "${store:?}"; }
+# ended <function...>: runs it as a process that has ended when it returns.
+ended() { in_ended_process "$@"; }
 
 done_testing() {
   printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"

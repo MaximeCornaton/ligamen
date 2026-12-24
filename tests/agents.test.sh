@@ -1,0 +1,118 @@
+#!/bin/sh
+# Codex through the facade, with the inputs its pages give, and work that goes between the two agents.
+. "$(dirname "$0")/lib.sh"
+
+# in_codex <id> <act...>: a command of the shell of a Codex conversation, which names no process.
+in_codex() (
+  export CODEX_SESSION_ID="$1"
+  shift
+  cd "$base/project" && exec "$SH" "$root/bin/ligamen" "$@"
+)
+
+# codex_event <id> <event> [more fields]: the line of hooks.json that Codex runs for it, with its input.
+plugin="$base/plug in"
+mkdir "$plugin" && cp -R "$root/bin" "$root/lib" "$root/hooks" "$plugin/"
+codex_event() (
+  line=$(python3 -c 'import json, sys
+print(json.load(open(sys.argv[1]))["hooks"][sys.argv[2]][0]["hooks"][0]["command"])' "$plugin/hooks/codex.json" "$2")
+  input=$(printf '{"session_id":"%s","transcript_path":"/x/rollout.jsonl","cwd":"%s","hook_event_name":"%s","model":"m","turn_id":"t"%s}' \
+    "$1" "$base/project" "$2" "${3:+,$3}")
+  export PLUGIN_ROOT="$plugin"
+  cd "$base/project" && printf '%s' "$input" | "$SH" -c "$line"
+)
+codex_start() { codex_event "$1" SessionStart "\"source\":\"${2:-startup}\""; }
+codex_ask() { codex_event "$1" UserPromptSubmit '"prompt":"say \"session_id\":\"other\""'; }
+codex_finish() { codex_event "$1" Stop '"stop_hook_active":false,"last_assistant_message":"done in Codex"'; }
+codex_end() { codex_event "$1" SessionEnd '"reason":"other"'; }
+codex_pause() { codex_ask "$1" >/dev/null && printf 'Name: %s\n' "$2" | in_codex "$1" pause && codex_finish "$1"; }
+running() { as new read "$1" | sed -n 's/^still open: //p'; }
+
+# What Codex tells is kept.
+check 'the first one is told nothing' is "$(codex_start x)" ''
+check 'a message and an answer say nothing' is "$(codex_ask x)$(codex_finish x)" ''
+check 'the id is that of the input, not one that a prompt quotes' is "$(ls "$store")" x
+check 'with the last answer and the state' is "$(cat "$store/x/state") $(grep -c 'done in Codex' "$store/x/Stop.json")" 'answered 1'
+check 'in the folder it runs in' is "$(sed -n 2p "$store/x/where")" "$base/project"
+check 'open, with no process to prove it' is "$(running x)" unknown
+check 'an answered turn is not work left' is "$(offered)" ''
+(export CLAUDE_CODE_SESSION_ID=outer && codex_ask y)
+check 'a hook knows its agent, whatever shell started it' is "$(ls "$store" | grep -v new)" 'x
+y'
+
+# Codex, then Claude.
+afresh
+codex_ask x
+check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|'
+check 'and that is said' is "$(running x)" unknown
+codex_end x
+check 'once Codex has ended it, it was cut' is "$(offered)$(running x)" 'x|cut in the middle of a turn|no'
+codex_start x resume
+codex_finish x
+codex_pause x VERSES >/dev/null
+check 'a pause in Codex is offered in Claude Code' is "$(offered)" 'x|paused|Name: VERSES'
+check 'which is told as much when it starts' holds "$(start c)" 'conversations: 1.'
+check 'and takes it' is "$(as c take x)" 'taken over: x'
+check 'the Codex conversation hears of it' holds "$(codex_ask x)" 'conversation c took over the earlier work'
+
+# Claude, then Codex.
+afresh
+pause a POEMS >/dev/null
+codex_start x >/dev/null
+check 'Codex takes what was paused in Claude Code' is "$(in_codex x take a)" 'taken over: a'
+check 'it may still be at it' is "$(offered)" 'x|holds work it had taken over, and may still be at it|Name: POEMS'
+codex_ask x
+check 'and in a turn it may have been cut' is "$(offered)" 'x|cut, or still at work|Name: POEMS'
+codex_finish x
+codex_end x
+check 'once ended, it left the work' is "$(offered)" 'x|ended with work it had taken over|Name: POEMS'
+afresh
+fail_at a
+check 'a failed turn too' is "$(in_codex x take a)" 'taken over: a'
+in_codex x forget >/dev/null
+check 'and finished in Codex, it is offered no more' is "$(codex_end x && offered)" ''
+
+# A process that runs says more than the absence of one.
+afresh
+ask a
+: >"$store/a/process.none"
+check 'a living process wins over none to ask about' is "$(running a)" yes
+
+# Two takers of two agents.
+afresh
+pause w ONE >/dev/null
+check 'one wins' is "$(
+  as c take w 2>/dev/null &
+  in_codex x take w 2>/dev/null &
+  wait
+)" 'taken over: w'
+check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1
+
+# Paused in one, opened again in the other.
+afresh
+printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/open"
+cp "$base/bin/open" "$base/bin/xdg-open"
+printf '#!/bin/sh\n' >"$base/bin/sleep"
+chmod +x "$base/bin/"*
+opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
+codex_pause x VERSES >/dev/null
+start d >/dev/null
+as d reopen vscode >/dev/null
+check 'paused in Codex, reopened in Claude Code' is "$(opened)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue x'
+rm -r "$store/x"
+pause a POEMS >/dev/null
+codex_start k >/dev/null
+in_codex k reopen app >/dev/null
+check 'paused in Claude Code, reopened in the Codex app' is "$(opened)" "codex://threads/new?prompt=\$ligamen:continue a&path=$base/project"
+check 'Codex has no tab of VS Code' not in_codex k reopen vscode 2>/dev/null
+check 'so nothing opens' [ ! -e "$base/links" ]
+
+# Two agents, or none.
+afresh
+pause a POEMS >/dev/null
+both() (export CODEX_SESSION_ID=x && as c "$@")
+check 'in the shell of two agents, nothing is guessed' holds "$(both take a 2>&1)" 'two agents, claude and codex'
+check 'nor written' is "$(ls "$store")" a
+none() { (cd "$base/project" && "$SH" "$root/bin/ligamen" "$@"); }
+check 'in no agent, nothing is taken' holds "$(none take a 2>&1)" 'only inside a conversation'
+check 'but what is kept can be read' holds "$(none read a)" 'Name: POEMS'
+done_testing
