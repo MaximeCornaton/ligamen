@@ -25,6 +25,11 @@ To undo:
 `/ligamen:pause` in a conversation: its agent brings the work to a safe point, writes what was asked, the plan
 and what comes next, and says "paused, safe to close". A paused conversation is named first.
 
+## Reopen
+
+`/ligamen:reopen` in any conversation of the project: every conversation that was paused or stopped comes back in
+its own tab of VS Code, the prompt that goes on with it already written. Press Enter in each, and close the old tabs.
+
 ## What it keeps
 
 `~/.ligamen`, one folder per conversation: the last input of the UserPromptSubmit, Stop,
@@ -36,7 +41,7 @@ set, nothing is written.
 ## What it does not do
 
 - It never signs you in, changes accounts or moves work by itself.
-- It does not close or reopen conversations.
+- It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after it: check the files and git.
 - A turn you interrupted, then closed without another prompt, reads as cut.
 
