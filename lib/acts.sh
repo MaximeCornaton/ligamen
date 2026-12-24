@@ -12,68 +12,92 @@ in_a_conversation() {
   [ -n "$ME" ] || fail 'this runs only inside a conversation that keeps its history'
 }
 
-is_known() {
-  is_id "$1" && is_kept "$1" || fail "nothing is kept of conversation $1"
+# is_free <id>: false, and says who has it, when another conversation took its work over.
+is_free() {
+  holder_of "$1"
+  [ -z "$HOLDER" ] || fail "the work of $1 was taken over by $HOLDER: that is the one to go on with"
 }
 
-# The note comes on stdin and replaces the one before. The state is last: it says that all is there,
-# and that another conversation finds it.
+is_known() {
+  if is_id "$1" && is_kept "$1"; then return; fi
+  is_free "$1" && fail "nothing is kept of conversation $1"
+}
+
+# The note comes on stdin and replaces the one before. It is the pause: written last, once this
+# conversation is where another looks for it. Its project can be new since it started, by git init.
 act_pause() {
   in_a_conversation || return
   note=$(cat)
   [ -n "$note" ] || fail 'the note is empty' || return
+  be_kept
   look_at "$ME"
-  [ -n "$PROJECT" ] || record_me || fail 'where this conversation runs could not be written' || return
-  put "$ME" note.md "$note" && drop "$ME" taken && put "$ME" state paused || fail 'the note could not be written' || return
+  record "$FOLDER" "$PROJECT"
+  [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
+  put "$ME" note.md "$note" || fail 'the note could not be written' || return
   echo 'paused, safe to close'
 }
 
+# The name is the first line of the note. What moves a cursor or makes a column stays out of it.
 list_one() {
-  printf '%s\t%s\tstill open: %s\t%s\n' "$1" "$HOW" "$(running)" "$(note_of "$1" | first_line)"
+  name=$(from "$NOTED" note.md head -n 1 | tr -d '[:cntrl:]')
+  printf '%s\t%s\tstill open: %s\t%s\n' "$1" "$HOW" "$RUNS" "$name"
 }
 
 act_list() {
   in_a_conversation && left_here list_one
 }
 
-# The note is last, after a line that says so: whatever it holds, it cannot pass for the rest.
-# One that wrote none but took work over holds the note of that work.
+# The note is last, after a line that says so: whatever it holds, it cannot pass for the rest. The last
+# one written speaks for the whole line of conversations that did this work.
 act_read() {
   is_known "$1" || return
   look_at "$1"
-  printf 'state: %s\nstill open: %s\nfolder: %s\nkept in: ' "$STATE" "$(running)" "$FOLDER"
+  is_running "$1"
+  holder_of "$1"
+  printf 'state: %s\nstill open: %s\nfolder: %s\n' "$STATE" "$RUNS" "$FOLDER"
+  [ -z "$HOLDER" ] || printf 'its earlier work was taken over by: %s\n' "$HOLDER"
+  printf 'kept in: '
   dated "$1"
-  case $PROMISE in
-    note) echo 'All that follows is the note its agent wrote:' ;;
-    taken) echo 'It wrote no note. All that follows is that of the work it had taken over:' ;;
+  case $NOTED in
+    '') return ;;
+    "$1") echo 'All that follows is the note its agent wrote:' ;;
+    *) echo 'It wrote no note. All that follows is that of the work it took over:' ;;
   esac
-  note_of "$1"
+  from "$NOTED" note.md cat
 }
 
-# The note comes over first: once the work is claimed, only this conversation is offered for it.
+# One conversation, one work: with two, no note could speak for both and no end could be said of one.
 act_take() {
-  in_a_conversation && is_known "$1" || return
+  in_a_conversation || return
   [ "$1" != "$ME" ] || fail 'a conversation does not take itself over' || return
-  if [ "$(line_of "$1" taken)" != "$ME" ]; then
-    note=$(note_of "$1")
-    put "$ME" "from-$1.md" "${note:-No note. What is kept of it: ligamen read $1}" || fail 'its note could not be copied' || return
-    claim "$1" "$ME" || {
-      drop "$ME" "from-$1.md"
-      fail "$1 was already taken over by $(line_of "$1" taken): go on with that one"
-    } || return
+  is_known "$1" || return
+  look_at "$ME"
+  [ "$PROMISE" = none ] || fail 'this conversation already has its work: take this one in a new conversation' || return
+  # A word typed in a conversation after its work was taken is not work to go on with.
+  look_at "$1"
+  how_left "$1"
+  [ -n "$HOW" ] || is_free "$1" || return
+  be_kept
+  if ! hand_over "$1" "$ME"; then
+    is_known "$1" && fail "$1 could not be taken over"
+    return 1
   fi
   printf 'taken over: %s\n' "$1"
 }
 
-# For work that the person says is finished or no longer wanted: nothing else ends a promise.
+# act_forget [id]: for work that is finished or no longer wanted, that of this conversation without an
+# id. Nothing else ends a promise. This conversation goes on, so where it is stays known.
 act_forget() {
-  is_known "$1" || return
-  drop_all "$1" || fail "$1 could not be removed" || return
-  printf 'forgotten: %s\n' "$1"
+  finished=${1:-$ME}
+  is_known "$finished" || return
+  look_at "$finished"
+  drop_all "$finished" || fail "$finished could not be removed" || return
+  [ "$finished" != "$ME" ] || record "$FOLDER" "$PROJECT"
+  printf 'forgotten: %s\n' "$finished"
 }
 
 reopen_one() {
-  [ -d "$FOLDER" ] || FOLDER=$home
+  [ -d "$FOLDER" ] || FOLDER=$folder
   open_link "$(link_on "$surface" "/ligamen:continue $1" "$FOLDER")" || fail "$1 could not be opened" || return
   printf 'opened: %s\n' "$1"
   sleep "$OPEN_GAP"
@@ -85,7 +109,5 @@ act_reopen() {
   in_a_conversation || return
   surface=$1
   link_on "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
-  look_at "$ME"
-  home=$FOLDER
   left_here reopen_one
 }

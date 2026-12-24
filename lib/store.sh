@@ -1,50 +1,59 @@
-# The repository: the only code that knows where things are kept, and that writes or removes there.
-# One folder for each conversation, one file for each fact:
-#   where         its process, the start of that process, its project, its folder, a line each; the
-#                 process is empty once the conversation has ended
-#   state         one word, see state_after
-#   note.md       what its agent wrote when it paused
-#   from-<id>.md  the note of a conversation whose work it took over
-#   taken         the conversation that took its work over
-#   <event>.json  the last input of that hook, as Claude Code sent it
+# The repository: the only code that knows where things are kept, and that writes, moves or removes there.
+# One folder for each conversation. The folder is its work, and to take the work over is to move it:
+#   where                its project, then its folder, a line each
+#   process.<pid>        the start of a process that has it open
+#   state                one word, see state_after
+#   note.md              what its agent wrote when it paused
+#   <event>.json         the last input of that hook, as Claude Code sent it
+#   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
 umask 077
 STORE=${HOME:?}/.ligamen
 KEPT_DAYS=30
 
-# written <id> <name> <text> <command...>: writes the text beside, then the command gives it its
-# name. So a file is there whole or not at all, even when the disk is full.
-written() {
-  into=$STORE/$1
-  name=$2
-  text=$3
-  shift 3
-  [ -d "$into" ] || mkdir -p "$into" || return
-  part=$into/.part.$$
-  printf '%s\n' "$text" >"$part" && "$@" "$part" "$into/$name"
-  code=$?
-  [ ! -f "$part" ] || rm -f "$part"
-  return "$code"
-}
-
-# put <id> <name> <text>: in the place of what was there. A hook runs it at each turn, so it starts
-# one process and no more.
+# put <id> <name> <text>: written beside, then given its name, so a file is there whole or not at all.
+# The subshell has the file as its output: what a full disk refuses is not said elsewhere.
 put() {
-  written "$@" mv -f
-}
-
-# claim <id> <taker>: false when it was already taken. Of two at the same time, one wins.
-claim() {
-  written "$1" taken "$2" ln 2>/dev/null
+  into=${STORE:?}/${1:?}
+  part=$into/.part.$$
+  [ -d "$into" ] || mkdir -p "$into" || return
+  (printf '%s\n' "$3") >"$part" && mv -f "$part" "$into/$2" && return
+  rm -f "${STORE:?}/${1:?}/.part.$$"
+  return 1
 }
 
 # drop <id> <name>
 drop() {
-  rm -f "$STORE/$1/$2"
+  rm -f "${STORE:?}/${1:?}/${2:?}"
 }
 
 # drop_all <id>
 drop_all() {
   rm -rf "${STORE:?}/${1:?}"
+}
+
+# hand_over <id> <taker>: false when the folder is no longer there. One rename: of two takers one wins,
+# and a full disk changes nothing. What that conversation had taken goes up beside it, or a long line
+# of them would make a path that no system accepts.
+hand_over() {
+  moved=$STORE/$2/from.$(date +%s).$1
+  mv "$STORE/$1" "$moved" 2>/dev/null || return
+  mv "$moved"/from.* "$STORE/$2/" 2>/dev/null || :
+}
+
+# holder_of <id>: sets HOLDER, the last conversation that took its work over, empty when none did or
+# when the work came back. It starts no process.
+holder_of() {
+  HOLDER='' last=0
+  for one in "$STORE"/*/from.*."$1"; do
+    [ -d "$one" ] || continue
+    when=${one##*/from.}
+    when=${when%%.*}
+    [ "$when" -ge "$last" ] || continue
+    last=$when
+    HOLDER=${one%/*}
+    HOLDER=${HOLDER##*/}
+  done
+  [ "$HOLDER" != "$1" ] || HOLDER=
 }
 
 is_kept() {
@@ -63,47 +72,25 @@ from() {
   [ ! -f "$kept" ] || "$@" <"$kept"
 }
 
-first_line() {
-  IFS= read -r line
-  printf '%s\n' "$line"
-}
-
-line_of() {
-  from "$1" "$2" first_line
-}
-
-# has_from <id>: whether it took work over.
-has_from() {
-  for kept in "$STORE/$1"/from-*.md; do [ ! -f "$kept" ] || return 0; done
-  return 1
-}
-
-# note_of <id>: the note it wrote, else those of the work it took over.
-note_of() {
-  if has "$1" note.md; then
-    from "$1" note.md cat
-  else
-    for kept in "$STORE/$1"/from-*.md; do [ ! -f "$kept" ] || cat "$kept"; done
-  fi
+# each <id> <kind> <act>: runs the act on the id and the name of every <kind>.*, the oldest first.
+each() {
+  for one in "$STORE/$1/$2".*; do
+    [ ! -e "$one" ] || "$3" "$1" "${one##*/}"
+  done
 }
 
 # dated <id>: where its files are, then each with the time it was written, the last one first.
 dated() {
   printf '%s\n' "$STORE/$1"
-  LC_ALL=C ls -lt "$STORE/$1"
+  LC_ALL=C ls -ltR "$STORE/$1"
 }
 
-# ids_within <days>: the conversations something was written about in these days.
-ids_within() {
-  folders -mtime -"$1" | while IFS= read -r kept; do printf '%s\n' "${kept#./}"; done
+# Every conversation, the last one written first.
+ids() {
+  ls -t "$STORE" 2>/dev/null
 }
-
-# folders <test...>: those of the conversations that pass a test of find.
-folders() (
-  cd "$STORE" 2>/dev/null && find . ! -name . -prune -type d "$@" 2>/dev/null
-)
 
 # Folders that nothing wrote to for KEPT_DAYS go.
-sweep() {
-  folders -mtime +"$KEPT_DAYS" -exec rm -rf {} +
-}
+sweep() (
+  cd "$STORE" 2>/dev/null && find . ! -name . -prune -type d -mtime +"$KEPT_DAYS" -exec rm -rf {} +
+)

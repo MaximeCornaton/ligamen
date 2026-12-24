@@ -2,6 +2,22 @@
 # Conversations that start, stop, pause and go on, through the facade as Claude Code calls it.
 . "$(dirname "$0")/lib.sh"
 
+# ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
+ask() { event "$1" UserPromptSubmit; }
+finish() { event "$1" Stop; }
+fail_at() { ask "$1" >/dev/null && event "$1" StopFailure '{"error":"rate_limit"}'; }
+pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && finish "$1"; }
+# offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
+offered() {
+  within "${1:-$base/project}" start new >/dev/null
+  within "${1:-$base/project}" as new list | cut -f1,2,4 | tr '\t' '|' | sort
+  rm -r "$store/new"
+}
+afresh() { rm -rf "${store:?}"; }
+# ended <function...>: runs it as a process that has ended when it returns.
+ended() { in_ended_process "$@"; }
+
+# What is kept.
 check 'the first one is told nothing' is "$(start a)" ''
 event a UserPromptSubmit '{"prompt":"three poems"}'
 event a Stop '{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
@@ -11,56 +27,64 @@ check 'but not those of a subagent' not grep -q subagent "$store/a/Stop.json"
 check 'only the person can read them' is "$(ls -l "$store/a" | cut -c1-10 | grep -v total | sort -u)" '-rw-------'
 check 'nor enter the folder' is "$(ls -ld "$store/a" | cut -c1-10)" 'drwx------'
 check 'no half file is left' is "$(find "$store" -name '.part.*')" ''
-check 'a finished turn is not work left' is "$(start b)" ''
+check 'a finished turn is not work left' is "$(offered)" ''
 
-event a UserPromptSubmit
-event a StopFailure '{"error":"rate_limit"}'
+# Stopped by an error.
+fail_at a
 told() { python3 -c 'import json, sys
 said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecificOutput"]["hookEventName"], said["hookSpecificOutput"]["additionalContext"])'; }
-check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: work left in this project by earlier conversations: 1. Say: go on. | SessionStart Ligamen: work left in this project by earlier conversations: 1. When the person says to go on: skill ligamen:continue.'
+check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: work left in this project by earlier conversations: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: work left in this project by earlier conversations: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
 check 'and after a clear' holds "$(start b clear)" 'conversations: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
-check 'it is listed with its state and process' is "$(as b list)" 'a	stopped by an error	still open: yes	'
+check 'it is listed with how it was left' is "$(as b list)" 'a	stopped by an error	still open: yes	'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
-event a Stop
-check 'an answer after a limit ends the failure' is "$(as b list)" ''
+finish a
+check 'an answer after a limit ends the failure' is "$(offered)" ''
 
-cut_one() { start c && event c UserPromptSubmit; }
-in_ended_process cut_one
-check 'a turn whose process ended was cut' holds "$(as b list)" 'c	cut in the middle of a turn	still open: no'
+# Cut.
+afresh
+ended ask c
+check 'a turn whose process ended was cut' is "$(offered)" 'c|cut in the middle of a turn|'
 for waits in background_tasks session_crons; do
-  lose_it() { start c resume && event c UserPromptSubmit && event c Stop "{\"$waits\":[{\"id\":\"1\"}]}"; }
-  in_ended_process lose_it
-  check "so were its $waits" holds "$(as b list)" 'c	cut while a task or a scheduled job was to wake it'
+  ended event c Stop "{\"$waits\":[{\"id\":\"1\"}]}"
+  check "so were its $waits" is "$(offered)" 'c|cut while a task or a scheduled job was to wake it|'
 done
-quote_a_task() { start c resume && event c UserPromptSubmit && event c Stop '{"background_tasks":[],"session_crons":[],"last_assistant_message":"\"session_crons\":[{"}'; }
-in_ended_process quote_a_task
-check 'not a text that quotes one' is "$(as b list)" ''
+ended event c Stop '{"background_tasks":[],"session_crons":[],"last_assistant_message":"\"session_crons\":[{"}'
+check 'not a text that quotes one' is "$(offered)" ''
 start c resume
-event c UserPromptSubmit
-sed -i.bak '2s/.*/another start/' "$store/c/where" && rm "$store/c/where.bak"
-check 'a pid given again is another process' holds "$(as b list)" 'c	cut'
+ask c
+check 'a turn that runs is not cut, whatever the time zone' is "$(TZ=Asia/Tokyo offered)" ''
+echo 'another start' >"$store/c/process.$$"
+check 'a pid given again is another process' is "$(offered)" 'c|cut in the middle of a turn|'
 start c resume
-check 'a turn that runs is not cut, whatever the time zone' is "$(TZ=Asia/Tokyo as b list)" ''
-event c UserPromptSubmit
+check 'until it is opened again' is "$(offered)" ''
 event c SessionEnd '{"reason":"clear"}'
-check 'a cleared one has ended though its process goes on' holds "$(as b list)" 'c	cut in the middle of a turn	still open: no'
-start c resume
-check 'until it is opened again' is "$(as b list)" ''
-ps_is_missing() { printf '#!/bin/sh\nexit 127\n' >"$base/bin/ps" && chmod +x "$base/bin/ps"; }
+check 'a cleared one has ended though its process goes on' is "$(offered)" 'c|cut in the middle of a turn|'
 if [ ! -r /proc/self/stat ]; then
-  ps_is_missing
+  printf '#!/bin/sh\nexit 127\n' >"$base/bin/ps" && chmod +x "$base/bin/ps"
   start c resume
-  check 'nor when the system does not say if it runs' is "$(as b list)" ''
+  check 'a system that does not say when a process started still says that it runs' is "$(offered)" ''
   rm "$base/bin/ps"
-  start c resume
 fi
 
-event a UserPromptSubmit
-check 'a pause says it is safe to close' is "$(printf 'Name: POEMS\nthe goal\n' | as a pause)" 'paused, safe to close'
-event a Stop
-check 'the end of the turn leaves it paused, with its name' is "$(as b list)" 'a	paused, with a note	still open: yes	Name: POEMS'
+# One conversation open in two windows.
+afresh
+ended start d
+ask d
+open_and_close() { start d resume && event d SessionEnd; }
+ended open_and_close
+check 'a second window that closes does not end the first' is "$(offered)" ''
+ended start d resume
+check 'nor one that dies' is "$(offered)" ''
+event d SessionEnd
+check 'the last one that closes does' is "$(offered)" 'd|cut in the middle of a turn|'
+
+# Paused.
+afresh
+check 'a pause says it is safe to close' is "$(pause a POEMS)" 'paused, safe to close'
+check 'and is offered with its name' is "$(offered)" 'a|paused|Name: POEMS'
 touch -t 202001010000 "$store/a/Stop.json"
+start b >/dev/null
 read_a=$(as b read a)
 check 'it is read with its folder and where it is kept' holds "$read_a" "still open: yes
 folder: $base/project
@@ -70,138 +94,196 @@ check 'the oldest last' is "$(printf '%s\n' "$read_a" | grep -A1 Stop.json | tai
 check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note its agent wrote:
 Name: POEMS
 the goal'
-go_on_after_a_pause() { start p resume >/dev/null && event p UserPromptSubmit >/dev/null && echo 'Name: NEWS' | as p pause >/dev/null && event p Stop; }
-go_on_after_a_pause
-event p UserPromptSubmit '{"prompt":"the message of an agent, that no person sent"}'
-event p Stop
-check 'what follows a pause does not hide it' holds "$(as b list)" 'p	went on after its pause	still open: yes	Name: NEWS'
-check 'two are left' is "$(as b list | cut -f1 | sort | tr '\n' ' ')" 'a p '
-check 'and told' holds "$(start b)" 'conversations: 2.'
-as b take p >/dev/null
-check 'one is taken' is "$(as b list | cut -f1)" a
-go_on_after_a_pause
-check 'a new pause can be taken over again' holds "$(as b list)" 'p	paused, with a note'
-check 'by another too' is "$(as e take p)" 'taken over: p'
-event e UserPromptSubmit
-event e StopFailure
-check 'the one that took it stops in turn, and keeps its name' holds "$(as b list)" 'e	stopped by an error	still open: yes	Name: NEWS'
-event p UserPromptSubmit >/dev/null
-event e UserPromptSubmit
-event e Stop
-check 'it is not offered while it works' is "$(as b list | cut -f1)" a
-event e SessionEnd
-check 'but once it ended' holds "$(as b list)" 'e	ended with work it had taken over	still open: no	Name: NEWS'
-check 'its note is that of the work' holds "$(as b read e)" 'All that follows is that of the work it had taken over:
-Name: NEWS'
-as b take e >/dev/null
-check 'which goes on from one to the next' is "$(cat "$store/b/from-e.md")" 'Name: NEWS'
-as b forget b >/dev/null
-check 'until the person says to forget it' [ ! -e "$store/b" ]
-check 'which needs one that is kept' not as d forget ../project 2>/dev/null
-start b resume
-start e resume
-event q UserPromptSubmit
-event q StopFailure
-as b take q >/dev/null
-check 'without a note, it says where to look' is "$(cat "$store/b/from-q.md")" 'No note. What is kept of it: ligamen read q'
-event q UserPromptSubmit >/dev/null
-event b SessionEnd
-as d take b >/dev/null
-as d forget d >/dev/null
-start b resume
-check 'an empty note is refused' not as b pause </dev/null 2>/dev/null
-check 'and pauses nothing' [ ! -f "$store/b/note.md" ]
+event a UserPromptSubmit '{"prompt":"the message of an agent, that no person sent"}'
+check 'what follows a pause does not hide it' is "$(offered)" 'a|paused|Name: POEMS'
+fail_at a
+check 'but how it was left is what happened since' is "$(offered)" 'a|stopped by an error|Name: POEMS'
+check 'an empty note is refused' not as a pause </dev/null 2>/dev/null
+check 'and leaves the one before' grep -q POEMS "$store/a/note.md"
+printf 'Name:\tRED \033[31m\n' | as a pause >/dev/null
+check 'a name makes no column and moves no cursor' is "$(offered)" 'a|stopped by an error|Name:RED [31m'
+printf '#!/bin/sh\ncase $3 in */note.md) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv"
+chmod +x "$base/bin/mv"
+check 'a note that cannot be written is not a pause' is "$(pause g LOST 2>/dev/null)" ''
+rm "$base/bin/mv"
+check 'nor half a file' is "$(find "$store" -name '.part.*')" ''
+check 'and nothing says that it is one' is "$(offered)" 'a|stopped by an error|Name:RED [31m'
+rm -r "$store/a"
+echo 'Name: FOUND' | as a pause >/dev/null
+check 'what is safe to close is found, whatever was missing' is "$(offered)" 'a|paused|Name: FOUND'
 
+# Taken over: the work goes from one to the next, and has one place.
+afresh
+pause a POEMS >/dev/null
+ask b
+check 'one takes the work over' is "$(as b take a)" 'taken over: a'
+check 'it is not offered while that one works' is "$(offered)" ''
+finish b
+check 'nor between two turns' is "$(offered)" ''
+check 'the old one hears of it' holds "$(ask a)" 'conversation b took over the earlier work'
+finish a
+check 'another cannot take it, and hears who has it' holds "$(as c take a 2>&1)" 'taken over by b: that is the one to go on with'
+check 'and takes nothing' is "$(ls "$store/c" 2>/dev/null)" ''
+rm -r "$store/a"
+for act in take read; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
+event b SessionEnd
+check 'once that one ended, it is offered again with its name' is "$(offered)" 'b|ended with work it had taken over|Name: POEMS'
+check 'and with its note' holds "$(as c read b)" 'All that follows is that of the work it took over:
+Name: POEMS'
+fail_at b
+as c take b >/dev/null
+fail_at c
+check 'from one to the next, whatever stops them' is "$(offered)" 'c|stopped by an error|Name: POEMS'
+check 'all of the line is in one place' is "$(ls "$store/c" | grep -c '^from\.')" 2
+check 'and the first one hears of the last' holds "$(ask a)" 'conversation c took over'
+as a take c >/dev/null
+check 'it can come back to the first' is "$(ask a)" ''
+fail_at a
+check 'which is offered in turn' is "$(offered)" 'a|stopped by an error|Name: POEMS'
+pause a VERSES >/dev/null
+check 'a new note speaks for the whole line' is "$(offered)" 'a|paused|Name: VERSES'
+check 'and nothing of the line is removed' is "$(grep -rl POEMS "$store/a" | wc -l | tr -d ' ')" 1
+
+# What the old conversation does later is new work.
+afresh
+pause a FIRST >/dev/null
+as b take a >/dev/null
+pause a SECOND >/dev/null
+check 'new work of the old one is offered by itself' is "$(offered)" 'a|paused|Name: SECOND'
+check 'to another too' is "$(as c take a)" 'taken over: a'
+check 'and each keeps its own' is "$(cat "$store"/b/from.*/note.md "$store"/c/from.*/note.md | grep Name)" 'Name: FIRST
+Name: SECOND'
+check 'the last one that took it is the one it hears of' holds "$(touch_later() { for kept in "$store"/c/from.*.a; do mv "$kept" "$store/c/from.9999999999.a"; done; }; touch_later; ask a)" 'conversation c took over'
+
+# One conversation, one work.
+afresh
+pause a ONE >/dev/null
+pause b TWO >/dev/null
+as c take a >/dev/null
+check 'one that took work over takes no other' not as c take b 2>/dev/null
+check 'nor one that is paused' not as b take c 2>/dev/null
+check 'so each stays where it was' is "$(offered)$(ls "$store/c" | grep -c '^from\.')" 'b|paused|Name: TWO1'
+check 'its work once finished, it is no longer offered' is "$(as c forget && event c SessionEnd && offered)" 'forgotten: c
+b|paused|Name: TWO'
+check 'and it can go on with another' is "$(as c take b)" 'taken over: b'
+event c StopFailure
+check 'which is offered in turn, wherever that began' is "$(offered)" 'c|stopped by an error|Name: TWO'
+as new forget c >/dev/null
+check 'until the person says to forget it' is "$(offered)$(ls "$store")" ''
+check 'which needs one that is kept' not as d forget ../project 2>/dev/null
+ask a
+as b take a >/dev/null
+event a StopFailure
+check 'one taken in the middle of its turn is still found if it fails after' is "$(offered)" 'a|stopped by an error|'
+
+# Refused, or won by one.
+afresh
+mkdir -p "$HOME/up" "$store"
+start d
+check 'it cannot take itself' not as d take d 2>/dev/null
+check 'nor a folder that is not a conversation' holds "$(as d take ../up 2>&1)" 'nothing is kept'
+check 'nor what is not kept' holds "$(as d take z 2>&1)" 'nothing is kept'
+fail_at w
+printf '#!/bin/sh\nexit 1\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'what cannot be moved is said' holds "$(as d take w 2>&1)" 'w could not be taken over'
+rm "$base/bin/mv"
+check 'and stays offered' is "$(offered)" 'w|stopped by an error|'
+check 'one wins of many at the same time' is "$(
+  for i in 1 2 3 4 5 6 7 8; do as "t$i" take w 2>/dev/null & done
+  wait
+)" 'taken over: w'
+check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1
+fail_at x
+fail_at y
+as x take y >/dev/null 2>&1 &
+as y take x >/dev/null 2>&1
+wait
+check 'of two that take each other, one does' is "$(find "$store" -name 'from.*.[xy]' | wc -l | tr -d ' ')" 1
+fail_at v
+(trap '' XFSZ; ulimit -f 0; as v pause <"$root/LICENSE") >"$base/out" 2>/dev/null
+check 'a full disk pauses nothing, and does not say so' is "$(cat "$base/out")$(ls "$store/v/note.md" 2>/dev/null)" ''
+
+# Where the work is.
+afresh
+pause a EARLY >/dev/null
+fail_at e
 git -C "$base/project" init -q
+check 'work begun before git init is offered in the same folder' is "$(offered)" 'a|paused|Name: EARLY
+e|stopped by an error|'
 git -C "$base/project" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m one
 git -C "$base/project" worktree add -q "$base/tree"
-start a resume
-event a UserPromptSubmit
-printf 'Name: POEMS\n' | as a pause >/dev/null
-check 'a worktree is the same project' holds "$(PROJECT=$base/tree start d)" 'conversations: 1.'
+pause a LATER >/dev/null
+rm -r "$store/e"
+check 'and paused after it, in every worktree' is "$(offered "$base/tree")" 'a|paused|Name: LATER'
 (cd "$base" && CDPATH=.:$base GIT_DIR=$base/nowhere start d >/dev/null)
-check 'whatever is exported for cd and git' is "$(sed -n '3,$p' "$store/d/where")" "$base/project/.git
+check 'whatever is exported for cd and git' is "$(cat "$store/d/where")" "$base/project/.git
 $base/project"
 check 'a paused one is not offered to itself' is "$(as a list)" ''
 mkdir "$base/other"
-check 'another folder is not' is "$(PROJECT=$base/other start e)" ''
+check 'another folder is another project' is "$(offered "$base/other")" ''
+within "$base/other" ask f
+within "$base/other" as f take a >/dev/null
+within "$base/other" fail_at f
+check 'work taken from another project is offered in both' is "$(offered)
+$(offered "$base/other")" 'f|stopped by an error|Name: LATER
+f|stopped by an error|Name: LATER'
+git -C "$base/project" worktree add -q "$base/gone"
+within "$base/gone" start g >/dev/null
+rm -r "$base/gone"
+check 'a worktree that was removed can still be paused' is "$(within "$base/gone" pause g MERGED)" 'paused, safe to close'
+check 'and is found from the others' holds "$(offered)" 'g|paused|Name: MERGED'
 
+# Opened again.
+afresh
+pause a POEMS >/dev/null
+pause p NEWS >/dev/null
+start d >/dev/null
 for command in open xdg-open; do printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$command"; done
 printf '#!/bin/sh\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
 chmod +x "$base/bin/"*
 opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
-go_on_after_a_pause
 check 'reopen says what it opened' is "$(as d reopen vscode | sort)" 'opened: a
 opened: p'
 check 'a tab of VS Code for each' is "$(opened | sort)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue a
 vscode://anthropic.claude-code/open?prompt=/ligamen:continue p'
 check 'with time between them' is "$(wc -l <"$base/gaps" | tr -d ' ')" 2
-printf '#!/bin/sh\necho tried >>"%s"\nexit 1\n' "$base/tried" >"$base/no-open"
-for command in open xdg-open; do cp "$base/bin/$command" "$base/$command" && cp "$base/no-open" "$base/bin/$command"; chmod +x "$base/bin/$command"; done
+for command in open xdg-open; do mv "$base/bin/$command" "$base/$command"; printf '#!/bin/sh\necho tried >>"%s"\nexit 1\n' "$base/tried" >"$base/bin/$command"; chmod +x "$base/bin/$command"; done
 check 'what does not open is not said to be' is "$(as d reopen vscode 2>/dev/null)" ''
 check 'and stops there' is "$(wc -l <"$base/tried" | tr -d ' ')" 1
 for command in open xdg-open; do mv "$base/$command" "$base/bin/$command"; done
-as d take p >/dev/null
+rm -r "$store/p"
 as d reopen terminal >/dev/null
-check 'or one terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
-sed -i.bak '4s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
-PROJECT=$base/tree start d >/dev/null
+check 'or a terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
+sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
+within "$base/tree" start d >/dev/null
 as d reopen terminal >/dev/null
 check 'or in this one when that folder is gone' is "$(opened)" "claude-cli://open?cwd=$base/tree&q=/ligamen:continue a"
 check 'a surface without a link is refused' not as d reopen fax 2>/dev/null
 check 'and opens nothing' [ ! -e "$base/links" ]
 rm "$base/bin/sleep"
 
-check 'one takes the work over' is "$(as d take a)" 'taken over: a'
-check 'twice is the same' is "$(as d take a)" 'taken over: a'
-check 'another cannot, and hears which one can' holds "$(as e take a 2>&1)" 'already taken over by d: go on with that one'
-check 'and takes nothing' [ ! -e "$store/e/from-a.md" ]
-event w UserPromptSubmit
-event w StopFailure
-event t0 UserPromptSubmit
-(ulimit -f 0 && as t0 take w) >/dev/null 2>&1
-check 'a full disk claims nothing' [ ! -e "$store/w/taken" ]
-printf '#!/bin/sh\nexit 1\n' >"$base/bin/ln" && chmod +x "$base/bin/ln"
-as t0 take w >/dev/null 2>&1
-check 'nor does a claim that fails, and its taker holds nothing' is "$(ls "$store/w/taken" "$store/t0/from-w.md" 2>/dev/null)" ''
-rm "$base/bin/ln"
-check 'one wins of many at the same time' is "$(
-  for i in 1 2 3 4 5 6 7 8; do as "t$i" take w 2>/dev/null & done
-  wait
-)" 'taken over: w'
-rm "$store/w/taken"
-ln -s nothing "$store/w/taken"
-check 'a claim never writes over what is there, not even a link to nothing' not as e take w 2>/dev/null
-rm -r "$store/w" "$store"/t?
-check 'nor can it take itself' not as d take d 2>/dev/null
-mkdir "$HOME/up"
-check 'nor a folder that is not a conversation' holds "$(as d take ../up 2>&1)" 'nothing is kept'
-check 'nor what is not kept' holds "$(as d take z 2>&1)" 'nothing is kept'
-check 'it is no longer offered' is "$(as d list)" ''
-check 'the old one hears of it' holds "$(event a UserPromptSubmit)" 'conversation d took over'
-
+# Summed up.
 check 'a summary is told what to hold' holds "$(event a PreCompact)" 'scheduled jobs'
+check 'and how taken work ends' holds "$(event a PreCompact)" 'ligamen forget'
 event a PostCompact '{"compact_summary":"short"}'
 check 'and is kept' grep -q short "$store/a/PostCompact.json"
 
-rm -rf "${store:?}"
-# No start seen: Ligamen was loaded in an open conversation.
-event f UserPromptSubmit
-event f StopFailure
+# Its age.
+afresh
 days_ago() { date -v-"$1"d +%Y%m%d0000 2>/dev/null || date -d "$1 days ago" +%Y%m%d0000; }
-check 'fresh work is offered' holds "$(start g)" 'conversations: 1.'
-touch -t "$(days_ago 9)" "$store/f"
-check 'old work is kept and not offered' is "$(start g)$(ls "$store")" "f
-g"
+pause f OLD >/dev/null
 touch -t "$(days_ago 20)" "$store/f"
-start g >/dev/null
-check 'still' [ -d "$store/f" ]
+check 'what is kept is offered' is "$(offered)" 'f|paused|Name: OLD'
+touch -t "$(days_ago 40)" "$store/f"
+start f resume
+check 'one that comes back after a long time keeps its note' is "$(offered)" 'f|paused|Name: OLD'
 touch -t "$(days_ago 40)" "$store/f"
 start g
-check 'then it goes' is "$(ls "$store")" g
+check 'the others go' is "$(ls "$store")" g
 
 # A new conversation waits for its first hook: every one that is kept must cost it nothing.
-for i in 1 2 3 4 5 6 7 8 9; do cp -R "$store/g" "$store/k$i" && echo answered >"$store/k$i/state"; done
+finish g
+for i in 1 2 3 4 5 6 7 8 9; do cp -R "$store/g" "$store/k$i"; done
 printf '#!/bin/sh\necho one >>"%s"\nexec /bin/ps "$@"\n' "$base/asked" >"$base/bin/ps"
 chmod +x "$base/bin/ps"
 [ -x /bin/ps ] || rm "$base/bin/ps"
@@ -209,27 +291,16 @@ start g >/dev/null
 check 'no process is asked about for those that finished' [ "$(cat "$base/asked" 2>/dev/null | wc -l)" -le 1 ]
 rm -f "$base/bin/ps"
 
-printf '#!/bin/sh\ncase $3 in */note.md) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv"
-chmod +x "$base/bin/mv"
-event g UserPromptSubmit
-check 'a note that cannot be written is not a pause' is "$(echo x | as g pause 2>/dev/null)" ''
-check 'and the state does not say so' not grep -q paused "$store/g/state"
-rm "$base/bin/mv"
-check 'nor half a file' is "$(find "$store" -name '.part.*')" ''
-rm "$store/g/where"
-echo 'Name: FOUND' | as g pause >/dev/null
-check 'what is safe to close is found, whatever was missing' holds "$(as k1 list)" 'g	paused, with a note	still open: yes	Name: FOUND'
-
-for event in SessionStart UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
+# Nothing is kept, nothing is blocked.
+for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
   check "no history: $event says nothing" is "$(CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 event h "$event")" ''
 done
 check 'and keeps nothing' [ ! -e "$store/h" ]
 check 'nor a note' not env CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 CLAUDE_CODE_SESSION_ID=h "$SH" "$root/bin/ligamen" pause <"$0" 2>/dev/null
 event ../escape Stop
 check 'an id that is a path writes nothing' [ ! -e "$HOME/escape" ]
-
 check 'an event it does not know is quiet' event g Nothing
-rm -rf "${store:?}"
+afresh
 : >"$store"
 check 'a store that cannot be written never blocks' event g UserPromptSubmit 2>/dev/null
 mkdir "$base/broken" "$base/broken/bin"

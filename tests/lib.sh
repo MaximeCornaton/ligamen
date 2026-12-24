@@ -42,6 +42,14 @@ event() { printf '%s' "${3:-{\}}" | as "$1" hook "$2"; }
 # start <id> [source]: what a conversation is told when it starts.
 start() { event "$1" SessionStart "{\"source\":\"${2:-startup}\"}"; }
 
+# within <folder> <function...>: runs it as if Claude Code was opened there. A variable written before a
+# function can outlive it, so it is set in a subshell.
+within() (
+  PROJECT=$1
+  shift
+  "$@"
+)
+
 # in_ended_process <function>: runs it as a process that has ended when it returns.
 in_ended_process() {
   sleep 60 >/dev/null 2>&1 &

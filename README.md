@@ -4,7 +4,12 @@ Links one Claude Code conversation to the next. When a conversation stops before
 because its process died, a new one opened in the same project tells you so, and goes on from where it was when you say
 "go on".
 
+It is for a conversation that you closed, that was cut, or that you left for another account: at a usage limit,
+Claude Code goes on by itself in one that stays open.
+
 ## Install
+
+It needs Claude Code 2.1.214 or later.
 
 From a copy of this folder, which is used where it is:
 
@@ -23,7 +28,7 @@ try it: `/ligamen:pause`, then open a new conversation and say "go on". To undo:
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Only one can. |
+| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Only one can, and each goes on with one work. When it is finished, it is no longer offered. |
 | `/ligamen:reopen` | Every conversation of the project that was paused or stopped opens again, its prompt already written. You press Enter in each. |
 
 ## Where it works
@@ -41,10 +46,11 @@ supported yet.
 ## What it keeps
 
 In `~/.ligamen`, a folder for each conversation: your last request, the last answer, error and summary, the note
-of a pause, and where the conversation runs. It is as
-sensitive as your transcripts: only your user can read it, and nothing leaves your machine. Work that was left
-is offered for 7 days, and a folder that nothing wrote to for 30 days goes, whatever `cleanupPeriodDays` you set
-for the transcripts. To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set:
+of a pause, where the conversation runs, and the folders of the work it took over. It is as sensitive as your
+transcripts: only your user can read it, and nothing leaves your machine. Work that was left is offered as long as
+its folder is there: one that nothing wrote to for 30 days goes, whatever `cleanupPeriodDays` you set for the
+transcripts. When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the
+branches, since it can be all that is kept. To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set:
 Ligamen does not see `--no-session-persistence`.
 
 ## What it does not do
@@ -53,6 +59,7 @@ Ligamen does not see `--no-session-persistence`.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
-- It cannot tell that paused work was finished since: it is offered until you say to forget it.
+- It cannot tell that work was finished: once paused or taken over, it is offered until an agent or you say so.
+- A conversation that you move to the background goes on under another id, so the first one can read as cut.
 
 How it is made: [docs/architecture.md](docs/architecture.md).

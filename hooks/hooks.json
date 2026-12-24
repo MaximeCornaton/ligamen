@@ -1,7 +1,7 @@
 {
   "hooks": {
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionStart"], "timeout": 10 }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionEnd"], "timeout": 10 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionEnd"] }] }],
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "UserPromptSubmit"], "timeout": 10 }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "Stop"], "timeout": 10 }] }],
     "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "StopFailure"], "timeout": 10 }] }],
