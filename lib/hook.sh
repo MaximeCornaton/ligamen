@@ -15,8 +15,8 @@ told_of() {
   recent "$1" || return 0
   look_at "$1"
   [ -n "$WHY" ] || return 0
-  printf 'Ligamen: conversation %s of this project %s and was not taken over; %s; its state is in %s\n' \
-    "${1##*/}" "$WHY" "$(process_words)" "$1"
+  printf '%s\tLigamen: conversation %s of this project is %s and was not taken over; %s; its state is in %s\n' \
+    "$RANK" "${1##*/}" "$WHY" "$(process_words)" "$1"
 }
 
 session_start() {
@@ -32,7 +32,7 @@ session_start() {
       printf 'Ligamen: this conversation is a copy. Background agents and shells of the original do not run here, and Claude Code does not say which conversation the original is.\n'
       ;;
   esac
-  each_kept "$(project_of "$(here)")" told_of
+  ordered "$(project_of "$(here)")" told_of
 }
 
 prompt() {
@@ -43,6 +43,7 @@ prompt() {
   keeps_history || return 0
   ensure_recorded "$STORE/$ID"
   drop "$STORE/$ID" StopFailure.json
+  drop "$STORE/$ID" paused
   : >"$STORE/$ID/turn"
 }
 

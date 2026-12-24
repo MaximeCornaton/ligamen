@@ -1,4 +1,4 @@
-# What a person asks for through the skill: list, read, take over.
+# What a person asks for through a skill: pause, list, read, take over.
 
 fail() {
   printf 'Ligamen: %s\n' "$1" >&2
@@ -14,6 +14,29 @@ kept_of() {
   KEPT=$STORE/$1
 }
 
+# The note comes on stdin and replaces the one before.
+act_pause() {
+  me=$(own_id)
+  [ -n "$me" ] || {
+    fail "only a conversation can pause itself"
+    return 1
+  }
+  keeps_history || {
+    fail "no history is kept here, so no note is written"
+    return 1
+  }
+  note=$(cat)
+  [ -n "$note" ] || {
+    fail "the note is empty"
+    return 1
+  }
+  ensure_recorded "$STORE/$me" && printf '%s\n' "$note" | put "$STORE/$me" note.md && : >"$STORE/$me/paused" || {
+    fail "the note could not be written"
+    return 1
+  }
+  printf 'paused, safe to close\n'
+}
+
 listed() {
   look_at "$1"
   if [ -z "$WHY" ]; then
@@ -24,12 +47,17 @@ listed() {
 }
 
 act_list() {
-  each_kept "$(project_of "$(here)")" listed
+  ordered "$(project_of "$(here)")" listed
 }
 
 act_read() {
   kept_of "${1:-}" || return 1
   process_of "$KEPT"
+  if [ -f "$KEPT/note.md" ]; then
+    printf 'note its agent wrote when it paused:\n'
+    cat "$KEPT/note.md"
+    printf 'end of the note\n'
+  fi
   printf 'folder: %s\n' "$KEPT"
   printf 'process: %s (%s)\n' "${PID:-none}" "$(process_words)"
   for file in "$KEPT"/*; do

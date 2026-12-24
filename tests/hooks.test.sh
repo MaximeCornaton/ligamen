@@ -25,7 +25,7 @@ check 'a failure closes the turn' [ ! -f "$store/a1/turn" ]
 check 'a failure keeps the last answer' grep -q 'the real answer' "$store/a1/Stop.json"
 
 event b1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
-check 'a new conversation is told of the stopped one' has "$(cat "$base/out")" 'conversation a1 of this project stopped on an API error (rate_limit)'
+check 'a new conversation is told of the stopped one' has "$(cat "$base/out")" 'conversation a1 of this project is stopped on an API error (rate_limit)'
 check 'and that its process runs' has "$(cat "$base/out")" 'still runs'
 event b1 "$live" SessionStart '{"source":"resume"}' >"$base/out"
 check 'not on resume' not has "$(cat "$base/out")" 'was not taken over'
@@ -66,7 +66,7 @@ check 'a turn open in a running process is not a stop' not has "$(cat "$base/out
 kill "$gone"
 wait "$gone" 2>/dev/null
 event j1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
-check 'a turn open in an ended process is a cut' has "$(cat "$base/out")" 'conversation h1 of this project cut in the middle'
+check 'a turn open in an ended process is a cut' has "$(cat "$base/out")" 'conversation h1 of this project is cut in the middle'
 event h1 "$live" UserPromptSubmit
 event h1 "$live" Stop
 event k1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
@@ -104,6 +104,30 @@ check 'a failure alone, with no start seen, is still told' has "$(cat "$base/out
 event p1 "$live" Stop
 event r1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
 check 'an answer ends the failure before it' not has "$(cat "$base/out")" 'conversation p1'
+printf 'the goal: three poems\n' | run s1 "$live" pause >"$base/out"
+check 'pause says it is safe to close' grep -q 'paused, safe to close' "$base/out"
+check 'the note is private' [ "$(mode "$store/s1/note.md")" = 600 ]
+event s1 "$live" Stop
+event t1 "$live" UserPromptSubmit
+event t1 "$live" StopFailure '{"error":"rate_limit"}'
+event u1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a paused one is told' has "$(cat "$base/out")" 'conversation s1 of this project is paused'
+check 'and told first' has "$(grep 'was not taken over' "$base/out" | head -1)" 'conversation s1'
+listing=$(run u1 "$live" list)
+check 'and listed first' has "$(printf '%s\n' "$listing" | head -1)" 's1	paused by its agent'
+check 'read shows the note first' has "$(run u1 "$live" read s1 | sed -n 2p)" 'three poems'
+check 'an empty note is refused' not run v1 "$live" pause </dev/null 2>/dev/null
+check 'and pauses nothing' [ ! -e "$store/v1/paused" ]
+event s1 "$live" UserPromptSubmit
+check 'a new prompt ends the pause' [ ! -e "$store/s1/paused" ]
+check 'and keeps the note' grep -q 'three poems' "$store/s1/note.md"
+export CLAUDE_CODE_SKIP_PROMPT_HISTORY=1
+check 'no history, no note' not run w1 "$live" pause <<'NOTE' 2>/dev/null
+x
+NOTE
+check 'nothing kept of it' [ ! -e "$store/w1" ]
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY
+
 rm -rf "${store:?}"
 : >"$store"
 event a3 "$live" UserPromptSubmit 2>/dev/null

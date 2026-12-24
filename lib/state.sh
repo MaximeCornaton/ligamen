@@ -1,16 +1,21 @@
-# What a kept conversation is, told from its files. The one home of "stopped" and "cut".
+# What a kept conversation is, told from its files. The one home of "paused", "stopped" and "cut".
 
-# look_at <folder>: sets PID and RUNS (see process_of) and WHY, empty when it did not stop.
-# A failure mark is a turn that ended on an error of the API, a usage limit among them.
+# look_at <folder>: sets PID and RUNS (see process_of), WHY, empty when there is nothing to take
+# up, and RANK, the order in which conversations are shown: paused, stopped, the others.
+# A paused mark is the note its agent wrote, with no prompt since. A failure mark is a turn that ended on an error of the API, a usage limit among them.
 # A turn still open in a process that has ended was cut.
 look_at() {
   process_of "$1"
-  WHY=
-  if [ -f "$1/StopFailure.json" ]; then
+  WHY= RANK=1
+  if [ -f "$1/paused" ]; then
+    WHY="paused by its agent, with a note" RANK=0
+  elif [ -f "$1/StopFailure.json" ]; then
     error=$(sed -n 's/.*"error" *: *"\([a-z_]*\)".*/\1/p' "$1/StopFailure.json")
     WHY="stopped on an API error (${error:-unnamed})"
   elif [ -f "$1/turn" ] && [ "$RUNS" = no ]; then
     WHY="cut in the middle of a turn"
+  else
+    RANK=2
   fi
 }
 
@@ -32,6 +37,12 @@ each_kept() {
   done
 }
 
+# ordered <project or empty> <function>: as each_kept, for a function that prints one line led
+# by its RANK and a tab: the lines come out in that order, without it.
+ordered() {
+  each_kept "$@" | sort -t "$(printf '\t')" -k1,1n | cut -f2-
+}
+
 process_words() {
   case $RUNS in
     yes) printf 'its process still runs' ;;
@@ -40,8 +51,8 @@ process_words() {
   esac
 }
 
-# One line of a listing: id, state, process, folder of the work.
+# One line of a listing: id, state, process, folder of the work. Led by the rank for ordered.
 row() {
   first_line "$1/folder"
-  printf '%s\t%s\t%s\t%s\n' "${1##*/}" "$2" "$(process_words)" "$LINE"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$RANK" "${1##*/}" "$2" "$(process_words)" "$LINE"
 }
