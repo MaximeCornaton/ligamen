@@ -22,8 +22,8 @@ It needs Claude Code 2.1.214 or later, and nothing else.
     claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
 
-To update: `claude plugin update ligamen@ligamen`. A conversation already open takes either up after `/reload-plugins`. Only what ran with Ligamen is known to it. To try it:
-`/ligamen:pause`, then open a new conversation and say "go on".
+After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation already
+open. Only what ran with Ligamen is known to it. To try it: `/ligamen:pause`, then open a new conversation and say "go on".
 
 ## Use
 
