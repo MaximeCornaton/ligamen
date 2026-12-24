@@ -17,7 +17,8 @@ From a copy of this folder, which is used where it is:
     claude plugin install ligamen@ligamen
 
 A conversation already open takes it up after `/reload-plugins`. Only what ran with Ligamen is known to it. To
-try it: `/ligamen:pause`, then open a new conversation and say "go on". To undo:
+try it: `/ligamen:pause`, then open a new conversation and say "go on". Its skills allow their own commands, but Claude
+Code can still ask for one: with `Bash(ligamen *)` in `permissions.allow` of your settings it does not. To undo:
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen

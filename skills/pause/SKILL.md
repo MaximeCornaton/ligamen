@@ -33,5 +33,5 @@ What the person said with it, to put in the note: "$ARGUMENTS". It never replace
 
 4. The conversation is paused only once this command has printed `paused, safe to close`: say that line. If it
    printed anything else, say what, and that the conversation is not saved.
-5. If the person goes on here instead, and that work is then finished: `ligamen forget`, without an id. Until then
-   it is offered to every new conversation of this project.
+5. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
+   id. Until then it is offered to every new conversation of this project.
