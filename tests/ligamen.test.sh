@@ -64,6 +64,8 @@ if [ ! -r /proc/self/stat ]; then
   printf '#!/bin/sh\nexit 127\n' >"$base/bin/ps" && chmod +x "$base/bin/ps"
   start c resume
   check 'a system that does not say when a process started still says that it runs' is "$(offered)" ''
+  mv "$store/c/process.$$" "$store/c/process.999999"
+  check 'but not once it is gone' is "$(offered)" 'c|cut in the middle of a turn|'
   rm "$base/bin/ps"
 fi
 
@@ -89,7 +91,7 @@ read_a=$(as b read a)
 check 'it is read with its folder and where it is kept' holds "$read_a" "still open: yes
 folder: $base/project
 kept in: $store/a"
-check 'with what is kept' holds "$read_a" UserPromptSubmit.json
+check 'with what is kept, and since when' holds "$(printf '%s\n' "$read_a" | grep ' Stop.json')" 2020
 check 'the oldest last' is "$(printf '%s\n' "$read_a" | grep -A1 Stop.json | tail -1)" 'All that follows is the note its agent wrote:'
 check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note its agent wrote:
 Name: POEMS
@@ -98,6 +100,7 @@ event a UserPromptSubmit '{"prompt":"the message of an agent, that no person sen
 check 'what follows a pause does not hide it' is "$(offered)" 'a|paused|Name: POEMS'
 fail_at a
 check 'but how it was left is what happened since' is "$(offered)" 'a|stopped by an error|Name: POEMS'
+check 'without a note, nothing is said to be one' not holds "$(as b read b)" 'All that follows' >/dev/null
 check 'an empty note is refused' not as a pause </dev/null 2>/dev/null
 check 'and leaves the one before' grep -q POEMS "$store/a/note.md"
 printf 'Name:\tRED \033[31m\n' | as a pause >/dev/null
@@ -107,7 +110,14 @@ chmod +x "$base/bin/mv"
 check 'a note that cannot be written is not a pause' is "$(pause g LOST 2>/dev/null)" ''
 rm "$base/bin/mv"
 check 'nor half a file' is "$(find "$store" -name '.part.*')" ''
+printf '#!/bin/sh\ncase $3 in */where) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'nor one whose place cannot be written' is "$(pause g LOST 2>/dev/null)" ''
+printf '#!/bin/sh\n/bin/mv "$@" || exit\ncase $3 in */where) exec /bin/mv "${3%%/*}" "%s" ;; esac\n' "$base/taken" >"$base/bin/mv"
+check 'nor one whose folder another takes just then' is "$(pause g LOST 2>/dev/null)" ''
+rm "$base/bin/mv"
+check 'and no folder is made without its place' [ ! -e "$store/g/note.md" ]
 check 'and nothing says that it is one' is "$(offered)" 'a|stopped by an error|Name:RED [31m'
+check 'one that goes on and finishes ends its own promise' is "$(as a forget && finish a && offered)" 'forgotten: a'
 rm -r "$store/a"
 echo 'Name: FOUND' | as a pause >/dev/null
 check 'what is safe to close is found, whatever was missing' is "$(offered)" 'a|paused|Name: FOUND'
@@ -128,6 +138,7 @@ rm -r "$store/a"
 for act in take read; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
 event b SessionEnd
 check 'once that one ended, it is offered again with its name' is "$(offered)" 'b|ended with work it had taken over|Name: POEMS'
+check 'with all that was kept of it' is "$(as c read b | grep -c ' UserPromptSubmit.json')" 2
 check 'and with its note' holds "$(as c read b)" 'All that follows is that of the work it took over:
 Name: POEMS'
 fail_at b
@@ -135,7 +146,7 @@ as c take b >/dev/null
 fail_at c
 check 'from one to the next, whatever stops them' is "$(offered)" 'c|stopped by an error|Name: POEMS'
 check 'all of the line is in one place' is "$(ls "$store/c" | grep -c '^from\.')" 2
-check 'and the first one hears of the last' holds "$(ask a)" 'conversation c took over'
+check 'and the first one hears of the last, and how to take it back' holds "$(ask a)" 'conversation c took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue c,'
 as a take c >/dev/null
 check 'it can come back to the first' is "$(ask a)" ''
 fail_at a
@@ -153,7 +164,10 @@ check 'new work of the old one is offered by itself' is "$(offered)" 'a|paused|N
 check 'to another too' is "$(as c take a)" 'taken over: a'
 check 'and each keeps its own' is "$(cat "$store"/b/from.*/note.md "$store"/c/from.*/note.md | grep Name)" 'Name: FIRST
 Name: SECOND'
-check 'the last one that took it is the one it hears of' holds "$(touch_later() { for kept in "$store"/c/from.*.a; do mv "$kept" "$store/c/from.9999999999.a"; done; }; touch_later; ask a)" 'conversation c took over'
+mv "$store"/b/from.*.a "$store/b/from.9999999999.a"
+check 'the last one that took it is the one it hears of, whatever its name' holds "$(ask a)" 'conversation b took over'
+start e >/dev/null
+check 'and the one to read' holds "$(as e read a)" 'its earlier work was taken over by: b'
 
 # One conversation, one work.
 afresh
@@ -165,6 +179,13 @@ check 'nor one that is paused' not as b take c 2>/dev/null
 check 'so each stays where it was' is "$(offered)$(ls "$store/c" | grep -c '^from\.')" 'b|paused|Name: TWO1'
 check 'its work once finished, it is no longer offered' is "$(as c forget && event c SessionEnd && offered)" 'forgotten: c
 b|paused|Name: TWO'
+ended ask c
+as c forget >/dev/null
+check 'what it does after that is work like any other' is "$(offered)" 'b|paused|Name: TWO
+c|cut in the middle of a turn|'
+check 'no id is not an empty one' not as c forget '' 2>/dev/null
+finish c
+check 'where it is stays known' is "$(sed -n 2p "$store/c/where")" "$base/project"
 check 'and it can go on with another' is "$(as c take b)" 'taken over: b'
 event c StopFailure
 check 'which is offered in turn, wherever that began' is "$(offered)" 'c|stopped by an error|Name: TWO'
@@ -180,7 +201,7 @@ check 'one taken in the middle of its turn is still found if it fails after' is 
 afresh
 mkdir -p "$HOME/up" "$store"
 start d
-check 'it cannot take itself' not as d take d 2>/dev/null
+check 'it cannot take itself' holds "$(as d take d 2>&1)" 'does not take itself over'
 check 'nor a folder that is not a conversation' holds "$(as d take ../up 2>&1)" 'nothing is kept'
 check 'nor what is not kept' holds "$(as d take z 2>&1)" 'nothing is kept'
 fail_at w
@@ -233,24 +254,35 @@ rm -r "$base/gone"
 check 'a worktree that was removed can still be paused' is "$(within "$base/gone" pause g MERGED)" 'paused, safe to close'
 check 'and is found from the others' holds "$(offered)" 'g|paused|Name: MERGED'
 
+within "$base/gone" start h >/dev/null
+check 'but not one whose project was never known' holds "$(within "$base/gone" pause h NOWHERE 2>&1)" 'is not known'
+within "$base/gone" fail_at h
+check 'nor is it offered to another that has none' is "$(offered "$base/nowhere")" ''
+
 # Opened again.
 afresh
 pause a POEMS >/dev/null
 pause p NEWS >/dev/null
 start d >/dev/null
-for command in open xdg-open; do printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$command"; done
+if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
+printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
 printf '#!/bin/sh\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
 chmod +x "$base/bin/"*
 opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
+touch -t 202612010000 "$store/a"
+check 'the last one written is the first of the list' is "$(as d list | cut -f1)" 'p
+a'
 check 'reopen says what it opened' is "$(as d reopen vscode | sort)" 'opened: a
 opened: p'
 check 'a tab of VS Code for each' is "$(opened | sort)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue a
 vscode://anthropic.claude-code/open?prompt=/ligamen:continue p'
 check 'with time between them' is "$(wc -l <"$base/gaps" | tr -d ' ')" 2
-for command in open xdg-open; do mv "$base/bin/$command" "$base/$command"; printf '#!/bin/sh\necho tried >>"%s"\nexit 1\n' "$base/tried" >"$base/bin/$command"; chmod +x "$base/bin/$command"; done
+mv "$base/bin/$opener" "$base/$opener"
+printf '#!/bin/sh\necho tried >>"%s"\nexit 1\n' "$base/tried" >"$base/bin/$opener"
+chmod +x "$base/bin/$opener"
 check 'what does not open is not said to be' is "$(as d reopen vscode 2>/dev/null)" ''
 check 'and stops there' is "$(wc -l <"$base/tried" | tr -d ' ')" 1
-for command in open xdg-open; do mv "$base/$command" "$base/bin/$command"; done
+mv "$base/$opener" "$base/bin/$opener"
 rm -r "$store/p"
 as d reopen terminal >/dev/null
 check 'or a terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
@@ -272,12 +304,12 @@ check 'and is kept' grep -q short "$store/a/PostCompact.json"
 afresh
 days_ago() { date -v-"$1"d +%Y%m%d0000 2>/dev/null || date -d "$1 days ago" +%Y%m%d0000; }
 pause f OLD >/dev/null
-touch -t "$(days_ago 20)" "$store/f"
+touch -t "$(days_ago 29)" "$store/f"
 check 'what is kept is offered' is "$(offered)" 'f|paused|Name: OLD'
-touch -t "$(days_ago 40)" "$store/f"
+touch -t "$(days_ago 32)" "$store/f"
 start f resume
 check 'one that comes back after a long time keeps its note' is "$(offered)" 'f|paused|Name: OLD'
-touch -t "$(days_ago 40)" "$store/f"
+touch -t "$(days_ago 32)" "$store/f"
 start g
 check 'the others go' is "$(ls "$store")" g
 

@@ -39,8 +39,8 @@ has it open, and the promise that was made: a note, or work taken over. `tests/r
   ends with `ligamen forget`, or after 30 days without a word.
 - **One conversation, one work.** One that has a note or holds work takes no other. So the last note speaks for the
   whole line of conversations, and to forget can only mean one work.
-- **A folder never exists without the place of its work**: whoever writes for a conversation goes through `be_kept`,
-  since its folder can be taken at any time. A project that is known is never replaced by nothing.
+- **A folder never exists without the place of its work**, or nobody would be offered it: only `record` makes one, and
+  a write into a folder that was just taken fails. A project that is known is never replaced by nothing.
 - **"Safe to close" is said last**, once the place and the note are written.
 - **No transcript is read.** Their format is internal to Claude Code. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the

@@ -64,11 +64,12 @@ start_of() (
 
 # record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too. The
 # folder can be gone since, a worktree that was merged: its project is still the one known before.
+# Only here is a folder made, so none is without the place of its work, which nobody would be offered.
 record() {
   PROJECT=$(project_of "$1")
   PROJECT=${PROJECT:-$2}
   FOLDER=$1
-  put "$ME" where "$PROJECT
+  make "$ME" && put "$ME" where "$PROJECT
 $FOLDER"
 }
 
@@ -77,8 +78,7 @@ record_process() {
   put "$ME" "process.$MY_PROCESS" "$(start_of "$MY_PROCESS")"
 }
 
-# Whoever writes for this conversation comes here first. Its folder can be new at any time, once
-# another took its work over, and work without a place would be offered to nobody.
+# Before something is written for this conversation: another can have taken its folder at any time.
 be_kept() {
   has "$ME" where || record "$MY_FOLDER" ''
   has "$ME" "process.$MY_PROCESS" || record_process

@@ -6,7 +6,11 @@
 for part in store conversation surfaces hooks acts; do . "${0%/*}/../lib/$part.sh"; done
 
 case ${1:-} in
-  hook | pause | list | read | take | forget | reopen) "act_$1" "${2:-}" ;;
+  hook | pause | list | read | take | forget | reopen)
+    act=$1
+    shift
+    "act_$act" "$@"
+    ;;
   *)
     printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | reopen <surface>\n' >&2
     exit 2

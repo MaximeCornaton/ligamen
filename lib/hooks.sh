@@ -1,5 +1,5 @@
 # What each event of Claude Code does. Nothing here may fail an agent: the facade sees to it.
-SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, and what was tried and rejected. If this conversation took work over with Ligamen, also that the command ligamen forget ends it once that work is finished."
+SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, and what was tried and rejected. If this conversation was paused or took work over with Ligamen, also that the command ligamen forget ends that once the work is finished."
 
 # has_key <input> <text>: whether the input holds that text as JSON. A quote inside a string is
 # escaped, so a text that starts with a key is never one that somebody wrote. Assumed, since no page
@@ -30,7 +30,7 @@ tell_what_was_left() {
 
 tell_who_took_over() {
   holder_of "$ME"
-  [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Go on with that work only if the person asks, and delete the scheduled jobs that moved there.\n' "$HOLDER"
+  [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue %s, which takes it back.\n' "$HOLDER" "$HOLDER"
 }
 
 act_hook() {

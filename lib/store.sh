@@ -10,12 +10,18 @@ umask 077
 STORE=${HOME:?}/.ligamen
 KEPT_DAYS=30
 
+# make <id>: its folder. Nothing else makes one, see record.
+make() {
+  [ -d "$STORE/$1" ] || mkdir -p "$STORE/$1"
+}
+
 # put <id> <name> <text>: written beside, then given its name, so a file is there whole or not at all.
-# The subshell has the file as its output: what a full disk refuses is not said elsewhere.
+# False when another conversation has just taken the folder. The subshell has the file as its output:
+# what a full disk refuses is not said elsewhere.
 put() {
   into=${STORE:?}/${1:?}
   part=$into/.part.$$
-  [ -d "$into" ] || mkdir -p "$into" || return
+  [ -d "$into" ] || return
   (printf '%s\n' "$3") >"$part" && mv -f "$part" "$into/$2" && return
   rm -f "${STORE:?}/${1:?}/.part.$$"
   return 1
@@ -24,6 +30,11 @@ put() {
 # drop <id> <name>
 drop() {
   rm -f "${STORE:?}/${1:?}/${2:?}"
+}
+
+# drop_promise <id>: its note and what it took over. What it does now stays.
+drop_promise() {
+  rm -rf "${STORE:?}/${1:?}/note.md" "${STORE:?}/${1:?}"/from.*
 }
 
 # drop_all <id>

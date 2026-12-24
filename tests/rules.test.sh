@@ -71,9 +71,12 @@ check 'two processes have two starts' [ "$(start_of 1)" != "$(start_of $$)" ]
 
 hooks() { python3 -c 'import json, sys
 for event, groups in json.load(open(sys.argv[1]))["hooks"].items():
-    for hook in groups[0]["hooks"]: print(event, *hook["args"], hook.get("timeout"), hook["command"])' "$root/hooks/hooks.json"; }
+    for hook in groups[0]["hooks"]: print(event, *hook["args"], hook.get("timeout"), hook["command"], sorted(hook))' "$root/hooks/hooks.json"; }
 check 'every event is asked for, and none can hold a conversation' is "$(hooks)" "$(
-  for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10' 'StopFailure 10' 'PreCompact 10' 'PostCompact 10'; do echo "${event% *} hook $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen"; done
+  for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10' 'StopFailure 10' 'PreCompact 10' 'PostCompact 10'; do
+    case $event in (*None) keys="'args', 'command', 'type'" ;; (*) keys="'args', 'command', 'timeout', 'type'" ;; esac
+    echo "${event% *} hook $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
+  done
 )"
 for act in 'read *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
@@ -84,5 +87,9 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
+known=$(sed -n 's/^  \(hook .*\))$/\1/p' "$root/bin/ligamen" | tr -d ' ')
+for act in $(grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' "$root"/skills/*/SKILL.md "$root/README.md" | sed 's/.*ligamen //' | sort -u); do
+  check "a skill asks for an act that exists: $act" holds "|$known|" "|$act|"
+done
 check 'only the repository knows where things are' is "$(cd "$root" && grep -l STORE bin/* lib/*)" lib/store.sh
 done_testing

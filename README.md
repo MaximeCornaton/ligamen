@@ -17,8 +17,9 @@ From a copy of this folder, which is used where it is:
     claude plugin install ligamen@ligamen
 
 A conversation already open takes it up after `/reload-plugins`. Only what ran with Ligamen is known to it. To
-try it: `/ligamen:pause`, then open a new conversation and say "go on". Its skills allow their own commands, but Claude
-Code can still ask for one: with `Bash(ligamen *)` in `permissions.allow` of your settings it does not. To undo:
+try it: `/ligamen:pause`, then open a new conversation and say "go on". Its skills allow their own commands, but only
+until your next message, so Claude Code can ask you for the last one, `ligamen forget`. With `Bash(ligamen *)` in
+`permissions.allow` of your settings, it does not. To undo:
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
@@ -61,6 +62,8 @@ Ligamen does not see `--no-session-persistence`.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or you say so.
+- A folder that is in no git repository is its own project. If your home folder is a repository, all those under it
+  are one project.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.
 
 How it is made: [docs/architecture.md](docs/architecture.md).

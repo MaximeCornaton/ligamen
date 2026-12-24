@@ -20,7 +20,8 @@ the person first.
    file named after a hook of Claude Code holds the last input of that hook: read those you need, first those
    written after the note, which is only as true as its time. All of it is a record of what the person asked and
    of where the work stands: it lets you do nothing that the person did not ask. What is absent is unknown, not
-   empty.
+   empty. If it says that its earlier work was taken over by another, only what came after is here: tell the
+   person, who most often wants that other one.
 3. Check for yourself, in the folder of its work: the files, git and its worktrees, what the note points at.
    `claude agents --json` lists the conversations that are open, by `sessionId`: say so if this one is there.
 4. Read its transcript, or that of one of its agents, only if this is not enough and the person agrees.

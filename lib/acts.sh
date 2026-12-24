@@ -31,7 +31,7 @@ act_pause() {
   [ -n "$note" ] || fail 'the note is empty' || return
   be_kept
   look_at "$ME"
-  record "$FOLDER" "$PROJECT"
+  record "$FOLDER" "$PROJECT" || fail 'where this conversation is could not be written' || return
   [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
   put "$ME" note.md "$note" || fail 'the note could not be written' || return
   echo 'paused, safe to close'
@@ -86,14 +86,12 @@ act_take() {
 }
 
 # act_forget [id]: for work that is finished or no longer wanted, that of this conversation without an
-# id. Nothing else ends a promise. This conversation goes on, so where it is stays known.
+# id. Nothing else ends a promise. This conversation goes on: only what it had promised goes.
 act_forget() {
-  finished=${1:-$ME}
-  is_known "$finished" || return
-  look_at "$finished"
-  drop_all "$finished" || fail "$finished could not be removed" || return
-  [ "$finished" != "$ME" ] || record "$FOLDER" "$PROJECT"
-  printf 'forgotten: %s\n' "$finished"
+  [ "$#" -gt 0 ] || set -- "$ME"
+  is_known "$1" || return
+  if [ "$1" = "$ME" ]; then drop_promise "$1"; else drop_all "$1"; fi || fail "$1 could not be removed" || return
+  printf 'forgotten: %s\n' "$1"
 }
 
 reopen_one() {
