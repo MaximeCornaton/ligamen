@@ -129,7 +129,7 @@ function refresh(): void {
   line.forEach(({ state }, place) => {
     stage.line.pieces[place]?.live(!demo.isStop(state));
   });
-  show(bar, last.id, () => [make("b", words.how.conversation), last.id]);
+  show(bar, last.id, () => [make("b", words.how.conversation), text(last.id)]);
   show(lines, talks, said);
   show(acts, last.state, offered);
   folder.show(demo.kept(talks));

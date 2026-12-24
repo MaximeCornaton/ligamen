@@ -12,8 +12,8 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "skipLibCheck": true,
-    "types": ["bun"]
+    "types": []
   },
   "include": ["."],
-  "exclude": ["dist"]
+  "exclude": ["build.ts", "tests", "dist"]
 }

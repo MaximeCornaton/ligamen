@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "check": "biome check . && tsc --noEmit && bun test",
+    "check": "biome check . && tsc && tsc -p tsconfig.tools.json && bun test",
     "fix": "biome check --write .",
     "dev": "bun index.html",
     "build": "bun build.ts"

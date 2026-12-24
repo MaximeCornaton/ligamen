@@ -6,6 +6,8 @@ export const fr: Words = {
     title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
     description:
       "Ligamen garde où en est chaque conversation de Claude Code. Quand une limite d’usage, un plantage ou une fenêtre fermée l’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
+    imageAlt:
+      "Trois conversations s’emboîtent comme des pièces, et une bille, le travail, roule de l’une à l’autre.",
   },
   nav: {
     how: "Comment ça marche",

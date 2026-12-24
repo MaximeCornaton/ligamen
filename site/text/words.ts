@@ -12,7 +12,8 @@ type Marked = string;
 
 export interface Words {
   language: Language;
-  meta: { title: string; description: string };
+  /** What a search or a shared link shows of the page (build.ts). */
+  meta: { title: string; description: string; imageAlt: string };
   /** The sections of the page, by their id. */
   nav: { how: string; kept: string; where: string; install: string };
   lights: { system: string; day: string; night: string };

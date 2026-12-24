@@ -6,6 +6,8 @@ export const en: Words = {
     title: "Ligamen: your conversation stopped, its work goes on",
     description:
       "Ligamen keeps where each Claude Code conversation is. When one stops at a usage limit, crashes or is closed, a new one takes its work over. Free, macOS and Linux.",
+    imageAlt:
+      "Three conversations fit together like pieces, and a ball, the work, rolls from one to the next.",
   },
   nav: { how: "How it works", kept: "What is kept", where: "Where it works", install: "Install" },
   lights: { system: "Auto", day: "Light", night: "Dark" },

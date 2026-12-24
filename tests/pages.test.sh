@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib.sh"
 
 cd "$root" || exit 1
-pages=$(find . -name '*.md' -not -path './.git/*' | sort)
+pages=$(git ls-files '*.md')
 
 known=$(sed -n 's/^  \(hook .*\))$/\1/p' bin/ligamen | tr -d ' ')
 for act in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' | sed 's/.*ligamen //' | sort -u); do
