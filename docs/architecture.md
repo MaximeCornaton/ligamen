@@ -57,4 +57,5 @@ has it open, and the promise that was made: a note, or work taken over. `tests/r
     for test in tests/*.test.sh; do sh "$test"; done
 
 `SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
-`ligamen.test.sh` whole conversations through the facade, in a throwaway home.
+`ligamen.test.sh` whole conversations through the facade, in a throwaway home, and `pages.test.sh` what the pages say of the
+code.

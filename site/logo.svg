@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Ligamen</title>
+<defs>
+<path id="ligamen-face" d="M-22-50H22A28 28 0 0 1 50-22V22C50 28 48.5 34 46 38.5V53C46 59 39 62 34.5 58L25 50H-22A28 28 0 0 1-50 22V-22A28 28 0 0 1-22-50Z"/>
+<g id="ligamen-side"><path d="M48-32.4L54-17.4L-42 47.4L-48 32.4Z"/><use href="#ligamen-face" x="6" y="15"/></g>
+<path id="ligamen-half" d="M-6-130V-13C-6-6 1-5 5-9A17 17 0 1 1 5 15C1 11-6 12-6 19V130H-130V-130Z"/>
+<clipPath id="ligamen-left"><use href="#ligamen-half"/></clipPath>
+<mask id="ligamen-seam"><use href="#ligamen-half" fill="none" stroke="#fff" stroke-width="9"/></mask>
+</defs>
+<g transform="translate(46 43) rotate(-8) scale(.7)">
+<use href="#ligamen-side" fill="#b23a1c"/><use href="#ligamen-face" fill="#fb6a45"/>
+<g mask="url(#ligamen-seam)" fill="#ff9d80"><use href="#ligamen-side"/><use href="#ligamen-face"/></g>
+<g clip-path="url(#ligamen-left)"><use href="#ligamen-side" fill="#e79a83"/><use href="#ligamen-face" fill="#ffd9cc"/><path d="M-36-11V-18Q-36-36-20-36" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+</g>
+</svg>
