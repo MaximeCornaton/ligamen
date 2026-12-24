@@ -12,7 +12,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@types/bun": "^1.4.5",
-    "menisk": "github:MaximeCornaton/menisk#PIN",
+    "menisk": "github:MaximeCornaton/menisk#e5337a7ee0c032d2565d50e83fc9ad862e7daa54",
     "typescript": "^7.0.2"
   }
 }
