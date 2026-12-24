@@ -1,7 +1,8 @@
 # Ligamen
 
 Links one Claude Code conversation to the next. Read `docs/architecture.md` before changing anything: it holds
-the modules, the one rule of the states and the decisions.
+the modules, the one rule of the states and the decisions. How a change is made, from its design to its review, is the skill
+`ligamen-build` (`.claude/skills/`).
 
 - The cheapest thing that works wins: a setting of Claude Code, then less code, then code. No dependency, no
   daemon, no switch nobody asked for.

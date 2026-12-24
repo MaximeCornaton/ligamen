@@ -11,10 +11,10 @@ Claude Code goes on by itself in one that stays open.
 
 It needs Claude Code 2.1.214 or later.
 
-From a copy of this folder, which is used where it is:
-
-    claude plugin marketplace add /path/to/ligamen
+    claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
+
+From a copy of this folder, which is then used where it is: `claude plugin marketplace add /path/to/ligamen`.
 
 A conversation already open takes it up after `/reload-plugins`. Only what ran with Ligamen is known to it. To
 try it: `/ligamen:pause`, then open a new conversation and say "go on". Its skills allow their own commands, but only
