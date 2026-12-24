@@ -6,7 +6,29 @@ description: How a change to Ligamen is designed, written, checked and reviewed.
 # Change Ligamen
 
 The rules are in `CLAUDE.md` and the reasons in `docs/architecture.md`, at the root of this repository: read both
-first. This is the way to work with them. A small change is no exception.
+first. This is the way to work with them.
+
+## The bar, for every line
+
+Program, tests, skills and pages alike. A small change is no exception.
+
+- **Clean architecture.** Each module has one responsibility and knows only what it needs. What decides does not
+  write, what writes does not decide.
+- **One source of truth.** A fact is kept or computed in one place. What can be derived is not kept.
+- **One point of access.** Everyone goes through the facade of a concern: `bin/ligamen` for the acts, `lib/store.sh`
+  for the disk. Nobody reaches behind it.
+- **An interface before what is behind it.** A module is used by its functions and their one line of contract, so
+  what is behind can change alone.
+- **A design pattern on purpose**, named in `docs/architecture.md`: facade, repository, strategy, dispatcher, a
+  factory when an object is made with care in more than one place (`record` alone makes a folder). A plain function
+  when it is enough.
+- **Logic without a hole.** Every state and every order of events has an answer that was thought of, not met.
+- **No repetition**, of a rule, a value, a sentence or a test.
+- **No makeshift.** No special case, no patch on a symptom, no switch, nothing set then taken back. The root is fixed,
+  in its home, with a test so that it cannot come back.
+- **A clean repository.** No dead file, no stale page, no branch or note left behind.
+
+## The way
 
 1. **Say what is wrong or missing, with a proof**: a sequence that loses work, a figure, a sentence that is not true.
    Without one, change nothing.
