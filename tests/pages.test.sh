@@ -10,9 +10,13 @@ for act in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '`ligamen
   check "an act that is named exists: $act" holds "|$known|" "|$act|"
 done
 
+for name in $(printf '%s\n' "$pages" site/index.html | tr '\n' '\0' | xargs -0 grep -oh '/ligamen:[a-z]*' | sed 's/.*://' | sort -u); do
+  check "a skill that is named exists: $name" [ -f "skills/$name/SKILL.md" ]
+done
+
 en=$(printf '\342\200\223') em=$(printf '\342\200\224')
-for page in $pages; do
-  for link in $(grep -o '](\([^)#]*\)' "$page" | sed 's/^](//' | grep -v '^[a-z]*:'); do
+for page in $pages site/index.html; do
+  for link in $(grep -oE '\]\([^)#]*|(href|src)="[^"#]*' "$page" | sed 's/^[^("]*[("]//' | grep -v '^[a-z]*:'); do
     check "$page leads to a file: $link" [ -e "$(dirname "$page")/$link" ]
   done
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0

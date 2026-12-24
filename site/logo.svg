@@ -9,6 +9,6 @@
 <g transform="translate(46 43) rotate(-8) scale(.7)">
 <use href="#ligamen-side" fill="#b23a1c"/><use href="#ligamen-face" fill="#fb6a45"/>
 <g mask="url(#ligamen-seam)" fill="#ff9d80"><use href="#ligamen-side"/><use href="#ligamen-face"/></g>
-<g clip-path="url(#ligamen-left)"><use href="#ligamen-side" fill="#e79a83"/><use href="#ligamen-face" fill="#ffd9cc"/><path d="M-36-11V-18Q-36-36-18-36H-20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+<g clip-path="url(#ligamen-left)"><use href="#ligamen-side" fill="#e79a83"/><use href="#ligamen-face" fill="#ffd9cc"/><path d="M-36-11V-18Q-36-36-20-36" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
 </g>
 </svg>

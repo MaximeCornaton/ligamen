@@ -17,8 +17,7 @@ pause, where the conversation runs, and the folders of the work it took over.
 
 ## One work, one conversation
 
-Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation. Work
-is offered until an agent or you say that it is finished, and then no longer.
+Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
 ## Permissions
 
@@ -27,7 +26,8 @@ The skills allow their own commands, but only until your next message, so Claude
 
 ## From a copy
 
-`claude plugin marketplace add /path/to/ligamen` installs a copy of this repository, which is then used where it is.
+To use a copy of this repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
+install commands.
 
 ## What it does not do
 
@@ -35,7 +35,8 @@ The skills allow their own commands, but only until your next message, so Claude
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
-- It cannot tell that work was finished: once paused or taken over, it is offered until an agent or you say so.
+- It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
+  you say so, or for 30 days.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
   one project.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

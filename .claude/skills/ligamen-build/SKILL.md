@@ -19,9 +19,8 @@ Program, tests, skills and pages alike. A small change is no exception.
   for the disk. Nobody reaches behind it.
 - **An interface before what is behind it.** A module is used by its functions and their one line of contract, so
   what is behind can change alone.
-- **A design pattern on purpose**, named in `docs/architecture.md`: facade, repository, strategy, dispatcher, a
-  factory when an object is made with care in more than one place (`record` alone makes a folder). A plain function
-  when it is enough.
+- **A design pattern on purpose**, named in `docs/architecture.md`: facade, repository, strategy, dispatcher. A factory
+  the day an object is made in more than one place; a plain function when it is enough.
 - **Logic without a hole.** Every state and every order of events has an answer that was thought of, not met.
 - **No repetition**, of a rule, a value, a sentence or a test.
 - **No makeshift.** No special case, no patch on a symptom, no switch, nothing set then taken back. The root is fixed,
@@ -54,8 +53,8 @@ Program, tests, skills and pages alike. A small change is no exception.
 6. **Check.** The test is red without the change: put the fault back and see it. Then, all green:
 
        for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
-       shellcheck -s sh -e SC1090 bin/ligamen lib/*.sh && shellcheck -s sh -S error tests/*.sh
 
+   and the other lines of `.github/workflows/check.yml`: shellcheck, and `node --test` for the site.
    Never on the real `~/.ligamen`: the tests make a home of their own. A hook that got slower is a fault: measure it.
 7. **Have it reviewed** by an agent with a fresh context, told to break it and to answer GO or NO GO for one commit.
    What it finds is fixed at its root, then checked again. The pages say what is true now.
