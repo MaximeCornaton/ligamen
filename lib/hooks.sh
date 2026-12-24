@@ -1,9 +1,9 @@
 # What each event of Claude Code does. Nothing here may fail an agent: the facade sees to it.
 SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, and what was tried and rejected."
 
-# has_key <input> <text>: whether the input holds that text as JSON. Claude Code writes its inputs
-# without spaces, and a quote inside a string is escaped: so a text that starts with a key is never
-# one that somebody wrote.
+# has_key <input> <text>: whether the input holds that text as JSON. A quote inside a string is
+# escaped, so a text that starts with a key is never one that somebody wrote. Assumed, since no page
+# says it: Claude Code writes its inputs without spaces, as every one that was looked at.
 has_key() {
   case $1 in *"$2"*) return 0 ;; esac
   return 1
@@ -17,9 +17,14 @@ keep() {
   [ -z "$state" ] || put "$ME" state "$state"
 }
 
+one_left() { echo; }
+
+# Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
 tell_what_was_left() {
-  left=$(left_here | wc -l)
-  [ "$left" -eq 0 ] || printf 'Ligamen: %d conversation(s) of this project stopped before the end. To go on with one when the person asks: skill ligamen:continue.\n' "$left"
+  left=$(($(left_here one_left | wc -l)))
+  [ "$left" -ne 0 ] || return 0
+  said="Ligamen: work left in this project by earlier conversations: $left."
+  printf '{"systemMessage":"%s Say: go on.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on: skill ligamen:continue."}}\n' "$said" "$said"
 }
 
 tell_who_took_over() {
@@ -43,6 +48,7 @@ act_hook() {
       tell_who_took_over
       keep "$1" "$input"
       ;;
+    SessionEnd) record_my_end ;;
     PreCompact) printf '%s\n' "$SUMMARY_RULE" ;;
     Stop | StopFailure | PostCompact) keep "$1" "$input" ;;
   esac

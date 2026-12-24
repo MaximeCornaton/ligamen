@@ -1,8 +1,8 @@
 # Ligamen
 
 Links one Claude Code conversation to the next. When a conversation stops before the end, at a usage limit or
-because its process died, a new one opened in the same project is told so, and goes on from where it was.
-You say "go on".
+because its process died, a new one opened in the same project tells you so, and goes on from where it was when you say
+"go on".
 
 ## Install
 
@@ -11,7 +11,8 @@ From a copy of this folder, which is used where it is:
     claude plugin marketplace add /path/to/ligamen
     claude plugin install ligamen@ligamen
 
-A conversation already open takes it up after `/reload-plugins`. To undo:
+A conversation already open takes it up after `/reload-plugins`. Only what ran with Ligamen is known to it. To
+try it: `/ligamen:pause`, then open a new conversation and say "go on". To undo:
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
@@ -30,7 +31,7 @@ A conversation already open takes it up after `/reload-plugins`. To undo:
 | Claude Code in | Keep, pause, go on | Reopen all |
 | :- | :- | :- |
 | VS Code | yes | a tab for each |
-| a terminal, that of a JetBrains IDE included | yes | a window for each, on macOS and Linux, once Claude Code has run there |
+| a terminal, that of a JetBrains IDE included | yes | a window for each, on macOS and Linux, once you have sent a message there |
 | the desktop app, on your machine | yes by the documentation of Claude Code, not tried yet | no link opens one: the agent gives you the prompts to paste |
 | the web, in a cloud session | no: it does not see what is kept on your machine | no |
 
@@ -39,8 +40,8 @@ supported yet.
 
 ## What it keeps
 
-In `~/.ligamen`, a folder for each conversation: the last input of the UserPromptSubmit, Stop, StopFailure and
-PostCompact hooks as Claude Code sent them, the note of a pause, and where the conversation runs. It is as
+In `~/.ligamen`, a folder for each conversation: your last request, the last answer, error and summary, the note
+of a pause, and where the conversation runs. It is as
 sensitive as your transcripts: only your user can read it, and nothing leaves your machine. Work that was left
 is offered for 7 days, and a folder that nothing wrote to for 30 days goes, whatever `cleanupPeriodDays` you set
 for the transcripts. To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set:
@@ -52,6 +53,6 @@ Ligamen does not see `--no-session-persistence`.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
-- A paused conversation that you go on with and finish is still offered, until another takes it over.
+- It cannot tell that paused work was finished since: it is offered until you say to forget it.
 
 How it is made: [docs/architecture.md](docs/architecture.md).

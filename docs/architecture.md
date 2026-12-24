@@ -19,22 +19,26 @@ happened, skills read it back.
 written by `ligamen pause`, inside a turn, so the end of that turn leaves it.
 
 "Cut" is never written: a process that dies writes nothing. `left_as` derives how the work was left from the
-state, whether the process still runs, and whether the agent wrote a note.
+state, whether the process still runs, and the promise that was made.
 
 ## Decisions
 
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and Claude Code cancels it
   after 10 seconds. A new conversation looks at every one that is kept, so a look starts no process, unless the
   work may have been left.
-- **A note is a promise.** Claude Code runs UserPromptSubmit for the message of an agent, of a scheduled job or
-  of another conversation too, and does not say which. So nothing that follows a pause hides its work: only a
-  takeover does. The price: a conversation paused, gone on with and finished is still offered, for 7 days or
-  until one takes it over.
+- **A promise follows the work, not the conversation.** Without one, an answer is an end. A note says that the
+  work is safe, and Claude Code runs UserPromptSubmit for the message of an agent, of a scheduled job or of
+  another conversation too, without saying which: so nothing that follows a pause hides its work. The one that
+  takes work over holds its promise, with a copy of its note: when it stops in turn, it is offered with that
+  note, so a line of conversations has one end that is offered and no other. A promise ends when another takes
+  the work, when the person says to forget it, or after 7 days.
+- **"Safe to close" is said last**, once the note is there, the work can be taken, and another finds it.
 - **No transcript is read.** Their format is internal to Claude Code. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them.
-- **A process is its id and its start**, since an id is given again.
-- **One takes over.** `taken` is created, never replaced: of two at the same time, one wins. Only a new pause
-  of the same conversation removes it. When the one that took over stopped too, go on with that one.
+- **A process is its id and its start**, since an id is given again. SessionEnd says that a conversation ended
+  even when its process goes on with another, as after `/clear`; the process tells the rest.
+- **One takes over.** `taken` is written beside, then linked under its name: of two at the same time, one wins,
+  and a full disk leaves nothing. Only a new pause of the same conversation removes it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The surface is an argument.** Claude Code documents no way for a program to know where it runs, but the
   agent knows. A new surface with a link is one line of `link_on`.

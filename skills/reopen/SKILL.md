@@ -12,7 +12,8 @@ Where the person asked to open them: "$ARGUMENTS"
    the VS Code extension, `terminal` when you run in a terminal. No link opens a local conversation of the
    desktop app: there, run `ligamen list`, give the person one line `/ligamen:continue <id>` for each, to paste
    in a new conversation, and stop here.
-2. Run `ligamen reopen <where>`. It opens each conversation whose work was left, with the prompt that goes on
-   with it already written, and prints its id. Nothing printed: nothing was left.
+2. Run `ligamen list` and say how many there are, those that are still open included. None: stop here. More than
+   ten: ask first. Then run `ligamen reopen <where>`: it opens each, with the prompt that goes on with it
+   already written, one every two seconds, and prints its id.
 3. Say how many opened, and that the person presses Enter in each: a link writes the prompt and does not send
    it. Ask them to close the old ones. Take none of them over yourself.

@@ -7,7 +7,9 @@
 - Work that was left is offered for 7 days instead of 3.
 - A pause keeps the name of the conversation, the prompts of the scheduled jobs and the briefs of the agents,
   which nothing else holds once it is closed.
-- Whatever follows a pause, its work is offered until another conversation takes it over.
+- A new conversation tells you too, not only its agent, that work was left.
+- Whatever follows a pause, its work is offered until another conversation takes it over, or until you say to
+  forget it. When the one that took it over stops in turn, it is offered with the same note.
 - To go on with a conversation starts again what its pause stopped, without a second question.
 - `ligamen read` says when each thing was written.
 - A conversation that closes while a scheduled job was to wake it is offered too.

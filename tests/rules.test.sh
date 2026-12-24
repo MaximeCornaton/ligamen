@@ -21,24 +21,34 @@ StopFailure paused no paused
 PostCompact asked no
 TABLE
 
-while IFS='|' read -r state runs noted how; do
-  check "left, $state, running $runs, note $noted" is "$(left_as "$state" "$runs" "$noted")" "$how"
+while IFS='|' read -r state runs promise how; do
+  left_as "$state" "$runs" "$promise"
+  check "left, $state, running $runs, promise $promise" is "$HOW" "$how"
 done <<'TABLE'
-paused|yes|yes|paused, with a note
-failed|yes|no|stopped by an error
-asked|no|no|cut in the middle of a turn
-asked|yes|no|
-asked|unknown|no|
-asked|yes|yes|
-waiting|no|no|cut while a task or a scheduled job was to wake it
-waiting|yes|no|
-waiting|unknown|no|
-waiting|yes|yes|went on after its pause
-answered|no|yes|went on after its pause
-answered|yes|yes|went on after its pause
-answered|no|no|
-answered|yes|no|
-|no|no|
+paused|yes|note|paused, with a note
+failed|yes|none|stopped by an error
+failed|yes|note|stopped by an error
+failed|yes|taken|stopped by an error
+asked|no|none|cut in the middle of a turn
+asked|yes|none|
+asked|unknown|none|
+asked|yes|note|went on after its pause
+asked|unknown|note|went on after its pause
+asked|yes|taken|
+asked|no|taken|cut in the middle of a turn
+asked|unknown|taken|ended with work it had taken over
+waiting|no|none|cut while a task or a scheduled job was to wake it
+waiting|yes|none|
+waiting|unknown|none|
+waiting|yes|note|went on after its pause
+answered|no|note|went on after its pause
+answered|yes|note|went on after its pause
+answered|yes|taken|
+answered|no|taken|ended with work it had taken over
+answered|unknown|taken|ended with work it had taken over
+answered|no|none|
+answered|yes|none|
+|no|none|
 TABLE
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
@@ -58,16 +68,19 @@ check 'and is said' [ -n "$(start_of $!)" ]
 kill $! && wait $! 2>/dev/null
 check 'an ended one has none' is "$(start_of $!)" ''
 check 'nor has no process' is "$(start_of '')" ''
+check 'that of any process is said' [ -n "$(start_of 1)" ]
+check 'two processes have two starts' [ "$(start_of 1)" != "$(start_of $$)" ]
 
 hooks() { python3 -c 'import json, sys
 for event, groups in json.load(open(sys.argv[1]))["hooks"].items():
-    for hook in groups[0]["hooks"]: print(event, *hook["args"], hook["timeout"])' "$root/hooks/hooks.json"; }
+    for hook in groups[0]["hooks"]: print(event, *hook["args"], hook["timeout"], hook["command"])' "$root/hooks/hooks.json"; }
 check 'every event is asked for, and none can hold a conversation' is "$(hooks)" "$(
-  for event in SessionStart UserPromptSubmit Stop StopFailure PreCompact PostCompact; do echo "$event hook $event 10"; done
+  for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do echo "$event hook $event 10 \${CLAUDE_PLUGIN_ROOT}/bin/ligamen"; done
 )"
 for act in 'read *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done
+check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 
 check 'only the repository knows where things are' is "$(cd "$root" && grep -l STORE bin/* lib/*)" lib/store.sh
