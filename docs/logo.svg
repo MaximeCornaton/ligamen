@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Ligamen</title>
+<defs>
+<path id="ligamen-side" d="M48-32.4L54-17.4A28 28 0 0 1 56-7V37A28 28 0 0 1 28 65H-16A28 28 0 0 1-42 47.4L-48 32.4Z"/>
+<rect id="ligamen-face" x="-50" y="-50" width="100" height="100" rx="28"/>
+<clipPath id="ligamen-body"><use href="#ligamen-side"/><use href="#ligamen-face"/></clipPath>
+<path id="ligamen-half" d="M-6-130V-13C-6-6 1-5 5-9A17 17 0 1 1 5 15C1 11-6 12-6 19V130H-130V-130Z"/>
+<clipPath id="ligamen-left"><use href="#ligamen-half"/></clipPath>
+</defs>
+<g transform="translate(46 45) rotate(-8) scale(.74)">
+<use href="#ligamen-side" fill="#b23a1c"/><use href="#ligamen-face" fill="#fb6a45"/>
+<g clip-path="url(#ligamen-body)"><use href="#ligamen-half" fill="none" stroke="#ff9d80" stroke-width="9"/></g>
+<g clip-path="url(#ligamen-left)"><use href="#ligamen-side" fill="#e79a83"/><use href="#ligamen-face" fill="#ffd9cc"/><path d="M-36-11V-18Q-36-36-18-36H-20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g>
+</g>
+</svg>

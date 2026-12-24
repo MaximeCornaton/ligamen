@@ -1,12 +1,14 @@
+<p align="center"><img src="docs/logo.svg" alt="" width="88" height="88"></p>
+
 <h1 align="center">Ligamen</h1>
 
 <p align="center">Your conversation stopped at a usage limit. Its work did not have to.<br>
 Ligamen keeps where each Claude Code conversation is, so that a new one goes on from there.</p>
 
 <p align="center">
-  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=036ec5"></a>
+  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-14213d"></a>
-  <img alt="macOS and Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-51a2f8">
+  <img alt="macOS and Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
 </p>
 
 A conversation that you closed, that was cut, or that you left for another account takes its context with it. With
@@ -63,4 +65,4 @@ Bug reports and ideas are welcome in the issues. Code from outside is not accept
 
 ## Licence
 
-[Apache 2.0](LICENSE), copyright 2026 the Ligamen authors. The licence covers the code, not the name.
+[Apache 2.0](LICENSE), copyright 2026 the Ligamen authors. The licence covers the code, not the name or the logo.
