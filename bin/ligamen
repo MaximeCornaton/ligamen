@@ -1,0 +1,26 @@
+#!/bin/sh
+# The one entry: hooks and skills both come through here.
+# A hook that exits otherwise than 0 can block the agent: in a hook, every exit is 0.
+[ "${1:-}" != hook ] || trap 'exit 0' EXIT
+
+lib=${0%/*}/../lib
+. "$lib/rules.sh"
+. "$lib/store.sh"
+. "$lib/state.sh"
+
+act=${1:-}
+[ $# -eq 0 ] || shift
+case $act in
+  hook)
+    . "$lib/hook.sh"
+    hook "${1:-}"
+    ;;
+  list | read | take)
+    . "$lib/acts.sh"
+    "act_$act" "$@"
+    ;;
+  *)
+    printf 'usage: ligamen list | read <id> | take <id>\n' >&2
+    exit 2
+    ;;
+esac

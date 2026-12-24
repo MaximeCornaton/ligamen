@@ -1,0 +1,108 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
+live=$$
+
+event a1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'start says where the state is kept' has "$(cat "$base/out")" "$store/a1"
+check 'start says nothing of others when there are none' not has "$(cat "$base/out")" 'was not taken over'
+
+event a1 "$live" Stop '{"last_assistant_message":"the real answer","note":"\"agent_id\": quoted"}'
+check 'stop is kept as sent, a quoted agent_id included' grep -q 'the real answer' "$store/a1/Stop.json"
+check 'folder mode' [ "$(mode "$store/a1")" = 700 ]
+check 'file mode' [ "$(mode "$store/a1/Stop.json")" = 600 ]
+check 'no half file is left' [ -z "$(find "$store/a1" -name '.part.*')" ]
+
+event a1 "$live" Stop '{"agent_id":"x","last_assistant_message":"subagent"}'
+check 'a subagent is ignored' grep -q 'the real answer' "$store/a1/Stop.json"
+
+event a1 "$live" UserPromptSubmit
+check 'a prompt opens a turn' [ -f "$store/a1/turn" ]
+event a1 "$live" StopFailure '{"agent_id":"x","error":"rate_limit"}'
+check 'a subagent failure closes nothing' [ -f "$store/a1/turn" ]
+event a1 "$live" StopFailure '{"error":"rate_limit","last_assistant_message":"limit"}'
+check 'a failure closes the turn' [ ! -f "$store/a1/turn" ]
+check 'a failure keeps the last answer' grep -q 'the real answer' "$store/a1/Stop.json"
+
+event b1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a new conversation is told of the stopped one' has "$(cat "$base/out")" 'conversation a1 of this project stopped on an API error (rate_limit)'
+check 'and that its process runs' has "$(cat "$base/out")" 'still runs'
+event b1 "$live" SessionStart '{"source":"resume"}' >"$base/out"
+check 'not on resume' not has "$(cat "$base/out")" 'was not taken over'
+event b1 "$live" SessionStart '{"source":"compact"}' >"$base/out"
+check 'not after a compaction' not has "$(cat "$base/out")" 'was not taken over'
+event b1 "$live" SessionStart '{"source":"fork"}' >"$base/out"
+check 'a copy is told what it lost' has "$(cat "$base/out")" 'is a copy'
+
+mkdir "$base/other"
+in_project "$base/other" event c1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'another project hears nothing' not has "$(cat "$base/out")" 'a1'
+
+git -C "$base/project" init -q
+git -C "$base/project" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m one
+git -C "$base/project" worktree add -q "$base/tree"
+event a1 "$live" SessionStart '{"source":"resume"}' >/dev/null
+in_project "$base/tree" event d1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a worktree is the same project' has "$(cat "$base/out")" 'conversation a1'
+
+touch -t 202001010000 "$store/a1"
+event e1 "$live" SessionStart '{"source":"clear"}' >"$base/out"
+check 'an old one is swept' [ ! -d "$store/a1" ]
+check 'and not told' not has "$(cat "$base/out")" 'conversation a1'
+
+event f1 "$live" UserPromptSubmit
+event f1 "$live" StopFailure '{"error":"rate_limit"}'
+old=$(date -v-5d +%Y%m%d0000 2>/dev/null || date -d '5 days ago' +%Y%m%d0000)
+touch -t "$old" "$store/f1"
+event g1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'past the recent days it is kept' [ -d "$store/f1" ]
+check 'and not told' not has "$(cat "$base/out")" 'conversation f1'
+
+sleep 60 >/dev/null 2>&1 &
+gone=$!
+event h1 "$gone" UserPromptSubmit
+event i1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a turn open in a running process is not a stop' not has "$(cat "$base/out")" 'conversation h1'
+kill "$gone"
+wait "$gone" 2>/dev/null
+event j1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a turn open in an ended process is a cut' has "$(cat "$base/out")" 'conversation h1 of this project cut in the middle'
+event h1 "$live" UserPromptSubmit
+event h1 "$live" Stop
+event k1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a finished turn is not a stop' not has "$(cat "$base/out")" 'conversation h1'
+printf '%s\nanother start\n' "$live" >"$store/h1/process"
+: >"$store/h1/turn"
+event l1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a pid given again is another process' has "$(cat "$base/out")" 'conversation h1'
+
+printf 'taker-1\n' >"$store/h1/taken"
+event h1 "$live" UserPromptSubmit >"$base/out"
+status=$?
+check 'the old conversation hears it was taken over' has "$(cat "$base/out")" 'taken over by conversation taker-1'
+check 'and is never blocked' [ "$status" -eq 0 ]
+event m1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a taken one is not told' not has "$(cat "$base/out")" 'conversation h1'
+
+check 'the summary rule is printed' has "$(event a2 "$live" PreCompact)" 'scheduled jobs'
+event a2 "$live" PostCompact '{"compact_summary":"sum"}'
+check 'the summary is kept' grep -q sum "$store/a2/PostCompact.json"
+
+export CLAUDE_CODE_SKIP_PROMPT_HISTORY=1
+for e in SessionStart UserPromptSubmit Stop StopFailure PostCompact; do event n1 "$live" "$e" >/dev/null; done
+check 'no history, nothing written' [ ! -e "$store/n1" ]
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY
+
+event '../escape' "$live" Stop
+check 'an id that is a path writes nothing' [ ! -e "$HOME/escape" ]
+check 'an unknown event is quiet' event a2 "$live" Nothing
+
+rm -rf "${store:?}"
+: >"$store"
+event a3 "$live" UserPromptSubmit 2>/dev/null
+check 'a store that cannot be written never blocks' [ $? -eq 0 ]
+mkdir -p "$base/broken/bin"
+cp "$root/bin/ligamen" "$base/broken/bin/"
+"$SH" "$base/broken/bin/ligamen" hook UserPromptSubmit </dev/null 2>/dev/null
+check 'a broken install never blocks' [ $? -eq 0 ]
+done_testing
