@@ -1,7 +1,11 @@
-# The actions of the workflow are pinned to a commit: this proposes the newer ones, once a month.
+# The actions of the workflows and the tools of the site are pinned: this proposes the newer ones, once a month.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: bun
+    directory: /site
     schedule:
       interval: monthly

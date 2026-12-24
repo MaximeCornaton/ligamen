@@ -59,3 +59,19 @@ has it open, and the promise that was made: a note, or work taken over. `tests/r
 `SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
 `ligamen.test.sh` whole conversations through the facade, in a throwaway home, and `pages.test.sh` what the pages say of the
 code.
+
+## The site
+
+`site/` is the page that presents Ligamen, built by Bun and served by GitHub Pages. The program knows nothing of it, and
+its tools are in its own `package.json`: the plugin keeps no dependency.
+
+- **Its base is that of Menisk's page**: `menisk/site/kit`, pinned to a commit. The width, the header, the windows, the
+  arrival of the sections are there; what is here is particular to Ligamen, its colours first (`theme.css`).
+- **`program.ts` holds what the program prints and what one types to it.** A test finds each sentence in `lib/`, `skills/` or the
+  README.
+- **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself until the reader
+  clicks. `sections/how.ts` draws the conversation, `sections/folder.ts` what is kept of it.
+- **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
+  conversation stops, the ball goes into the folder, then on to the next piece.
+
+    cd site && bun install && bun run check && bun run dev

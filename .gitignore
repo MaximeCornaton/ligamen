@@ -1,2 +1,4 @@
 .DS_Store
 CLAUDE.local.md
+node_modules/
+site/dist/

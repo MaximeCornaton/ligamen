@@ -1,0 +1,148 @@
+import type { Words } from "./words.ts";
+
+export const fr: Words = {
+  language: "fr",
+  meta: {
+    title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
+    description:
+      "Ligamen garde où en est chaque conversation de Claude Code. Quand une limite d’usage, un plantage ou une fenêtre fermée l’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
+  },
+  nav: {
+    how: "Comment ça marche",
+    kept: "Ce qui est gardé",
+    where: "Où ça marche",
+    install: "Installer",
+  },
+  lights: { system: "Auto", day: "Clair", night: "Sombre" },
+  copy: "Copier",
+  copied: "Copié",
+  quoted: (words) => `«\u00a0${words}\u00a0»`,
+  hero: {
+    title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
+    lead: "Limite d’usage, plantage, fenêtre fermée\u00a0: Ligamen garde où en était votre agent. Ouvrez une nouvelle conversation, dites *, et elle reprend le travail.",
+    stops: ["limite d’usage", "fenêtre fermée", "en pause", "plantage"],
+    on: "Pour *Claude Code*, sur macOS et Linux.",
+    once: "Tout est gardé dans un dossier, sur votre machine.",
+  },
+  how: {
+    title: "Allez-y, cassez-la.",
+    lead: "Un agent travaille. Vous l’arrêtez comme vous voulez\u00a0: le travail passe à la conversation suivante.",
+    ask: "Passe la boutique au nouveau paiement",
+    steps: [
+      "Lire l’ancien paiement",
+      "Écrire le nouveau",
+      "Migrer le panier",
+      "Lancer les tests",
+      "Retirer l’ancien",
+    ],
+    stops: { limit: "Limite d’usage", close: "Fermer la fenêtre", pause: "Mettre en pause" },
+    ends: {
+      limit: { sheet: "Pourquoi ça s’est arrêté", text: "Limite d’usage atteinte" },
+      close: { sheet: "Pourquoi ça s’est arrêté", text: "Fenêtre fermée" },
+      pause: { sheet: "La note de l’agent", text: "Le but, le plan, la suite" },
+    },
+    open: "Ouvrir une nouvelle conversation",
+    go: "continue",
+    finished: "Tout est fait.",
+    again: "Recommencer",
+    conversation: "Conversation",
+    folder: "Ce qui est gardé",
+    sheets: { request: "Votre demande", answer: "Sa dernière réponse" },
+    way: [
+      [
+        "Il garde",
+        "À chaque échange, votre demande et la réponse de l’agent vont dans un dossier.",
+      ],
+      [
+        "Ça s’arrête",
+        "Limite d’usage, erreur, fenêtre fermée\u00a0: le travail est déjà à l’abri.",
+      ],
+      [
+        "Il vous prévient",
+        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé.",
+      ],
+      [
+        "Ça repart",
+        "Dites «\u00a0continue\u00a0». L’agent lit, vérifie les fichiers et git, puis reprend.",
+      ],
+    ],
+  },
+  kept: {
+    title: "Une note à lire, pas un roman.",
+    lead: "Rouvrir une longue conversation recharge tout ce qui s’y est dit. Avec Ligamen, la suivante lit l’essentiel.",
+    costs: [
+      [
+        "0 token",
+        "pour garder",
+        "Un petit programme écrit dans un dossier. L’IA n’y est pour rien.",
+      ],
+      [
+        "1 phrase",
+        "pour prévenir",
+        "La nouvelle conversation dit qu’un travail a été laissé. C’est tout.",
+      ],
+      [
+        "1 note",
+        "pour reprendre",
+        "Le but, le plan, ce qui a été écarté et la suite. Puis les derniers échanges.",
+      ],
+    ],
+    long: "Toute la conversation",
+    short: "Ce que lit la suivante",
+    note: {
+      Goal: "Passer la boutique au nouveau paiement.",
+      "Plan and tasks": "✓ Écrire le nouveau\n✓ Migrer le panier\n○ Lancer les tests",
+      Git: "Branche paiement, tout est commité.",
+      Rejected: "Garder les deux\u00a0: deux fois plus de tests.",
+      "Next step": "Lancer les tests du panier.",
+    },
+    without:
+      "La note s’écrit quand vous faites /ligamen:pause. Si ça coupe avant, la suivante lit votre dernière demande, la dernière réponse et le résumé, s’il y en a un.",
+  },
+  where: {
+    title: "Une pause ici, la suite là-bas.",
+    lead: "Le dossier est le même partout sur votre machine. Choisissez où vous arrêtez, et où vous reprenez.",
+    from: "Je m’arrête dans",
+    to: "Je reprends dans",
+    places: [
+      {
+        name: "VS Code",
+        reopen:
+          "Plusieurs conversations laissées\u00a0? /ligamen:reopen ouvre un onglet pour chacune.",
+      },
+      {
+        name: "Terminal",
+        reopen:
+          "Plusieurs conversations laissées\u00a0? /ligamen:reopen ouvre une fenêtre pour chacune.",
+      },
+      {
+        name: "JetBrains",
+        reopen:
+          "Plusieurs conversations laissées\u00a0? Dans son terminal, /ligamen:reopen ouvre une fenêtre pour chacune.",
+      },
+    ],
+    more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
+  },
+  install: {
+    title: "Deux lignes, et c’est prêt.",
+    lead: "Collez-les dans un terminal. Il faut Claude Code, et rien d’autre.",
+    facts: [
+      ["Une extension de Claude Code.", "Une ligne la met à jour, une autre l’enlève."],
+      ["Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],
+      ["Un travail laissé attend 30\u00a0jours.", "Après, il est effacé."],
+    ],
+    remove: "Pour l’enlever\u00a0:",
+    guide: "Lire le guide",
+  },
+  links: {
+    here: "Sur cette page",
+    docs: "Docs",
+    project: "Projet",
+    guide: "Guide",
+    made: "Architecture",
+    releases: "Versions",
+    licence: "Licence",
+    security: "Sécurité",
+  },
+  footer: "Gratuit et open source. Par les auteurs de Menisk, sans lien avec Anthropic.",
+};

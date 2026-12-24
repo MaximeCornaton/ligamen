@@ -1,0 +1,59 @@
+/* What is particular to Ligamen. Its world is one hue, in even steps from the paper to the bottom of the page; the coral
+   of the work is the one colour that is not of it. */
+:root {
+  --hue: 295;
+  /* The paper of the whole page, under its night too */
+  --ground: light-dark(#fff, oklch(0.19 0.045 var(--hue)));
+  --paper: var(--ground);
+  --ink: light-dark(oklch(0.25 0.075 var(--hue)), oklch(0.96 0.012 var(--hue)));
+  --soft: light-dark(oklch(0.49 0.05 var(--hue)), oklch(0.77 0.045 var(--hue)));
+  --line: light-dark(oklch(0.92 0.014 var(--hue)), oklch(0.33 0.07 var(--hue)));
+  --glass: light-dark(oklch(0.955 0.022 var(--hue)), oklch(0.27 0.07 var(--hue)));
+  --glass-2: light-dark(oklch(0.9 0.05 var(--hue)), oklch(0.35 0.095 var(--hue)));
+  --glass-3: light-dark(oklch(0.84 0.08 var(--hue)), oklch(0.42 0.11 var(--hue)));
+  --stopped-shine: light-dark(oklch(0.955 0.022 var(--hue)), oklch(0.58 0.11 var(--hue)));
+  --stopped-edge: light-dark(oklch(0.75 0.1 var(--hue)), oklch(0.32 0.09 var(--hue)));
+  --shadow:
+    0 1px 2px light-dark(oklch(0.25 0.085 var(--hue) / 0.12), rgb(0 0 0 / 0.4)),
+    0 12px 32px -8px light-dark(oklch(0.25 0.085 var(--hue) / 0.26), rgb(0 0 0 / 0.6));
+  /* A sheet of paper, on the folder or alone */
+  --sheet-paper: light-dark(#fff, oklch(0.4 0.1 var(--hue)));
+  --sheet-shadow: 0 -2px 10px light-dark(oklch(0.25 0.085 var(--hue) / 0.14), rgb(0 0 0 / 0.45));
+  --water: oklch(0.68 0.15 var(--hue));
+  --brand: oklch(0.52 0.18 var(--hue));
+  --night: oklch(0.4 0.16 var(--hue));
+  --abyss: oklch(0.25 0.085 var(--hue));
+  /* What a person says to go on */
+  --go: light-dark(var(--brand), oklch(0.78 0.12 var(--hue)));
+  /* The work */
+  --accent: light-dark(#e8502b, #ff8a66);
+  --runs: light-dark(#04794e, #3ddc9f);
+  --waits: light-dark(#b84a00, #ffb454);
+}
+.night {
+  --paper: var(--night);
+  --ink: #fff;
+  --soft: oklch(0.85 0.05 var(--hue));
+  --line: oklch(0.52 0.12 var(--hue));
+  --glass: oklch(0.46 0.15 var(--hue));
+  --accent: #ff8a66;
+}
+.night footer {
+  --paper: var(--abyss);
+  --soft: oklch(0.78 0.05 var(--hue));
+}
+.terminal {
+  --paper: light-dark(#fff, oklch(0.31 0.08 var(--hue)));
+  --ink: light-dark(oklch(0.25 0.075 var(--hue)), oklch(0.96 0.012 var(--hue)));
+  --soft: light-dark(oklch(0.52 0.045 var(--hue)), oklch(0.8 0.045 var(--hue)));
+  --line: light-dark(oklch(0.93 0.012 var(--hue)), oklch(0.42 0.08 var(--hue)));
+}
+.terminal.dark,
+.night .terminal {
+  --paper: light-dark(oklch(0.24 0.075 var(--hue)), oklch(0.14 0.035 var(--hue)));
+  --ink: oklch(0.96 0.012 var(--hue));
+  --soft: oklch(0.76 0.05 var(--hue));
+  --line: oklch(0.36 0.08 var(--hue));
+  --waits: #fbbc03;
+  --runs: #3ddc9f;
+}
