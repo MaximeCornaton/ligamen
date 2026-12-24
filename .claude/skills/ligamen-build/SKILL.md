@@ -54,7 +54,7 @@ Program, tests, skills and pages alike. A small change is no exception.
 
        for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
 
-   and the other lines of `.github/workflows/check.yml`: shellcheck, and `node --test` for the site.
+   and the shellcheck line of `.github/workflows/check.yml`.
    Never on the real `~/.ligamen`: the tests make a home of their own. A hook that got slower is a fault: measure it.
 7. **Have it reviewed** by an agent with a fresh context, told to break it and to answer GO or NO GO for one commit.
    What it finds is fixed at its root, then checked again. The pages say what is true now.

@@ -52,13 +52,6 @@ has it open, and the promise that was made: a note, or work taken over. `tests/r
 - **The surface is an argument.** Claude Code documents no way for a program to know where it runs, but the
   agent knows. A new surface with a link is one line of `link_on`.
 
-## Site
-
-`site/` is the page that presents Ligamen, served as it is by GitHub Pages: nothing builds it, and the plugin never reads
-it. `theme.css` is the only file that names a colour, a size or a duration. The English is in `index.html`, the French in
-`fr.js`. In the demo, `demo.js` holds the rules, pure, and `demo-view.js` draws them. `tests/site.test.mjs` checks that it speaks
-as the program does.
-
 ## Tests
 
     for test in tests/*.test.sh; do sh "$test"; done
