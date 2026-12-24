@@ -16,4 +16,5 @@
 - `ligamen read` says when each thing was written.
 - A conversation that closes while a scheduled job was to wake it is offered too.
 - Rewritten: the folder of a conversation is its work, one module touches the disk. Hooks are faster.
-- What 0.4.0 and earlier kept is not read by this version: pause again what you want to go on with.
+- What 0.4.0 and earlier kept has another form: move `~/.ligamen` aside when you install this version, and pause
+  again what you want to go on with.
