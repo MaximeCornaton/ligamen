@@ -7,7 +7,8 @@
   goes on with it. Going on inside Codex is not shown to work.
 - Work of a conversation that cannot be told open or closed is offered as `cut, or still at work`.
 - `ligamen` called with nothing or with a word it does not know exits 1, no longer 2, which blocks an agent.
-- A conversation that is open while you update keeps nothing until you type `/reload-plugins` in it.
+- With a copy used where it is, a conversation that is open while you update it keeps nothing until you type
+  `/reload-plugins` in it.
 
 ## 0.5.0
 
