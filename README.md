@@ -1,62 +1,55 @@
 # Ligamen
 
-Links one Claude Code conversation to the next. When a conversation stops before the end, at a usage limit
-or because its process died, a new conversation opened in the same project is told so and can go on from
-where it was. You say "go on".
+Links one Claude Code conversation to the next. When a conversation stops before the end, at a usage limit or
+because its process died, a new one opened in the same project is told so, and goes on from where it was.
+You say "go on".
 
 ## Install
 
-From a copy of this folder:
+From a copy of this folder, which is used where it is:
 
     claude plugin marketplace add /path/to/ligamen
     claude plugin install ligamen@ligamen
 
-The folder is used where it is, so keep it there. A conversation that is already open takes it up after
-`/reload-plugins`. To try it for one session only: `claude --plugin-dir /path/to/ligamen`.
-
-To undo:
+A conversation already open takes it up after `/reload-plugins`. To undo:
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
     rm -rf ~/.ligamen
 
-## Pause
+## Use
 
-`/ligamen:pause` in a conversation: its agent brings the work to a safe point, writes what was asked, the plan
-and what comes next, and says "paused, safe to close". A paused conversation is named first.
-
-## Reopen
-
-`/ligamen:reopen` in any conversation of the project: every conversation that was paused or stopped comes back,
-the prompt that goes on with it already written. Press Enter in each, and close the old ones.
+| You type | What happens |
+| :- | :- |
+| `/ligamen:pause` | The agent brings the work to a safe point and writes a note: the goal, the plan, what comes next. You can close the conversation. |
+| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Only one can. |
+| `/ligamen:reopen` | Every conversation of the project that was paused or stopped opens again, its prompt already written. You press Enter in each. |
 
 ## Where it works
 
-| Claude Code in | Keep, pause, go on | Reopen all at once |
+| Claude Code in | Keep, pause, go on | Reopen all |
 | :- | :- | :- |
 | VS Code | yes | a tab for each |
-| a terminal, that of a JetBrains IDE included | yes | a terminal window for each |
-| the desktop app, a local session | yes by the documentation, not tried yet | no link is documented: paste the prompts it gives you |
-| the web, a cloud session | no: it does not see what is kept on your machine | no |
+| a terminal, that of a JetBrains IDE included | yes | a window for each, on macOS and Linux |
+| the desktop app, on your machine | yes by the documentation of Claude Code, not tried yet | no link opens one: the agent gives you the prompts to paste |
+| the web, in a cloud session | no: it does not see what is kept on your machine | no |
 
-What is kept is the same everywhere on one machine: pause in one place, go on in another.
+What is kept is the same everywhere on one machine: pause in one place, go on in another. Windows is not
+supported yet.
 
 ## What it keeps
 
-`~/.ligamen`, one folder per conversation: the last input of the UserPromptSubmit, Stop,
-StopFailure and PostCompact hooks as
-Claude Code sent them, the note of a pause, and where the conversation runs. It is as sensitive as your transcripts. Only your
-user can read it, and a folder that nothing wrote to for 30 days goes. With `CLAUDE_CODE_SKIP_PROMPT_HISTORY`
-set, nothing is written.
+In `~/.ligamen`, a folder for each conversation: the last input of the UserPromptSubmit, Stop, StopFailure and
+PostCompact hooks as Claude Code sent them, the note of a pause, and where the conversation runs. It is as
+sensitive as your transcripts: only your user can read it, and nothing leaves your machine. Work that was left
+is offered for 7 days, and a folder that nothing wrote to for 30 days goes. With `CLAUDE_CODE_SKIP_PROMPT_HISTORY`
+set, Ligamen does nothing.
 
 ## What it does not do
 
-- It never signs you in, changes accounts or moves work by itself.
+- It never signs you in, changes accounts, or moves work by itself.
 - It does not close a conversation, and it does not press Enter for you.
-- It keeps the last turn that ended, not what happened after it: check the files and git.
-- A turn you interrupted, then closed without another prompt, reads as cut.
+- It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
+- A turn you interrupted, then closed, reads as cut.
 
-## Tests
-
-    sh tests/hooks.test.sh
-    SH=dash sh tests/hooks.test.sh
+How it is made: [docs/architecture.md](docs/architecture.md).

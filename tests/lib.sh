@@ -1,16 +1,17 @@
-# A throwaway home, invented inputs, and the few checks the tests need.
+# A throwaway home, invented conversations, and the few checks the tests need.
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 SH=${SH:-sh}
 # Odd on purpose: a space, a quote, a dollar, a glob.
 base=$(mktemp -d "${TMPDIR:-/tmp}/ligamen test.XXXXXX") || exit 1
+base=$(cd "$base" && pwd -P)
+trap 'rm -rf "${base:?}"' EXIT
 export HOME="$base/home o'ne \$x [y]"
 mkdir -p "$HOME" "$base/bin" "$base/project"
-base=$(cd "$base" && pwd -P)
 store=$HOME/.ligamen
+export PATH="$base/bin:$PATH"
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY
 failures=0
 checks=0
-unset CLAUDE_CODE_SKIP_PROMPT_HISTORY
-trap 'rm -rf "${base:?}"' EXIT
 
 check() {
   checks=$((checks + 1))
@@ -22,32 +23,36 @@ check() {
   }
 }
 not() { ! "$@"; }
-has() {
+is() { [ "$1" = "$2" ] || { printf '  got: %s\n' "$1"; return 1; }; }
+holds() {
   case $1 in *"$2"*) return 0 ;; esac
+  printf '  got: %s\n' "$1"
   return 1
 }
 
-# run <id> <pid> <act...>: ligamen as that conversation, in the current project.
-run() {
-  id=$1 pid=$2
-  shift 2
-  CLAUDE_CODE_SESSION_ID=$id CLAUDE_PID=$pid CLAUDE_PROJECT_DIR=${PROJECT:-$base/project} \
-    PATH="$base/bin:$PATH" "$SH" "$root/bin/ligamen" "$@"
-}
-# event <id> <pid> <event> [input]
-event() {
-  printf '%s' "${4:-{\}}" | run "$1" "$2" hook "$3"
-}
-
-# in_project <folder> <command...>: in a subshell, since an assignment before a function
-# can outlive the call.
-in_project() (
-  PROJECT=$1
+# as <id> <act...>: ligamen as that conversation, in PROJECT, in the process PID.
+as() {
+  id=$1
   shift
+  CLAUDE_CODE_SESSION_ID=$id CLAUDE_PID=${PID:-$$} CLAUDE_PROJECT_DIR=${PROJECT:-$base/project} "$SH" "$root/bin/ligamen" "$@"
+}
+# event <id> <event> [input]
+event() { printf '%s' "${3:-{\}}" | as "$1" hook "$2"; }
+
+# start <id> [source]: what a conversation is told when it starts.
+start() { event "$1" SessionStart "{\"source\":\"${2:-startup}\"}"; }
+
+# in_ended_process <function>: runs it as a process that has ended when it returns.
+in_ended_process() {
+  sleep 60 >/dev/null 2>&1 &
+  PID=$!
   "$@"
-)
+  kill "$PID"
+  wait "$PID" 2>/dev/null
+  unset PID
+}
 
 done_testing() {
-  printf '%s checks, %s failures (%s)\n' "$checks" "$failures" "$SH"
+  printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"
   [ "$failures" -eq 0 ]
 }

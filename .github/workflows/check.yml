@@ -1,0 +1,18 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
+      - if: runner.os == 'Linux'
+        run: shellcheck -s sh bin/ligamen lib/*.sh tests/*.sh
