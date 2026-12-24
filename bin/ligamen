@@ -15,12 +15,12 @@ case $act in
     . "$lib/hook.sh"
     hook "${1:-}"
     ;;
-  pause | list | read | take)
+  pause | list | reopen | read | take)
     . "$lib/acts.sh"
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list | read <id> | take <id>\n' >&2
+    printf 'usage: ligamen pause <note | list | reopen | read <id> | take <id>\n' >&2
     exit 2
     ;;
 esac

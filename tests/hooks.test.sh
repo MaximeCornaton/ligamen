@@ -135,6 +135,19 @@ check 'and listed first' has "$(printf '%s\n' "$listing" | head -1)" 's1	paused 
 check 'read shows the note first' has "$(run u1 "$live" read s1 | sed -n 2p)" 'three poems'
 check 'an empty note is refused' not run v1 "$live" pause </dev/null 2>/dev/null
 check 'and pauses nothing' [ ! -e "$store/v1/paused" ]
+for opener in open xdg-open; do
+  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
+  chmod +x "$base/bin/$opener"
+done
+export LIGAMEN_TAB_GAP=0
+run u1 "$live" reopen >"$base/out"
+link='vscode://anthropic.claude-code/open?prompt=%2Fligamen%3Acontinue%20'
+check 'reopen opens the paused one first' [ "$(head -1 "$base/links")" = "${link}s1" ]
+check 'and the stopped one' grep -qxF "${link}t1" "$base/links"
+check 'and not one that only finished its turn' not grep -qxF "${link}p1" "$base/links"
+check 'and says each' grep -qx 'opened: s1' "$base/out"
+mkdir -p "$base/empty"
+check 'with nothing to reopen it says so' not in_project "$base/empty" run u1 "$live" reopen 2>/dev/null
 event s1 "$live" UserPromptSubmit
 check 'a new prompt ends the pause' [ ! -e "$store/s1/paused" ]
 check 'and keeps the note' grep -q 'three poems' "$store/s1/note.md"

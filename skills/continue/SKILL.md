@@ -1,11 +1,14 @@
 ---
 description: Go on with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
+argument-hint: "[id]"
 allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen take *)
 ---
 
 # Go on with an earlier conversation
 
-1. Choose. If the start of this conversation named one stopped conversation and the person said to go on,
+Conversation given by the person: "$ARGUMENTS"
+
+1. Choose. Take the one given above, if any: giving it is the agreement of step 6. If the start of this conversation named one stopped conversation and the person said to go on,
    take it. Otherwise run `ligamen list` (id, state, process, folder) and, with more than one that fits,
    ask which.
 2. Read. Run `ligamen read <id>`. A note, when it prints one, is what that conversation wrote when it

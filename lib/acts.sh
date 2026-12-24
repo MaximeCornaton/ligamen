@@ -1,4 +1,4 @@
-# What a person asks for through a skill: pause, list, read, take over.
+# What a person asks for through a skill: pause, list, reopen, read, take over.
 
 fail() {
   printf 'Ligamen: %s\n' "$1" >&2
@@ -48,6 +48,37 @@ listed() {
 
 act_list() {
   ordered "$(project_of "$(here)")" listed
+}
+
+reopenable() {
+  look_at "$1"
+  if [ -n "$WHY" ] && recent "$1"; then printf '%s\t%s\n' "$RANK" "${1##*/}"; fi
+}
+
+# The command of this system that opens a link.
+open_link() {
+  case $(uname) in
+    Darwin) open "$1" ;;
+    *) xdg-open "$1" ;;
+  esac
+}
+
+# A tab for each conversation of this project that was paused or stopped. A second call opens
+# them again, which is safe: only one conversation can take the work over (see act_take).
+act_reopen() {
+  ordered "$(project_of "$(here)")" reopenable | {
+    count=0
+    while IFS= read -r id; do
+      open_link "$TAB_LINK$id" </dev/null || {
+        fail "no tab could be opened for $id"
+        exit 1
+      }
+      printf 'opened: %s\n' "$id"
+      count=$((count + 1))
+      sleep "$TAB_GAP"
+    done
+    [ "$count" -gt 0 ] || fail "nothing was paused or stopped in this project"
+  }
 }
 
 act_read() {
