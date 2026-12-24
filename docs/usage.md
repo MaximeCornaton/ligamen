@@ -7,13 +7,14 @@ The [README](../README.md) says how to install it, what you type and where it wo
 In `~/.ligamen`, a folder for each conversation: your last request, the last answer, error and summary, the note of a
 pause, where the conversation runs, and the folders of the work it took over.
 
+- With Codex, only your last request and last answer are kept, with the note of a pause.
 - It is as sensitive as your transcripts: only your user can read it, and nothing leaves your machine.
 - Work that was left is offered as long as its folder is there: one that nothing wrote to for 30 days goes, whatever
   `cleanupPeriodDays` you set for the transcripts.
 - When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since it
   can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
-  `--no-session-persistence`.
+  `--no-session-persistence`. Ligamen has no such switch for Codex.
 
 ## One work, one conversation
 
@@ -21,8 +22,10 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 ## Permissions
 
-The skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
+In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
 `ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
+
+Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 
 ## From a copy
 
@@ -39,4 +42,8 @@ install commands.
   you say so, or for 30 days.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
   one project.
+- Codex names no process: until it ends a conversation, when it is closed or 30 minutes idle, Ligamen cannot tell
+  whether it is still open. Its work is offered as `cut, or still at work`: close it before you go on elsewhere.
+- A shell that one agent opened inside another is refused: start the second from a shell of its own.
+- Ligamen 0.5.0 on the same machine reads an open Codex conversation as closed: update both.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

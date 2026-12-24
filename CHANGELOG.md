@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Ligamen no longer depends on one agent: what is particular to an agent or to a software is in one file of its own.
+- Codex comes second, not yet tried on a real one: by its documentation, what you do there is kept, and Claude Code
+  goes on with it. Going on inside Codex is not shown to work.
+- Work of a conversation that cannot be told open or closed is offered as `cut, or still at work`.
+- `ligamen` called with nothing or with a word it does not know exits 1, no longer 2, which blocks an agent.
+
 ## 0.5.0
 
 - `/ligamen:reopen` works in a terminal too: a window for each conversation, in the folder of its work.

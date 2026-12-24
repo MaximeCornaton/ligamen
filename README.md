@@ -3,7 +3,7 @@
 <h1 align="center">Ligamen</h1>
 
 <p align="center">Your conversation stopped at a usage limit. Its work did not have to.<br>
-Ligamen keeps where each Claude Code conversation is, so that a new one goes on from there.</p>
+Ligamen keeps where each conversation of your coding agent is, so that a new one goes on from there.</p>
 
 <p align="center">
   <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
@@ -15,9 +15,11 @@ A conversation that you closed, that was cut, or that you left for another accou
 Ligamen, a new one opened in the same project tells you that work was left, and goes on from where it was when you say "go
 on". At a usage limit, Claude Code goes on by itself in a conversation that stays open: Ligamen is for the others.
 
+It is made for Claude Code. Codex comes second: see [With Codex](#with-codex) for what is and is not there yet.
+
 ## Install
 
-It needs Claude Code 2.1.214 or later, and nothing else.
+In Claude Code, it needs version 2.1.214 or later, and nothing else.
 
     claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
@@ -46,10 +48,31 @@ A conversation that was cut needs no pause: what it last said is kept at each tu
 
 What is kept is the same everywhere on one machine: pause in one place, go on in another. Windows is not supported yet.
 
+## With Codex
+
+Not yet tried on a real Codex: what follows is what its documentation says.
+
+    codex plugin marketplace add MaximeCornaton/ligamen
+    codex plugin add ligamen@ligamen
+
+Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
+
+| From | To | Expected |
+| :- | :- | :- |
+| Codex | Claude Code | yes: your last request and answer are kept, and a new conversation finds the work |
+| Codex | Codex | a new conversation is told that work was left; going on there is not shown to work |
+| Claude Code | Codex | not shown to work |
+
+Going on inside Codex, by `$ligamen:pause`, `$ligamen:continue` or `$ligamen:reopen`, rests on two things that no page of
+Codex says: that the command of a plugin is found, and that it learns which conversation runs it. Codex names no process,
+so Ligamen cannot tell whether one of its conversations is still open, nor that a turn failed.
+
 ## Remove it
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
+    codex plugin remove ligamen@ligamen
+    codex plugin marketplace remove ligamen
     rm -rf ~/.ligamen
 
 ## Read more

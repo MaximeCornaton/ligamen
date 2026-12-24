@@ -19,7 +19,7 @@ Program, tests, skills and pages alike. A small change is no exception.
   for the disk. Nobody reaches behind it.
 - **An interface before what is behind it.** A module is used by its functions and their one line of contract, so
   what is behind can change alone.
-- **A design pattern on purpose**, named in `docs/architecture.md`: facade, repository, strategy, dispatcher. A factory
+- **A design pattern on purpose**, named in `docs/architecture.md`: facade, repository, port and adapter, dispatcher. A factory
   the day an object is made in more than one place; a plain function when it is enough.
 - **Logic without a hole.** Every state and every order of events has an answer that was thought of, not met.
 - **No repetition**, of a rule, a value, a sentence or a test.
@@ -37,8 +37,9 @@ Program, tests, skills and pages alike. A small change is no exception.
    | :- | :- | :- |
    | something that is kept, moved or removed | `lib/store.sh`, and nowhere else | repository |
    | a rule: what a state means, what was left | `state_after`, `left_as` | pure function, with its table in `tests/rules.test.sh` |
-   | a place where a conversation opens | one line of `link_on` | strategy, chosen by name |
-   | something Claude Code tells | one case of `act_hook` | dispatcher |
+   | a software where a conversation opens | one file of `lib/surfaces/<agent>` | port and adapter, chosen by name |
+   | another agent, or what one can tell | one file of `lib/agents`, and its own packaging | port and adapter |
+   | something an agent tells of a conversation | one case of `act_hook` | dispatcher |
    | something a person asks | one `act_` function, named in `bin/ligamen` | facade |
 
    Nothing fits: the shape is wrong. Say so and change the shape first; never a special case beside it.
