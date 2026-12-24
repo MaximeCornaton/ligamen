@@ -71,6 +71,8 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   README.
 - **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself until the reader
   clicks. `sections/how.ts` draws the conversation, `sections/folder.ts` what is kept of it.
+- **`build/head.ts` is what a search or a shared link reads**, in each language, at `/`, `/en/` and `/fr/`: the kit writes the
+  tags, the words are in `text/`. `addresses.ts` holds every address.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
   conversation stops, the ball goes into the folder, then on to the next piece.
 

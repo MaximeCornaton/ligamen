@@ -3,9 +3,9 @@ import { blockAlone } from "menisk/site/kit/block.ts";
 import { find, heading, make } from "menisk/site/kit/dom.ts";
 import type { Rendering } from "menisk/site/kit/lifetime.ts";
 import { typedWindow } from "menisk/site/kit/typed.ts";
+import { GUIDE } from "../addresses.ts";
 import { INSTALL, INSTALLED, UNINSTALL } from "../program.ts";
 import type { Words } from "../text/words.ts";
-import { DOCS } from "./footer.ts";
 
 /** What each fact comes to: one plugin, no process, thirty days, one plugin less. */
 const COUNTED = ["+1", "0", "30", "-1"];
@@ -22,7 +22,7 @@ export function showInstall(words: Words, rendering: Rendering): void {
   );
   const { window, typing } = typedWindow("zsh", INSTALL, INSTALLED, words);
   const more = make("a.guide", guide);
-  more.setAttribute("href", `${DOCS}/usage.md`);
+  more.setAttribute("href", GUIDE);
   find("install").replaceChildren(
     make("div.page.install", heading(title, lead), window, make("ul.counted", ...list), more),
   );

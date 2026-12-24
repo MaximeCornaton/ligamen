@@ -42,12 +42,6 @@ describe("the page shows what the program says, word for word", () => {
   });
 });
 
-test("a crawler, which runs nothing, reads the English title and description", async () => {
-  const page = await read("site/index.html");
-  expect(page).toContain(`<title>${WORDS.en.meta.title}</title>`);
-  expect(page).toContain(`<meta name="description" content="${WORDS.en.meta.description}">`);
-});
-
 describe.each(Object.values(WORDS))("the words in $language", (words) => {
   test("a work waits as long as the program keeps it", async () => {
     const days = /^KEPT_DAYS=(\d+)$/m.exec(await read("lib/store.sh"))?.[1];

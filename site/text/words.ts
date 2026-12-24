@@ -6,6 +6,8 @@ import { fr } from "./fr.ts";
 export const LANGUAGES = { en: "English", fr: "Français" } as const;
 export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_CODES = ["en", "fr"] as const satisfies readonly Language[];
+/** That of a reader who asks for none of them. */
+export const DEFAULT_LANGUAGE: Language = "en";
 type Pair = readonly [title: string, text: string];
 /** A text with a part between stars: that part stands out. */
 type Marked = string;
