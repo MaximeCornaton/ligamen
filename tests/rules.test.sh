@@ -1,8 +1,9 @@
 #!/bin/sh
 # The pure rules, and the shape of the code.
 . "$(dirname "$0")/lib.sh"
-. "$root/lib/conversation.sh"
-. "$root/lib/surfaces.sh"
+LIB=$root/lib
+. "$LIB/conversation.sh"
+. "$LIB/surfaces.sh"
 
 while read -r event wakes after; do
   check "$event, to wake: $wakes" is "$(state_after "$event" "$wakes")" "${after:-}"
@@ -51,10 +52,11 @@ TABLE
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
 odd="/a & b?#%=é"
-check 'a tab of VS Code' is "$(decoded "$(link_on vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
-check 'a terminal, in its folder' is "$(decoded "$(link_on terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
-check 'nothing of a folder reads as a part of the link' is "$(link_on terminal x "$odd" | tr -cd '&?#=')" '?=&='
-check 'another surface has no link' not link_on fax x y
+check 'a tab of VS Code' is "$(decoded "$(link_on claude vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
+check 'a terminal, in its folder' is "$(decoded "$(link_on claude terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
+check 'nothing of a folder reads as a part of the link' is "$(link_on claude terminal x "$odd" | tr -cd '&?#=')" '?=&='
+check 'another surface has no link' not link_on claude fax x y
+check 'nor what is a path' not link_on claude ../claude/terminal x y
 
 for id in '' '../up' 'a b' 'a/b' '*'; do check "not an id: $id" not is_id "$id"; done
 check 'an id' is_id 8c0fbfa5-05bd
@@ -75,7 +77,7 @@ for event, groups in json.load(open(sys.argv[1]))["hooks"].items():
 check 'every event is asked for, and none can hold a conversation' is "$(hooks)" "$(
   for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10' 'StopFailure 10' 'PreCompact 10' 'PostCompact 10'; do
     case $event in (*None) keys="'args', 'command', 'type'" ;; (*) keys="'args', 'command', 'timeout', 'type'" ;; esac
-    echo "${event% *} hook $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
+    echo "${event% *} hook claude $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
   done
 )"
 for act in 'read *' 'take *'; do
@@ -87,5 +89,5 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-check 'only the repository knows where things are' is "$(cd "$root" && grep -l STORE bin/* lib/*)" lib/store.sh
+check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing

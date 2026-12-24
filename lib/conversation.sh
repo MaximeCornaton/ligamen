@@ -1,4 +1,4 @@
-# What a conversation is: who it is, where it runs, and whether its work was left before the end.
+# What a conversation is: where it runs, and whether its work was left before the end.
 
 # An id becomes a path: nothing but letters, digits and dashes.
 is_id() {
@@ -6,12 +6,6 @@ is_id() {
     '' | *[!A-Za-z0-9-]*) return 1 ;;
   esac
 }
-
-# The conversation that runs this, empty when it is none or when the person keeps no history.
-ME=${CLAUDE_CODE_SESSION_ID:-}
-if ! is_id "$ME" || [ -n "${CLAUDE_CODE_SKIP_PROMPT_HISTORY:-}" ]; then ME=; fi
-MY_PROCESS=${CLAUDE_PID:-none}
-MY_FOLDER=${CLAUDE_PROJECT_DIR:-$PWD}
 
 # state_after <event> <something will wake it: yes or no>: what happened last, in one word. Empty for
 # an event that changes nothing.

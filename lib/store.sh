@@ -4,7 +4,7 @@
 #   process.<pid>        the start of a process that has it open
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
-#   <event>.json         the last input of that hook, as Claude Code sent it
+#   <event>.json         the last input of that hook, as the agent sent it
 #   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
 umask 077
 STORE=${HOME:?}/.ligamen

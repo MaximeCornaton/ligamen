@@ -40,7 +40,7 @@ as() (
   exec "$SH" "$root/bin/ligamen" "$@"
 )
 # event <id> <event> [input]
-event() { printf '%s' "${3:-{\}}" | as "$1" hook "$2"; }
+event() { printf '%s' "${3:-{\}}" | as "$1" hook claude "$2"; }
 
 # start <id> [source]: what a conversation is told when it starts.
 start() { event "$1" SessionStart "{\"source\":\"${2:-startup}\"}"; }

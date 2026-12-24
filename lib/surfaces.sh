@@ -1,21 +1,18 @@
-# Where a new conversation can be opened with its prompt written and not sent: one link for each
-# surface that documents one. Another surface is another line of link_on, and nothing else.
-# https://code.claude.com/docs/en/deep-links and https://code.claude.com/docs/en/vs-code-settings
+# The port "surface": how a new conversation of an agent is opened in one software, its prompt written
+# and not sent. One file for each, lib/surfaces/<agent>/<name>.sh, that defines link <prompt> <folder>.
+# Only a software that documents such a link has one.
 
 # encoded <text>: every byte percent-encoded, which any part of a link accepts.
 encoded() {
   printf %s "$1" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'
 }
 
-# link_on <surface> <prompt> <folder>: false for a surface not known. VS Code opens a tab in its
-# focused window, so that link names no folder.
-link_on() {
-  case $1 in
-    vscode) printf 'vscode://anthropic.claude-code/open?prompt=%s\n' "$(encoded "$2")" ;;
-    terminal) printf 'claude-cli://open?cwd=%s&q=%s\n' "$(encoded "$3")" "$(encoded "$2")" ;;
-    *) return 1 ;;
-  esac
-}
+# link_on <agent> <surface> <prompt> <folder>: false for a surface that the agent does not have.
+link_on() (
+  is_id "$2" && [ -f "$LIB/surfaces/$1/$2.sh" ] || return
+  . "$LIB/surfaces/$1/$2.sh"
+  link "$3" "$4"
+)
 
 open_link() {
   case $(uname) in

@@ -96,7 +96,7 @@ act_forget() {
 
 reopen_one() {
   [ -d "$FOLDER" ] || FOLDER=$2
-  open_link "$(link_on "$surface" "/ligamen:continue $1" "$FOLDER")" || fail "$1 could not be opened" || return
+  open_link "$(link_on "$AGENT" "$surface" "$("${AGENT}_call" continue "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
   printf 'opened: %s\n' "$1"
   sleep "$OPEN_GAP"
 }
@@ -106,6 +106,6 @@ reopen_one() {
 act_reopen() {
   in_a_conversation || return
   surface=$1
-  link_on "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
+  link_on "$AGENT" "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
   left_here reopen_one
 }
