@@ -95,7 +95,7 @@ act_forget() {
 }
 
 reopen_one() {
-  [ -d "$FOLDER" ] || FOLDER=$folder
+  [ -d "$FOLDER" ] || FOLDER=$MY_FOLDER
   open_link "$(link_on "$surface" "/ligamen:continue $1" "$FOLDER")" || fail "$1 could not be opened" || return
   printf 'opened: %s\n' "$1"
   sleep "$OPEN_GAP"

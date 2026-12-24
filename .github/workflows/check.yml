@@ -15,4 +15,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
       - if: runner.os == 'Linux'
-        run: shellcheck -s sh bin/ligamen lib/*.sh tests/*.sh
+        # SC1090: the facade finds its parts from its own path.
+        run: shellcheck -s sh -e SC1090 bin/ligamen lib/*.sh && shellcheck -s sh -S error tests/*.sh

@@ -287,8 +287,7 @@ rm -r "$store/p"
 as d reopen terminal >/dev/null
 check 'or a terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
-within "$base/tree" start d >/dev/null
-as d reopen terminal >/dev/null
+within "$base/tree" as d reopen terminal >/dev/null
 check 'or in this one when that folder is gone' is "$(opened)" "claude-cli://open?cwd=$base/tree&q=/ligamen:continue a"
 check 'a surface without a link is refused' not as d reopen fax 2>/dev/null
 check 'and opens nothing' [ ! -e "$base/links" ]

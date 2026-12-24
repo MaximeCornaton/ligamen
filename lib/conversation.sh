@@ -55,6 +55,7 @@ project_of() (
 start_of() (
   if IFS= read -r stat 2>/dev/null <"/proc/$1/stat"; then
     set -f
+    # shellcheck disable=SC2086 # cut into its fields on purpose
     set -- ${stat##*)}
     printf '%s\n' "${20}"
   else

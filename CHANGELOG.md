@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: 0.5.0
+## 0.5.0
 
 - `/ligamen:reopen` works in a terminal too: a window for each conversation, in the folder of its work.
 - A new conversation is told in one line how many were left, no longer in one long line for each.

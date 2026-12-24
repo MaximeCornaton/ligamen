@@ -43,7 +43,7 @@ until your next message, so Claude Code can ask you for the last one, `ligamen f
 | the web, in a cloud session | no: it does not see what is kept on your machine | no |
 
 What is kept is the same everywhere on one machine: pause in one place, go on in another. Windows is not
-supported yet.
+supported yet, and Linux has not been tried: it is written for it, and its tests have only run on macOS.
 
 ## What it keeps
 
