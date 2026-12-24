@@ -1,10 +1,10 @@
 {
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionStart"] }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "UserPromptSubmit"] }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "Stop"] }] }],
-    "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "StopFailure"] }] }],
-    "PreCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PreCompact"] }] }],
-    "PostCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PostCompact"] }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionStart"], "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "UserPromptSubmit"], "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "Stop"], "timeout": 10 }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "StopFailure"], "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PreCompact"], "timeout": 10 }] }],
+    "PostCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PostCompact"], "timeout": 10 }] }]
   }
 }

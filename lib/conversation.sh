@@ -14,58 +14,81 @@ is_id() {
 ME=${CLAUDE_CODE_SESSION_ID:-}
 if ! is_id "$ME" || [ -n "${CLAUDE_CODE_SKIP_PROMPT_HISTORY:-}" ]; then ME=; fi
 
-# state_after <event> <state>: the life of a conversation. An agent pauses inside a turn, so the
-# end of that turn leaves it paused: only a new request ends a pause.
+# state_after <event> <state> <something will wake it: yes or no>: the life of a conversation. An
+# agent pauses inside a turn, so the end of that turn leaves it paused.
 state_after() {
-  case $1:$2 in
+  case $1:$2:$3 in
     UserPromptSubmit:*) echo asked ;;
-    Stop:paused | StopFailure:paused) echo paused ;;
+    Stop:paused:* | StopFailure:paused:*) echo paused ;;
+    Stop:*:yes) echo waiting ;;
     Stop:*) echo answered ;;
     StopFailure:*) echo failed ;;
   esac
 }
 
-# left_as <state> <running: yes, no or unknown> <a task ran: yes or no>: how the work was left
-# before its end. Empty when it was not.
+# left_as <state> <running: yes, no or unknown> <it wrote a note: yes or no>: how the work was left
+# before its end. Empty when it was not. A note promised that the work is safe, and Claude Code
+# sends an event of its own as it sends a request of the person: so what follows a pause never hides
+# it, only a takeover does.
 left_as() {
   case $1:$2:$3 in
     paused:*) echo 'paused, with a note' ;;
     failed:*) echo 'stopped by an error' ;;
     asked:no:*) echo 'cut in the middle of a turn' ;;
-    answered:no:yes) echo 'cut while a background task ran' ;;
+    waiting:no:*) echo 'cut while a task or a scheduled job was to wake it' ;;
+    answered:*:yes | waiting:*:yes) echo 'went on after its pause' ;;
   esac
 }
 
-# The project of a folder: the git directory its worktrees share, else the folder itself.
+# The project of a folder: the git directory its worktrees share, else the folder itself. What the
+# person exports for cd or for git must not name another.
 project_of() (
+  unset CDPATH GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
   cd "$1" || exit
   if shared=$(git rev-parse --git-common-dir 2>/dev/null); then cd "$shared" || exit; fi
   pwd -P
 )
 
-# The start of a process, empty when it has ended or the system does not say.
-start_of() {
-  LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null
-}
+# start_of <process>: the same text as long as it runs, empty when it has ended or the system does
+# not say. Linux says it in a file, field 22, the 20th after the name in parentheses, and its ps
+# can be missing or a second off. Elsewhere ps, in one time zone and one language.
+start_of() (
+  [ -n "$1" ] || exit
+  if IFS= read -r stat 2>/dev/null <"/proc/$1/stat"; then
+    set -f
+    set -- ${stat##*)}
+    printf '%s\n' "${20}"
+  else
+    TZ=UTC0 LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null
+  fi
+)
 
+# The two paths last: a line break in a folder cannot move the lines before it.
 record_me() {
   folder=${CLAUDE_PROJECT_DIR:-$PWD}
-  put "$ME" where "$folder
+  put "$ME" where "${CLAUDE_PID:-}
+$(start_of "${CLAUDE_PID:-}")
 $(project_of "$folder")
-${CLAUDE_PID:-}
-$(start_of "${CLAUDE_PID:-}")"
+$folder"
 }
 
-# look_at <id>: sets FOLDER, PROJECT, PROCESS and START, empty when nothing says.
+read_where() {
+  IFS= read -r PROCESS
+  IFS= read -r START
+  IFS= read -r PROJECT
+  IFS= read -r FOLDER
+}
+
+read_state() {
+  IFS= read -r STATE
+}
+
+# look_at <id>: sets PROCESS, START, PROJECT, FOLDER and STATE, empty when nothing says. It starts
+# no process: a new conversation waits for it to look at every one that is kept.
 look_at() {
-  {
-    IFS= read -r FOLDER
-    IFS= read -r PROJECT
-    IFS= read -r PROCESS
-    IFS= read -r START
-  } <<WHERE
-$(text_of "$1" where)
-WHERE
+  PROCESS='' START='' PROJECT='' FOLDER='' STATE=''
+  from "$1" where read_where
+  from "$1" state read_state
 }
 
 # Whether the process of the conversation looked at runs. A pid is given again to another
@@ -80,22 +103,20 @@ running() {
   fi
 }
 
-# A quote inside a text of the input is escaped, so only a key matches.
-task_ran() {
-  if text_of "$1" Stop.json | grep -q '"status" *: *"running"'; then echo yes; else echo no; fi
-}
-
 # Every other conversation of this project whose work was left and that nobody took over, a line
 # each: id, how it was left, whether its process runs, first line of its note.
 left_here() {
   look_at "$ME"
   mine=$PROJECT
   [ -n "$mine" ] || return 0
-  kept_ids | while IFS= read -r id; do
+  ids_within "$OFFERED_DAYS" | while IFS= read -r id; do
     look_at "$id"
-    [ "$PROJECT" = "$mine" ] && [ "$id" != "$ME" ] && ! has "$id" taken && touched_within "$id" "$OFFERED_DAYS" || continue
+    [ "$PROJECT" = "$mine" ] && [ "$id" != "$ME" ] && ! has "$id" taken || continue
+    if has "$id" note.md; then noted=yes; else noted=no; fi
+    # Finished, whether it runs or not: most are, and to ask about a process costs one.
+    [ "$STATE:$noted" != answered:no ] || continue
     runs=$(running)
-    how=$(left_as "$(line_of "$id" state)" "$runs" "$(task_ran "$id")")
+    how=$(left_as "$STATE" "$runs" "$noted")
     [ -z "$how" ] || printf '%s\t%s\tstill open: %s\t%s\n' "$id" "$how" "$runs" "$(line_of "$id" note.md)"
   done
 }

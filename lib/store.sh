@@ -1,6 +1,6 @@
 # The repository: the only code that knows where things are kept, and that writes or removes there.
 # One folder for each conversation, one file for each fact:
-#   where         its folder, its project, its process and the start of that process, a line each
+#   where         its process, the start of that process, its project, its folder, a line each
 #   state         one word, see state_after
 #   note.md       what its agent wrote when it paused
 #   taken         the conversation that took its work over
@@ -25,8 +25,9 @@ claim() {
   (set -C && printf '%s\n' "$2" >"$STORE/$1/taken") 2>/dev/null || [ "$(line_of "$1" taken)" = "$2" ]
 }
 
-kept_ids() {
-  for kept in "$STORE"/*; do [ ! -d "$kept" ] || printf '%s\n' "${kept##*/}"; done
+# release <id>: its work can be taken over again.
+release() {
+  rm -f "$STORE/$1/taken"
 }
 
 is_kept() {
@@ -37,25 +38,32 @@ has() {
   [ -f "$STORE/$1/$2" ]
 }
 
-# text_of <id> <name>: empty without that file.
-text_of() {
-  ! has "$1" "$2" || cat "$STORE/$1/$2"
+# from <id> <name> <reader...>: runs the reader on that file, not at all without it. A reader that
+# is a function sets its variables here, and starts no process.
+from() {
+  kept=$STORE/$1/$2
+  shift 2
+  [ ! -f "$kept" ] || "$@" <"$kept"
 }
 
-line_of() {
-  has "$1" "$2" || return 0
-  IFS= read -r line <"$STORE/$1/$2"
+first_line() {
+  IFS= read -r line
   printf '%s\n' "$line"
 }
 
-# inputs_of <id>: the files that hold the inputs of the hooks.
-inputs_of() {
-  for input in "$STORE/$1"/*.json; do [ ! -f "$input" ] || printf '%s\n' "$input"; done
+line_of() {
+  from "$1" "$2" first_line
 }
 
-# touched_within <id> <days>
-touched_within() {
-  [ -n "$(find "$STORE/$1" -prune -mtime -"$2")" ]
+# dated <id>: where its files are, then each with the time it was written, the last one first.
+dated() {
+  printf '%s\n' "$STORE/$1"
+  LC_ALL=C ls -lt "$STORE/$1"
+}
+
+# ids_within <days>: the conversations something was written about in these days.
+ids_within() {
+  find "$STORE"/* -prune -type d -mtime -"$1" | while IFS= read -r kept; do printf '%s\n' "${kept##*/}"; done
 }
 
 # Folders that nothing wrote to for KEPT_DAYS go.
