@@ -18,8 +18,8 @@ check 'a finished turn is not work left' is "$(offered)" ''
 fail_at a
 told() { python3 -c 'import json, sys
 said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecificOutput"]["hookEventName"], said["hookSpecificOutput"]["additionalContext"])'; }
-check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: work left in this project by earlier conversations: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: work left in this project by earlier conversations: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
-check 'and after a clear' holds "$(start b clear)" 'conversations: 1.'
+check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: unfinished work of earlier conversations in this project: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: unfinished work of earlier conversations in this project: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
+check 'and after a clear' holds "$(start b clear)" 'in this project: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
 check 'it is listed with how it was left' is "$(as b list)" 'a	stopped by an error	still open: yes	'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
@@ -332,4 +332,10 @@ for act in '' fly; do
   as g $act >/dev/null 2>&1 || status=$?
   check "bare or unknown is refused, and blocks no agent: '$act'" is "$status" 1
 done
+# The hook lines of 0.5.0, which a conversation open during an update still runs, name no agent.
+afresh
+for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
+  check "a line of before the update, $event, says what to type" is "$(echo '{}' | as a hook "$event" 2>&1)" '{"systemMessage":"Ligamen was updated: type /reload-plugins"}'
+done
+check 'and keeps nothing' [ ! -e "$store" ]
 done_testing

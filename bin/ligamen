@@ -4,14 +4,12 @@
 [ "${1:-}" != hook ] || trap 'exit 0' EXIT
 
 LIB=${0%/*}/../lib
-for part in store conversation agents surfaces hooks acts; do . "$LIB/$part.sh"; done
+for part in basics store conversation agents surfaces hooks acts; do . "$LIB/$part.sh"; done
 
 case ${1:-} in
   hook | pause | list | read | take | forget | prompts | reopen)
     act=$1
     shift
-    # A hook line names its agent. A skill's command has only its shell to tell.
-    [ "$act" = hook ] || find_agent || exit
     "act_$act" "$@"
     ;;
   *)

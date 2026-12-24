@@ -20,4 +20,4 @@ jobs:
       - run: for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
       - if: runner.os == 'Linux'
         # The program is one, its parts set what another reads. SC1090: the facade finds them from its own path.
-        run: cat bin/ligamen lib/*.sh lib/agents/*.sh | shellcheck -s sh -e SC1090 - && shellcheck -s sh lib/surfaces/*/*.sh && shellcheck -s sh -S error tests/*.sh
+        run: cat bin/ligamen lib/*.sh lib/agents/*.sh | shellcheck -s sh -e SC1090 - && shellcheck -s sh -S error tests/*.sh

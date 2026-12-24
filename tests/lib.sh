@@ -10,7 +10,7 @@ mkdir -p "$HOME" "$base/bin" "$base/project"
 store=$HOME/.ligamen
 export PATH="$base/bin:$PATH"
 # The tests may run inside an agent.
-unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CODEX_SESSION_ID PLUGIN_ROOT
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CODEX_THREAD_ID CODEX_SESSION_ID PLUGIN_ROOT
 failures=0
 checks=0
 
@@ -54,8 +54,8 @@ within() (
   "$@"
 )
 
-# in_ended_process <function>: runs it as a process that has ended when it returns.
-in_ended_process() {
+# ended <function...>: runs it as a process that has ended when it returns.
+ended() {
   sleep 60 >/dev/null 2>&1 &
   PID=$!
   "$@"
@@ -76,8 +76,6 @@ offered() {
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }
-# ended <function...>: runs it as a process that has ended when it returns.
-ended() { in_ended_process "$@"; }
 
 done_testing() {
   printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"

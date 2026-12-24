@@ -1,30 +1,36 @@
 # How Ligamen is made
 
 A plugin for coding agents in plain POSIX shell: no dependency, no daemon, nothing to build. Hooks write what
-happened, skills read it back. The core names no agent and no software: both are behind a port.
+happened, skills read it back. The core names no agent and no software: both are behind one port.
 
 | Module | Its one job | Pattern |
 | :- | :- | :- |
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
+| `lib/basics.sh` | what every layer uses: saying no, reading an input | plain functions |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
 | `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`) over the facts of the store |
-| `lib/agents.sh` and `lib/agents/` | which agent runs this, and what that agent can tell | port, one adapter for each agent |
-| `lib/surfaces.sh` and `lib/surfaces/<agent>/` | how a new conversation is opened in one software | port, one adapter for each agent and software |
+| `lib/agents.sh` and `lib/agents/` | which agent runs this, what it can tell and how its conversations open | port, one adapter for each agent |
+| `lib/surfaces.sh` | what every link that opens a conversation shares | plain functions |
 | `lib/hooks.sh` | what each event does | dispatcher |
 | `lib/acts.sh` | what a person asks for | one function for each act |
 
-## The two ports
+## The port
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own,
-who runs, whether something will wake the conversation and what a person types to call a skill. A surface is one file of
-`lib/surfaces/<agent>` that writes the link of one software: no file, no link. What an agent is packaged with stays in
-its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code, `.codex-plugin/` and `hooks/codex.json` for
-Codex. Both read the same `skills/`.
+who runs, whether something will wake the conversation, what a person types to call a skill, and the link that opens a
+new conversation in each software that documents one: no such link, and the person pastes a prompt. So the core names
+no agent and no software. What an agent is packaged with stays in its own files: `.claude-plugin/` and
+`hooks/hooks.json` for Claude Code, `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
 A hook line names its agent, and gives the event in Ligamen's words, which are the names both agents use: one with other
-names maps them on those lines. Both agents document the same output, so the core writes it once. The command of a
-skill has only its shell to tell who it is: where that names two agents, one started from the other, it is refused. An
-inner agent that names nothing there would pass for the outer one.
+names maps them on those lines. A line that names none is of before an update, and only says to type `/reload-plugins`.
+Both agents document the same output, so the core writes it once.
+
+The command of a skill has only its shell to tell who it is, and it is asked only by a command that needs it: `read`
+answers anywhere. A shell that names two agents, one started from the other, is refused. Each of the two names itself:
+Claude Code by `CLAUDE_CODE_SESSION_ID`, Codex by `CODEX_THREAD_ID`, which every version of its source read holds,
+from 0.100. The id that its hooks are told, `CODEX_SESSION_ID`, is there from 0.148.0 on only: an older one, alone, is
+no conversation.
 
 | | Claude Code | Codex |
 | :- | :- | :- |
@@ -32,9 +38,11 @@ inner agent that names nothing there would pass for the outer one.
 | a task or a job that will wake it | yes | no |
 | a turn that failed | yes | no |
 | a summary told what to hold | yes | no: it ignores what PreCompact prints |
+| the time a hook has by default | 600 s, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
 
-Without a process, a conversation that did not end is `unknown`: open, or dead without a word. Its work is offered and
-said to be so, since to hide it would lose that of an agent that died.
+Without a process, a conversation that did not end is `unknown`: open, or dead without a word. Its work is offered as
+unfinished and said to be so, since to hide it would lose that of an agent that died. The skill takes it once the
+person has closed it.
 
 ## The folder is the work
 
@@ -55,8 +63,8 @@ holds its table.
 
 ## Decisions
 
-- **A hook never blocks.** It exits 0 whatever happens, a broken install included, and Claude Code cancels it after
-  10 seconds, SessionEnd after 1.5. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a
+- **A hook never blocks.** It exits 0 whatever happens, a broken install included, and each line gives it 10
+  seconds, SessionEnd 3 in Codex. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a
   hook line of Claude Code bare. A new conversation looks at every one that is kept, so a look starts no process,
   unless the work may have been left.
 - **A promise lasts until someone ends it.** Without one, an answer is an end. A note says that the work is safe, and

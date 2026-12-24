@@ -4,7 +4,7 @@
 
 # in_codex <id> <act...>: a command of the shell of a Codex conversation, which names no process.
 in_codex() (
-  export CODEX_SESSION_ID="$1"
+  export CODEX_THREAD_ID="$1" CODEX_SESSION_ID="$1"
   shift
   cd "$base/project" && exec "$SH" "$root/bin/ligamen" "$@"
 )
@@ -12,13 +12,16 @@ in_codex() (
 # codex_event <id> <event> [more fields]: the line of hooks.json that Codex runs for it, with its input.
 plugin="$base/plug in"
 mkdir "$plugin" && cp -R "$root/bin" "$root/lib" "$root/hooks" "$plugin/"
+codex_hook() (
+  export PLUGIN_ROOT="$plugin"
+  cd "$base/project" && printf '%s' "$2" | "$SH" -c "$1"
+)
 codex_event() (
   line=$(python3 -c 'import json, sys
 print(json.load(open(sys.argv[1]))["hooks"][sys.argv[2]][0]["hooks"][0]["command"])' "$plugin/hooks/codex.json" "$2")
   input=$(printf '{"session_id":"%s","transcript_path":"/x/rollout.jsonl","cwd":"%s","hook_event_name":"%s","model":"m","turn_id":"t"%s}' \
     "$1" "$base/project" "$2" "${3:+,$3}")
-  export PLUGIN_ROOT="$plugin"
-  cd "$base/project" && printf '%s' "$input" | "$SH" -c "$line"
+  codex_hook "$line" "$input"
 )
 codex_start() { codex_event "$1" SessionStart "\"source\":\"${2:-startup}\""; }
 codex_ask() { codex_event "$1" UserPromptSubmit '"prompt":"say \"session_id\":\"other\""'; }
@@ -35,8 +38,11 @@ check 'with the last answer and the state' is "$(cat "$store/x/state") $(grep -c
 check 'in the folder it runs in' is "$(sed -n 2p "$store/x/where")" "$base/project"
 check 'open, with no process to prove it' is "$(running x)" unknown
 check 'an answered turn is not work left' is "$(offered)" ''
-(export CLAUDE_CODE_SESSION_ID=outer && codex_ask y)
-check 'a hook knows its agent, whatever shell started it' is "$(ls "$store" | grep -v new)" 'x
+(export CLAUDE_CODE_SESSION_ID=outer CODEX_SESSION_ID=other && codex_ask y)
+check 'a hook knows its agent and its id, whatever shell started it' is "$(ls "$store" | grep -v new)" 'x
+y'
+(export CODEX_SESSION_ID=other && codex_hook '"$PLUGIN_ROOT"/bin/ligamen hook codex UserPromptSubmit' '{"prompt":"p"}')
+check 'and a hook that is told no id keeps nothing' is "$(ls "$store" | grep -v new)" 'x
 y'
 
 # Codex, then Claude.
@@ -44,13 +50,15 @@ afresh
 codex_ask x
 check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|'
 check 'and that is said' is "$(running x)" unknown
+check 'it is not said to be left' holds "$(start c)" 'unfinished work of earlier conversations in this project: 1.'
+rm -r "$store/c"
 codex_end x
 check 'once Codex has ended it, it was cut' is "$(offered)$(running x)" 'x|cut in the middle of a turn|no'
 codex_start x resume
 codex_finish x
 codex_pause x VERSES >/dev/null
 check 'a pause in Codex is offered in Claude Code' is "$(offered)" 'x|paused|Name: VERSES'
-check 'which is told as much when it starts' holds "$(start c)" 'conversations: 1.'
+check 'which is told as much when it starts' holds "$(start c)" 'in this project: 1.'
 check 'and takes it' is "$(as c take x)" 'taken over: x'
 check 'the Codex conversation hears of it' holds "$(codex_ask x)" 'conversation c took over the earlier work'
 
@@ -110,10 +118,21 @@ check 'so nothing opens' [ ! -e "$base/links" ]
 # Two agents, or none.
 afresh
 pause a POEMS >/dev/null
-both() (export CODEX_SESSION_ID=x && as c "$@")
+both() (export CODEX_THREAD_ID=x CODEX_SESSION_ID=x && as c "$@")
 check 'in the shell of two agents, nothing is guessed' holds "$(both take a 2>&1)" 'two agents, claude and codex'
 check 'nor written' is "$(ls "$store")" a
+check 'but what is kept can be read' holds "$(both read a)" 'Name: POEMS'
+# A Codex before 0.148 holds no id of its own, and the one of the Claude Code around it is not it.
+old() (export CODEX_THREAD_ID=x && as a "$@")
+check 'an older Codex in Claude Code replaces no note' holds "$(echo 'Name: OTHER' | old pause 2>&1)" 'two agents'
+check 'and forgets none' holds "$(old forget 2>&1)" 'two agents'
+check 'nor one that it names' holds "$(old forget a 2>&1)" 'two agents'
+check 'so it stays' is "$(sed -n 1p "$store/a/note.md")" 'Name: POEMS'
+alone() (export CODEX_THREAD_ID=x && cd "$base/project" && "$SH" "$root/bin/ligamen" "$@")
+check 'alone, it is no conversation' holds "$(alone take a 2>&1)" 'only inside a conversation'
+check 'nor is a variable that happens to be set' holds "$(export ME=a && alone list 2>&1)" 'only inside a conversation'
 none() { (cd "$base/project" && "$SH" "$root/bin/ligamen" "$@"); }
 check 'in no agent, nothing is taken' holds "$(none take a 2>&1)" 'only inside a conversation'
-check 'but what is kept can be read' holds "$(none read a)" 'Name: POEMS'
+check 'nor from no agent at all' holds "$(export ME=a && none list 2>&1)" 'only inside a conversation'
+check 'where it is read too' holds "$(none read a)" 'Name: POEMS'
 done_testing

@@ -37,7 +37,7 @@ Program, tests, skills and pages alike. A small change is no exception.
    | :- | :- | :- |
    | something that is kept, moved or removed | `lib/store.sh`, and nowhere else | repository |
    | a rule: what a state means, what was left | `state_after`, `left_as` | pure function, with its table in `tests/rules.test.sh` |
-   | a software where a conversation opens | one file of `lib/surfaces/<agent>` | port and adapter, chosen by name |
+   | a software where a conversation opens | one case of `<agent>_link`, in the file of its agent | port and adapter |
    | another agent, or what one can tell | one file of `lib/agents`, and its own packaging | port and adapter |
    | something an agent tells of a conversation | one case of `act_hook` | dispatcher |
    | something a person asks | one `act_` function, named in `bin/ligamen` | facade |

@@ -2,7 +2,9 @@
 # The pure rules, and the shape of the code.
 . "$(dirname "$0")/lib.sh"
 LIB=$root/lib
+. "$LIB/basics.sh"
 . "$LIB/conversation.sh"
+. "$LIB/agents.sh"
 . "$LIB/surfaces.sh"
 
 while read -r event wakes after; do
@@ -77,13 +79,18 @@ done
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
 odd="/a & b?#%=é"
-check 'a tab of VS Code' is "$(decoded "$(link_on claude vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
-check 'a terminal, in its folder' is "$(decoded "$(link_on claude terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
-check 'nothing of a folder reads as a part of the link' is "$(link_on claude terminal x "$odd" | tr -cd '&?#=')" '?=&='
-check 'the Codex app, in its folder' is "$(decoded "$(link_on codex app '$go 1' "$odd")")" "codex://threads/new?prompt=\$go 1&path=$odd"
-check 'another surface has no link' not link_on claude fax x y
-check 'nor that of another agent' not link_on codex vscode x y
-check 'nor what is a path' not link_on claude ../claude/terminal x y
+check 'a tab of VS Code' is "$(decoded "$(claude_link vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
+check 'a terminal, in its folder' is "$(decoded "$(claude_link terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
+check 'nothing of a folder reads as a part of the link' is "$(claude_link terminal x "$odd" | tr -cd '&?#=')" '?=&='
+check 'the Codex app, in its folder' is "$(decoded "$(codex_link app '$go 1' "$odd")")" "codex://threads/new?prompt=\$go 1&path=$odd"
+check 'another surface has no link' not claude_link fax x y
+check 'nor has that of another agent' not codex_link vscode x y
+
+# The port and its agents need nothing of the layers above, which a hook or an act puts over them.
+check 'the port says no by itself' holds "$( (export CLAUDE_CODE_SESSION_ID=a CODEX_THREAD_ID=b && find_agent) 2>&1)" 'two agents, claude and codex'
+code() { grep -hv '^ *#' "$root"/lib/*.sh "$root"/lib/agents/*.sh; }
+check 'the folder of who names none is said once' is "$(code | grep -c '\$PWD}\{0,1\}$')" 1
+check 'so is the process' is "$(code | grep -cE 'none}|process\.none|_PROCESS=none')" 1
 
 for id in '' '../up' 'a b' 'a/b' '*'; do check "not an id: $id" not is_id "$id"; done
 check 'an id' is_id 8c0fbfa5-05bd
@@ -115,9 +122,8 @@ for event, groups in json.load(open(sys.argv[1] + "/" + manifest["hooks"]))["hoo
 # Codex knows no args, and reads no other hooks file than the one its manifest names.
 check 'Codex is asked for its events, each in one line of shell' is "$(codex_hooks)" "$(
   echo 'ligamen ./hooks/codex.json'
-  for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10'; do
-    case $event in (*None) keys="'command', 'type'" ;; (*) keys="'command', 'timeout', 'type'" ;; esac
-    echo "$event \"\$PLUGIN_ROOT\"/bin/ligamen hook codex ${event% *} [$keys]"
+  for event in 'SessionStart 10' 'SessionEnd 3' 'UserPromptSubmit 10' 'Stop 10'; do
+    echo "$event \"\$PLUGIN_ROOT\"/bin/ligamen hook codex ${event% *} ['command', 'timeout', 'type']"
   done
 )"
 for skill in "$root"/skills/*/; do
@@ -125,15 +131,20 @@ for skill in "$root"/skills/*/; do
   check "${skill##*/} is named, as Codex asks" grep -qx "name: ${skill##*/}" "$skill/SKILL.md"
 done
 
-for surface in "$root"/lib/surfaces/*/*.sh; do
-  surface=${surface##*/}
-  check "the reopen skill offers ${surface%.sh}" grep -qF "\`${surface%.sh}\`" "$root/skills/reopen/SKILL.md"
+surfaces() { sed -n '/^[a-z]*_link() {$/,/^}$/s/^    \([a-z]*\)) .*/\1/p' "$root"/lib/agents/*.sh; }
+check 'there are surfaces to offer' is "$(surfaces | wc -l | tr -d ' ')" 3
+for surface in $(surfaces); do
+  check "the reopen skill offers $surface" grep -qF "\`$surface\`" "$root/skills/reopen/SKILL.md"
 done
 check 'and may ask what to paste' grep -qF 'Bash(ligamen prompts)' "$root/skills/reopen/SKILL.md"
 
 for act in 'read *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done
+# step <number> <skill>: that step, in one line.
+step() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" "$root/skills/$2/SKILL.md" | sed '$d' | tr '\n' ' ' | tr -s ' '; }
+check 'a conversation that may be open is closed before it is taken' holds "$(step 5 continue)" 'While it says `still open: yes` or `unknown`, ask the person to close it and wait, before `ligamen take <id>`'
+check 'which is said once' is "$(grep -c 'close it' "$root/skills/continue/SKILL.md")" 1
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do

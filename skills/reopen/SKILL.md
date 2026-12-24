@@ -1,6 +1,6 @@
 ---
 name: reopen
-description: Open again every conversation of this project that was paused or stopped, each in its own tab or window. Use only when the person asks to reopen their conversations.
+description: Open again every conversation of this project whose work is not finished, each in its own tab or window. Use only when the person asks to reopen their conversations.
 argument-hint: "[vscode | terminal | app]"
 allowed-tools: Bash(ligamen list), Bash(ligamen prompts), Bash(ligamen reopen *)
 ---
@@ -17,4 +17,4 @@ Where the person asked to open them, here or in their message: "$ARGUMENTS"
    ten: ask first. Then run `ligamen reopen <where>`: it opens each, with the prompt that goes on with it
    already written, one every two seconds, and prints its id.
 3. Say how many opened, and that the person presses Enter in each: a link writes the prompt and does not send
-   it. Ask them to close the old ones. Take none of them over yourself.
+   it. Ask them to close the old ones first. Take none of them over yourself.

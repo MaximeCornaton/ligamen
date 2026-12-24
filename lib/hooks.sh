@@ -1,14 +1,6 @@
 # What each event of an agent does, told by its name, which the hook line gives. Nothing here may fail an agent: the facade sees to it.
 SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, and what was tried and rejected. If this conversation was paused or took work over with Ligamen, also that the command ligamen forget ends that once the work is finished."
 
-# has_key <input> <text>: whether the input holds that text as JSON. A quote inside a string is
-# escaped, so a text that starts with a key is never one that somebody wrote. Assumed, since no page
-# says it: an agent writes its inputs without spaces, as every one that was looked at.
-has_key() {
-  case $1 in *"$2"*) return 0 ;; esac
-  return 1
-}
-
 # keep <event> <input>
 keep() {
   if "${AGENT}_wakes" "$2"; then wakes=yes; else wakes=no; fi
@@ -24,7 +16,7 @@ one_left() { echo; }
 tell_what_was_left() {
   left=$(($(left_here one_left | wc -l)))
   [ "$left" -ne 0 ] || return 0
-  said="Ligamen: work left in this project by earlier conversations: $left."
+  said="Ligamen: unfinished work of earlier conversations in this project: $left."
   printf '{"systemMessage":"%s Say: go on, or say that it is finished.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$said"
 }
 
@@ -36,7 +28,12 @@ tell_who_took_over() {
 # act_hook <agent> <event>
 act_hook() {
   input=$(cat)
-  use_agent "$1" "$input"
+  # Until an agent reads the hook lines of an update, it runs those of before, which name no agent.
+  is_agent "$1" || {
+    printf '{"systemMessage":"Ligamen was updated: type /reload-plugins"}\n'
+    return
+  }
+  use_agent "$1" hook "$input"
   # A subagent sends the same events, with its id.
   [ -n "$ME" ] && ! has_key "$input" '"agent_id":' || return
   case $2 in

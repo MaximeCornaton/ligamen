@@ -45,7 +45,7 @@ install commands.
 - Codex names no process: Ligamen cannot tell whether one of its conversations is still open until Codex ends it,
   which it does when it closes, when the conversation is archived or deleted, or once it has been idle and open nowhere
   for 30 minutes. Until then its work is offered as `cut, or still at work`: close Codex before you go on elsewhere.
-- In a shell that one agent opened inside another, Ligamen can act for the wrong one: start the second from a shell of
-  its own.
+- In a Codex started from a shell of Claude Code, or a Claude Code started from a shell of Codex, the commands of
+  Ligamen that need to know who runs are refused: start the second from a shell of its own.
 - Ligamen 0.5.0 on the same machine reads an open Codex conversation as closed: update both.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

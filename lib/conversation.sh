@@ -1,5 +1,8 @@
 # What a conversation is: where it runs, and whether its work was left before the end.
 
+# The process of an agent that names none.
+NO_PROCESS=none
+
 # An id becomes a path: nothing but letters, digits and dashes.
 is_id() {
   case $1 in
@@ -123,9 +126,9 @@ look_at() {
   from "$1" state read_state
 }
 
-# The process of an agent that names none, "none", says that the conversation is open and nothing more.
+# No process to ask about says that the conversation is open and nothing more.
 look_at_process() {
-  if [ "$2" = process.none ]; then
+  if [ "$2" = "process.$NO_PROCESS" ]; then
     [ "$RUNS" = yes ] || RUNS=unknown
     return
   fi

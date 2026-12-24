@@ -12,8 +12,9 @@ Ligamen keeps where each conversation is, so that a new one goes on from there.<
 </p>
 
 A conversation that you closed, that was cut, or that you left for another account takes its context with it. With
-Ligamen, a new one opened in the same project tells you that work was left, and goes on from where it was when you say "go
-on". At a usage limit, Claude Code goes on by itself in a conversation that stays open: Ligamen is for the others.
+Ligamen, a new one opened in the same project tells you that work is unfinished, and goes on from where it was when you
+say "go on". At a usage limit, Claude Code goes on by itself in a conversation that stays open: Ligamen is for the
+others.
 
 It is made for Claude Code. Codex comes second: see [With Codex](#with-codex) for what is and is not there yet.
 
@@ -33,7 +34,7 @@ open. Only what ran with Ligamen is known to it. To try it: `/ligamen:pause`, th
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point and writes a note: the goal, the plan, what comes next. You can close the conversation. |
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. |
-| `/ligamen:reopen` | Every conversation of the project that was paused or stopped opens again, its prompt already written. You press Enter in each. |
+| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
 A conversation that was cut needs no pause: what it last said is kept at each turn.
 
@@ -55,17 +56,21 @@ Not yet tried on a real Codex: what follows is what its documentation says.
     codex plugin marketplace add MaximeCornaton/ligamen
     codex plugin add ligamen@ligamen
 
+No page of Codex writes out the second command: the form `ligamen@ligamen` comes from its source. Nor does one say that
+its command line reads the list of plugins that this repository holds: its pages say it of its desktop app.
+
 Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
 
 | From | To | Expected |
 | :- | :- | :- |
 | Codex | Claude Code | yes: your last request and answer are kept, and a new conversation finds the work |
-| Codex | Codex | a new conversation is told that work was left; going on there is not shown to work |
+| Codex | Codex | a new conversation is told that work is unfinished; going on there is not shown to work |
 | Claude Code | Codex | not shown to work |
 
-Going on inside Codex, by `$ligamen:pause`, `$ligamen:continue` or `$ligamen:reopen`, rests on two things that no page of
-Codex says: that the command of a plugin is found, and that it learns which conversation runs it. Codex names no process,
-so Ligamen cannot tell whether one of its conversations is still open, nor that a turn failed.
+Going on inside Codex, by `$ligamen:pause`, `$ligamen:continue` or `$ligamen:reopen`, rests on three things that no page
+of Codex says: that the command of a plugin is found, that it learns which conversation runs it, and that a skill of a
+plugin is called by that form. Codex names no process, so Ligamen cannot tell whether one of its conversations is still
+open, nor that a turn failed.
 
 ## Remove it
 

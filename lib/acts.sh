@@ -3,12 +3,9 @@
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
 
-fail() {
-  printf 'Ligamen: %s\n' "$1" >&2
-  return 1
-}
-
+# Who runs is asked only by an act that needs it: what is kept can be read from any shell.
 in_a_conversation() {
+  find_agent || return
   [ -n "$ME" ] || fail 'this runs only inside a conversation that keeps its history'
 }
 
@@ -88,6 +85,7 @@ act_take() {
 # act_forget [id]: for work that is finished or no longer wanted, that of this conversation without an
 # id. Nothing else ends a promise. This conversation goes on: only what it had promised goes.
 act_forget() {
+  find_agent || return
   [ "$#" -gt 0 ] || set -- "$ME"
   is_known "$1" || return
   if [ "$1" = "$ME" ]; then drop_promise "$1"; else drop_all "$1"; fi || fail "$1 could not be removed" || return
@@ -106,16 +104,16 @@ act_prompts() {
 
 reopen_one() {
   [ -d "$FOLDER" ] || FOLDER=$2
-  open_link "$(link_on "$AGENT" "$surface" "$(prompt_one "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
+  open_link "$("${AGENT}_link" "$surface" "$(prompt_one "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
   printf 'opened: %s\n' "$1"
   sleep "$OPEN_GAP"
 }
 
-# act_reopen <surface>: opens there each conversation left in this project, in the folder of its
+# act_reopen <surface>: opens there each conversation of this project with unfinished work, in the folder of its
 # work, or in this one when that folder is gone. Twice does no harm: only one can take over.
 act_reopen() {
   in_a_conversation || return
   surface=$1
-  link_on "$AGENT" "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
+  "${AGENT}_link" "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
   left_here reopen_one
 }
