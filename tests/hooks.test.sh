@@ -77,6 +77,22 @@ printf '%s\nanother start\n' "$live" >"$store/h1/process"
 event l1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
 check 'a pid given again is another process' has "$(cat "$base/out")" 'conversation h1'
 
+running='{"background_tasks":[{"id":"t","type":"shell","status":"running"}]}'
+sleep 60 >/dev/null 2>&1 &
+gone=$!
+event x1 "$gone" UserPromptSubmit
+event x1 "$gone" Stop "$running"
+event x2 "$live" UserPromptSubmit
+event x2 "$live" Stop "$running"
+event x3 "$gone" UserPromptSubmit
+event x3 "$gone" Stop '{"last_assistant_message":"\"status\":\"running\""}'
+kill "$gone"
+wait "$gone" 2>/dev/null
+event y1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a background task lost with its process is a cut' has "$(cat "$base/out")" 'conversation x1 of this project is cut while a background task ran'
+check 'not while the process runs' not has "$(cat "$base/out")" 'conversation x2'
+check 'not for a text that quotes it' not has "$(cat "$base/out")" 'conversation x3'
+
 printf 'taker-1\n' >"$store/h1/taken"
 event h1 "$live" UserPromptSubmit >"$base/out"
 status=$?

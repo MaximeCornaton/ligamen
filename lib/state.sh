@@ -14,9 +14,17 @@ look_at() {
     WHY="stopped on an API error (${error:-unnamed})"
   elif [ -f "$1/turn" ] && [ "$RUNS" = no ]; then
     WHY="cut in the middle of a turn"
+  elif [ "$RUNS" = no ] && task_ran "$1"; then
+    WHY="cut while a background task ran"
   else
     RANK=2
   fi
+}
+
+# The last answer left a background task running. A quote inside a text of the input is
+# escaped, so only a key matches.
+task_ran() {
+  grep -q '"status" *: *"running"' "$1/Stop.json" 2>/dev/null
 }
 
 recent() {
