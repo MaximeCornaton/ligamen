@@ -44,6 +44,9 @@ y'
 (export CODEX_SESSION_ID=other && codex_hook '"$PLUGIN_ROOT"/bin/ligamen hook codex UserPromptSubmit' '{"prompt":"p"}')
 check 'and a hook that is told no id keeps nothing' is "$(ls "$store" | grep -v new)" 'x
 y'
+codex_hook '"$PLUGIN_ROOT"/bin/ligamen hook codex UserPromptSubmit' 'oops'
+check 'nor does one whose input, not JSON, would pass for an id' is "$(ls "$store" | grep -v new)" 'x
+y'
 
 # Codex, then Claude.
 afresh

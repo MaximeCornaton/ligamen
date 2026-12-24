@@ -10,7 +10,6 @@ happened, skills read it back. The core names no agent and no software: both are
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
 | `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`) over the facts of the store |
 | `lib/agents.sh` and `lib/agents/` | which agent runs this, what it can tell and how its conversations open | port, one adapter for each agent |
-| `lib/surfaces.sh` | what every link that opens a conversation shares | plain functions |
 | `lib/hooks.sh` | what each event does | dispatcher |
 | `lib/acts.sh` | what a person asks for | one function for each act |
 
@@ -41,8 +40,9 @@ no conversation.
 | the time a hook has by default | 600 s, UserPromptSubmit 30, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
 
 Without a process, a conversation that did not end is `unknown`: open, or dead without a word. Its work is offered as
-unfinished and said to be so, since to hide it would lose that of an agent that died. The skill takes it once the
-person has closed it.
+unfinished and said to be so, since to hide it would lose that of an agent that died. A crash sends no end, so it can
+stay `unknown` for good: the skill then takes the person's word that it is closed. `yes` is proof that it is not, and
+the skill waits for `no`.
 
 ## The folder is the work
 
@@ -63,10 +63,10 @@ holds its table.
 
 ## Decisions
 
-- **A hook never blocks.** It exits 0 whatever happens, a broken install included, and each line gives it 10
-  seconds, SessionEnd 3 in Codex. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a
-  hook line of Claude Code bare. A new conversation looks at every one that is kept, so a look starts no process,
-  unless the work may have been left.
+- **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
+  time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
+  bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
+  left.
 - **A promise lasts until someone ends it.** Without one, an answer is an end. A note says that the work is safe, and
   Claude Code runs UserPromptSubmit for the message of an agent, of a scheduled job or of another conversation too,
   without saying which: so nothing that follows a pause hides its work. Work that was taken over keeps the promise. It

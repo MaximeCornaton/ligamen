@@ -28,10 +28,12 @@ ask the person first.
    `sessionId`: say so if this one is there.
 4. Read its transcript, or that of one of its agents, only if this is not enough and the person agrees.
 5. Take it over, before any other question or work. An id given above, or a clear "go on", is the person's
-   agreement; without it, ask. While it says `still open: yes` or `unknown`, ask the person to close it and wait,
-   before `ligamen take <id>`: an agent can go on by itself when its usage limit resets, as Claude Code does, and two
-   must not do the same work. If it says that another conversation took the work, that is the one to
-   go on with: say so, and start again at 2 with it if the person agrees. Then say where the work stands.
+   agreement; without it, ask. An agent left open can go on by itself when its usage limit resets, as Claude Code
+   does, and two must not do the same work: so only once it is closed. `still open: yes` is proof that it is not:
+   ask the person to close it, run `ligamen read <id>` again, and take it once that says `no`. `unknown` proves
+   nothing: ask the person whether it is closed, their word is enough. Then run `ligamen take <id>`. If it says that
+   another conversation took the work, that is the one to go on with: say so, and start again at 2 with it if the
+   person agrees. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
 7. Go on, without asking again: work where its work was, and start again the agents, commands and scheduled
    jobs that the note says were stopped for the pause, and say which.

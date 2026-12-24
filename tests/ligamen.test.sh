@@ -337,5 +337,6 @@ afresh
 for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
   check "a line of before the update, $event, says what to type" is "$(echo '{}' | as a hook "$event" 2>&1)" '{"systemMessage":"Ligamen was updated: type /reload-plugins"}'
 done
+check 'nor is a part of a name an agent' holds "$(echo '{}' | as a hook claud SessionStart 2>&1)" 'Ligamen was updated'
 check 'and keeps nothing' [ ! -e "$store" ]
 done_testing

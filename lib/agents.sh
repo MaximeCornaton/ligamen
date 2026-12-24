@@ -14,10 +14,15 @@ for file in "$LIB"/agents/*.sh; do
 done
 
 is_agent() {
-  for one in $AGENTS; do
-    [ "$one" != "$1" ] || return 0
-  done
+  case "$AGENTS " in
+    *" $1 "*) return 0 ;;
+  esac
   return 1
+}
+
+# encoded <text>: every byte percent-encoded, which any part of a link accepts.
+encoded() {
+  printf %s "$1" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'
 }
 
 # use_agent <name, or nothing> <shell, or hook and its input>: sets AGENT, and ME, empty when this is no

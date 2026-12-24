@@ -25,8 +25,9 @@ In Claude Code, it needs version 2.1.214 or later, and nothing else.
     claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
 
-After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation already
-open. Only what ran with Ligamen is known to it. To try it: `/ligamen:pause`, then open a new conversation and say "go on".
+After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation
+already open. In `claude -p`, the Agent SDK and the desktop app, that command needs 2.1.260. Only what ran with Ligamen
+is known to it. To try it: `/ligamen:pause`, then open a new conversation and say "go on".
 
 ## Use
 

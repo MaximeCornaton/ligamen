@@ -5,7 +5,6 @@ LIB=$root/lib
 . "$LIB/basics.sh"
 . "$LIB/conversation.sh"
 . "$LIB/agents.sh"
-. "$LIB/surfaces.sh"
 
 while read -r event wakes after; do
   check "$event, to wake: $wakes" is "$(state_after "$event" "$wakes")" "${after:-}"
@@ -143,8 +142,9 @@ for act in 'read *' 'take *'; do
 done
 # step <number> <skill>: that step, in one line.
 step() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" "$root/skills/$2/SKILL.md" | sed '$d' | tr '\n' ' ' | tr -s ' '; }
-check 'a conversation that may be open is closed before it is taken' holds "$(step 5 continue)" 'While it says `still open: yes` or `unknown`, ask the person to close it and wait, before `ligamen take <id>`'
-check 'which is said once' is "$(grep -c 'close it' "$root/skills/continue/SKILL.md")" 1
+check 'an open conversation is not taken before it reads as closed' holds "$(step 5 continue)" '`still open: yes` is proof that it is not: ask the person to close it, run `ligamen read <id>` again, and take it once that says `no`.'
+check 'where nothing can tell, the word of the person is enough' holds "$(step 5 continue)" '`unknown` proves nothing: ask the person whether it is closed, their word is enough. Then run `ligamen take <id>`.'
+check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do

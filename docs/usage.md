@@ -47,5 +47,7 @@ install commands.
   for 30 minutes. Until then its work is offered as `cut, or still at work`: close Codex before you go on elsewhere.
 - In a Codex started from a shell of Claude Code, or a Claude Code started from a shell of Codex, the commands of
   Ligamen that need to know who runs are refused: start the second from a shell of its own.
+- A `/clear` typed between an update and `/reload-plugins` leaves the conversation before it reading as open until its
+  window closes.
 - Ligamen 0.5.0 on the same machine reads an open Codex conversation as closed: update both.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

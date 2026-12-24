@@ -102,6 +102,13 @@ act_prompts() {
   in_a_conversation && left_here prompt_one
 }
 
+open_link() {
+  case $(uname) in
+    Darwin) open "$1" ;;
+    *) xdg-open "$1" ;;
+  esac
+}
+
 reopen_one() {
   [ -d "$FOLDER" ] || FOLDER=$2
   open_link "$("${AGENT}_link" "$surface" "$(prompt_one "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
