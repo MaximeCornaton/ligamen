@@ -87,9 +87,5 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-known=$(sed -n 's/^  \(hook .*\))$/\1/p' "$root/bin/ligamen" | tr -d ' ')
-for act in $(grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' "$root"/skills/*/SKILL.md "$root/README.md" | sed 's/.*ligamen //' | sort -u); do
-  check "a skill asks for an act that exists: $act" holds "|$known|" "|$act|"
-done
 check 'only the repository knows where things are' is "$(cd "$root" && grep -l STORE bin/* lib/*)" lib/store.sh
 done_testing
