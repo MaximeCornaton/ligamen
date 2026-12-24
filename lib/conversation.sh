@@ -158,7 +158,8 @@ $1
 }
 
 # left_here <act>: runs the act on every other conversation whose work was left, all or a part of it in
-# this project or in this folder, once it is looked at and HOW and RUNS are set.
+# this project or in this folder, once it is looked at and HOW and RUNS are set. The act is given its id
+# and this folder, as recorded: the agent can stand in another one.
 left_here() {
   look_at "$ME"
   project=$PROJECT
@@ -168,6 +169,6 @@ left_here() {
     look_at "$id"
     is_place "$project" || is_place "$folder" || continue
     how_left "$id"
-    [ -z "$HOW" ] || "$1" "$id" </dev/null || return
+    [ -z "$HOW" ] || "$1" "$id" "$folder" </dev/null || return
   done
 }

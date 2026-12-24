@@ -30,12 +30,15 @@ holds() {
   return 1
 }
 
-# as <id> <act...>: ligamen as that conversation, in PROJECT, in the process PID.
-as() {
-  id=$1
+# as <id> <act...>: ligamen as that conversation, in the process PID, by an agent that stands in PROJECT,
+# or elsewhere when it is gone. As in Claude Code, only a hook is told the project.
+as() (
+  export CLAUDE_CODE_SESSION_ID="$1" CLAUDE_PID="${PID:-$$}"
   shift
-  CLAUDE_CODE_SESSION_ID=$id CLAUDE_PID=${PID:-$$} CLAUDE_PROJECT_DIR=${PROJECT:-$base/project} "$SH" "$root/bin/ligamen" "$@"
-}
+  if [ "$1" = hook ]; then export CLAUDE_PROJECT_DIR="${PROJECT:-$base/project}"; else unset CLAUDE_PROJECT_DIR; fi
+  cd "${PROJECT:-$base/project}" 2>/dev/null || cd "$base" || exit
+  exec "$SH" "$root/bin/ligamen" "$@"
+)
 # event <id> <event> [input]
 event() { printf '%s' "${3:-{\}}" | as "$1" hook "$2"; }
 

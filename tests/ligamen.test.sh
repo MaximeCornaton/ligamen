@@ -214,12 +214,16 @@ check 'one wins of many at the same time' is "$(
   wait
 )" 'taken over: w'
 check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1
+afresh
 fail_at x
 fail_at y
 as x take y >/dev/null 2>&1 &
 as y take x >/dev/null 2>&1
 wait
-check 'of two that take each other, one does' is "$(find "$store" -name 'from.*.[xy]' | wc -l | tr -d ' ')" 1
+# The one taken first can take all back at once: what counts is that nothing is lost nor in two hands.
+works() { (cd "$store" && find . -name StopFailure.json | cut -d/ -f2); }
+check 'of two that take each other, both works are kept' is "$(works | wc -l | tr -d ' ')" 2
+check 'and one conversation holds them' is "$(works | sort -u | wc -l | tr -d ' ')" 1
 fail_at v
 (trap '' XFSZ; ulimit -f 0; as v pause <"$root/LICENSE") >"$base/out" 2>/dev/null
 check 'a full disk pauses nothing, and does not say so' is "$(cat "$base/out")$(ls "$store/v/note.md" 2>/dev/null)" ''
@@ -288,7 +292,7 @@ as d reopen terminal >/dev/null
 check 'or a terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
 within "$base/tree" as d reopen terminal >/dev/null
-check 'or in this one when that folder is gone' is "$(opened)" "claude-cli://open?cwd=$base/tree&q=/ligamen:continue a"
+check 'or in that of this one when it is gone, wherever the agent stands' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
 check 'a surface without a link is refused' not as d reopen fax 2>/dev/null
 check 'and opens nothing' [ ! -e "$base/links" ]
 rm "$base/bin/sleep"
