@@ -1,7 +1,8 @@
 import { MARKETPLACE } from "./program.ts";
 
-/** Where this page is served. */
-export const SITE = "https://maximecornaton.github.io/ligamen/";
+const [owner = "", repository = ""] = MARKETPLACE.split("/");
+/** Where GitHub serves this page. */
+export const SITE = `https://${owner.toLowerCase()}.github.io/${repository}/`;
 export const MENISK = "https://maximecornaton.github.io/menisk/";
 export const SOURCE = `https://github.com/${MARKETPLACE}`;
 const FILES = `${SOURCE}/blob/main`;

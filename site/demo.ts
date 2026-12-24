@@ -1,6 +1,6 @@
 /** The work of the demo, passed from one conversation to the next: pure rules, no page here. */
 export const STEPS = 5;
-export const STOPS = ["limit", "close", "pause"] as const;
+export const STOPS = ["limit", "pause", "close"] as const;
 export type Stop = (typeof STOPS)[number];
 type State = Stop | "working" | "told" | "finished";
 export interface Talk {
@@ -41,7 +41,7 @@ export const open = (talks: Talks): Talks =>
 export const take = (talks: Talks): Talks =>
   current(talks).state === "told" ? become(talks, { state: "working" }) : talks;
 
-/** What comes next while nobody touches the demo: each conversation stops in its own way, and the next one goes on. */
+/** What comes next while nobody touches the demo: one stops at a limit, the next one is paused, and the last one ends the work. */
 export function play(talks: Talks): Talks {
   const { state, did } = current(talks);
   if (isStop(state)) return open(talks);
@@ -65,10 +65,9 @@ export interface Kept {
   /** How the conversation that has not been taken over yet stopped; the note of a pause stays with the work. */
   end: Stop | undefined;
 }
-/** What is kept of the work. Nothing once it is finished. */
-export function kept(talks: Talks): Kept | undefined {
+/** What is kept of the work. */
+export function kept(talks: Talks): Kept {
   const { state } = current(talks);
-  if (state === "finished") return undefined;
   const before = talks.at(-2)?.state;
   const left = isStop(state) ? state : state === "told" || before === "pause" ? before : undefined;
   return { answer: done(talks).length - 1, end: left && isStop(left) ? left : undefined };

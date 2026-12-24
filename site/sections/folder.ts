@@ -6,11 +6,11 @@ export interface Folder {
   box: HTMLElement;
   /** Where the work waits, once its conversation stopped. */
   mouth: HTMLElement;
-  /** The sheets that are kept come out of the folder, the others go back into it. */
-  show: (kept: Kept | undefined) => void;
+  /** The request and the last answer are always there; how it stopped comes out of the folder, or goes back into it. */
+  show: (kept: Kept) => void;
 }
 
-/** A sheet of the folder: its name, what is written on it, and its class when others come before it. */
+/** A sheet of the folder: its name, what is written on it, and its classes: its place in the folder, `out` when it shows. */
 function sheet(name: string, place = "") {
   const title = make("b", name);
   const text = make("p");
@@ -21,22 +21,20 @@ function sheet(name: string, place = "") {
 export function drawFolder(words: Words): Folder {
   const { how } = words;
   const end = sheet("", ".end");
-  const answer = sheet(how.sheets.answer, ".answer");
-  const request = sheet(how.sheets.request);
+  const answer = sheet(how.sheets.answer, ".answer.out");
+  const request = sheet(how.sheets.request, ".out");
   writeText(request.text, how.ask);
   const mouth = make("div.mouth");
   const front = make("div.front", mouth, make("b", how.folder), make("code", "~/.ligamen"));
   return {
     box: make("div.folder", make("div.back"), end.box, answer.box, request.box, front),
     mouth,
-    show(kept) {
-      for (const { box } of [request, answer]) box.classList.toggle("out", kept !== undefined);
-      end.box.classList.toggle("out", kept?.end !== undefined);
-      if (!kept) return;
-      writeText(answer.text, `✓ ${how.steps[kept.answer] ?? ""}`);
-      if (!kept.end) return;
-      writeText(end.title, how.ends[kept.end].sheet);
-      writeText(end.text, how.ends[kept.end].text);
+    show({ answer: step, end: stopped }) {
+      writeText(answer.text, `✓ ${how.steps[step] ?? ""}`);
+      end.box.classList.toggle("out", stopped !== undefined);
+      if (!stopped) return;
+      writeText(end.title, how.ends[stopped].sheet);
+      writeText(end.text, how.ends[stopped].text);
     },
   };
 }

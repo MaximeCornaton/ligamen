@@ -14,7 +14,7 @@ test("a colour is written in theme.css and nowhere else", async () => {
     // #000 is no colour in a mask: it is what stays seen.
     const text = (await Bun.file(join(site, file)).text()).replace(/mask-image:[^;]*;/g, "");
     for (const [colour] of text.matchAll(
-      /#[0-9a-f]{3,8}\b(?=[\s;,)"'])|\brgba?\(|\bhsla?\(|\boklch\(/gi,
+      /#[0-9a-f]{3,8}\b(?=[\s;,)"'])|\brgba?\(|\b(?:hsla?|hwb|(?:ok)?(?:lab|lch)|color)\(/gi,
     ))
       found.push(`${file}: ${colour}`);
   }

@@ -3,11 +3,13 @@ import { join } from "node:path";
 import { STEPS } from "../demo.ts";
 import {
   INSTALL,
+  KEPT_DAYS,
   LEFT,
   NOTE_PARTS,
   OFFER,
   PAUSE,
   PAUSED,
+  REOPEN,
   takenOver,
   UNINSTALL,
 } from "../program.ts";
@@ -18,11 +20,12 @@ const read = (path: string) => Bun.file(join(import.meta.dir, "../..", path)).te
 describe("the page shows what the program says, word for word", () => {
   test("a pause", async () => {
     expect(await read("lib/acts.sh")).toContain(`echo '${PAUSED}'`);
-    expect(
-      await Bun.file(
-        join(import.meta.dir, `../../skills/${PAUSE.split(":")[1]}/SKILL.md`),
-      ).exists(),
-    ).toBe(true);
+  });
+  test.each([PAUSE, REOPEN])("the skill %s", async (skill) => {
+    expect(await read(`skills/${skill.split(":")[1]}/SKILL.md`)).toContain("description:");
+  });
+  test("the days that a work waits", async () => {
+    expect(await read("lib/store.sh")).toMatch(new RegExp(`^KEPT_DAYS=${KEPT_DAYS}$`, "m"));
   });
   test("the parts of a note", async () => {
     const pause = await read("skills/pause/SKILL.md");
@@ -38,15 +41,11 @@ describe("the page shows what the program says, word for word", () => {
   });
   test("its install", async () => {
     const readme = await read("README.md");
-    for (const line of [...INSTALL, UNINSTALL]) expect(readme).toContain(line);
+    for (const line of [...INSTALL, ...UNINSTALL]) expect(readme).toContain(line);
   });
 });
 
 describe.each(Object.values(WORDS))("the words in $language", (words) => {
-  test("a work waits as long as the program keeps it", async () => {
-    const days = /^KEPT_DAYS=(\d+)$/m.exec(await read("lib/store.sh"))?.[1];
-    expect(words.install.facts.flat().join(" ")).toMatch(new RegExp(`\\b${days}\\b`));
-  });
   test("the demo has a name for each of its steps", () => {
     expect(words.how.steps).toHaveLength(STEPS);
   });

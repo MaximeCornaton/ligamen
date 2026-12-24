@@ -1,9 +1,10 @@
-import type { Part } from "menisk/site/kit/arrival.ts";
 import { poseOf, SIDE } from "menisk/site/kit/block.ts";
 import { whileSeen } from "menisk/site/kit/dom.ts";
 import { page } from "menisk/site/kit/lifetime.ts";
 import { draw, set } from "menisk/site/kit/svg.ts";
 import { drawPiece, drawWork, type Piece, STEP } from "../draw/piece.ts";
+import type { Words } from "../text/words.ts";
+import { newPlayer } from "./player.ts";
 
 /** The line of conversations climbs from the lower left to the upper right. */
 const LINE = { x: 200, y: 208, turn: -15, scale: 1.34 };
@@ -15,10 +16,18 @@ const CROSSES = 2300;
 const STOPS = 700;
 const FALLS = 620;
 const CYCLE = CROSSES + STOPS + FALLS;
-/** From where, along a conversation, the work goes, and where it waits for the next one. */
+/** Where, along a conversation, the work waits for the next one. */
 const WAITS_AT = 30;
 /** The next one comes from up there. */
 const FROM = { x: 60, y: -250, turn: 24 };
+/** Against the edge of the one that stopped, the work rocks: how fast, how far, and how long, in milliseconds. */
+const ROCKS = { beat: 95, reach: 5, fades: 420 };
+/** The view follows the work: the milliseconds it takes to come nearer by two thirds. */
+const FOLLOWS = 270;
+/** The tag that says why it stopped grows in this time, this far under the conversation. */
+const TAG = { grows: 260, under: 38 };
+/** The conversations before the one that has the work that are still seen. */
+const BEHIND = 2;
 
 interface Stop {
   piece: Piece;
@@ -32,19 +41,15 @@ const settle = (part: number) => 1 - (1 - part) ** 3;
 /** Goes a little too far, then comes back: what lands in its place. */
 const click = (part: number) => 1 + 2.4 * (part - 1) ** 3 + 1.4 * (part - 1) ** 2;
 
-export interface Scene {
-  arrival: Part;
-  /** How each conversation stops, in the language of the page. */
-  say: (stops: readonly string[]) => void;
-}
-
 /** One conversation after the other: each stops, the next one fits into it, and the work goes on. */
-export function drawScene(svg: Element): Scene {
+export function drawScene(svg: Element) {
   const line = draw("g", {}, svg);
   const work = drawWork(RADIUS, line);
   let said: readonly string[] = [""];
-  let time = 0;
-  let camera = 0;
+  /** It opens on a line that already has a past. */
+  let time = CYCLE * BEHIND;
+  let camera = STEP * BEHIND - 20;
+  const player = newPlayer();
   const shown = new Map<number, Stop>();
 
   function stopAt(place: number): Stop {
@@ -69,17 +74,19 @@ export function drawScene(svg: Element): Scene {
     set(back, { width, x: -width / 2 });
   }
 
-  function paint(): void {
+  function paint(elapsed: number): void {
     const place = Math.floor(time / CYCLE);
     const since = time - place * CYCLE;
-    const start = place === 0 ? -20 : WAITS_AT - STEP;
+    const start = WAITS_AT - STEP;
     const crossed = Math.min(1, since / CROSSES);
     const eased = crossed < 0.5 ? 2 * crossed ** 2 : 1 - 2 * (1 - crossed) ** 2;
     const at = place * STEP + start + (WAITS_AT - start) * eased;
-    // Against the edge of the one that stopped, it rocks and waits.
     const waited = Math.max(0, since - CROSSES);
-    const rocks = waited > 0 ? Math.sin(waited / 95) * 5 * Math.exp(-waited / 420) : 0;
-    camera += (at - camera) * 0.06;
+    const rocks =
+      waited > 0
+        ? Math.sin(waited / ROCKS.beat) * ROCKS.reach * Math.exp(-waited / ROCKS.fades)
+        : 0;
+    camera += (at - camera) * (1 - Math.exp(-elapsed / FOLLOWS));
     set(line, {
       transform: `translate(${LINE.x} ${LINE.y}) rotate(${LINE.turn}) scale(${LINE.scale}) translate(${(-camera).toFixed(2)} 0)`,
     });
@@ -89,7 +96,7 @@ export function drawScene(svg: Element): Scene {
 
     const falls = (since - CROSSES - STOPS) / FALLS;
     const last = falls > 0 ? place + 1 : place;
-    for (let each = Math.max(0, place - 2); each <= last; each++) {
+    for (let each = Math.max(0, place - BEHIND); each <= last; each++) {
       const stop = stopAt(each);
       const coming = each > place ? settle(Math.min(1, falls)) : 1;
       const landed = each > place ? click(Math.min(1, falls)) : 1;
@@ -100,37 +107,38 @@ export function drawScene(svg: Element): Scene {
         turn: FROM.turn * (1 - coming),
       };
       set(stop.piece.node, { transform: poseOf(pose), opacity: Math.min(1, coming * 3) });
-      const over = each < place ? 1 : each === place ? Math.min(1, Math.max(0, waited / 260)) : 0;
+      const over =
+        each < place ? 1 : each === place ? Math.min(1, Math.max(0, waited / TAG.grows)) : 0;
       stop.piece.live(over === 0);
       const grown = over === 1 ? 1 : click(over);
       set(stop.tag, {
-        transform: `translate(${each * STEP + 2} ${SIDE / 2 + 38}) scale(${over ? grown.toFixed(3) : 0})`,
+        transform: `translate(${each * STEP + 2} ${SIDE / 2 + TAG.under}) scale(${over ? grown.toFixed(3) : 0})`,
       });
     }
     for (const [each, { piece, tag }] of shown) {
-      if (each >= place - 2) continue;
+      if (each >= place - BEHIND) continue;
       piece.node.parentElement?.remove();
       tag.remove();
       shown.delete(each);
     }
   }
 
-  // It opens on a line that already has a past.
-  time = CYCLE * 2;
-  camera = STEP * 2 - 20;
-  paint();
+  paint(0);
   whileSeen(
     svg,
     (elapsed) => {
+      if (!player.playing()) return;
       time += elapsed;
-      paint();
+      paint(elapsed);
     },
     page.life,
   );
   return {
-    arrival: { play: async () => {}, end: () => {} },
-    say(stops) {
-      said = stops;
+    button: player.button,
+    /** How each conversation stops, in the language of the page. */
+    say({ hero, player: names }: Words) {
+      said = hero.stops;
+      player.say(names);
       for (const stop of shown.values()) write(stop);
     },
   };

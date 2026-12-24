@@ -1,4 +1,5 @@
 import type { Stop } from "../demo.ts";
+import type { Place } from "../places.ts";
 import type { NotePart } from "../program.ts";
 import { en } from "./en.ts";
 import { fr } from "./fr.ts";
@@ -9,6 +10,8 @@ export const LANGUAGE_CODES = ["en", "fr"] as const satisfies readonly Language[
 /** That of a reader who asks for none of them. */
 export const DEFAULT_LANGUAGE: Language = "en";
 type Pair = readonly [title: string, text: string];
+/** What something comes to, then what it is about. */
+type Counted = readonly [figure: string, title: string, text: string];
 /** A text with a part between stars: that part stands out. */
 type Marked = string;
 
@@ -19,6 +22,8 @@ export interface Words {
   /** The sections of the page, by their id. */
   nav: { how: string; kept: string; where: string; install: string };
   lights: { system: string; day: string; night: string };
+  /** What stops and starts what moves by itself. */
+  player: { play: string; pause: string };
   copy: string;
   copied: string;
   quoted: (words: string) => string;
@@ -32,6 +37,7 @@ export interface Words {
     stops: Record<Stop, string>;
     /** How each stop reads: in the conversation (a pause says it itself), and on the sheet that is kept. */
     ends: Record<Stop, { sheet: string; text: string }>;
+    work: string;
     open: string;
     go: string;
     finished: string;
@@ -45,7 +51,7 @@ export interface Words {
   kept: {
     title: string;
     lead: string;
-    costs: readonly (readonly [figure: string, what: string, text: string])[];
+    costs: readonly Counted[];
     long: string;
     short: string;
     note: Record<NotePart, string>;
@@ -56,13 +62,13 @@ export interface Words {
     lead: string;
     from: string;
     to: string;
-    places: readonly { name: string; reopen: string }[];
+    reopen: Record<Place, string>;
     more: string;
   };
   install: {
     title: string;
     lead: string;
-    facts: readonly [Pair, Pair, Pair];
+    facts: readonly Counted[];
     remove: string;
     guide: string;
   };

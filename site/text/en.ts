@@ -1,4 +1,9 @@
+import { KEPT_DAYS, PAUSE, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
+
+/** What one says for a new conversation to go on. */
+const GO = "go on";
+const quoted = (words: string) => `“${words}”`;
 
 export const en: Words = {
   language: "en",
@@ -13,10 +18,11 @@ export const en: Words = {
   lights: { system: "Auto", day: "Light", night: "Dark" },
   copy: "Copy",
   copied: "Copied",
-  quoted: (words) => `“${words}”`,
+  player: { play: "Start the animation", pause: "Stop the animation" },
+  quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: "A usage limit, a crash, a closed window: Ligamen keeps where your agent was. Open a new conversation, say *, and it takes the work over.",
+    lead: "A usage limit, a crash, a window closed mid-task: Ligamen keeps where your agent was. Open a new conversation, say *, and it takes the work over.",
     stops: ["usage limit", "window closed", "paused", "crash"],
     on: "For *Claude Code*, on macOS and Linux.",
     once: "Everything is kept in a folder on your machine.",
@@ -24,11 +30,11 @@ export const en: Words = {
   how: {
     title: "Go on, break it.",
     lead: "An agent is at work. Stop it however you like: the work moves to the next conversation.",
-    ask: "Move the shop to the new checkout",
+    ask: "Rebuild the checkout page",
     steps: [
-      "Read the old checkout",
+      "Read the old page",
       "Write the new one",
-      "Move the cart",
+      "Connect the cart",
       "Run the tests",
       "Remove the old one",
     ],
@@ -38,8 +44,9 @@ export const en: Words = {
       close: { sheet: "Why it stopped", text: "Window closed" },
       pause: { sheet: "The agent’s note", text: "The goal, the plan, what is next" },
     },
+    work: "Next step",
     open: "Open a new conversation",
-    go: "go on",
+    go: GO,
     finished: "All done.",
     again: "Start again",
     conversation: "Conversation",
@@ -47,17 +54,31 @@ export const en: Words = {
     sheets: { request: "Your request", answer: "Its last answer" },
     way: [
       ["It keeps", "At each exchange, your request and the agent’s answer go in a folder."],
-      ["It stops", "A usage limit, an error, a closed window: the work is already safe."],
+      [
+        "It stops",
+        "A usage limit, an error, a window closed mid-task: what matters is already in the folder.",
+      ],
       ["It tells you", "A conversation opened in the same project says that work was left."],
-      ["It goes on", "Say “go on”. The agent reads, checks the files and git, and takes over."],
+      [
+        "It goes on",
+        `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over.`,
+      ],
     ],
   },
   kept: {
     title: "A note to read, not a novel.",
     lead: "Opening a long conversation again loads all that was said in it. With Ligamen, the next one reads what matters.",
     costs: [
-      ["0 tokens", "to keep", "A small program writes in a folder. No AI takes part in it."],
-      ["1 sentence", "to tell you", "The new conversation says that work was left. That is all."],
+      [
+        "0 tokens",
+        "to keep",
+        "At each exchange, a small program writes in a folder, without the AI.",
+      ],
+      [
+        "1 message",
+        "to tell you",
+        "The new conversation says that work was left, to you and to its agent.",
+      ],
       [
         "1 note",
         "to go on",
@@ -67,44 +88,37 @@ export const en: Words = {
     long: "The whole conversation",
     short: "What the next one reads",
     note: {
-      Goal: "Move the shop to the new checkout.",
-      "Plan and tasks": "✓ Write the new one\n✓ Move the cart\n○ Run the tests",
+      Goal: "Rebuild the checkout page.",
+      "Plan and tasks": "✓ Write the new one\n✓ Connect the cart\n○ Run the tests",
       Git: "Branch checkout, all committed.",
-      Rejected: "To keep both: twice the tests.",
+      Rejected: "To keep both pages: twice the tests.",
       "Next step": "Run the tests of the cart.",
     },
-    without:
-      "The note is written when you type /ligamen:pause. If it is cut before that, the next one reads your last request, the last answer, and the summary if there is one.",
+    without: `The note is written when you type ${PAUSE}. If it is cut before that, the next one reads your last request, the last answer, and the summary if there is one.`,
   },
   where: {
     title: "Pause here, go on there.",
     lead: "The folder is the same everywhere on your machine. Choose where you stop, and where you go on.",
     from: "I stop in",
     to: "I go on in",
-    places: [
-      {
-        name: "VS Code",
-        reopen: "Several conversations left? /ligamen:reopen opens a tab for each.",
-      },
-      {
-        name: "Terminal",
-        reopen: "Several conversations left? /ligamen:reopen opens a window for each.",
-      },
-      {
-        name: "JetBrains",
-        reopen:
-          "Several conversations left? In its terminal, /ligamen:reopen opens a window for each.",
-      },
-    ],
+    reopen: {
+      vscode: `Several conversations left? ${REOPEN} opens a tab for each.`,
+      terminal: `Several conversations left? ${REOPEN} opens a window for each.`,
+      jetbrains: `Several conversations left? In its terminal, ${REOPEN} opens a window for each.`,
+    },
     more: "Not on Windows yet, nor in web sessions, which cannot see your machine.",
   },
   install: {
     title: "Two lines, and it is ready.",
     lead: "Paste them in a terminal. It needs Claude Code, and nothing else.",
     facts: [
-      ["A plugin of Claude Code.", "One line updates it, another removes it."],
-      ["Nothing runs in the background.", "Ligamen writes at each exchange, then stops."],
-      ["Work that was left waits 30\u00a0days.", "After that, it is deleted."],
+      ["+1", "A plugin of Claude Code.", "One line updates it."],
+      ["0", "Nothing runs in the background.", "Ligamen writes at each exchange, then stops."],
+      [
+        `${KEPT_DAYS}`,
+        `Work that was left waits ${KEPT_DAYS}\u00a0days.`,
+        "After that, Ligamen deletes it.",
+      ],
     ],
     remove: "To remove it:",
     guide: "Read the guide",

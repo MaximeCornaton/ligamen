@@ -71,13 +71,20 @@ export const drawStanding = (parent: Element): Piece =>
 export const topOf = (line: SVGSVGElement, place: number): DOMPoint =>
   new DOMPoint(place * STEP, -SIDE / 2).matrixTransform(line.getScreenCTM() ?? undefined);
 
+/** Past the last side of a line: its tab, its edge. Over and under: its height with the edge. */
+const LINE = { past: 30, height: 116 };
+const widthOf = (count: number) => STEP * (count - 1) + SIDE + LINE.past;
+/** How many pieces of this side a line of this width shows whole, one at least. */
+export const fitting = (width: number, side: number): number =>
+  Math.max(1, Math.floor(((width * SIDE) / side - widthOf(1)) / STEP) + 1);
+
 /** Pieces that fit, alone in their drawing: the drawing, and the pieces in their order. */
 export function drawLine(labels: readonly string[], side: number) {
-  const width = STEP * (labels.length - 1) + SIDE + 30;
+  const width = widthOf(labels.length);
   const drawing = draw("svg", {
-    viewBox: `-50 -50 ${width} 116`,
+    viewBox: `${-SIDE / 2} ${-SIDE / 2} ${width} ${LINE.height}`,
     width: (width * side) / SIDE,
-    height: side * 1.16,
+    height: (LINE.height * side) / SIDE,
     "aria-hidden": "true",
   });
   // The last one is drawn first: the tab of each lies over the hollow of the next.

@@ -5,7 +5,36 @@
 #hero p .go {
   color: var(--go);
 }
-/* The longest of the two lines fits */
+/* Stops and starts what moves by itself; with less movement asked for, nothing does */
+.player {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition: background-color var(--quick);
+}
+.player:hover {
+  background: var(--glass-2);
+  color: var(--ink);
+}
+.player svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#hero {
+  position: relative;
+}
+/* The longest of the two lines to install stands whole: the kit cuts at the length of its own */
 #hero .command code {
   max-width: none;
 }
@@ -38,6 +67,9 @@
 }
 .piece.stopped .shine {
   stroke: var(--stopped-shine);
+}
+.piece.stopped text {
+  fill: var(--ink);
 }
 .tag rect {
   fill: var(--ink);
@@ -95,8 +127,9 @@
 }
 .work {
   position: absolute;
-  top: 0;
-  left: 0;
+}
+.play > .work {
+  inset: 0 auto auto 0;
   transition: translate 0.8s var(--ease-soft);
 }
 .chain {
@@ -212,10 +245,11 @@
   border-radius: 18px 0 0;
 }
 .front b {
-  font: var(--text-step);
+  font: var(--text-name);
 }
+/* White on this violet is only read when it is large and bold */
 .front code {
-  font: var(--text-code);
+  font: var(--text-step);
 }
 .mouth {
   position: absolute;
@@ -447,16 +481,20 @@
 .passes {
   offset-path: path("M-20 0H124");
   offset-rotate: 0deg;
+}
+.seen .passes {
   offset-distance: 82%;
-  animation: passes 2.6s cubic-bezier(0.6, 0, 0.3, 1) infinite alternate;
+  animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1);
 }
 @keyframes passes {
   from {
     offset-distance: 0%;
   }
-  to {
-    offset-distance: 100%;
-  }
+}
+
+/* Each line to remove it is one of its own */
+.counted code {
+  display: block;
 }
 
 /* The end of the page, which fits into the rest */
@@ -518,12 +556,15 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .passes,
+  .seen .passes,
   .chain .piece:first-child {
     animation: none;
   }
-  .work,
+  .play > .work,
   .sheet {
     transition: none;
+  }
+  .player {
+    display: none;
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { allPages, IMAGE, pageIn } from "../build/head.ts";
-import { WORDS } from "../text/words.ts";
+import { DEFAULT_LANGUAGE, WORDS } from "../text/words.ts";
 
 /** What a page of results shows before it cuts, in letters. */
 const SEEN = { title: 60, description: 160 };
@@ -11,7 +11,7 @@ test("each address carries the words of its language, for who runs nothing", asy
   const shell = await read("index.html").text();
   const pages = allPages().map(({ kind, language }) => ({
     ...pageIn(shell, kind, language),
-    words: WORDS[language || "en"],
+    words: WORDS[language || DEFAULT_LANGUAGE],
   }));
   expect(pages.map(({ file }) => file)).toEqual(["index.html", "en/index.html", "fr/index.html"]);
   for (const { html, words } of pages) {

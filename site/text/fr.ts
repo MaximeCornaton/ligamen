@@ -1,11 +1,16 @@
+import { KEPT_DAYS, PAUSE, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
+
+/** What one says for a new conversation to go on. */
+const GO = "continue";
+const quoted = (words: string) => `«\u00a0${words}\u00a0»`;
 
 export const fr: Words = {
   language: "fr",
   meta: {
     title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
     description:
-      "Ligamen garde où en est chaque conversation de Claude Code. Quand une s’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
+      "Ligamen garde où en est chaque conversation de Claude Code. Quand l’une s’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
     imageAlt:
       "Trois conversations s’emboîtent comme des pièces, et une bille, le travail, roule de l’une à l’autre.",
   },
@@ -18,10 +23,11 @@ export const fr: Words = {
   lights: { system: "Auto", day: "Clair", night: "Sombre" },
   copy: "Copier",
   copied: "Copié",
-  quoted: (words) => `«\u00a0${words}\u00a0»`,
+  player: { play: "Lancer l’animation", pause: "Arrêter l’animation" },
+  quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: "Limite d’usage, plantage, fenêtre fermée\u00a0: Ligamen garde où en était votre agent. Ouvrez une nouvelle conversation, dites *, et elle reprend le travail.",
+    lead: "Limite d’usage, plantage, fenêtre fermée en plein travail\u00a0: Ligamen garde où en était votre agent. Ouvrez une nouvelle conversation, dites *, et elle reprend le travail.",
     stops: ["limite d’usage", "fenêtre fermée", "en pause", "plantage"],
     on: "Pour *Claude Code*, sur macOS et Linux.",
     once: "Tout est gardé dans un dossier, sur votre machine.",
@@ -29,13 +35,13 @@ export const fr: Words = {
   how: {
     title: "Allez-y, cassez-la.",
     lead: "Un agent travaille. Vous l’arrêtez comme vous voulez\u00a0: le travail passe à la conversation suivante.",
-    ask: "Passe la boutique au nouveau paiement",
+    ask: "Refais la page de paiement",
     steps: [
-      "Lire l’ancien paiement",
-      "Écrire le nouveau",
-      "Migrer le panier",
+      "Lire l’ancienne page",
+      "Écrire la nouvelle",
+      "Brancher le panier",
       "Lancer les tests",
-      "Retirer l’ancien",
+      "Retirer l’ancienne",
     ],
     stops: { limit: "Limite d’usage", close: "Fermer la fenêtre", pause: "Mettre en pause" },
     ends: {
@@ -43,8 +49,9 @@ export const fr: Words = {
       close: { sheet: "Pourquoi ça s’est arrêté", text: "Fenêtre fermée" },
       pause: { sheet: "La note de l’agent", text: "Le but, le plan, la suite" },
     },
+    work: "Avancer",
     open: "Ouvrir une nouvelle conversation",
-    go: "continue",
+    go: GO,
     finished: "Tout est fait.",
     again: "Recommencer",
     conversation: "Conversation",
@@ -57,16 +64,13 @@ export const fr: Words = {
       ],
       [
         "Ça s’arrête",
-        "Limite d’usage, erreur, fenêtre fermée\u00a0: le travail est déjà à l’abri.",
+        "Limite d’usage, erreur, fenêtre fermée en plein travail\u00a0: l’essentiel est déjà dans le dossier.",
       ],
       [
         "Il vous prévient",
         "Une conversation ouverte dans le même projet dit qu’un travail a été laissé.",
       ],
-      [
-        "Ça repart",
-        "Dites «\u00a0continue\u00a0». L’agent lit, vérifie les fichiers et git, puis reprend.",
-      ],
+      ["Ça repart", `Dites ${quoted(GO)}. L’agent lit, vérifie les fichiers et git, puis reprend.`],
     ],
   },
   kept: {
@@ -76,62 +80,53 @@ export const fr: Words = {
       [
         "0 token",
         "pour garder",
-        "Un petit programme écrit dans un dossier. L’IA n’y est pour rien.",
+        "À chaque échange, un petit programme écrit dans un dossier, sans passer par l’IA.",
       ],
       [
-        "1 phrase",
+        "1 message",
         "pour prévenir",
-        "La nouvelle conversation dit qu’un travail a été laissé. C’est tout.",
+        "La nouvelle conversation dit qu’un travail a été laissé, à vous et à son agent.",
       ],
       [
         "1 note",
         "pour reprendre",
-        "Le but, le plan, ce qui a été écarté et la suite. Puis les derniers échanges.",
+        "Le but, le plan, ce qui a été écarté et la suite. Puis le dernier échange.",
       ],
     ],
     long: "Toute la conversation",
     short: "Ce que lit la suivante",
     note: {
-      Goal: "Passer la boutique au nouveau paiement.",
-      "Plan and tasks": "✓ Écrire le nouveau\n✓ Migrer le panier\n○ Lancer les tests",
+      Goal: "Refaire la page de paiement.",
+      "Plan and tasks": "✓ Écrire la nouvelle\n✓ Brancher le panier\n○ Lancer les tests",
       Git: "Branche paiement, tout est commité.",
-      Rejected: "Garder les deux\u00a0: deux fois plus de tests.",
+      Rejected: "Garder les deux pages\u00a0: deux fois plus de tests.",
       "Next step": "Lancer les tests du panier.",
     },
-    without:
-      "La note s’écrit quand vous faites /ligamen:pause. Si ça coupe avant, la suivante lit votre dernière demande, la dernière réponse et le résumé, s’il y en a un.",
+    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit votre dernière demande, la dernière réponse et le résumé, s’il y en a un.`,
   },
   where: {
     title: "Une pause ici, la suite là-bas.",
     lead: "Le dossier est le même partout sur votre machine. Choisissez où vous arrêtez, et où vous reprenez.",
     from: "Je m’arrête dans",
     to: "Je reprends dans",
-    places: [
-      {
-        name: "VS Code",
-        reopen:
-          "Plusieurs conversations laissées\u00a0? /ligamen:reopen ouvre un onglet pour chacune.",
-      },
-      {
-        name: "Terminal",
-        reopen:
-          "Plusieurs conversations laissées\u00a0? /ligamen:reopen ouvre une fenêtre pour chacune.",
-      },
-      {
-        name: "JetBrains",
-        reopen:
-          "Plusieurs conversations laissées\u00a0? Dans son terminal, /ligamen:reopen ouvre une fenêtre pour chacune.",
-      },
-    ],
+    reopen: {
+      vscode: `Plusieurs conversations laissées\u00a0? ${REOPEN} ouvre un onglet pour chacune.`,
+      terminal: `Plusieurs conversations laissées\u00a0? ${REOPEN} ouvre une fenêtre pour chacune.`,
+      jetbrains: `Plusieurs conversations laissées\u00a0? Dans son terminal, ${REOPEN} ouvre une fenêtre pour chacune.`,
+    },
     more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
   },
   install: {
     title: "Deux lignes, et c’est prêt.",
     lead: "Collez-les dans un terminal. Il faut Claude Code, et rien d’autre.",
     facts: [
-      ["Une extension de Claude Code.", "Une ligne la met à jour, une autre l’enlève."],
-      ["Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],
-      ["Un travail laissé attend 30\u00a0jours.", "Après, il est effacé."],
+      ["+1", "Une extension de Claude Code.", "Une ligne la met à jour."],
+      ["0", "Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],
+      [
+        `${KEPT_DAYS}`,
+        `Un travail laissé attend ${KEPT_DAYS}\u00a0jours.`,
+        "Après, Ligamen l’efface.",
+      ],
     ],
     remove: "Pour l’enlever\u00a0:",
     guide: "Lire le guide",

@@ -14,23 +14,23 @@ describe("the demo", () => {
   });
   test("what stopped is kept with how it stopped, until the work is taken over", () => {
     const cut = demo.stop(demo.begin(), "limit");
-    expect(demo.kept(cut)?.end).toBe("limit");
-    expect(demo.kept(demo.open(cut))?.end).toBe("limit");
-    expect(demo.kept(demo.take(demo.open(cut)))?.end).toBeUndefined();
+    expect(demo.kept(cut).end).toBe("limit");
+    expect(demo.kept(demo.open(cut)).end).toBe("limit");
+    expect(demo.kept(demo.take(demo.open(cut))).end).toBeUndefined();
   });
   test("the note of a pause stays with the work that was taken over", () => {
-    expect([stopped, told, taken].map((talks) => demo.kept(talks)?.end)).toEqual([
+    expect([stopped, told, taken].map((talks) => demo.kept(talks).end)).toEqual([
       "pause",
       "pause",
       "pause",
     ]);
   });
-  test("each step is done once, by the conversation that had the work, and nothing is kept at the end", () => {
+  test("each step is done once, by the conversation that had the work", () => {
     let talks = taken;
     for (let step = 0; step < demo.STEPS * 2; step++) talks = demo.work(talks);
     expect(demo.done(talks)).toEqual([first, first, ...Array(demo.STEPS - 2).fill(second)]);
     expect(demo.current(talks).state).toBe("finished");
-    expect(demo.kept(talks)).toBeUndefined();
+    expect(demo.kept(talks).answer).toBe(demo.STEPS - 1);
   });
   test("an act out of its moment changes nothing", () => {
     for (const act of [demo.take, demo.open]) expect(act(demo.begin())).toEqual(demo.begin());
@@ -46,7 +46,7 @@ describe("the demo", () => {
     const stops = last()
       .map(({ state }) => state)
       .filter(demo.isStop);
-    expect(stops).toEqual(["limit", "close"]);
+    expect(stops).toEqual(["limit", "pause"]);
     expect([...new Set(seen.map(demo.moment))].sort()).toEqual([0, 1, 2, 3]);
     expect(demo.play(last())).toEqual(demo.begin());
   });

@@ -12,7 +12,7 @@ Ligamen keeps where each Claude Code conversation is, so that a new one goes on 
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a>
 </p>
 
-A conversation that you closed, that was cut, or that you left for another account takes its context with it. With
+A conversation that you closed in the middle of its work, that was cut, or that you left for another account takes its context with it. With
 Ligamen, a new one opened in the same project tells you that work was left, and goes on from where it was when you say "go
 on". At a usage limit, Claude Code goes on by itself in a conversation that stays open: Ligamen is for the others.
 

@@ -1,6 +1,7 @@
 import { find, heading, make } from "menisk/site/kit/dom.ts";
 import { workAlone } from "../draw/piece.ts";
 import type { Words } from "../text/words.ts";
+import { english } from "./english.ts";
 
 /** The lengths of the lines of the long conversation, in hundredths of its width: who asks, then who answers. */
 const TALK: readonly (readonly number[])[] = [
@@ -36,7 +37,10 @@ export function showKept(words: Words): void {
   talk.setAttribute("aria-hidden", "true");
   const page = make(
     "dl.sheet-of-note",
-    ...Object.entries(note).flatMap(([name, text]) => [make("dt", name), make("dd", text)]),
+    ...Object.entries(note).flatMap(([name, text]) => [
+      english(make("dt", name)),
+      make("dd", text),
+    ]),
   );
   find("kept").replaceChildren(
     make(

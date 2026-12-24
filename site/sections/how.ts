@@ -1,19 +1,19 @@
 import { find, heading, make, whileSeen } from "menisk/site/kit/dom.ts";
 import { onEnd, page, type Rendering } from "menisk/site/kit/lifetime.ts";
 import * as demo from "../demo.ts";
-import { drawLine, topOf, workAlone } from "../draw/piece.ts";
+import { drawLine, fitting, topOf, workAlone } from "../draw/piece.ts";
 import { drawSeam } from "../draw/seam.ts";
 import { LEFT, OFFER, PAUSED, takenOver } from "../program.ts";
 import type { Words } from "../text/words.ts";
+import { english } from "./english.ts";
 import { drawFolder, type Folder } from "./folder.ts";
+import { newPlayer } from "./player.ts";
 
 /** Milliseconds between two moments of the demo. */
 const BEAT = 1900;
 /** In pixels: the side of a piece above the conversation, and that of the work. */
 const PIECE = 80;
 const WORK = 46;
-/** The line shows the last ones: it stays as wide as the conversation. */
-const IN_LINE = 5;
 /** Pixels from a hollow to the next, in the seam of the stage. */
 const SEAM_EVERY = 230;
 
@@ -22,6 +22,8 @@ interface Stage {
   words: Words;
   play: HTMLElement;
   chain: HTMLElement;
+  /** The width there is for the pieces, in pixels: the line shows the last ones that hold in it. */
+  room: number;
   line: ReturnType<typeof drawLine>;
   bar: HTMLElement;
   lines: HTMLElement;
@@ -35,8 +37,10 @@ interface Stage {
 let talks = demo.begin();
 let stage: Stage;
 let since = 0;
-/** The demo plays by itself until the reader takes it in hand. */
-let advance = demo.play;
+/** The demo plays by itself. Once the reader acts it is theirs, each step included, until they start it again. */
+const player = newPlayer();
+/** A button that somebody is about to press must stay that button. */
+const aimedAt = (acts: HTMLElement) => acts.matches(":hover, :focus-within");
 
 export function showHow(words: Words, rendering: Rendering): void {
   const { title, lead, way } = words.how;
@@ -50,6 +54,7 @@ export function showHow(words: Words, rendering: Rendering): void {
     folder.box,
     work,
   );
+  player.say(words.player);
   const half = make("div.half");
   const status = make("p.heard");
   status.setAttribute("role", "status");
@@ -58,7 +63,7 @@ export function showHow(words: Words, rendering: Rendering): void {
     make(
       "div.page",
       heading(title, lead),
-      make("div.stage", half, play),
+      make("div.stage", half, play, player.button),
       make("ol.moments", ...moments),
       status,
     ),
@@ -68,6 +73,7 @@ export function showHow(words: Words, rendering: Rendering): void {
     words,
     play,
     chain,
+    room: 0,
     line: drawLine([], PIECE),
     bar,
     lines,
@@ -78,8 +84,11 @@ export function showHow(words: Words, rendering: Rendering): void {
     status,
   };
   drawn.clear();
-  refresh();
-  const sized = new ResizeObserver(placeWork);
+  const sized = new ResizeObserver(() => {
+    const { paddingLeft } = getComputedStyle(chain);
+    stage.room = chain.clientWidth - Number.parseFloat(paddingLeft);
+    refresh();
+  });
   sized.observe(play);
   onEnd(rendering.life, () => sized.disconnect());
 }
@@ -87,10 +96,11 @@ export function showHow(words: Words, rendering: Rendering): void {
 whileSeen(
   find("how"),
   (elapsed) => {
+    if (!player.playing() || aimedAt(stage.acts)) return;
     since += elapsed;
     if (since < BEAT) return;
     since = 0;
-    become(advance(talks));
+    become(demo.play(talks));
   },
   page.life,
 );
@@ -101,8 +111,8 @@ function become(next: demo.Talks): void {
   refresh();
 }
 
-/** What each part was drawn for: it is drawn again only when that changes, so a button under the finger or the focus
-    stays the same button. */
+/** What each part was drawn for: it is drawn again only when that changes, so what is under the finger or
+    has the focus stays there. */
 const drawn = new Map<HTMLElement, string>();
 function show(part: HTMLElement, of: unknown, content: () => Node[]): void {
   const key = JSON.stringify(of);
@@ -112,9 +122,9 @@ function show(part: HTMLElement, of: unknown, content: () => Node[]): void {
 }
 
 function refresh(): void {
-  const { words, chain, bar, lines, acts, folder, way, status } = stage;
+  const { words, chain, room, bar, lines, acts, folder, way } = stage;
   const last = demo.current(talks);
-  const line = talks.slice(-IN_LINE);
+  const line = talks.slice(-fitting(room, PIECE));
   show(
     chain,
     line.map(({ id }) => id),
@@ -139,7 +149,6 @@ function refresh(): void {
     if (index === moment) each.setAttribute("aria-current", "step");
     else each.removeAttribute("aria-current");
   });
-  show(status, moment, () => [way[moment]?.querySelector("h3")?.textContent ?? ""].map(text));
   placeWork();
 }
 const text = (words: string) => document.createTextNode(words);
@@ -159,11 +168,14 @@ function placeWork(): void {
 function said(): Node[] {
   const { how } = stage.words;
   const last = demo.current(talks);
-  if (last.state === "told") return [make("p.told", LEFT, make("br"), OFFER)];
+  if (last.state === "told") return [english(make("p.told", LEFT, make("br"), OFFER))];
   const lines: Node[] =
     talks.length === 1
       ? [make("p.asked", `> ${how.ask}`)]
-      : [make("p.asked", `> ${how.go}`), make("p.quiet", takenOver(talks.at(-2)?.id ?? ""))];
+      : [
+          make("p.asked", `> ${how.go}`),
+          english(make("p.quiet", takenOver(talks.at(-2)?.id ?? ""))),
+        ];
   const by = demo.done(talks);
   const steps = how.steps.map((step, index) => {
     const id = by[index];
@@ -175,9 +187,20 @@ function said(): Node[] {
   });
   lines.push(make("ul", ...steps));
   if (demo.isStop(last.state))
-    lines.push(make("p.ends", last.state === "pause" ? PAUSED : how.ends[last.state].text));
+    lines.push(
+      last.state === "pause"
+        ? english(make("p.ends", PAUSED))
+        : make("p.ends", how.ends[last.state].text),
+    );
   if (last.state === "finished") lines.push(make("p.asked", how.finished));
   return lines;
+}
+
+/** What an act of the reader came to, for who does not see it: the moment, then the last answer that is kept. */
+function heard(): string {
+  const { how } = stage.words;
+  const [moment = ""] = how.way[demo.moment(talks)] ?? [];
+  return `${moment}. ${how.steps[demo.kept(talks).answer] ?? ""}.`;
 }
 
 /** What the reader can do to the conversation now. */
@@ -188,15 +211,18 @@ function offered(): Node[] {
     const button = make(main ? "button.main" : "button", label);
     button.setAttribute("type", "button");
     button.addEventListener("click", () => {
-      since = 0;
-      advance = demo.work;
+      player.play(false);
       become(change(talks));
+      stage.status.textContent = heard();
       stage.acts.querySelector("button")?.focus({ preventScroll: true });
     });
     return button;
   };
   if (state === "working")
-    return demo.STOPS.map((stop) => act(how.stops[stop], (now) => demo.stop(now, stop)));
+    return [
+      act(how.work, demo.work),
+      ...demo.STOPS.map((stop) => act(how.stops[stop], (now) => demo.stop(now, stop))),
+    ];
   if (state === "told") return [act(stage.words.quoted(how.go), demo.take, true)];
   if (state === "finished") return [act(how.again, demo.begin, true)];
   return [act(how.open, demo.open, true)];
