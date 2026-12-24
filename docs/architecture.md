@@ -38,7 +38,7 @@ no conversation.
 | a task or a job that will wake it | yes | no |
 | a turn that failed | yes | no |
 | a summary told what to hold | yes | no: it ignores what PreCompact prints |
-| the time a hook has by default | 600 s, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
+| the time a hook has by default | 600 s, UserPromptSubmit 30, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
 
 Without a process, a conversation that did not end is `unknown`: open, or dead without a word. Its work is offered as
 unfinished and said to be so, since to hide it would lose that of an agent that died. The skill takes it once the
