@@ -341,5 +341,10 @@ check 'a store that cannot be written never blocks' event g UserPromptSubmit 2>/
 mkdir "$base/broken" "$base/broken/bin"
 cp "$root/bin/ligamen" "$base/broken/bin/"
 check 'nor does a broken install' "$SH" "$base/broken/bin/ligamen" hook Stop </dev/null 2>/dev/null
-check 'an act it does not know is refused' not as g fly 2>/dev/null
+# An agent that does not know args runs a hook line bare, and takes a 2 as an order to block.
+for act in '' fly; do
+  status=0
+  as g $act >/dev/null 2>&1 || status=$?
+  check "bare or unknown is refused, and blocks no agent: '$act'" is "$status" 1
+done
 done_testing

@@ -16,6 +16,7 @@ case ${1:-} in
     ;;
   *)
     printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | reopen <surface>\n' >&2
-    exit 2
+    # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
+    exit 1
     ;;
 esac
