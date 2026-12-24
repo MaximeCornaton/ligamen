@@ -7,21 +7,25 @@ allowed-tools: Bash(ligamen pause*)
 
 1. Reach a safe point. Finish the current step if it is short, else undo it. Start nothing new. Commit only
    what you were already allowed to commit.
-2. Stop the background commands and agents you started, unless the person wants one left running.
-3. Write the note for an agent that knows nothing of this conversation. A heading for each, "none" when empty:
+2. Copy each scheduled job, its schedule and its whole prompt, before you delete one or stop anything: once
+   deleted, nothing holds them.
+3. Stop the background commands and agents you started, unless the person wants one left running.
+4. Write the note for an agent that knows nothing of this conversation. A heading for each, "none" when empty:
+   - Name: the name of this conversation, so that the next one takes it.
    - Goal: what the person asked, in their terms, with what they added since.
    - Plan and tasks: each with its state.
    - Records: the files that record the work.
    - Git: branches, worktrees, what is not committed.
    - Background: what still runs, what you stopped and how to start it again.
-   - Scheduled jobs: schedule and full prompt of each.
+   - Scheduled jobs: schedule and full prompt of each, written here and not where to find them, those deleted
+     for this pause included.
    - Rejected: what was tried or refused, and why.
    - Next step.
    No secret, password or key in it.
-4. Run `ligamen pause` with the note on its standard input:
+5. Run `ligamen pause` with the note on its standard input:
 
        ligamen pause <<'NOTE'
        ...
        NOTE
 
-5. Say the line it prints. If it fails, say why and that the conversation is not saved.
+6. Say the line it prints. If it fails, say why and that the conversation is not saved.

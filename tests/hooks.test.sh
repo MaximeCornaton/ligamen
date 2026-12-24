@@ -139,15 +139,30 @@ for opener in open xdg-open; do
   printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
   chmod +x "$base/bin/$opener"
 done
-export LIGAMEN_TAB_GAP=0
-run u1 "$live" reopen >"$base/out"
-link='vscode://anthropic.claude-code/open?prompt=%2Fligamen%3Acontinue%20'
-check 'reopen opens the paused one first' [ "$(head -1 "$base/links")" = "${link}s1" ]
-check 'and the stopped one' grep -qxF "${link}t1" "$base/links"
-check 'and not one that only finished its turn' not grep -qxF "${link}p1" "$base/links"
+export LIGAMEN_OPEN_GAP=0
+decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; }
+run u1 "$live" reopen vscode >"$base/out"
+link='vscode://anthropic.claude-code/open?prompt=/ligamen:continue '
+check 'reopen opens the paused one first' [ "$(decoded | head -1)" = "${link}s1" ]
+check 'and the stopped one' has "$(decoded)" "${link}t1"
+check 'and not one that only finished its turn' not has "$(decoded)" "${link}p1"
 check 'and says each' grep -qx 'opened: s1' "$base/out"
+: >"$base/links"
+mkdir "$base/a & b?#%"
+printf '%s\n' "$base/a & b?#%" >"$store/s1/folder"
+run u1 "$live" reopen terminal >/dev/null
+check 'in a terminal the link names the folder of the work' [ "$(decoded | head -1)" = "claude-cli://open?cwd=$base/a & b?#%&q=/ligamen:continue s1" ]
+check 'and nothing in it can be read as a part of the link' [ "$(head -1 "$base/links" | tr -cd '&?#' )" = '?&' ]
+: >"$base/links"
+rmdir "$base/a & b?#%"
+run u1 "$live" reopen terminal >/dev/null
+check 'a folder that is gone gives way to the project' has "$(decoded | head -1)" "cwd=$base/project&q="
+: >"$base/links"
+check 'a surface it does not know is refused' not run u1 "$live" reopen fax 2>"$base/out"
+check 'and it says which it knows' has "$(cat "$base/out")" 'vscode or terminal'
+check 'and opens nothing' [ ! -s "$base/links" ]
 mkdir -p "$base/empty"
-check 'with nothing to reopen it says so' not in_project "$base/empty" run u1 "$live" reopen 2>/dev/null
+check 'with nothing to reopen it says so' not in_project "$base/empty" run u1 "$live" reopen vscode 2>/dev/null
 event s1 "$live" UserPromptSubmit
 check 'a new prompt ends the pause' [ ! -e "$store/s1/paused" ]
 check 'and keeps the note' grep -q 'three poems' "$store/s1/note.md"

@@ -27,8 +27,19 @@ and what comes next, and says "paused, safe to close". A paused conversation is 
 
 ## Reopen
 
-`/ligamen:reopen` in any conversation of the project: every conversation that was paused or stopped comes back in
-its own tab of VS Code, the prompt that goes on with it already written. Press Enter in each, and close the old tabs.
+`/ligamen:reopen` in any conversation of the project: every conversation that was paused or stopped comes back,
+the prompt that goes on with it already written. Press Enter in each, and close the old ones.
+
+## Where it works
+
+| Claude Code in | Keep, pause, go on | Reopen all at once |
+| :- | :- | :- |
+| VS Code | yes | a tab for each |
+| a terminal, that of a JetBrains IDE included | yes | a terminal window for each |
+| the desktop app, a local session | yes by the documentation, not tried yet | no link is documented: paste the prompts it gives you |
+| the web, a cloud session | no: it does not see what is kept on your machine | no |
+
+What is kept is the same everywhere on one machine: pause in one place, go on in another.
 
 ## What it keeps
 

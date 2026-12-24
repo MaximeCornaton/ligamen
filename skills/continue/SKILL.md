@@ -22,5 +22,7 @@ Conversation given by the person: "$ARGUMENTS"
 5. Say where the work stands. Ask before you create again a scheduled job or start again a background task.
 6. Run `ligamen take <id>` only once the person has agreed to take the work over and you have read it. If it
    says another conversation took it, stop and tell the person.
-7. Ask the person to close the old conversation, or to stop its wait: at a usage limit Claude Code goes on
+7. Take the name its note gives: with a tool that renames a conversation if you have one, else give the person
+   the line `/rename <name>`.
+8. Ask the person to close the old conversation, or to stop its wait: at a usage limit Claude Code goes on
    by itself when the limit resets, and two must not work on the same thing.

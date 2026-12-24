@@ -55,27 +55,32 @@ reopenable() {
   if [ -n "$WHY" ] && recent "$1"; then printf '%s\t%s\n' "$RANK" "${1##*/}"; fi
 }
 
-# The command of this system that opens a link.
-open_link() {
-  case $(uname) in
-    Darwin) open "$1" ;;
-    *) xdg-open "$1" ;;
-  esac
+# folder_of <id>: where that conversation worked, or here when that folder is gone (a worktree
+# removed since).
+folder_of() {
+  first_line "$STORE/$1/folder"
+  if [ -d "$LINE" ]; then printf '%s\n' "$LINE"; else here; fi
 }
 
-# A tab for each conversation of this project that was paused or stopped. A second call opens
-# them again, which is safe: only one conversation can take the work over (see act_take).
+# act_reopen <surface>: opens there each conversation of this project that was paused or stopped.
+# A second call opens them again, which is safe: only one can take the work over (see act_take).
 act_reopen() {
+  surface=${1:-}
+  link_on "$surface" '' '' >/dev/null || {
+    fail "say where to open them: $SURFACES"
+    return 1
+  }
   ordered "$(project_of "$(here)")" reopenable | {
     count=0
     while IFS= read -r id; do
-      open_link "$TAB_LINK$id" </dev/null || {
-        fail "no tab could be opened for $id"
+      link=$(link_on "$surface" "$CONTINUE_PROMPT $id" "$(folder_of "$id")")
+      open_link "$link" </dev/null || {
+        fail "$id could not be opened"
         exit 1
       }
       printf 'opened: %s\n' "$id"
       count=$((count + 1))
-      sleep "$TAB_GAP"
+      sleep "$OPEN_GAP"
     done
     [ "$count" -gt 0 ] || fail "nothing was paused or stopped in this project"
   }
