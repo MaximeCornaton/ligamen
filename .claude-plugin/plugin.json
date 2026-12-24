@@ -2,5 +2,6 @@
   "name": "ligamen",
   "version": "0.1.0",
   "description": "Links one Claude Code conversation to the next: keeps where each one is, so another can go on.",
+  "author": { "name": "The Ligamen Authors" },
   "license": "Apache-2.0"
 }

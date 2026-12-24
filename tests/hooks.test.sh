@@ -97,6 +97,13 @@ event '../escape' "$live" Stop
 check 'an id that is a path writes nothing' [ ! -e "$HOME/escape" ]
 check 'an unknown event is quiet' event a2 "$live" Nothing
 
+event p1 "$live" StopFailure '{"error":"rate_limit"}'
+event q1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'a failure alone, with no start seen, is still told' has "$(cat "$base/out")" 'conversation p1'
+# At a limit reset Claude Code goes on by itself, with no prompt.
+event p1 "$live" Stop
+event r1 "$live" SessionStart '{"source":"startup"}' >"$base/out"
+check 'an answer ends the failure before it' not has "$(cat "$base/out")" 'conversation p1'
 rm -rf "${store:?}"
 : >"$store"
 event a3 "$live" UserPromptSubmit 2>/dev/null

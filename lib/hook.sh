@@ -8,7 +8,7 @@ keep() {
   case $input in
     *'"agent_id":'* | *'"agent_id" :'*) return 1 ;;
   esac
-  printf '%s\n' "$input" | put "$STORE/$ID" "$1.json"
+  printf '%s\n' "$input" | put "$STORE/$ID" "$1.json" && ensure_recorded "$STORE/$ID"
 }
 
 told_of() {
@@ -41,9 +41,9 @@ prompt() {
     printf 'Ligamen: the work of this conversation was taken over by conversation %s. Go on with it only if the person asks, and delete the scheduled jobs that moved there.\n' "$LINE"
   fi
   keeps_history || return 0
-  record "$STORE/$ID"
+  ensure_recorded "$STORE/$ID"
   drop "$STORE/$ID" StopFailure.json
-  : | put "$STORE/$ID" turn
+  : >"$STORE/$ID/turn"
 }
 
 # A turn that ended is no longer open. An answer also ends the failure before it, and a

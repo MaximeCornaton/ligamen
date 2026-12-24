@@ -29,13 +29,9 @@ put() {
   }
 }
 
-# drop <folder> <name>...: those facts are over.
+# drop <folder> <name>: that fact is over. No process is started when there is nothing to drop.
 drop() {
-  from=$1
-  shift
-  for name in "$@"; do
-    rm -f "${from:?}/${name:?}"
-  done
+  [ ! -f "$1/$2" ] || rm -f "${1:?}/${2:?}"
 }
 
 # once <file> <line>: writes the file if nobody did before. Of two callers, one wins.
@@ -75,6 +71,13 @@ record() {
   esac
   started=$(start_of "$CLAUDE_PID")
   [ -z "$started" ] || printf '%s\n%s\n' "$CLAUDE_PID" "$started" | put "$1" process
+}
+
+# Records only what is not known yet, and costs nothing when it is. A new process always starts
+# with SessionStart, which records; this covers a plugin loaded while a conversation was open.
+ensure_recorded() {
+  first_line "$1/process"
+  [ -f "$1/project" ] && [ "$LINE" = "${CLAUDE_PID:-}" ] || record "$1"
 }
 
 # process_of <folder>: sets PID, and RUNS to yes, no or unknown. A pid is given again to

@@ -1,0 +1,6 @@
+{
+  "name": "ligamen",
+  "description": "Ligamen, installed from its own folder.",
+  "owner": { "name": "The Ligamen Authors" },
+  "plugins": [{ "name": "ligamen", "source": "./" }]
+}
