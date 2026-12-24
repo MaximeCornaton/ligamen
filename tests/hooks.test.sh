@@ -16,8 +16,9 @@ check 'no half file is left' [ -z "$(find "$store/a1" -name '.part.*')" ]
 event a1 "$live" Stop '{"agent_id":"x","last_assistant_message":"subagent"}'
 check 'a subagent is ignored' grep -q 'the real answer' "$store/a1/Stop.json"
 
-event a1 "$live" UserPromptSubmit
+event a1 "$live" UserPromptSubmit '{"prompt":"three poems"}'
 check 'a prompt opens a turn' [ -f "$store/a1/turn" ]
+check 'the last request received is kept' grep -q 'three poems' "$store/a1/UserPromptSubmit.json"
 event a1 "$live" StopFailure '{"agent_id":"x","error":"rate_limit"}'
 check 'a subagent failure closes nothing' [ -f "$store/a1/turn" ]
 event a1 "$live" StopFailure '{"error":"rate_limit","last_assistant_message":"limit"}'

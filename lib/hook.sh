@@ -41,7 +41,8 @@ prompt() {
     printf 'Ligamen: the work of this conversation was taken over by conversation %s. Go on with it only if the person asks, and delete the scheduled jobs that moved there.\n' "$LINE"
   fi
   keeps_history || return 0
-  ensure_recorded "$STORE/$ID"
+  # The last request received: the input cannot tell the person from a scheduled firing.
+  keep UserPromptSubmit || return 0
   drop "$STORE/$ID" StopFailure.json
   drop "$STORE/$ID" paused
   : >"$STORE/$ID/turn"

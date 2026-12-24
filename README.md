@@ -27,7 +27,8 @@ and what comes next, and says "paused, safe to close". A paused conversation is 
 
 ## What it keeps
 
-`~/.ligamen`, one folder per conversation: the last input of the Stop, StopFailure and PostCompact hooks as
+`~/.ligamen`, one folder per conversation: the last input of the UserPromptSubmit, Stop,
+StopFailure and PostCompact hooks as
 Claude Code sent them, the note of a pause, and where the conversation runs. It is as sensitive as your transcripts. Only your
 user can read it, and a folder that nothing wrote to for 30 days goes. With `CLAUDE_CODE_SKIP_PROMPT_HISTORY`
 set, nothing is written.
