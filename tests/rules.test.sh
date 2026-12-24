@@ -125,6 +125,12 @@ for skill in "$root"/skills/*/; do
   check "${skill##*/} is named, as Codex asks" grep -qx "name: ${skill##*/}" "$skill/SKILL.md"
 done
 
+for surface in "$root"/lib/surfaces/*/*.sh; do
+  surface=${surface##*/}
+  check "the reopen skill offers ${surface%.sh}" grep -qF "\`${surface%.sh}\`" "$root/skills/reopen/SKILL.md"
+done
+check 'and may ask what to paste' grep -qF 'Bash(ligamen prompts)' "$root/skills/reopen/SKILL.md"
+
 for act in 'read *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done

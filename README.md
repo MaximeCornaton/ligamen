@@ -3,7 +3,7 @@
 <h1 align="center">Ligamen</h1>
 
 <p align="center">Your conversation stopped at a usage limit. Its work did not have to.<br>
-Ligamen keeps where each conversation of your coding agent is, so that a new one goes on from there.</p>
+Ligamen keeps where each conversation is, so that a new one goes on from there.</p>
 
 <p align="center">
   <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>

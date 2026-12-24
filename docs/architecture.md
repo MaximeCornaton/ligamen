@@ -23,7 +23,8 @@ Codex. Both read the same `skills/`.
 
 A hook line names its agent, and gives the event in Ligamen's words, which are the names both agents use: one with other
 names maps them on those lines. Both agents document the same output, so the core writes it once. The command of a
-skill has only its shell to tell who it is: in that of two agents, one started from the other, it is refused.
+skill has only its shell to tell who it is: where that names two agents, one started from the other, it is refused. An
+inner agent that names nothing there would pass for the outer one.
 
 | | Claude Code | Codex |
 | :- | :- | :- |

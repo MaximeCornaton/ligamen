@@ -42,8 +42,10 @@ install commands.
   you say so, or for 30 days.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
   one project.
-- Codex names no process: until it ends a conversation, when it is closed or 30 minutes idle, Ligamen cannot tell
-  whether it is still open. Its work is offered as `cut, or still at work`: close it before you go on elsewhere.
-- A shell that one agent opened inside another is refused: start the second from a shell of its own.
+- Codex names no process: Ligamen cannot tell whether one of its conversations is still open until Codex ends it,
+  which it does when it closes, when the conversation is archived or deleted, or once it has been idle and open nowhere
+  for 30 minutes. Until then its work is offered as `cut, or still at work`: close Codex before you go on elsewhere.
+- In a shell that one agent opened inside another, Ligamen can act for the wrong one: start the second from a shell of
+  its own.
 - Ligamen 0.5.0 on the same machine reads an open Codex conversation as closed: update both.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

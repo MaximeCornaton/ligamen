@@ -94,9 +94,19 @@ act_forget() {
   printf 'forgotten: %s\n' "$1"
 }
 
+# prompt_one <id>: what a person types, in the agent that runs this, to go on with it.
+prompt_one() {
+  "${AGENT}_call" continue "$1"
+}
+
+# For where no link opens a conversation: the person pastes each.
+act_prompts() {
+  in_a_conversation && left_here prompt_one
+}
+
 reopen_one() {
   [ -d "$FOLDER" ] || FOLDER=$2
-  open_link "$(link_on "$AGENT" "$surface" "$("${AGENT}_call" continue "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
+  open_link "$(link_on "$AGENT" "$surface" "$(prompt_one "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
   printf 'opened: %s\n' "$1"
   sleep "$OPEN_GAP"
 }

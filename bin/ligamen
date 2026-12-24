@@ -7,7 +7,7 @@ LIB=${0%/*}/../lib
 for part in store conversation agents surfaces hooks acts; do . "$LIB/$part.sh"; done
 
 case ${1:-} in
-  hook | pause | list | read | take | forget | reopen)
+  hook | pause | list | read | take | forget | prompts | reopen)
     act=$1
     shift
     # A hook line names its agent. A skill's command has only its shell to tell.
@@ -15,7 +15,7 @@ case ${1:-} in
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | reopen <surface>\n' >&2
+    printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | prompts | reopen <surface>\n' >&2
     # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
     exit 1
     ;;
