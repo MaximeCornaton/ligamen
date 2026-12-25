@@ -93,3 +93,22 @@ holds its table.
 `SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
 `ligamen.test.sh` whole conversations through the facade, in a throwaway home, `agents.test.sh` Codex and work that
 goes between agents, and `pages.test.sh` what the pages say of the code.
+
+## The site
+
+`site/` is the page that presents Ligamen, built by Bun and served by GitHub Pages. The program knows nothing of it, and
+its tools are in its own `package.json`: the plugin keeps no dependency.
+
+- **Its base is that of Menisk's page**: `menisk/site/kit`, pinned to a commit. The width, the header, the windows, the
+  arrival of the sections are there; what is here is particular to Ligamen, its colours first (`theme.css`).
+- **`program.ts` holds what the program prints and what one types to it.** A test finds each sentence in `lib/`, `skills/` or the
+  README, save what Claude Code prints after an install.
+- **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself, waits while
+  somebody aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation, `sections/folder.ts` what is kept of it.
+- **`build/head.ts` is what a search or a shared link reads**, in each language, at `/`, `/en/` and `/fr/`: the kit writes the
+  tags, the words are in `text/`. `addresses.ts` holds every address. `tests/build.test.ts` builds
+  the page and follows its links.
+- **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
+  conversation stops, the ball goes into the folder, then on to the next piece.
+
+    cd site && bun install && bun run check && bun run dev

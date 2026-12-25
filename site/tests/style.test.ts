@@ -1,0 +1,30 @@
+import { expect, test } from "bun:test";
+import { join } from "node:path";
+import { Glob } from "bun";
+
+const site = join(import.meta.dir, "..");
+/** Words that a browser takes for a colour, and that name none. */
+const OF_NO_HUE = ["transparent", "currentColor"];
+
+test("a colour is written in theme.css and nowhere else", async () => {
+  const files = [...new Glob("**/*.{css,ts}").scanSync(site)].filter(
+    (file) => file !== "theme.css" && !/^(node_modules|dist|tests)\//.test(file),
+  );
+  expect(files.length).toBeGreaterThan(10);
+  const found = [];
+  for (const file of files) {
+    // #000 is no colour in a mask: it is what stays seen.
+    const text = (await Bun.file(join(site, file)).text()).replace(/mask-image:[^;]*;/g, "");
+    for (const [colour] of text.matchAll(
+      /#[0-9a-f]{3,8}\b(?=[\s;,)"'])|\brgba?\(|\b(?:hsla?|hwb|(?:ok)?(?:lab|lch)|color)\(/gi,
+    ))
+      found.push(`${file}: ${colour}`);
+  }
+  for (const file of files.filter((each) => each.endsWith(".css"))) {
+    const text = await Bun.file(join(site, file)).text();
+    for (const [, value = ""] of text.replace(/\/\*.*?\*\//gs, "").matchAll(/:([^;{}]+);/g))
+      for (const [word] of value.matchAll(/(?<![\w-])[a-z]+(?![\w(-])/gi))
+        if (!OF_NO_HUE.includes(word) && Bun.color(word, "css")) found.push(`${file}: ${word}`);
+  }
+  expect(found).toEqual([]);
+});

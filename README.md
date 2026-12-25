@@ -9,12 +9,13 @@ Ligamen keeps where each conversation is, so that a new one goes on from there.<
   <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-14213d"></a>
   <img alt="macOS and Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
+  <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a>
 </p>
 
-A conversation that you closed, that was cut, or that you left for another account takes its context with it. With
-Ligamen, a new one opened in the same project tells you that work is unfinished, and goes on from where it was when you
-say "go on". At a usage limit, Claude Code goes on by itself in a conversation that stays open: Ligamen is for the
-others.
+A conversation that you closed in the middle of its work, that was cut, or that you left for another account takes its
+context with it. With Ligamen, a new one opened in the same project tells you that work is unfinished, and goes on from
+where it was when you say "go on". At a usage limit, Claude Code goes on by itself in a conversation that stays open:
+Ligamen is for the others.
 
 It is made for Claude Code. Codex comes second: see [With Codex](#with-codex) for what is and is not there yet.
 

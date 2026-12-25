@@ -1,0 +1,589 @@
+/* The title and the lead of the first screen */
+.work-word {
+  color: var(--accent);
+}
+#hero p .go {
+  color: var(--go);
+}
+/* Without JavaScript: the line to install is read whole on a phone too */
+noscript pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Stops and starts what moves by itself; with less movement asked for, nothing does. What holds it gives it its place */
+.player {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition: background-color var(--quick);
+}
+.player:hover {
+  background: var(--glass-2);
+  color: var(--ink);
+}
+.player svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The longest of the two lines to install stands whole: the kit cuts at the length of its own */
+#hero .command code {
+  max-width: none;
+}
+/* The conversations of long ago leave on the left: the whole drawing fades there at once */
+#scene {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 26%);
+}
+
+/* The line climbs to the right: the corner under it stays free, at every width */
+.scene {
+  position: relative;
+}
+.scene .player {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* A conversation (draw/piece.ts). One that stopped gives its colour back to the page, and stays in its place */
+.piece path {
+  transition:
+    fill var(--settle),
+    stroke var(--settle);
+}
+.piece .face {
+  fill: var(--violet);
+}
+.piece .edge {
+  fill: var(--violet-edge);
+}
+.piece .shine {
+  stroke: var(--violet-shine);
+}
+.piece.stopped .face {
+  fill: var(--glass-3);
+}
+.piece.stopped .edge {
+  fill: var(--stopped-edge);
+}
+.piece.stopped .shine {
+  stroke: var(--stopped-shine);
+}
+.piece.stopped text {
+  fill: var(--ink);
+}
+.tag rect {
+  fill: var(--ink);
+}
+.tag text {
+  fill: var(--paper);
+  font: 700 11px var(--sans);
+}
+
+/* Where two parts of the page fit (draw/seam.ts) */
+.seam {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  /* An svg without a height draws nothing: what it shows overflows it */
+  height: 1px;
+}
+.seam .hollows {
+  fill: var(--above);
+}
+
+/* What is said in a conversation */
+.asked,
+.talk .now {
+  font-weight: 700;
+}
+.quiet,
+.talk li {
+  color: var(--soft);
+}
+.talk .did,
+.talk .now {
+  color: var(--ink);
+}
+.ends {
+  color: var(--waits);
+  font-weight: 700;
+}
+
+/* The demo: the conversation on the left, what is kept of it on the right, the work on one or in the other */
+.half {
+  --above: var(--glass);
+  position: absolute;
+  inset: 56% 0 0;
+  border-radius: 0 0 var(--round-3) var(--round-3);
+  background: var(--glass-2);
+}
+.play {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: end;
+  padding-bottom: var(--space-5);
+}
+.work {
+  position: absolute;
+}
+.play > .work {
+  inset: 0 auto auto 0;
+  transition: translate 0.8s var(--ease-soft);
+}
+.chain {
+  /* The room of the work, on its piece; the pieces stand behind the window */
+  padding: 34px 0 0 var(--space-4);
+  margin-bottom: -14px;
+  overflow: hidden;
+}
+.chain .piece:first-child {
+  animation: fits 0.6s var(--rise-ease);
+}
+@keyframes fits {
+  from {
+    opacity: 0;
+    translate: 40px -60px;
+  }
+}
+.talk .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1) 0 var(--space-3);
+}
+.talk .lines {
+  height: 250px;
+}
+.talk .lines > * + * {
+  margin-top: var(--space-2);
+}
+.talk li i {
+  margin-left: 1ch;
+  padding: 1px 1ch;
+  border-radius: var(--round-1);
+  background: var(--glass-2);
+  font-style: normal;
+}
+.told {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--round-1);
+  background: var(--glass);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.acts button {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--round-1);
+  transition: background-color var(--quick);
+}
+.acts button:hover {
+  background: var(--glass);
+}
+.acts .main {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-cube);
+}
+.acts .main:hover {
+  background: var(--night);
+}
+
+/* The folder: its back, the sheets that come out of it, and its front, a block of the family of the pieces */
+.folder {
+  --front: 128px;
+  --sheet: 62px;
+  position: relative;
+  height: calc(var(--front) + 3 * var(--sheet) + 40px);
+  margin-right: var(--space-2);
+}
+.back,
+.front {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: var(--round-3);
+}
+.back {
+  height: calc(var(--front) + 34px);
+  background: var(--violet-edge);
+}
+.back::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 28px);
+  width: 42%;
+  height: 46px;
+  border-radius: 18px 18px 0 0;
+  background: inherit;
+}
+.front {
+  display: grid;
+  align-content: end;
+  height: var(--front);
+  padding: var(--space-3) var(--space-4);
+  background: var(--violet);
+  box-shadow:
+    1px 2.5px 0 var(--violet-edge),
+    2px 5px 0 var(--violet-edge),
+    3px 7.5px 0 var(--violet-edge),
+    4px 10px 0 var(--violet-edge),
+    5px 12.5px 0 var(--violet-edge),
+    6px 15px 0 var(--violet-edge);
+  color: var(--on-cube);
+}
+.front::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 34px;
+  height: 22px;
+  border: solid var(--violet-shine);
+  border-width: 6px 0 0 6px;
+  border-radius: 18px 0 0;
+}
+.front b {
+  font: var(--text-name);
+}
+/* White on this violet is only read when it is large and bold */
+.front code {
+  font: var(--text-step);
+}
+.mouth {
+  position: absolute;
+  top: 16px;
+  left: 78%;
+}
+.sheet {
+  position: absolute;
+  inset-inline: var(--space-2);
+  bottom: var(--space-3);
+  height: calc(var(--sheet) + 40px);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--round-2) var(--round-2) 0 0;
+  box-shadow: var(--sheet-shadow);
+  background: var(--sheet-paper);
+  color: var(--ink);
+  font: var(--text-small);
+  transition: translate 0.7s var(--rise-ease);
+}
+.sheet b {
+  display: block;
+  color: var(--soft);
+  font: var(--text-button);
+  line-height: 20px;
+}
+.sheet p {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet.out {
+  /* Its foot stays behind the front, or behind the sheets before it */
+  translate: 0 calc(20px - var(--front) - var(--before, 0) * var(--sheet));
+}
+.sheet.answer {
+  --before: 1;
+}
+.sheet.end {
+  --before: 2;
+}
+
+/* The four moments: the line over the one where the work is */
+.moments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.moments li {
+  position: relative;
+  padding-top: var(--space-3);
+  border-top: 3px solid var(--line);
+  color: var(--soft);
+  font: var(--text-note);
+  text-wrap: pretty;
+}
+.moments li::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto;
+  height: 3px;
+  background: var(--glass-3);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--settle);
+}
+.moments .past::before,
+.moments [aria-current]::before {
+  scale: 1;
+}
+.moments [aria-current]::before {
+  background: var(--accent);
+}
+.moments h3 {
+  margin-bottom: 2px;
+  color: var(--soft);
+  font: var(--text-step);
+  transition: color var(--settle);
+}
+.moments [aria-current] h3 {
+  color: var(--ink);
+}
+/* Said, not seen */
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A note beside the whole conversation, and what each costs */
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  margin-top: var(--space-6);
+}
+.papers {
+  display: grid;
+  grid-template: 420px auto / 38% 1fr;
+  row-gap: var(--space-3);
+}
+.papers .small {
+  text-align: center;
+  color: var(--soft);
+}
+.long {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 24% 76%, transparent);
+}
+.long div {
+  display: grid;
+  gap: 7px;
+  width: 78%;
+  padding: 12px;
+  border-radius: var(--round-2);
+  background: var(--glass);
+}
+.long .request {
+  justify-self: end;
+  background: var(--glass-2);
+}
+.long i {
+  width: var(--length);
+  height: 7px;
+  border-radius: 4px;
+  background: var(--glass-3);
+}
+.long .request i {
+  opacity: 0.4;
+  background: var(--go);
+}
+.short {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-left: calc(-1 * var(--space-4));
+}
+.sheet-of-note {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--round-2);
+  box-shadow: var(--shadow);
+  background: var(--sheet-paper);
+  rotate: 1.5deg;
+}
+.sheet-of-note dt {
+  color: var(--go);
+  font: var(--text-code);
+}
+.sheet-of-note dd {
+  margin-bottom: var(--space-2);
+  white-space: pre-line;
+  font: var(--text-note);
+  font-weight: 600;
+}
+.short .work {
+  inset: -30px -14px auto auto;
+}
+.costs {
+  display: grid;
+  gap: var(--space-4);
+}
+.costs li + li {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.costs .figure {
+  margin-right: 1ch;
+  color: var(--go);
+  font: var(--text-figure);
+}
+.costs h3 {
+  display: inline;
+  font: var(--text-name);
+}
+.costs p {
+  margin-top: 2px;
+  color: var(--soft);
+  font: var(--text-note);
+}
+.note {
+  max-width: 76ch;
+  margin: var(--space-5) auto 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+}
+
+/* Two windows, and the work that goes from one to the other */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-5);
+  text-align: center;
+  color: var(--soft);
+}
+.pick {
+  flex: none;
+}
+.picks .choice {
+  margin-top: var(--space-1);
+}
+.bridge {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: var(--space-6);
+}
+.bridge .terminal .lines {
+  min-height: 118px;
+}
+/* The first window lies under the pieces, the second one over them: the work goes into it */
+.joint {
+  z-index: 1;
+  margin: 0 -18px;
+}
+.joint + .terminal {
+  z-index: 2;
+}
+.passes {
+  offset-path: path("M-20 0H124");
+  offset-rotate: 0deg;
+}
+.seen .passes {
+  offset-distance: 82%;
+  animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1);
+}
+@keyframes passes {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+/* Each line to remove it is one of its own: what does not fit in it goes on further in */
+.counted code {
+  display: block;
+  margin-top: var(--space-1);
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* The end of the page, which fits into the rest */
+#fit {
+  --above: var(--ground);
+  position: relative;
+  margin-top: calc(var(--space-7) + 90px);
+  background: var(--paper);
+  color: var(--ink);
+}
+#install {
+  scroll-margin-top: 0;
+  padding-top: calc(var(--space-6) + var(--space-5));
+}
+
+@media (max-width: 880px) {
+  .play,
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .folder {
+    width: min(360px, 100%);
+    margin-inline: auto;
+  }
+  .moments {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bridge {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-4);
+  }
+  .bridge .terminal {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .stage {
+    padding-inline: var(--space-3);
+  }
+  .moments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .papers {
+    grid-template: auto auto / 1fr;
+  }
+  .acts button {
+    padding-inline: var(--space-2);
+  }
+  .short {
+    margin-left: 0;
+  }
+  .pick {
+    flex: 1 1 100%;
+  }
+  .papers .long,
+  .papers .long ~ .small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seen .passes,
+  .chain .piece:first-child {
+    animation: none;
+  }
+  .play > .work,
+  .sheet {
+    transition: none;
+  }
+  .player {
+    display: none;
+  }
+}
