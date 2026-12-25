@@ -25,7 +25,7 @@ interface Stage {
   /** The width there is for the pieces, in pixels: the line shows the last ones that hold in it. */
   room: number;
   line: ReturnType<typeof drawLine>;
-  bar: HTMLElement;
+  name: HTMLElement;
   lines: HTMLElement;
   acts: HTMLElement;
   folder: Folder;
@@ -45,7 +45,8 @@ const aimedAt = (acts: HTMLElement) => acts.matches(":hover, :focus-within");
 export function showHow(words: Words, rendering: Rendering): void {
   const { title, lead, way } = words.how;
   const chain = make("div.chain");
-  const [bar, lines, acts] = [make("div.bar"), make("div.lines"), make("div.acts")];
+  const [name, lines, acts] = [make("div"), make("div.lines"), make("div.acts")];
+  const bar = make("div.bar", name, player.button);
   const folder = drawFolder(words);
   const work = workAlone(WORK);
   const play = make(
@@ -63,7 +64,7 @@ export function showHow(words: Words, rendering: Rendering): void {
     make(
       "div.page",
       heading(title, lead),
-      make("div.stage", half, play, player.button),
+      make("div.stage", half, play),
       make("ol.moments", ...moments),
       status,
     ),
@@ -75,7 +76,7 @@ export function showHow(words: Words, rendering: Rendering): void {
     chain,
     room: 0,
     line: drawLine([], PIECE),
-    bar,
+    name,
     lines,
     acts,
     folder,
@@ -84,13 +85,18 @@ export function showHow(words: Words, rendering: Rendering): void {
     status,
   };
   drawn.clear();
-  const sized = new ResizeObserver(() => {
-    const { paddingLeft } = getComputedStyle(chain);
-    stage.room = chain.clientWidth - Number.parseFloat(paddingLeft);
-    refresh();
-  });
+  // Drawn at once: the rest of the page is measured right after.
+  fit();
+  const sized = new ResizeObserver(fit);
   sized.observe(play);
   onEnd(rendering.life, () => sized.disconnect());
+}
+
+/** The line shows what the width of its window allows. */
+function fit(): void {
+  const { chain } = stage;
+  stage.room = chain.clientWidth - Number.parseFloat(getComputedStyle(chain).paddingLeft);
+  refresh();
 }
 
 whileSeen(
@@ -122,7 +128,7 @@ function show(part: HTMLElement, of: unknown, content: () => Node[]): void {
 }
 
 function refresh(): void {
-  const { words, chain, room, bar, lines, acts, folder, way } = stage;
+  const { words, chain, room, name, lines, acts, folder, way } = stage;
   const last = demo.current(talks);
   const line = talks.slice(-fitting(room, PIECE));
   show(
@@ -139,7 +145,7 @@ function refresh(): void {
   line.forEach(({ state }, place) => {
     stage.line.pieces[place]?.live(!demo.isStop(state));
   });
-  show(bar, last.id, () => [make("b", words.how.conversation), text(last.id)]);
+  show(name, last.id, () => [make("b", words.how.conversation), text(last.id)]);
   show(lines, talks, said);
   show(acts, last.state, offered);
   folder.show(demo.kept(talks));
@@ -196,11 +202,13 @@ function said(): Node[] {
   return lines;
 }
 
-/** What an act of the reader came to, for who does not see it: the moment, then the last answer that is kept. */
+/** What an act of the reader came to, for who does not see it: the moment, or the end, then the last answer that is
+    kept. */
 function heard(): string {
   const { how } = stage.words;
   const [moment = ""] = how.way[demo.moment(talks)] ?? [];
-  return `${moment}. ${how.steps[demo.kept(talks).answer] ?? ""}.`;
+  const now = demo.current(talks).state === "finished" ? how.finished : `${moment}.`;
+  return `${now} ${how.steps[demo.kept(talks).answer] ?? ""}.`;
 }
 
 /** What the reader can do to the conversation now. */

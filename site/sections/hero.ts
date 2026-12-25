@@ -32,4 +32,4 @@ export function showHero(words: Words, rendering: Rendering): void {
 
 // The line of conversations is drawn once for the visit.
 const scene = drawScene(find("scene"));
-find("hero").append(scene.button);
+find("scene").after(scene.button);

@@ -5,11 +5,13 @@
 #hero p .go {
   color: var(--go);
 }
-/* Stops and starts what moves by itself; with less movement asked for, nothing does */
+/* Without JavaScript: the line to install is read whole on a phone too */
+noscript pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Stops and starts what moves by itself; with less movement asked for, nothing does. What holds it gives it its place */
 .player {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
   display: grid;
   place-items: center;
   width: 44px;
@@ -31,17 +33,25 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#hero {
-  position: relative;
-}
 /* The longest of the two lines to install stands whole: the kit cuts at the length of its own */
 #hero .command code {
   max-width: none;
 }
 /* The conversations of long ago leave on the left: the whole drawing fades there at once */
 #scene {
+  width: 100%;
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent, #000 26%);
+}
+
+/* The line climbs to the right: the corner under it stays free, at every width */
+.scene {
+  position: relative;
+}
+.scene .player {
+  position: absolute;
+  right: 0;
+  bottom: 0;
 }
 
 /* A conversation (draw/piece.ts). One that stopped gives its colour back to the page, and stays in its place */
@@ -120,7 +130,7 @@
 .play {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--space-6);
   align-items: end;
   padding-bottom: var(--space-5);
@@ -146,6 +156,12 @@
     opacity: 0;
     translate: 40px -60px;
   }
+}
+.talk .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1) 0 var(--space-3);
 }
 .talk .lines {
   height: 250px;
@@ -258,7 +274,7 @@
 }
 .sheet {
   position: absolute;
-  inset-inline: var(--space-3);
+  inset-inline: var(--space-2);
   bottom: var(--space-3);
   height: calc(var(--sheet) + 40px);
   padding: var(--space-2) var(--space-3);
@@ -492,9 +508,12 @@
   }
 }
 
-/* Each line to remove it is one of its own */
+/* Each line to remove it is one of its own: what does not fit in it goes on further in */
 .counted code {
   display: block;
+  margin-top: var(--space-1);
+  padding-left: 2ch;
+  text-indent: -2ch;
 }
 
 /* The end of the page, which fits into the rest */

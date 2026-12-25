@@ -73,7 +73,7 @@ export const topOf = (line: SVGSVGElement, place: number): DOMPoint =>
 
 /** Past the last side of a line: its tab, its edge. Over and under: its height with the edge. */
 const LINE = { past: 30, height: 116 };
-const widthOf = (count: number) => STEP * (count - 1) + SIDE + LINE.past;
+export const widthOf = (count: number) => STEP * (count - 1) + SIDE + LINE.past;
 /** How many pieces of this side a line of this width shows whole, one at least. */
 export const fitting = (width: number, side: number): number =>
   Math.max(1, Math.floor(((width * SIDE) / side - widthOf(1)) / STEP) + 1);
