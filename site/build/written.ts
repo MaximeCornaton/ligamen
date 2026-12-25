@@ -26,6 +26,7 @@ const MANIFEST: Record<WrittenKind, Source> = {
       [USAGE, "with-codex"],
       [USAGE, "what-is-kept"],
       [USAGE, "one-work-one-conversation"],
+      [USAGE, "what-still-runs"],
       [USAGE, "permissions"],
       [USAGE, "what-it-does-not-do"],
       [README, "remove-it"],
