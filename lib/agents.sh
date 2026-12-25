@@ -2,6 +2,8 @@
 #   <name>_here              whether the shell that runs this is that agent's
 #   <name>_me shell          sets ME, from what its shell holds, and what it knows of MY_PROCESS and MY_FOLDER
 #   <name>_me hook <input>   the same in a hook, which is given an input
+#   <name>_marks <id>        the entry of the environment that the programs of that conversation inherit.
+#                            False when that cannot be told.
 #   <name>_wakes <input>     whether something will wake the conversation
 #   <name>_call <skill> <arg>  what a person types to call a skill
 #   <name>_link <surface> <prompt> <folder>  the link that opens a new conversation there, its prompt

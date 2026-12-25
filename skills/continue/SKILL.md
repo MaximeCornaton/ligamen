@@ -2,7 +2,7 @@
 name: continue
 description: Go on with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
 argument-hint: "[id]"
-allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen take *), Bash(ligamen forget), Bash(claude agents --json), Read(~/.ligamen/**)
+allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
 ---
 
 # Go on with an earlier conversation
@@ -36,8 +36,10 @@ ask the person first.
    `ligamen take <id>`. If it says that another conversation took the work, that is the one to go on with: say so, and
    start again at 2 with it if the person agrees. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
-7. Go on, without asking again: work where its work was, and start again the agents, commands and scheduled
-   jobs that the note says were stopped for the pause, and say which.
+7. Run `ligamen running`, for the programs that this work left. Use as it is what the work still needs, stop
+   without a question what is plainly abandoned, and say which, and ask about the rest. Then go on, without
+   asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note
+   says were stopped for the pause, and say which.
 8. End it once nothing of its goal is left to do, by you or by anyone: run `ligamen forget`, without an id, and say
    so. It removes the note, and no other conversation is told of the work again. So never while a part is left for
    later, for another conversation or for the person: then it stays offered, as it must. In doubt, do not.

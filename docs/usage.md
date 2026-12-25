@@ -24,6 +24,23 @@ pause, where the conversation runs, and the folders of the work it took over.
 
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
+## What still runs
+
+A program such as a test database can outlive the conversation that started it. `ligamen running` shows those that
+this work left, the work it took over included: process id, age, name and folder, never a command line. It says when to
+stop one and stops none itself. The agent runs it when it pauses and when it takes work over.
+
+The list can miss some:
+
+- what runs in a container;
+- a program that hides its environment, as Apple's own `/bin/sh` and `/bin/sleep`, or renames itself, as a Node
+  program can, a Next server perhaps;
+- anything of Codex: what it leaves running cannot be told yet;
+- where the system does not show other programs, as in some sandboxes, it says that it cannot tell.
+
+A program that has a terminal, or runs one, is taken for yours and is not listed. Nor is one that started a
+conversation which is still open: it is in use.
+
 ## Permissions
 
 In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for

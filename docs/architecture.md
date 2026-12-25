@@ -11,6 +11,7 @@ happened, skills read it back. The core names no agent and no software: both are
 | `lib/basics.sh` | what every layer uses: saying no, reading an input | plain functions |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
 | `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`) over the facts of the store |
+| `lib/programs.sh` | which programs of the machine a conversation left | pure rule (`left_roots`) over one adapter for each system |
 | `lib/agents.sh` and `lib/agents/` | which agent runs this, what it can tell and how its conversations open | port, one adapter for each agent |
 | `lib/hooks.sh` | what each event does | dispatcher |
 | `lib/acts.sh` | what a person asks for | one function for each act |
@@ -18,8 +19,9 @@ happened, skills read it back. The core names no agent and no software: both are
 ## The port
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own,
-who runs, whether something will wake the conversation, what a person types to call a skill, and the link that opens a
-new conversation in each software that documents one: no such link, and the person pastes a prompt. So the core names
+who runs, what the programs it starts inherit, whether something will wake the conversation, what a person types to
+call a skill, and the link that opens a new conversation in each software that documents one: no such link, and the
+person pastes a prompt. So the core names
 no agent and no software. What an agent is packaged with stays in its own files: `.claude-plugin/` and
 `hooks/hooks.json` for Claude Code, `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
@@ -37,6 +39,7 @@ no conversation.
 | :- | :- | :- |
 | a process that proves a conversation is open | yes | no |
 | a task or a job that will wake it | yes | no |
+| programs that it left running can be told | yes | no: not tried |
 | a turn that failed | yes | no |
 | a summary told what to hold | yes | no: it ignores what PreCompact prints |
 | the time a hook has by default | 600 s, UserPromptSubmit 30, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
@@ -84,6 +87,11 @@ holds its table.
 - **A process is its id and its start**, since an id is given again, and one file for each, since a conversation can be
   open in two windows. SessionEnd removes its own. Where the system hides other processes, as in some sandboxes, all
   read as closed: the skill also asks `claude agents`. `process.none` is that of an agent that names none.
+- **Ligamen shows, the agent stops.** A program inherits the id of the conversation that started it, so no register
+  is kept. That proves who started it, not who uses it: the shell stops nothing. It is left when no live agent
+  process is among its ancestors. A parent that is 1 would be the wrong test: most programs that an open
+  conversation detaches have it too. A tree that holds a live agent is in use, and one with a terminal is the
+  person's: neither is listed.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.
@@ -93,8 +101,9 @@ holds its table.
     for test in tests/*.test.sh; do sh "$test"; done
 
 `SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
-`ligamen.test.sh` whole conversations through the facade, in a throwaway home, `agents.test.sh` Codex and work that
-goes between agents, and `pages.test.sh` what the pages say of the code.
+`ligamen.test.sh` whole conversations through the facade, in a throwaway home, `running.test.sh` what they
+leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents, and
+`pages.test.sh` what the pages say of the code.
 
 ## The site
 

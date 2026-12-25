@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- `ligamen running` shows the programs that this work left running, such as a test database, and when to stop one.
+  It stops none itself.
+- `/ligamen:pause` and `/ligamen:continue` run it, so that the agent stops what is no longer needed.
+
 ## 0.6.1
 
 - `/ligamen:continue` with nothing to go on with says so: the list of unfinished work was empty and silent.

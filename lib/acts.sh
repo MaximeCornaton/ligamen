@@ -3,6 +3,8 @@
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
+NONE_RUNNING='Ligamen: no program that this work left is running'
+STOP_RULE='Ligamen stops none. Stop one only if this work started it for itself and nothing else uses it: by its own stop command (pg_ctl -D <folder> stop), else a plain kill, never kill -9. Remove no data unless this work made it to be thrown away. In doubt, name it to the person and leave it.'
 
 # Who runs is asked only by an act that needs it: what is kept can be read from any shell.
 in_a_conversation() {
@@ -41,11 +43,18 @@ list_one() {
   printf '%s\t%s\tstill open: %s\t%s\n' "$1" "$HOW" "$RUNS" "$name"
 }
 
-# each_left <act>: runs it on each conversation with unfinished work, and tells the person when there is none.
+# say_or <line for none> <command...>: what the command prints, or that line to the person when it prints nothing.
+say_or() {
+  none=$1
+  shift
+  lines=$("$@") || return
+  if [ -n "$lines" ]; then printf '%s\n' "$lines"; else printf '%s\n' "$none" >&2; fi
+}
+
+# each_left <act>: runs it on each conversation with unfinished work.
 each_left() {
   in_a_conversation || return
-  lines=$(left_here "$1") || return
-  if [ -n "$lines" ]; then printf '%s\n' "$lines"; else printf '%s\n' "$NONE_LEFT" >&2; fi
+  say_or "$NONE_LEFT" left_here "$1"
 }
 
 act_list() { each_left list_one; }
@@ -105,6 +114,28 @@ prompt_one() {
 
 # For where no link opens a conversation: the person pastes each.
 act_prompts() { each_left prompt_one; }
+
+held_marks() {
+  "${AGENT}_marks" "${2##*.}"
+}
+
+# What the programs of this conversation and of all the work it holds inherit, a line each.
+my_marks() {
+  "${AGENT}_marks" "$ME" && each "$ME" from held_marks
+}
+
+running_list() {
+  running=$(left_programs "$1" "$(live_agents)") || fail 'what still runs cannot be told: the system does not show it' || return
+  [ -z "$running" ] || printf '%s\n%s\n' "$running" "$STOP_RULE"
+}
+
+# The programs that this work left, and when to stop one. Without the pid of its agent, what the agent still
+# holds cannot be told from what was left.
+act_running() {
+  in_a_conversation || return
+  marks=$(my_marks) && [ "$MY_PROCESS" != "$NO_PROCESS" ] || fail 'what this agent leaves running cannot be told' || return
+  say_or "$NONE_RUNNING" running_list "$marks"
+}
 
 open_link() {
   case $(uname) in
