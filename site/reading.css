@@ -27,14 +27,6 @@
 #docs-switch:empty {
   display: none;
 }
-#docs-switch a {
-  padding-block: var(--space-2);
-}
-@media (hover: hover) {
-  #docs-switch a:hover {
-    color: var(--ink);
-  }
-}
 #docs-switch a[aria-current] {
   color: var(--ink);
   box-shadow: 0 2px var(--accent);
