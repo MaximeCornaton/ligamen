@@ -15,7 +15,8 @@ What the person said with it, here or in their message, to put in the note: "$AR
    scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief
    for a new one, and where it stands. Then delete the jobs and stop the agents and commands you started,
    unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them,
-   such as a test database: it says when to stop one. It can miss some: those you know you started count too.
+   such as a test database, and follow the line under its list. It can miss some: that line holds for those you
+   know you started too.
 3. Run this command yourself, with the note in it. The note replaces every earlier one of this work,
    those it took over included: copy what still holds. It is for an agent that knows nothing of this conversation: "none" where there is nothing, and no secret, password or key. No line of it may be
    `END_OF_LIGAMEN_NOTE` alone.

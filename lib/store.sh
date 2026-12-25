@@ -67,6 +67,15 @@ holder_of() {
   [ "$HOLDER" != "$1" ] || HOLDER=
 }
 
+# each_folder <id> <act>: runs the act on every place that holds files of that conversation: its folder, and
+# each that another took. The place is named as an id is: a path in the store.
+each_folder() {
+  "$2" "$1"
+  for taken in "$STORE"/*/from.*."$1"; do
+    [ ! -d "$taken" ] || "$2" "${taken#"$STORE"/}"
+  done
+}
+
 is_kept() {
   [ -d "$STORE/$1" ]
 }

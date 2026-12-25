@@ -38,10 +38,10 @@ carriers_in_ps() {
     END { exit !shown }'
 }
 
-# left_roots <carriers> <agents>: the pure rule. Reads a line for each program: pid, parent, terminal, age,
-# name. A program that carries the entry is left when no live agent is among it and its ancestors; of each
-# tree only the highest such one is printed, with its age and name. A tree with a terminal is the person's, and
-# one that holds a live agent is in use: neither is listed.
+# left_roots <carriers> <agents>: the pure rule. Reads a line for each program: pid, parent, terminal, age.
+# A program that carries the entry is left when no live agent is among it and its ancestors; of each tree only
+# the highest such one is printed, with its age. A tree with a terminal is the person's, and one that holds a
+# live agent is in use: neither is listed. Names are not read here: one can hold what reads as a line.
 left_roots() {
   LC_ALL=C awk -v carriers="$(printf %s "$1" | tr '\n' ' ')" -v agents="$(printf %s "$2" | tr '\n' ' ')" '
     BEGIN {
@@ -51,10 +51,6 @@ left_roots() {
     {
       parent[$1] = $2; age[$1] = $4
       if ($3 !~ /^[?-]/) kept[$1] = 1
-      pid = $1
-      for (i = 1; i <= 4; i++) sub(/^ *[^ ]+/, "")
-      gsub(/^ +| +$|[[:cntrl:]]/, "")
-      name[pid] = $0
     }
     # The steps are counted: a list read while pids are given again could go round.
     function root_of(p,   root, steps) {
@@ -68,26 +64,46 @@ left_roots() {
       for (p in carries) { root = root_of(p); if (root != "") left[root] = 1 }
       for (p in agent) kept[p] = 1
       for (p in kept) { steps = 0; for (q = p; (q in parent) && steps++ < NR; q = parent[q]) delete left[q] }
-      for (p in left) printf "%s\t%s\t%s\n", p, age[p], name[p]
+      for (p in left) printf "%s\t%s\n", p, age[p]
     }' | sort -n
 }
 
-# folder_of <pid>: where that program works, empty when the system does not say.
-folder_of() {
+# name_of <pid>: the short name of that program, asked alone.
+name_of() {
+  name=$(ps -o ucomm= -p "$1" 2>/dev/null | one_line)
+  printf '%s\n' "${name%"${name##*[! ]}"}"
+}
+
+# folders_of <pids, a line each>: where each of those programs works, "pid<tab>folder", a line each.
+folders_of() {
   if has_proc; then
-    readlink "/proc/$1/cwd" 2>/dev/null
+    printf '%s\n' "$1" | while read -r pid; do
+      printf '%s\t%s\n' "$pid" "$(readlink "/proc/$pid/cwd" 2>/dev/null | one_line)"
+    done
   else
-    lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'
+    lsof -a -d cwd -Fpn -p "$(printf %s "$1" | tr '\n' ,)" 2>/dev/null | plain |
+      awk '/^p/ { pid = substr($0, 2) } /^n/ { print pid "\t" substr($0, 2) }'
   fi
 }
 
-# left_programs <entries> <agents>: a line for each program left: pid, age, name, folder. False when the
-# system does not let them be told.
+# left_programs <entries> <pid of the agent that asks> <agents>: a line for each program left: pid, age, name,
+# folder. False when the system does not let them be told: a list of programs without that agent is that of
+# another space of processes, as in some sandboxes.
 left_programs() {
   carried=$(carriers "$1") || return
-  table=$(ps -A -o pid=,ppid=,tty=,etime=,ucomm= 2>/dev/null) || return
-  printf '%s\n' "$table" | left_roots "$carried" "$2" | while IFS='	' read -r pid age name; do
-    folder=$(folder_of "$pid" | tr -d '[:cntrl:]')
-    printf '%s\t%s\t%s\t%s\n' "$pid" "$age" "$name" "${folder:-unknown folder}"
-  done
+  table=$(ps -A -o pid=,ppid=,tty=,etime= 2>/dev/null) || return
+  printf '%s\n' "$table" | awk -v asking="$2" '$1 == asking { seen = 1 } END { exit !seen }' || return
+  roots=$(printf '%s\n' "$table" | left_roots "$carried" "$3")
+  [ -n "$roots" ] || return 0
+  {
+    folders_of "$(printf '%s\n' "$roots" | cut -f1)"
+    echo
+    printf '%s\n' "$roots" | while read -r pid age; do
+      printf '%s\t%s\t%s\n' "$pid" "$age" "$(name_of "$pid")"
+    done
+  } | awk '
+    BEGIN { FS = OFS = "\t" }
+    $0 == "" { listed = 1; next }
+    !listed { folder[$1] = $2; next }
+    { print $0, (folder[$1] == "" ? "unknown folder" : folder[$1]) }'
 }

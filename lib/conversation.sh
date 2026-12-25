@@ -142,11 +142,15 @@ look_at_process() {
   if process_runs "$1" "$2"; then RUNS=yes; fi
 }
 
+look_at_processes() {
+  each "$1" process look_at_process
+}
+
 # is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
-# with none to ask about, else no.
+# with none to ask about, else no. Its work can have been taken while it stayed open.
 is_running() {
   RUNS=no
-  each "$1" process look_at_process
+  each_folder "$1" look_at_processes
 }
 
 agent_of() {

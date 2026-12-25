@@ -91,7 +91,9 @@ holds its table.
   is kept. That proves who started it, not who uses it: the shell stops nothing. It is left when no live agent
   process is among its ancestors. A parent that is 1 would be the wrong test: most programs that an open
   conversation detaches have it too. A tree that holds a live agent is in use, and one with a terminal is the
-  person's: neither is listed.
+  person's: neither is listed. A work that is held counts only while its conversation is not open. A list of
+  programs that lacks the asking agent is that of another space of processes: it cannot be told. The rule for
+  stopping is the line printed under the list, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.

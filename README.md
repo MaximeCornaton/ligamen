@@ -40,7 +40,7 @@ a new one and say "go on".
 
 | You type | What happens |
 | :- | :- |
-| `/ligamen:pause` | The agent brings the work to a safe point, stops what it left running and writes a note: the goal, the plan, what comes next. You can close the conversation. |
+| `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
