@@ -28,8 +28,8 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 A program such as a test database can outlive the conversation that started it. `ligamen running` lists, for the
 agent that pauses or takes work over, the programs that carry the id of this conversation, or of a work it took over
-whose conversation is not open: process id, age, name and folder, never a command line. Of a tree it shows the top
-only. Ligamen stops none: the line under the list says when the agent does.
+whose conversation is known to be closed: process id, age, name and folder, never a command line. Of a tree it shows the top
+only. Ligamen stops none: the line that ends its answer, whatever the answer, says when the agent does.
 
 Not listed: what the agent still holds, a program that has a terminal or has one below it, and a program that has
 below it an agent that Ligamen knows to be open.
@@ -49,6 +49,8 @@ It can also list what is no leftover:
 - an agent that Ligamen never recorded, once it is detached: one started without its history, a Codex started from a
   shell of Claude Code, or an agent without the plugin;
 - an editor or a browser that the agent opened, which may carry the id: not tried;
+- a program that another one uses: one started in a second window of the same conversation, or, in a conversation
+  that stays open after its work was taken, one that the conversation which took it has come to use;
 - on macOS, a program whose environment only holds the text ` CLAUDE_CODE_SESSION_ID=<id>` inside another value.
 
 ## Permissions

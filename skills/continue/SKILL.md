@@ -36,7 +36,7 @@ ask the person first.
    `ligamen take <id>`. If it says that another conversation took the work, that is the one to go on with: say so, and
    start again at 2 with it if the person agrees. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
-7. Run `ligamen running`, for the programs that this work left, and follow the line under its list. Use as it
+7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it
    is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work
    was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and
    say which.

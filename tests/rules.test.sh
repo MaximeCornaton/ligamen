@@ -190,10 +190,18 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-check 'what pause says of what runs, and no rule of its own' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So copy first: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Then delete the jobs and stop the agents and commands you started, unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them, such as a test database, and follow the line under its list. It can miss some: that line holds for those you know you started too. '
-check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the line under its list. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. '
+check 'what pause says of what runs, and no rule of its own' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So copy first: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Then delete the jobs and stop the agents and commands you started, unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them, such as a test database, and follow the last line it prints. It can miss some: that line holds for those you know you started too. '
+check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. '
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
-check 'the rule for stopping has one home\' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
+check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
+# A look at every conversation asks for the taken folders once for each: the store is listed once.
+. "$LIB/store.sh"
+mkdir -p "$store/a" "$store/b/from.1.a" "$store/c/from.2.a" "$store/b/from.3.xa"
+shown() { printf '%s ' "$1"; }
+check 'a conversation has its folder and each that was taken of it' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '
+each_folder a true
+mkdir -p "$store/d/from.4.a"
+check 'listed once by a process, however many ask' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '
 check 'the core names no agent and no software' is "$(cd "$root" && grep -il 'claude\|codex\|vscode' bin/ligamen lib/*.sh)" ''
 check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing

@@ -81,17 +81,18 @@ folders_of() {
       printf '%s\t%s\n' "$pid" "$(readlink "/proc/$pid/cwd" 2>/dev/null | one_line)"
     done
   else
-    lsof -a -d cwd -Fpn -p "$(printf %s "$1" | tr '\n' ,)" 2>/dev/null | plain |
-      awk '/^p/ { pid = substr($0, 2) } /^n/ { print pid "\t" substr($0, 2) }'
+    # lsof writes what its locale cannot print as \x.., so it is given one that prints every path.
+    LC_ALL=en_US.UTF-8 lsof -a -d cwd -Fpn -p "$(printf %s "$1" | tr '\n' ,)" 2>/dev/null | plain |
+      LC_ALL=C awk '/^p/ { pid = substr($0, 2) } /^n/ { print pid "\t" substr($0, 2) }'
   fi
 }
 
 # left_programs <entries> <pid of the agent that asks> <agents>: a line for each program left: pid, age, name,
 # folder. False when the system does not let them be told: a list of programs without that agent is that of
-# another space of processes, as in some sandboxes.
+# another space of processes, as in some sandboxes, and so is one that ps refused.
 left_programs() {
   carried=$(carriers "$1") || return
-  table=$(ps -A -o pid=,ppid=,tty=,etime= 2>/dev/null) || return
+  table=$(ps -A -o pid=,ppid=,tty=,etime= 2>/dev/null)
   printf '%s\n' "$table" | awk -v asking="$2" '$1 == asking { seen = 1 } END { exit !seen }' || return
   roots=$(printf '%s\n' "$table" | left_roots "$carried" "$3")
   [ -n "$roots" ] || return 0
@@ -101,7 +102,7 @@ left_programs() {
     printf '%s\n' "$roots" | while read -r pid age; do
       printf '%s\t%s\t%s\n' "$pid" "$age" "$(name_of "$pid")"
     done
-  } | awk '
+  } | LC_ALL=C awk '
     BEGIN { FS = OFS = "\t" }
     $0 == "" { listed = 1; next }
     !listed { folder[$1] = $2; next }
