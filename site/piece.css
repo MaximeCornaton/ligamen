@@ -1,27 +1,30 @@
 /* What is drawn on every page: a conversation, and the edge that parts of a page fit by. */
-/* A conversation (draw/piece.ts). One that stopped gives its colour back to the page, and stays in its place */
+/* A conversation (draw/piece.ts). Each has its hue; one that stopped gives most of it back to the page, and stays in its place */
 .piece path {
   transition:
     fill var(--settle),
     stroke var(--settle);
 }
 .piece .face {
-  fill: var(--violet);
+  fill: var(--piece);
 }
 .piece .edge {
-  fill: var(--violet-edge);
+  fill: var(--piece-edge);
 }
 .piece .shine {
-  stroke: var(--violet-shine);
+  stroke: var(--piece-shine);
+}
+.piece.stopped {
+  --pale: 46%, var(--ground);
 }
 .piece.stopped .face {
-  fill: var(--glass-3);
+  fill: color-mix(in oklab, var(--piece) var(--pale));
 }
 .piece.stopped .edge {
-  fill: var(--stopped-edge);
+  fill: color-mix(in oklab, var(--piece-edge) var(--pale));
 }
 .piece.stopped .shine {
-  stroke: var(--stopped-shine);
+  stroke: color-mix(in oklab, var(--piece-shine) var(--pale));
 }
 .piece.stopped text {
   fill: var(--ink);

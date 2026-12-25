@@ -58,14 +58,13 @@ export const { allPages, pageIn, sitemap } = heads<Kind, Language>({
 
 /** The page for who runs nothing: its promise, how to install it, and where the rest is written. */
 export function plainIn(language: Language | ""): string {
-  const { hero, how, quoted, install, links } = WORDS[language || DEFAULT_LANGUAGE];
+  const { hero, install, links } = WORDS[language || DEFAULT_LANGUAGE];
   const safe = Bun.escapeHTML;
   const title = hero.title.replaceAll("*", "").replaceAll("\n", " ");
-  const lead = hero.lead.replace("*", quoted(how.go));
   return [
     "<noscript>",
     `<h1>${safe(title)}</h1>`,
-    `<p>${safe(lead)}</p>`,
+    `<p>${safe(hero.lead)}</p>`,
     `<pre>${safe(INSTALL.join("\n"))}</pre>`,
     `<p><a href="${fromShell("docs")}">${safe(install.guide)}</a></p>`,
     `<p><a href="${fromShell("legal")}">${safe(links.legal)}</a></p>`,

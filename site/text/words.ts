@@ -27,8 +27,7 @@ export interface Words {
   copy: string;
   copied: string;
   quoted: (words: string) => string;
-  /** The star of the lead stands for what one says to go on. */
-  hero: { title: Marked; lead: Marked; stops: readonly string[]; on: Marked; once: string };
+  hero: { title: Marked; lead: string; on: Marked };
   how: {
     title: string;
     lead: string;

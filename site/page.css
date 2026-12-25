@@ -2,9 +2,6 @@
 .work-word {
   color: var(--accent);
 }
-#hero p .go {
-  color: var(--go);
-}
 /* Without JavaScript: the line to install is read whole on a phone too */
 noscript pre {
   white-space: pre-wrap;
@@ -40,29 +37,25 @@ noscript pre {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* The conversations of long ago leave on the left: the whole drawing fades there at once */
+/* The conversations of long ago leave on the left and the next ones come from the right: the drawing fades there */
 #scene {
   width: 100%;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 26%);
+  mask-image: linear-gradient(to right, transparent, #000 26% 86%, transparent);
 }
 
 /* The line climbs to the right: the corner under it stays free, at every width */
 .scene {
   position: relative;
 }
+/* The one button stops all that moves by itself on this screen */
+.hero:has(.paused) #onward svg {
+  animation-play-state: paused;
+}
 .scene .player {
   position: absolute;
   right: 0;
   bottom: 0;
-}
-
-.tag rect {
-  fill: var(--ink);
-}
-.tag text {
-  fill: var(--paper);
-  font: 700 11px var(--sans);
 }
 
 /* What is said in a conversation */
@@ -486,7 +479,8 @@ noscript pre {
 }
 .seen .passes {
   offset-distance: 82%;
-  animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1);
+  /* Once the two windows have come in */
+  animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1) var(--rise-time) backwards;
 }
 @keyframes passes {
   from {

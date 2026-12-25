@@ -1,8 +1,13 @@
-import { BLOCK_LABELS, type Pose, poseOf, SIDE } from "menisk/site/kit/block.ts";
+import { BLOCK_LABELS, type Hue, onHue, type Pose, poseOf, SIDE } from "menisk/site/kit/block.ts";
 import { labeller } from "menisk/site/kit/label.ts";
 import { draw, ink } from "menisk/site/kit/svg.ts";
 
 const drawLabel = labeller<typeof BLOCK_LABELS.cube>();
+
+/** The hues of the conversations, each in its turn. Orange is none of them: it is that of the work. Nor is yellow, whose
+    pale self is a brown at night. */
+const HUES = ["violet", "pink", "green"] as const satisfies readonly Hue[];
+export const hueOf = (place: number): Hue => HUES[place % HUES.length] ?? HUES[0];
 
 /** From the centre of a piece to the centre of the next one, once they fit: a side, and the gap that shows two pieces. */
 export const STEP = SIDE + 2;
@@ -31,8 +36,11 @@ export interface Piece {
 }
 
 /** The one factory of the pieces: a face, its edge under it, and its reflection. */
-function drawBody(d: string, pose: Pose, parent: Element): Piece {
+function drawBody(d: string, hue: Hue, pose: Pose, parent: Element): Piece {
   const node = draw("g", { transform: poseOf(pose), class: "piece" }, parent);
+  // A stopped one is a paler self (piece.css).
+  for (const part of ["", "-edge", "-shine"])
+    node.style.setProperty(`--piece${part}`, ink(`${hue}${part}`));
   for (let step = EDGE.steps; step > 0; step--) {
     const part = step / EDGE.steps;
     const moved = `translate(${EDGE.x * part} ${EDGE.y * part})`;
@@ -44,16 +52,21 @@ function drawBody(d: string, pose: Pose, parent: Element): Piece {
   return { node, live: (runs) => node.classList.toggle("stopped", !runs) };
 }
 
-/** A conversation: a block that fits the next one. The first of a line has nothing to fit into. */
-export function drawPiece(label: string, pose: Pose, parent: Element, hollow = true): Piece {
-  const piece = drawBody(hollow ? NEXT : FIRST, pose, parent);
+/** A conversation: a block that fits the next one, with a name or without. The first of a line has nothing to fit into. */
+export function drawPiece(
+  { hue, hollow, label }: { hue: Hue; hollow: boolean; label?: string },
+  pose: Pose,
+  parent: Element,
+): Piece {
+  const piece = drawBody(hollow ? NEXT : FIRST, hue, pose, parent);
+  if (label === undefined) return piece;
   drawLabel(
     piece.node,
     BLOCK_LABELS.cube,
     {
       x: hollow ? BESIDE_TAB.x : 0,
       "text-anchor": "middle",
-      fill: ink("on-cube"),
+      fill: onHue(hue),
       letters: Math.max(label.length, 3),
       face: BESIDE_TAB.face,
     },
@@ -63,8 +76,15 @@ export function drawPiece(label: string, pose: Pose, parent: Element, hollow = t
 }
 
 /** A conversation that stands on an edge, its tab in it (draw/seam.ts). */
-export const drawStanding = (parent: Element): Piece =>
-  drawBody(STANDING, { x: 0, y: 0, side: SIDE }, parent);
+export const drawStanding = (hue: Hue, parent: Element): Piece =>
+  drawBody(STANDING, hue, { x: 0, y: 0, side: SIDE }, parent);
+
+/** A conversation alone in its drawing, `side` pixels wide, its tab towards what is below. */
+export function standingAlone(hue: Hue, side: number): SVGSVGElement {
+  const own = draw("svg", { viewBox: "-52 -52 112 152", width: side, "aria-hidden": "true" });
+  drawStanding(hue, own);
+  return own;
+}
 
 /** Where something stands on a piece of a line, on the screen: the middle of its top once it rests in its place, even
     while it still falls there. */
@@ -78,8 +98,9 @@ export const widthOf = (count: number) => STEP * (count - 1) + SIDE + LINE.past;
 export const fitting = (width: number, side: number): number =>
   Math.max(1, Math.floor(((width * SIDE) / side - widthOf(1)) / STEP) + 1);
 
-/** Pieces that fit, alone in their drawing: the drawing, and the pieces in their order. */
-export function drawLine(labels: readonly string[], side: number) {
+/** Pieces that fit, alone in their drawing: the drawing, and the pieces in their order. `before` conversations came
+    before the first one that is drawn. */
+export function drawLine(labels: readonly string[], side: number, before = 0) {
   const width = widthOf(labels.length);
   const drawing = draw("svg", {
     viewBox: `${-SIDE / 2} ${-SIDE / 2} ${width} ${LINE.height}`,
@@ -92,7 +113,11 @@ export function drawLine(labels: readonly string[], side: number) {
     .map((label, place) => ({ label, place }))
     .reverse()
     .map(({ label, place }) =>
-      drawPiece(label, { x: place * STEP, y: 0, side: SIDE }, drawing, place > 0),
+      drawPiece(
+        { hue: hueOf(before + place), hollow: place > 0, label },
+        { x: place * STEP, y: 0, side: SIDE },
+        drawing,
+      ),
     )
     .reverse();
   return { drawing, pieces };
