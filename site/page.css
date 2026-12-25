@@ -49,6 +49,12 @@
   bottom: 0;
 }
 
+/* The way to the other language, for who runs no script (build/plain.ts): a row of its own under the first screen */
+.hero > noscript {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
 /* What a part tells of has its tone, the same all along the page */
 .asks {
   --tone: var(--go);
