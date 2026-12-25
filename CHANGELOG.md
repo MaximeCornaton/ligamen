@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- `/ligamen:continue` with nothing to go on with says so: the list of unfinished work was empty and silent.
+
 ## 0.6.0
 
 - Ligamen no longer depends on one agent: what is particular to an agent or to a software is in one file of its own.

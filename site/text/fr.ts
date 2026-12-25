@@ -1,4 +1,4 @@
-import { KEPT_DAYS, PAUSE, REOPEN } from "../program.ts";
+import { KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
 
 /** What one says for a new conversation to go on. */
@@ -121,7 +121,7 @@ export const fr: Words = {
   },
   install: {
     title: "Deux lignes, et c’est prêt.",
-    lead: "Collez-les dans un terminal. Il faut Claude Code, et rien d’autre.",
+    lead: `Collez-les dans un terminal, puis tapez ${RELOAD} dans une conversation déjà ouverte. Il faut Claude Code ${NEEDS} ou plus récent, et rien d’autre.`,
     facts: [
       ["+1", "Une extension de Claude Code.", "Une ligne la met à jour."],
       ["0", "Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],

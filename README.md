@@ -2,7 +2,7 @@
 
 <h1 align="center">Ligamen</h1>
 
-<p align="center">A usage limit, a crash or a closed window stopped your conversation?<br>
+<p align="center">A usage limit, a crash or a window closed mid-task stopped your conversation?<br>
 A new one takes its work over.</p>
 
 <p align="center">
@@ -33,8 +33,8 @@ In Claude Code, it needs version 2.1.214 or later, and nothing else.
     claude plugin install ligamen@ligamen
 
 After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation
-already open. In `claude -p`, the Agent SDK and the desktop app, that command needs 2.1.260. Only what ran with Ligamen
-is known to it. To try it: `/ligamen:pause`, then open a new conversation and say "go on".
+already open. Only what ran with Ligamen is known to it. To try it: `/ligamen:pause`, close that conversation, then open
+a new one and say "go on".
 
 ## Use
 
@@ -55,7 +55,8 @@ A conversation that was cut needs no pause: what it last said is kept at each tu
 | the desktop app, on your machine | yes by the documentation of Claude Code, not tried yet | no link opens one: the agent gives you the prompts to paste |
 | the web, in a cloud session | no: it does not see what is kept on your machine | no |
 
-What is kept is the same everywhere on one machine: pause in one place, go on in another. Windows is not supported yet.
+What is kept is the same everywhere on one machine: pause in one place, go on in another. In the desktop app, `claude -p`
+and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not supported yet.
 
 ## Remove it
 

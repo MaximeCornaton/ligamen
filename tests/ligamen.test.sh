@@ -228,7 +228,9 @@ check 'and paused after it, in every worktree' is "$(offered "$base/tree")" 'a|p
 (cd "$base" && CDPATH=.:$base GIT_DIR=$base/nowhere start d >/dev/null)
 check 'whatever is exported for cd and git' is "$(cat "$store/d/where")" "$base/project/.git
 $base/project"
-check 'a paused one is not offered to itself' is "$(as a list)" ''
+check 'a paused one is not offered to itself' is "$(as a list 2>/dev/null)" ''
+none_left='Ligamen: no other conversation of this project has unfinished work'
+check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a prompts 2>&1)" "$none_left|$none_left"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
 within "$base/other" ask f

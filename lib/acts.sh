@@ -2,6 +2,7 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
+NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 
 # Who runs is asked only by an act that needs it: what is kept can be read from any shell.
 in_a_conversation() {
@@ -40,9 +41,14 @@ list_one() {
   printf '%s\t%s\tstill open: %s\t%s\n' "$1" "$HOW" "$RUNS" "$name"
 }
 
-act_list() {
-  in_a_conversation && left_here list_one
+# each_left <act>: runs it on each conversation with unfinished work, and tells the person when there is none.
+each_left() {
+  in_a_conversation || return
+  lines=$(left_here "$1") || return
+  if [ -n "$lines" ]; then printf '%s\n' "$lines"; else printf '%s\n' "$NONE_LEFT" >&2; fi
 }
+
+act_list() { each_left list_one; }
 
 # The note is last, after a line that says so: whatever it holds, it cannot pass for the rest. The last
 # one written speaks for the whole line of conversations that did this work.
@@ -98,9 +104,7 @@ prompt_one() {
 }
 
 # For where no link opens a conversation: the person pastes each.
-act_prompts() {
-  in_a_conversation && left_here prompt_one
-}
+act_prompts() { each_left prompt_one; }
 
 open_link() {
   case $(uname) in
