@@ -112,9 +112,14 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation,
   `sections/folder.ts` what is kept of it.
 - **A text has one home.** The pages of text, this one among them, are made from the Markdown of the repository at each
-  build, in its language only. `build/written.ts` is the one way from Markdown to a page: its manifest says which parts
-  a page is made of, and a link to a file that is a page leads to the page. So a heading that a page names cannot be
-  renamed or doubled without the build saying so.
+  build. `build/written.ts` is the one way from Markdown to a page: its manifest says which parts a page is made of, and
+  a link to a file that is a page leads to the page. So a heading that a page names cannot be renamed or doubled without
+  the build saying so. A list where each thing begins with its name, in bold and with its own full stop, is drawn as
+  short facts: the legal page.
+- **A translation is the same file beside the first** (`usage.fr.md`), for GitHub and the site both. Its last line says
+  which state of the first it was made from: when that one changes, the build stops until the translation is looked at
+  again. Block by block it has the same code, links and numbers, or the build says where it differs. What the words
+  mean, no program checks: that is for whoever writes it.
 - **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
 - **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
   `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.
@@ -123,7 +128,10 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   on a width is looked at in a real browser.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). Each conversation
   has its hue, paler once it stopped; orange is that of the work alone. When a conversation stops, the ball goes into the
-  folder, then on to the next piece.
+  folder, then on to the next piece. Where pieces fit, every edge is drawn under every face (`layersIn`);
+  a piece that comes grows and never fades, which would show its edge through its face.
+- **A colour says who speaks** (`sections/tone.ts`): what a person asks, what is done, what stopped, what Ligamen says by
+  itself, the work. `page.css` gives each its colour, for the demo and for the list of what is kept.
 
     cd site && bun install && bun run check && bun run dev
 

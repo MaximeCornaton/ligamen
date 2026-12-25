@@ -1,4 +1,13 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  spyOn,
+  test,
+} from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -45,7 +54,9 @@ afterEach(() => GlobalRegistrator.unregister());
 let runs = 0;
 async function open(address = HOME): Promise<void> {
   history.replaceState(null, "", address);
-  const html = await Bun.file(join(site, address.slice(HOME.length), "index.html")).text();
+  const html = await Bun.file(
+    join(site, location.pathname.slice("/ligamen/".length), "index.html"),
+  ).text();
   const page = new DOMParser().parseFromString(html, "text/html");
   document.replaceChildren(page.documentElement);
   runs += 1;
@@ -135,6 +146,22 @@ test("the two windows are those of the places chosen, before any choice and afte
     }
 });
 
+test("a conversation has one hue: that of its piece, wherever the demo names it", async () => {
+  await open();
+  const hueOf = (one: Element | undefined) =>
+    one?.getAttribute("style")?.match(/--piece: ([^;]+)/)?.[1];
+  const hues = new Set<string | undefined>();
+  // The last act that the demo offers stops a conversation, opens the next one or takes the work over: it goes on.
+  for (let act = 0; act < 12; act++) {
+    all("#how .acts button").at(-1)?.click();
+    const named = hueOf(all("#how .bar .who")[0]);
+    expect(named).toBe(hueOf(all("#how .chain .piece").at(-1)));
+    hues.add(named);
+  }
+  expect(hues.size).toBeGreaterThan(1);
+  expect(hues).not.toContain(undefined);
+});
+
 describe("the language", () => {
   test("a link to a section keeps the one on the screen, whatever another tab chose", async () => {
     await open();
@@ -179,7 +206,7 @@ describe("a page of text", () => {
       const address = `${HOME}${PAGES.folderOf(kind, "")}`;
       await open(address);
       expect(document.documentElement.lang).toBe("en");
-      expect(all("#languages button")).toHaveLength(0);
+      expect(pressed(all("#languages")[0] ?? document)).toEqual([LANGUAGES.en]);
       expect(drawn()).toHaveLength(5);
       for (const part of drawn()) expect(part.innerHTML).not.toBe("");
       const rail = all("#docs-rail a").map((link) => link.getAttribute("href"));
@@ -188,10 +215,17 @@ describe("a page of text", () => {
     },
   );
   test("every link to a page of the site is whole, from wherever it is drawn", async () => {
-    for (const from of ["", "fr/", "docs/", "docs/architecture/", "legal/"]) {
+    for (const [from, folder] of [
+      ["", ""],
+      ["fr/", "fr"],
+      ["docs/", ""],
+      ["fr/docs/architecture/", "fr"],
+      ["en/legal/", "en"],
+    ] as const) {
       await open(`${HOME}${from}`);
       const links = all("#footer-links a").map((link) => link.getAttribute("href"));
-      for (const kind of WRITTEN) expect(links).toContain(`/ligamen/${PAGES.folderOf(kind, "")}`);
+      for (const kind of WRITTEN)
+        expect(links).toContain(`/ligamen/${PAGES.folderOf(kind, folder)}`);
     }
   });
   test.each([...WRITTEN])(
@@ -217,7 +251,7 @@ describe("a page of text", () => {
     expect(named.toSorted()).toEqual([...kept, "localStorage"].toSorted());
   });
   test("every link inside a page leads to a place that is there", async () => {
-    for (const from of ["en/", "fr/", "docs/", "docs/architecture/", "legal/"]) {
+    for (const from of ["en/", "fr/", "docs/", "fr/docs/", "docs/architecture/", "fr/legal/"]) {
       await open(`${HOME}${from}`);
       const inside = all('a[href^="#"]').map((link) => link.getAttribute("href") ?? "");
       expect(inside.length).toBeGreaterThan(0);
@@ -227,7 +261,7 @@ describe("a page of text", () => {
   });
   test("the guide is one press away from the lines to install", async () => {
     await open(at("fr"));
-    expect(all("a.guide").map((link) => link.getAttribute("href"))).toEqual(["/ligamen/docs/"]);
+    expect(all("a.guide").map((link) => link.getAttribute("href"))).toEqual(["/ligamen/fr/docs/"]);
   });
   test("the foot names the sections for what they are there: of this page, or of the home page", async () => {
     const { here, home } = WORDS.en.links;
@@ -237,13 +271,38 @@ describe("a page of text", () => {
     await open(`${HOME}docs/`);
     expect(first()).toBe(home);
   });
-  test("a reader who chose French goes back to a home page that speaks it", async () => {
+  /** Where the page sends its reader, which a browser in memory does not follow. */
+  const sentTo = () => spyOn(location, "replace").mockImplementation(() => {});
+  test("at no language, a reader of French is sent to the French page, at the same part", async () => {
+    const sent = sentTo();
     STORE.keep("language", "fr");
-    await open(`${HOME}docs/architecture/`);
-    const [brand] = all("a.brand");
-    const home = new URL(brand?.getAttribute("href") ?? "", location.href).href;
-    expect(home).toBe(HOME);
-    await open(home);
-    expect(said()).toEqual(saidIn("fr"));
+    await open(`${HOME}docs/architecture/#decisions`);
+    expect(sent.mock.calls).toEqual([["/ligamen/fr/docs/architecture/#decisions"]]);
+    // It is on its way: nothing more is drawn of a page in another language.
+    expect(all("#footer-links a")).toEqual([]);
+  });
+  test("at an address that says its language, or in that of the reader, none is sent away", async () => {
+    const sent = sentTo();
+    await open(`${HOME}docs/`);
+    STORE.keep("language", "fr");
+    await open(`${HOME}en/docs/`);
+    expect(all("#docs-opening h1")[0]?.textContent).toBe("Using Ligamen");
+    expect(sent).not.toHaveBeenCalled();
+  });
+  test("a press on the other language is kept and addressed, then the page is asked again", async () => {
+    const asked = spyOn(location, "reload").mockImplementation(() => {});
+    await open(`${HOME}en/docs/#permissions`);
+    pressLanguage("fr");
+    expect(location.href).toBe(`${HOME}fr/docs/#permissions`);
+    expect(STORE.kept("language")).toBe("fr");
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+  test("back at an address in another language, the page is asked again; at another part of it, not", async () => {
+    const asked = spyOn(location, "reload").mockImplementation(() => {});
+    await open(`${HOME}en/docs/`);
+    returnTo(`${HOME}en/docs/#permissions`);
+    expect(asked).not.toHaveBeenCalled();
+    returnTo(`${HOME}fr/docs/`);
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 });

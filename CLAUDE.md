@@ -16,5 +16,7 @@ the modules, the one rule of the states and the decisions. How a change is made,
 - POSIX shell, for `sh`, `dash` and `bash`, macOS and Linux.
 - Whatever a person has in a path or a note must pass: spaces, quotes, `$`, globs. The tests use such a home.
 - What an agent reads costs it: messages are one line, skills say each thing once.
+- A text for people is in English and in French, each in its own file (`usage.md`, `usage.fr.md`): who changes one
+  changes the other in the same commit. The build of the site refuses a French one that is behind.
 - A fixed bug has a test that fails without the fix. Nothing merges before an independent review.
 - Nothing here names a company, a private repository or a machine.

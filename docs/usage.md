@@ -69,7 +69,7 @@ To remove it there:
 - It never signs you in, changes accounts, or moves work by itself.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
-- A turn you interrupted, then closed, reads as cut.
+- A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
