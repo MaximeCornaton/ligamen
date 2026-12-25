@@ -12,6 +12,10 @@ keep() {
 
 one_left() { echo; }
 
+drop_process() {
+  drop "$1" "process.$MY_PROCESS"
+}
+
 # Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
 tell_what_was_left() {
   left=$(($(left_here one_left | wc -l)))
@@ -50,7 +54,7 @@ act_hook() {
       keep "$2" "$input"
       ;;
     # The same conversation can be open in another process, which goes on.
-    SessionEnd) drop "$ME" "process.$MY_PROCESS" ;;
+    SessionEnd) each_folder "$ME" drop_process ;;
     PreCompact) printf '%s\n' "$SUMMARY_RULE" ;;
     Stop | StopFailure | PostCompact) keep "$2" "$input" ;;
   esac

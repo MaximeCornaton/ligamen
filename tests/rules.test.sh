@@ -4,6 +4,7 @@
 LIB=$root/lib
 . "$LIB/basics.sh"
 . "$LIB/conversation.sh"
+. "$LIB/programs.sh"
 . "$LIB/agents.sh"
 
 while read -r event wakes after; do
@@ -75,6 +76,41 @@ for state in failed asked waiting answered ''; do
     done
   done
 done
+
+# Which programs are left: pid, parent, terminal, age. 10 is a live agent. 20 and 22 carry the id and
+# have one tree, 30 has a terminal below, 60 has a live agent below, 40 and 41 go round, as a list read while pids are given again can.
+listing='    1     0 ??  9
+   10     1 ??  1
+   11    10 ??  1
+   20     1 ?   2
+   21    20 ?   2
+   22    21 ??  2
+   30     1 ??  3
+   31    30 ttys001 3
+   40    41 ??  4
+   41    40 ??  4
+   50     1 pts/0 5
+   60     1 ??  6
+   61    60 ??  6
+   70    71 ttys002 7
+   71    70 ??  7'
+# Held to a few seconds of the processor: a walk that never ends is killed, and fails.
+roots() (
+  ulimit -t 5
+  printf '%s\n' "$listing" | left_roots "$(printf '%s\n' "$@")" "$(printf '10\n61')"
+)
+check 'the highest of a tree' is "$(roots 22 20)" '20	2'
+check 'whatever is between' is "$(roots 22)" '22	2'
+check 'nothing of a live agent, itself included' is "$(roots 10 11)" ''
+check 'nothing of a tree with a terminal' is "$(roots 30 31 50)" ''
+check 'nor of a tree that holds one' is "$(roots 60)" ''
+check 'one that is not listed is gone' is "$(roots 99)" ''
+check 'a walk up a list that goes round ends' holds "$(roots 40)" '4'
+check 'and so does that from a terminal' is "$(roots 71)" ''
+check 'nothing that moves a cursor or makes a column' is "$(printf 'a\tb\033c\177\302\233d\302\302\233\233 \303\251\nnext\n' | plain)" "$(printf 'abcd \303\251\nnext')"
+
+check 'what its programs inherit is said by Claude Code' is "$(claude_marks abc)" 'CLAUDE_CODE_SESSION_ID=abc'
+check 'and by no other yet' not codex_marks abc
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
 odd="/a & b?#%=é"
@@ -149,9 +185,23 @@ check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKI
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do
+  check "$skill may show what runs" grep -qF 'Bash(ligamen running)' "$root/skills/$skill/SKILL.md"
+  check "and $skill does" grep -qiF 'run `ligamen running`' "$root/skills/$skill/SKILL.md"
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
+check 'what pause says of what runs, and no rule of its own' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So copy first: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Then delete the jobs and stop the agents and commands you started, unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them, such as a test database, and follow the last line it prints. It can miss some: that line holds for those you know you started too. '
+check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. '
+check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
+check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
+# A look at every conversation asks for the taken folders once for each: the store is listed once.
+. "$LIB/store.sh"
+mkdir -p "$store/a" "$store/b/from.1.a" "$store/c/from.2.a" "$store/b/from.3.xa"
+shown() { printf '%s ' "$1"; }
+check 'a conversation has its folder and each that was taken of it' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '
+each_folder a true
+mkdir -p "$store/d/from.4.a"
+check 'listed once by a process, however many ask' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '
 check 'the core names no agent and no software' is "$(cd "$root" && grep -il 'claude\|codex\|vscode' bin/ligamen lib/*.sh)" ''
 check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing

@@ -167,7 +167,11 @@ describe("a page in another language", () => {
     ["another command", swap("`/hooks`", "`/hook`"), "/hook]"],
     ["another link", swap("#installer", "#utiliser"), "../README.md#use]"],
     ["another number", swap("30 jours", "3 jours"), "is li [3, "],
-    ["two parts exchanged", swap("## Permissions\n", "## Permissions\n\nAvant.\n"), "is p []"],
+    [
+      "a paragraph more in the middle",
+      swap("## Permissions\n", "## Permissions\n\nAvant.\n"),
+      "is p []",
+    ],
   ])("%s than the first has stops the build, which says where", async (_, changed, said) => {
     const built = inFrench(both(same, changed));
     await expect(built).rejects.toThrow(`${FRENCH} is not made as ${USAGE}: its block `);

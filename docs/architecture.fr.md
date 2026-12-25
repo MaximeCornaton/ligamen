@@ -12,6 +12,7 @@ deux sont derrière un seul port.
 | `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée | simples fonctions |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
 | `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`) sur les faits du dépôt |
+| `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
 | `lib/agents.sh` et `lib/agents/` | quel agent est aux commandes, ce qu’il sait dire et comment ses conversations s’ouvrent | port, un adaptateur par agent |
 | `lib/hooks.sh` | ce que fait chaque événement | répartiteur |
 | `lib/acts.sh` | ce qu’une personne demande | une fonction par geste |
@@ -19,11 +20,11 @@ deux sont derrière un seul port.
 ## Le port
 
 Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
-sien, qui tourne, si quelque chose réveillera la conversation, ce qu’une personne tape pour appeler un skill, et le lien
-qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
-message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
-`.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
-lisent les mêmes `skills/`.
+sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, ce qu’une
+personne tape pour appeler un skill, et le lien qui ouvre une nouvelle conversation dans chaque logiciel qui en
+documente un : sans ce lien, la personne colle un message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de
+chaque agent reste dans ses propres fichiers : `.claude-plugin/` et `hooks/hooks.json` pour Claude Code,
+`.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux lisent les mêmes `skills/`.
 
 Une ligne de hook nomme son agent et donne l’événement dans les mots de Ligamen, qui sont les noms que les deux agents
 emploient : un agent qui en a d’autres les traduit sur ces lignes. Une ligne qui n’en nomme aucun date d’avant une mise
@@ -40,14 +41,15 @@ ancienne, seule, n’est pas une conversation.
 | :- | :- | :- |
 | un processus qui prouve qu’une conversation est ouverte | oui | non |
 | une tâche, planifiée ou non, qui la réveillera | oui | non |
+| de quoi savoir quels programmes elle a laissés en marche | oui | non : pas essayé |
 | un tour qui a échoué | oui | non |
 | un résumé à qui l’on dit quoi garder | oui | non : il ignore ce que PreCompact affiche |
 | le temps laissé à un hook par défaut | 600 s, UserPromptSubmit 30, SessionEnd 1,5 | 600 s, SessionEnd 1 et au plus 3 |
 
 Sans processus, une conversation qui n’a pas pris fin est `unknown` : ouverte, ou morte sans un mot. Son travail est
-proposé et dit inachevé : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin,
-elle peut donc rester `unknown` pour de bon. `yes` est ce que montre un processus ; ce que l’agent fait de chacun des
-trois est dans le skill `continue`.
+proposé et dit inachevé : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin, elle peut donc
+rester `unknown` pour de bon. `yes` est ce que montre un processus ; ce que l’agent fait de chacun des trois est dans le
+skill `continue`.
 
 ## Le dossier est le travail
 
@@ -90,6 +92,14 @@ repris. `tests/rules.test.sh` en contient le tableau.
   une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Là où le système cache les autres
   processus, comme dans certains bacs à sable, tous passent pour fermés : le skill interroge aussi `claude agents`.
   `process.none` est celui d’un agent qui n’en nomme aucun.
+- **Ligamen montre, l’agent arrête.** Un programme hérite de l’identifiant de la conversation qui l’a lancé : aucun
+  registre n’est donc tenu. Cela prouve qui l’a lancé, pas qui s’en sert : le shell n’arrête rien. Un programme est
+  laissé quand aucun processus d’agent vivant n’est parmi ses ancêtres. Un parent qui vaut 1 serait le mauvais test : la
+  plupart des programmes qu’une conversation ouverte détache l’ont aussi. Un arbre qui contient un agent vivant sert
+  encore, et celui qui a un terminal est à la personne : ni l’un ni l’autre n’est listé. Un travail repris ne compte
+  qu’une fois que l’on sait sa conversation fermée. Une liste de programmes où manque l’agent qui la demande est celle
+  d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter est la ligne qui finit chaque
+  réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
@@ -99,8 +109,9 @@ repris. `tests/rules.test.sh` en contient le tableau.
     for test in tests/*.test.sh; do sh "$test"; done
 
 `SH=dash` lance le programme dans un autre shell. `rules.test.sh` tient les règles pures et la forme du code,
-`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `agents.test.sh`
-Codex et le travail qui passe d’un agent à l’autre, et `pages.test.sh` ce que les pages disent du code.
+`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `running.test.sh`
+ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
+l’autre, et `pages.test.sh` ce que les pages disent du code.
 
 ## Le site
 
@@ -145,4 +156,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, fa06af2a8178 -->
+<!-- From docs/architecture.md, a0c4543c7df0 -->

@@ -11,6 +11,10 @@ claude_me() {
   MY_FOLDER=${CLAUDE_PROJECT_DIR:-$MY_FOLDER}
 }
 
+claude_marks() {
+  printf 'CLAUDE_CODE_SESSION_ID=%s\n' "$1"
+}
+
 claude_wakes() {
   has_key "$1" '"background_tasks":[{' || has_key "$1" '"session_crons":[{'
 }
