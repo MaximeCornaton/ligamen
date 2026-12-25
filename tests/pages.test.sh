@@ -30,8 +30,9 @@ for page in $pages; do
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0
 done
 
-check 'the README opens with what the plugin says of itself' holds "$(sed 's/<br>//' README.md | tr '\n' ' ')" \
-  "$(sed -n 's/^ *"description": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
+said=$(sed -n 's/^ *"description": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)
+check 'the plugin says what it is' [ -n "$said" ]
+check 'the README says it under its title' holds "$(sed '1,/<h1/d; /^$/d; s/<br>//' README.md | head -2 | tr '\n' ' ')" "$said"
 check 'the changelog begins with the version of the plugin' is \
   "$(sed -n 's/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
 done_testing

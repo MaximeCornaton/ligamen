@@ -11,9 +11,10 @@ const HOME = "https://example.org/ligamen/";
 const at = (language: Language) => `${HOME}${language}/`;
 
 /** The program of the page in one file: an import of it runs all of it again, and shares nothing with the last run. */
-const built = mkdtempSync(join(tmpdir(), "ligamen-page-"));
+let built = "";
 const PROGRAM = "main.js";
 beforeAll(async () => {
+  built = mkdtempSync(join(tmpdir(), "ligamen-page-"));
   await Bun.build({
     entrypoints: [join(import.meta.dir, "../main.ts")],
     outdir: built,
@@ -88,9 +89,17 @@ describe("the page as it opens", () => {
   });
   test("every part of it is drawn", async () => {
     await open();
-    const parts = all("#nav, #promise, #scene, section, #footer, #footer-links");
+    const parts = all("#nav, #promise h1, #scene, section, #footer, #footer-links");
     expect(parts).toHaveLength(9);
     for (const part of parts) expect(part.innerHTML).not.toBe("");
+  });
+  test("it uses what was chosen on an earlier visit", async () => {
+    STORE.keep("language", "fr");
+    STORE.keep("light", "night");
+    await open();
+    expect(said()).toEqual(saidIn("fr"));
+    expect(pressed(all("#lights")[0] ?? document)).toEqual([WORDS.fr.lights.night]);
+    expect(document.documentElement.dataset.light).toBe("night");
   });
   test.each(["#lights", "#languages", "#where .choice"])("%s has one choice made", async (name) => {
     await open();
@@ -138,6 +147,12 @@ describe("the language", () => {
       expect(STORE.kept("language")).toBe(other);
     },
   );
+  test("another language keeps the places chosen", async () => {
+    await open(at("en"));
+    press(all("#where .choice")[0], PLACES.jetbrains.name);
+    pressLanguage("fr");
+    expect(pressed(all("#where .choice")[0] ?? document)).toEqual([PLACES.jetbrains.name]);
+  });
   test("a press on the one shown is a choice too", async () => {
     await open(at("fr"));
     pressLanguage("fr");
