@@ -18,6 +18,7 @@ export const PAGES = pagesOf<Kind, Language>({
 export const WRITTEN: readonly WrittenKind[] = PAGES.names.filter((kind) => kind !== "home");
 /** The language that the folder of a page asks for, or none. */
 export type Folder = Language | "";
+export const spokenIn = (folder: Folder): Language => folder || DEFAULT_LANGUAGE;
 /** The way to a page as a shell writes it, in the same language folder: the kit then makes it from where each page
     stands. */
 export const fromShell = (kind: Kind, folder: Folder) => `./${PAGES.folderOf(kind, folder)}`;

@@ -1,6 +1,7 @@
 /** A page of text, from its shell (reading.html): what is read stands in the HTML, with no script to wait for. */
-import { type Folder, fromShell, type Kind } from "../pages.ts";
-import { DEFAULT_LANGUAGE, WORDS, type Words } from "../text/words.ts";
+import { type Folder, fromShell, type Kind, spokenIn } from "../pages.ts";
+import { WORDS, type Words } from "../text/words.ts";
+import { inOthers } from "./plain.ts";
 import { idsIn, type WrittenPage } from "./written.ts";
 
 /** The pages that lead to each other at their top, and the name of each. */
@@ -23,9 +24,10 @@ export function readingPage(
   folder: Folder,
   { opening, parts }: WrittenPage,
 ): string {
-  const { links } = WORDS[folder || DEFAULT_LANGUAGE];
+  const { links } = WORDS[spokenIn(folder)];
   const inside = {
     "docs-switch": switchOn(kind, folder, links),
+    "docs-plain": inOthers(kind, folder),
     "docs-opening": opening,
     "docs-rail": parts.map(({ id, title }) => `<a href="#${id}">${title}</a>`).join(""),
     "docs-text": parts

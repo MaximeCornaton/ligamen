@@ -1,7 +1,8 @@
 /**
  * A text of the repository in another language: the same Markdown file beside the first (usage.fr.md), read on GitHub and
- * on the site. The first one leads. Its translation has the same parts, commands and links, and says on its last line
- * which state of the first it was made from: one that is behind is not published.
+ * on the site. The first one leads. Its translation says on its last line which state of the first it was made from, and
+ * has the same blocks in the same order, with the same code, links and numbers in each. What the words mean is for
+ * whoever writes it: no program checks that.
  */
 import { posix } from "node:path";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from "../text/words.ts";
@@ -23,30 +24,32 @@ const firstOf = (path: string) => path.replace(VARIANT, ".md");
 export const stampOf = (path: string, markdown: string) =>
   `<!-- From ${path}, ${new Bun.CryptoHasher("sha256").update(markdown).digest("hex").slice(0, 12)} -->`;
 
-/** What a page is made of, whatever its language: its blocks in their order, its code and its links. */
-function shapeOf(html: string): string[] {
-  const all = (pattern: RegExp) => [...html.matchAll(pattern)].map(([, one = ""]) => one);
-  return [
-    ...all(/<(h\d|p|ul|ol|li|table|tr|t[dh]|pre|blockquote)\b/g),
-    ...all(/<code[^>]*>([^<]*)/g).toSorted(),
-    ...all(/<a [^>]*href="([^"]*)"/g).toSorted(),
-  ];
+const BLOCK = /<(h\d|p|ul|ol|li|table|tr|t[dh]|pre|blockquote)\b[^>]*>/;
+/** The blocks of a page in their order, each said by what does not change with the language: its kind, and the code, the
+    links and the numbers in it. */
+function blocksOf(html: string): string[] {
+  const [, ...cut] = html.split(BLOCK);
+  return Array.from({ length: cut.length / 2 }, (_, at) => {
+    const [kind = "", inside = ""] = cut.slice(2 * at);
+    const all = (text: string, pattern: RegExp) =>
+      [...text.matchAll(pattern)].map(([, one = ""]) => one);
+    const words = inside.replace(/<code[^>]*>[^<]*|<[^>]*>|&#?\w+;/g, " ");
+    const held = [
+      ...all(inside, /<code[^>]*>([^<]*)/g),
+      ...all(inside, /<a [^>]*href="([^"]*)"/g),
+      ...all(words, /(\d+(?:[.,]\d+)*)/g).map((number) => number.replaceAll(",", ".")),
+    ];
+    return `${kind} [${held.toSorted().join(", ")}]`;
+  });
 }
 
-/** What a translation lacks and what it has of its own; nothing when it is made as the first. */
+/** The first block where a translation is not made as the first file; nothing when there is none. */
 function apart(first: readonly string[], translated: readonly string[]): string {
-  const less = (some: readonly string[], others: readonly string[]) => {
-    const left = [...others];
-    return some.filter((one) => {
-      const at = left.indexOf(one);
-      if (at >= 0) left.splice(at, 1);
-      return at < 0;
-    });
-  };
-  const [lacks, adds] = [less(first, translated), less(translated, first)];
-  if (lacks.length + adds.length > 0)
-    return `it lacks [${lacks.join(", ")}] and adds [${adds.join(", ")}]`;
-  return first.join() === translated.join() ? "" : "its blocks are in another order";
+  const longest = first.length > translated.length ? first : translated;
+  const at = longest.findIndex((_, place) => first[place] !== translated[place]);
+  if (at < 0) return "";
+  const [there = "nothing", here = "nothing"] = [first[at], translated[at]];
+  return `its block ${at + 1} is ${here}, that of the first is ${there}`;
 }
 
 /** Every file of `paths` in a language, its headings and its links named as in the first: a link holds in all. */
@@ -86,6 +89,9 @@ export async function textsIn(
     if (/^[a-z]+:/.test(link)) return link;
     const [target = "", name = ""] = link.split("#");
     const path = target ? posix.join(posix.dirname(file), target) : file;
+    // Its own first file is where its reader changes language; any other would leave them there with no notice.
+    if (VARIANT.test(file) && paths.includes(path) && path !== firstOf(file))
+      throw new Error(`${file} leads to ${path}, which is in another language`);
     const id = names.get(`${path}#${decodeURIComponent(name)}`) ?? name;
     const way = target && posix.relative(posix.dirname(file), firstOf(path));
     return id ? `${way}#${id}` : way;
@@ -100,7 +106,7 @@ export async function textsIn(
         /(<h\d) id="[^"]*"/g,
         (_, tag) => `${tag} id="${ids.shift()}"`,
       );
-      const differs = apart(shapeOf(led(first.html, first.path)), shapeOf(text));
+      const differs = apart(blocksOf(led(first.html, first.path)), blocksOf(text));
       if (differs) throw new Error(`${file} is not made as ${first.path}: ${differs}`);
       return [first.path, { markdown, html: text }] as const;
     }),

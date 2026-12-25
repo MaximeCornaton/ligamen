@@ -262,6 +262,8 @@ describe("a page of text", () => {
     STORE.keep("language", "fr");
     await open(`${HOME}docs/architecture/#decisions`);
     expect(sent.mock.calls).toEqual([["/ligamen/fr/docs/architecture/#decisions"]]);
+    // It is on its way: nothing more is drawn of a page in another language.
+    expect(all("#footer-links a")).toEqual([]);
   });
   test("at an address that says its language, or in that of the reader, none is sent away", async () => {
     const sent = sentTo();
@@ -277,6 +279,14 @@ describe("a page of text", () => {
     pressLanguage("fr");
     expect(location.href).toBe(`${HOME}fr/docs/#permissions`);
     expect(STORE.kept("language")).toBe("fr");
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+  test("back at an address in another language, the page is asked again; at another part of it, not", async () => {
+    const asked = spyOn(location, "reload").mockImplementation(() => {});
+    await open(`${HOME}en/docs/`);
+    returnTo(`${HOME}en/docs/#permissions`);
+    expect(asked).not.toHaveBeenCalled();
+    returnTo(`${HOME}fr/docs/`);
     expect(asked).toHaveBeenCalledTimes(1);
   });
 });

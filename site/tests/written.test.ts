@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { headingsOf, htmlOf } from "../build/markdown.ts";
 import { readingPage } from "../build/reading.ts";
 import { stampOf } from "../build/translation.ts";
 import { type Ways, type WrittenPage, writtenPages } from "../build/written.ts";
@@ -152,21 +153,44 @@ describe("a page in another language", () => {
       `${FRENCH} is behind ${USAGE}: once it says the same, it ends with ${stampOf(USAGE, text)}`,
     );
   });
+  /** A text that is changed where it must be: a change that finds nothing would test nothing. */
+  const swap = (from: string, to: string) => (text: string) => {
+    expect(text).toContain(from);
+    return text.replace(from, to);
+  };
   test.each([
-    ["a paragraph", (text: string) => `${text}\nEncore.\n`, "it lacks [] and adds [p]"],
     [
-      "a command",
-      (text: string) => text.replace("`/hooks`", "`/hook`"),
-      "it lacks [/hooks] and adds [/hook]",
+      "a paragraph more",
+      (text: string) => `${text}\nEncore.\n`,
+      "is p [], that of the first is nothing",
     ],
-    [
-      "a link",
-      (text: string) => text.replace("#installer", "#utiliser"),
-      "it lacks [../README.md#install] and adds [../README.md#use]",
-    ],
-  ])("%s that is not that of the first stops the build", async (_, changed, said) => {
-    await expect(inFrench(both(same, changed))).rejects.toThrow(
-      `${FRENCH} is not made as ${USAGE}: ${said}`,
+    ["another command", swap("`/hooks`", "`/hook`"), "/hook]"],
+    ["another link", swap("#installer", "#utiliser"), "../README.md#use]"],
+    ["another number", swap("30 jours", "3 jours"), "is li [3, "],
+    ["two parts exchanged", swap("## Permissions\n", "## Permissions\n\nAvant.\n"), "is p []"],
+  ])("%s than the first has stops the build, which says where", async (_, changed, said) => {
+    const built = inFrench(both(same, changed));
+    await expect(built).rejects.toThrow(`${FRENCH} is not made as ${USAGE}: its block `);
+    await expect(built).rejects.toThrow(said);
+  });
+  test("a number is the same with the comma of the French", async () => {
+    const [one, other] = ["\nIt takes 1.5 s.\n", "\nElle prend 1,5 s.\n"];
+    await inFrench(
+      both(
+        (text) => text + one,
+        (text) => text + other,
+      ),
     );
   });
+  test("a link to a file that has a translation goes to it, and not to the other language", async () => {
+    const changed = both(same, swap("../README.fr.md#installer", "../README.md#install"));
+    await expect(inFrench(changed)).rejects.toThrow(
+      `${FRENCH} leads to README.md, which is in another language`,
+    );
+  });
+});
+
+test("a heading is named as GitHub names it: its accents kept, its marks gone, one of a name that is taken numbered", () => {
+  const html = htmlOf("## L’été & `<id>`\n\n## Même\n\n## Même\n");
+  expect(headingsOf(html).map(({ name }) => name)).toEqual(["lété--id", "même", "même-1"]);
 });

@@ -39,13 +39,13 @@ ancienne, seule, n’est pas une conversation.
 |  | Claude Code | Codex |
 | :- | :- | :- |
 | un processus qui prouve qu’une conversation est ouverte | oui | non |
-| une tâche qui la réveillera | oui | non |
+| une tâche, planifiée ou non, qui la réveillera | oui | non |
 | un tour qui a échoué | oui | non |
 | un résumé à qui l’on dit quoi garder | oui | non : il ignore ce que PreCompact affiche |
 | le temps laissé à un hook par défaut | 600 s, UserPromptSubmit 30, SessionEnd 1,5 | 600 s, SessionEnd 1 et au plus 3 |
 
 Sans processus, une conversation qui n’a pas pris fin est `unknown` : ouverte, ou morte sans un mot. Son travail est
-proposé comme inachevé, et ce doute est dit : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin,
+proposé et dit inachevé : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin,
 elle peut donc rester `unknown` pour de bon. `yes` est ce que montre un processus ; ce que l’agent fait de chacun des
 trois est dans le skill `continue`.
 
@@ -70,9 +70,9 @@ repris. `tests/rules.test.sh` en contient le tableau.
 ## Les décisions
 
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
-  est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc telle quelle
-  une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un regard ne
-  lance donc aucun processus, sauf si le travail a pu être laissé.
+  est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
+  arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
+  regard ne lance donc aucun processus, sauf si le travail a pu être laissé.
 - **Une promesse dure jusqu’à ce que quelqu’un y mette fin.** Sans promesse, une réponse est une fin. Une note dit que
   le travail est à l’abri, et Claude Code lance UserPromptSubmit aussi pour le message d’un agent, d’une tâche planifiée
   ou d’une autre conversation, sans dire lequel : rien de ce qui suit une pause ne cache donc son travail. Un travail
@@ -124,7 +124,8 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
   son nom, en gras et suivi d’un point, est dessinée en fiches : la page légale.
 - **Une traduction est le même fichier à côté du premier** (`usage.fr.md`), pour GitHub et pour le site. Sa dernière
   ligne dit de quel état du premier elle vient : quand celui-ci change, la construction s’arrête jusqu’à ce que la
-  traduction soit revue. Elle a les mêmes parties, commandes et liens, sinon la construction dit lesquels diffèrent.
+  traduction soit revue. Bloc par bloc, elle a les mêmes codes, liens et nombres, sinon la construction dit où elle
+  diffère. Le sens des mots, aucun programme ne le vérifie : c’est à qui l’écrit de le tenir.
 - **`pages.ts` contient toutes les pages**, leur dossier et leurs langues ; `addresses.ts` contient ce qui est ailleurs.
 - **`build/head.ts` est ce qu’une recherche ou un lien partagé lit** de chaque page : la base écrit les balises, les
   mots sont dans `text/` ou dans le Markdown. `tests/build.test.ts` construit le site et suit ses liens.
@@ -136,11 +137,11 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
   Quand une conversation s’arrête, la balle va dans le dossier, puis sur la pièce suivante. Là où des pièces
   s’emboîtent, toutes les tranches sont dessinées sous toutes les faces (`layersIn`).
 - **Une couleur dit de quoi l’on parle** (`sections/tone.ts`) : ce qu’une personne demande, ce qui est fait, ce qui
-  s’est arrêté, ce que Ligamen dit de lui-même, le travail. `page.css` donne à chacun sa couleur, pour la démo et pour
-  la liste de ce qui est gardé.
+  s’est arrêté, ce que Ligamen dit sans qu’on le lui demande, le travail. `page.css` donne à chacun sa couleur, pour la
+  démo et pour la liste de ce qui est gardé.
 
     cd site && bun install && bun run check && bun run dev
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, e151bf6ff5b8 -->
+<!-- From docs/architecture.md, d7139d22488a -->

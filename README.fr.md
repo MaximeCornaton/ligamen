@@ -2,13 +2,13 @@
 
 <h1 align="center">Ligamen</h1>
 
-<p align="center">Fenêtre fermée en plein travail, plantage, ou limite d’usage que vous ne voulez pas attendre ?<br>
+<p align="center">Fenêtre fermée en plein travail, plantage, ou limite d’usage dont vous ne voulez pas attendre la fin ?<br>
 Une nouvelle conversation reprend le travail.</p>
 
 <p align="center">
-  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
+  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-14213d"></a>
-  <img alt="macOS and Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
+  <img alt="macOS et Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
 </p>
 
@@ -24,7 +24,7 @@ compte, vérifie les fichiers et git, et reprend à partir de là.
 - **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
   pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
 
-Codex vient en second, pas encore essayé sur un vrai : voir [Avec Codex](docs/usage.fr.md#avec-codex).
+Codex vient ensuite, pas encore essayé en conditions réelles : voir [Avec Codex](docs/usage.fr.md#avec-codex).
 
 ## Installer
 
@@ -42,7 +42,7 @@ cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
 | Vous tapez | Ce qui se passe |
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
-| `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore sa limite : deux conversations ne doivent pas faire le même travail. |
+| `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
 Une conversation coupée n’a pas besoin de pause : ce qu’elle a dit en dernier est gardé à chaque tour.

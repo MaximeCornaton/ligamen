@@ -3,7 +3,8 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { licenceFiles } from "menisk/site/kit/fonts.ts";
 import frame from "./build/frame.ts";
-import { allPages, IMAGE, pageIn, plainIn, sitemap, writtenIn } from "./build/head.ts";
+import { allPages, IMAGE, pageIn, sitemap, writtenIn } from "./build/head.ts";
+import { plainIn } from "./build/plain.ts";
 import { readingPage } from "./build/reading.ts";
 
 const HOME = "index.html";
@@ -27,7 +28,7 @@ export async function build(out: string): Promise<void> {
     const text = writtenIn(kind, language);
     const shell = text
       ? readingPage(reading, kind, language, text)
-      : home.replace(PLAIN, () => plainIn(language));
+      : home.replace(PLAIN, () => `<noscript>${plainIn(language)}</noscript>`);
     const { file, html } = pageIn(shell, kind, language);
     await Bun.write(join(out, file), html);
   }

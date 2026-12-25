@@ -2,9 +2,8 @@
 import { join } from "node:path";
 import { heads, type PageText } from "menisk/site/kit/head.ts";
 import { fileAt, SITE, SOURCE } from "../addresses.ts";
-import { type Folder, fromShell, type Kind, PAGES } from "../pages.ts";
-import { INSTALL } from "../program.ts";
-import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language, WORDS } from "../text/words.ts";
+import { type Folder, fromShell, type Kind, PAGES, spokenIn } from "../pages.ts";
+import { LANGUAGE_CODES, type Language, WORDS } from "../text/words.ts";
 import { type WrittenPage, writtenPages } from "./written.ts";
 
 const NAME = "Ligamen";
@@ -12,7 +11,6 @@ const NAME = "Ligamen";
 export const IMAGE = { file: "social.png", width: 1280, height: 640 };
 
 const REPOSITORY = join(import.meta.dir, "../..");
-const spokenIn = (folder: Folder): Language => folder || DEFAULT_LANGUAGE;
 const pagesOfText = (folder: Folder) =>
   writtenPages(
     {
@@ -70,19 +68,3 @@ export const { allPages, pageIn, sitemap } = heads<Kind, Language>({
           sameAs: SOURCE,
         },
 });
-
-/** The page for who runs nothing: its promise, how to install it, and where the rest is written. */
-export function plainIn(folder: Folder): string {
-  const { hero, install, links } = WORDS[spokenIn(folder)];
-  const safe = Bun.escapeHTML;
-  const title = hero.title.replaceAll("*", "").replaceAll("\n", " ");
-  return [
-    "<noscript>",
-    `<h1>${safe(title)}</h1>`,
-    `<p>${safe(hero.lead)}</p>`,
-    `<pre>${safe(INSTALL.join("\n"))}</pre>`,
-    `<p><a href="${fromShell("docs", folder)}">${safe(install.guide)}</a></p>`,
-    `<p><a href="${fromShell("legal", folder)}">${safe(links.legal)}</a></p>`,
-    "</noscript>",
-  ].join("");
-}

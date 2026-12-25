@@ -75,6 +75,21 @@ describe("what is published", () => {
       /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+(?:\w+\/)?docs\/">.+<a href="[./]+(?:\w+\/)?legal\/">/s,
     );
   });
+  test.each(SERVED)(
+    "%s leads who runs nothing to the other language",
+    async (page, kind, spoken) => {
+      const [, plain = ""] = (await read(page)).match(/<noscript[^>]*>(.*?)<\/noscript>/s) ?? [];
+      const ways = [...plain.matchAll(/<a href="([^"]+)"/g)].map(([, way = ""]) =>
+        join(dirname(page), way, "index.html"),
+      );
+      const [folder = ""] = page.match(/^(?:en|fr)\//) ?? [];
+      const other = spoken === "en" ? "fr/" : "en/";
+      expect(ways).toEqual([
+        ...(kind === "home" ? [`${folder}docs/index.html`, `${folder}legal/index.html`] : []),
+        `${other}${page.slice(folder.length)}`,
+      ]);
+    },
+  );
   test.each(TEXTS)("%s holds its whole text, one title, and leads home", async (page) => {
     const html = await read(page);
     expect(html.match(/<h1/g)).toHaveLength(1);

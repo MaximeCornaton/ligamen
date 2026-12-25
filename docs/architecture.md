@@ -118,7 +118,8 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   short facts: the legal page.
 - **A translation is the same file beside the first** (`usage.fr.md`), for GitHub and the site both. Its last line says
   which state of the first it was made from: when that one changes, the build stops until the translation is looked at
-  again. It has the same parts, commands and links, or the build says which differ.
+  again. Block by block it has the same code, links and numbers, or the build says where it differs. What the words
+  mean, no program checks: that is for whoever writes it.
 - **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
 - **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
   `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.
