@@ -20,9 +20,11 @@ const PAGES = SERVED.map(([file]) => file);
 const HOMES = SERVED.filter(([, kind]) => kind === "home").map(([file]) => file);
 const TEXTS = PAGES.filter((file) => !HOMES.includes(file));
 const FILES = addresses.fileAt("");
-/** What makes a browser ask another server for something, and what would tell one of the reader. */
-const ASKED =
-  /(?:<(?:script|img|iframe)\b[^>]* src|url\(|import\(|fetch\(|@import)[="'( ]*(?:https?:)?\/\/[^"')]*/g;
+/** Links that are followed by a reader or read by a crawler: a browser asks nothing of them. */
+const FOLLOWED =
+  /<a [^>]*>|<meta [^>]*>|<link [^>]*rel="(?:canonical|alternate)"[^>]*>|<script type="application\/ld\+json">.*?<\/script>/gs;
+/** Addresses in a program or a stylesheet that ask nothing: the name of SVG, and where the links of the site lead. */
+const KNOWN = ["http://www.w3.org/", `${new URL(addresses.SOURCE).origin}/`, addresses.MENISK];
 const TOLD = /document\.cookie|sendBeacon/;
 const repository = join(import.meta.dir, "../..");
 
@@ -63,7 +65,7 @@ describe("what is published", () => {
   );
   test.each(HOMES)("%s says what matters to who runs nothing", async (page) => {
     expect(await read(page)).toMatch(
-      /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+docs\/">/s,
+      /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+docs\/">.+<a href="[./]+legal\/">/s,
     );
   });
   test.each(TEXTS)("%s holds its whole text, one title, and leads home", async (page) => {
@@ -76,9 +78,21 @@ describe("what is published", () => {
     expect(html).toContain(`data-home="${home}"`);
     expect(html).toContain(`<a class="brand" href="${home}">`);
   });
+  test("each page has its own styles, and those of what it draws", async () => {
+    for (const [page, own] of [
+      ["index.html", "#hero"],
+      ["legal/index.html", "#docs-band"],
+    ] as const) {
+      const [, sheet = ""] =
+        (await read(page)).match(/<link rel="stylesheet"[^>]* href="([^"]+)"/) ?? [];
+      const css = await read(join(dirname(page), sheet));
+      for (const name of [own, ".seam", ".piece"])
+        expect([page, css.includes(name)]).toEqual([page, true]);
+    }
+  });
   test("the guide and the architecture lead to each other, and say which one is read", async () => {
     const ways = async (page: string) =>
-      [...(await read(page)).matchAll(/<nav id="docs-switch">(.*?)<\/nav>/gs)][0]?.[1];
+      [...(await read(page)).matchAll(/<nav id="docs-switch"[^>]*>(.*?)<\/nav>/gs)][0]?.[1];
     const [guide, made, legal] = await Promise.all(TEXTS.map(ways));
     const current = ' aria-current="page"';
     expect(guide).toBe(
@@ -93,8 +107,11 @@ describe("what is published", () => {
     const files = [...new Glob("**/*.{html,css,js}").scanSync(out)];
     expect(files.length).toBeGreaterThan(PAGES.length + 2);
     for (const file of files) {
-      const text = await read(file);
-      expect([file, text.match(ASKED), TOLD.test(text)]).toEqual([file, null, false]);
+      const text = (await read(file)).replace(FOLLOWED, "");
+      const asked = [...text.matchAll(/(?:https?:)?\/\/[a-z0-9-]+\.[^\s"'`)<]+/g)]
+        .map(([address]) => address)
+        .filter((address) => !KNOWN.some((known) => address.startsWith(known)));
+      expect([file, asked, TOLD.test(text)]).toEqual([file, [], false]);
     }
   });
   test("every address of the head and of the map is one of its pages, or a file of it", async () => {

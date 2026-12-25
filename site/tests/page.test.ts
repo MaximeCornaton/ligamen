@@ -194,6 +194,28 @@ describe("a page of text", () => {
       for (const kind of WRITTEN) expect(links).toContain(`/ligamen/${PAGES.folderOf(kind, "")}`);
     }
   });
+  test.each([...WRITTEN])(
+    "%s is in the light that was chosen, and keeps nothing by itself",
+    async (kind) => {
+      const address = `${HOME}${PAGES.folderOf(kind, "")}`;
+      await open(address);
+      expect(localStorage).toHaveLength(0);
+      press(all("#lights")[0], WORDS.en.lights.night);
+      document.documentElement.removeAttribute("data-light");
+      await open(address);
+      expect(document.documentElement.dataset.light).toBe("night");
+    },
+  );
+  test("the legal page names all that a reader's choices keep", async () => {
+    await open(at("en"));
+    press(all("#lights")[0], WORDS.en.lights.night);
+    pressLanguage("fr");
+    const kept = Object.keys(localStorage);
+    expect(kept).toHaveLength(2);
+    await open(`${HOME}legal/`);
+    const named = all("#privacy-of-this-site code").map((name) => name.textContent);
+    expect(named.toSorted()).toEqual([...kept, "localStorage"].toSorted());
+  });
   test("the guide is one press away from the lines to install", async () => {
     await open(at("fr"));
     expect(all("a.guide").map((link) => link.getAttribute("href"))).toEqual(["/ligamen/docs/"]);

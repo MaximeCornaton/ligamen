@@ -60,9 +60,11 @@ export interface Ways {
 
 const PART = /^(?=<h2 id=")/m;
 const HEADING = /^<h2 id="([^"]+)">(.*)<\/h2>\n/;
-const ID = / id="([^"]+)"/g;
 const ELSEWHERE = /^[a-z]+:/;
 
+/** What the elements of a piece of HTML are named. */
+export const idsIn = (html: string) =>
+  [...html.matchAll(/ id="([^"]+)"/g)].map(([, id = ""]) => id);
 /** What a page of results has the room to show. */
 const FIRST_SENTENCE = /^.*?\.(?= |$)/;
 const plain = (markdown = "") => Bun.markdown.render(markdown).replaceAll("\n", " ").trim();
@@ -112,14 +114,10 @@ export async function writtenPages(ways: Ways): Promise<ReadonlyMap<Kind, Writte
   const pages = await gathered(ways.read);
   type Gathered = (typeof pages)[number];
 
-  const idsOf = ({ parts }: Gathered, from?: string) =>
-    parts
-      .filter((part) => !from || part.from === from)
-      .flatMap(({ id, html }) => [id, ...[...html.matchAll(ID)].map(([, inner = ""]) => inner)]);
-  for (const page of pages) {
-    const twice = idsOf(page).find((id, at, ids) => ids.indexOf(id) !== at);
-    if (twice) throw new Error(`the page ${page.kind} has two headings ${twice}`);
-  }
+  const idsOf = ({ parts }: Gathered, from: string) =>
+    parts.filter((part) => part.from === from).flatMap(({ id, html }) => [id, ...idsIn(html)]);
+  for (const { file, title, description } of pages)
+    if (!title || !description) throw new Error(`${file} does not begin with a title and a text`);
 
   function wayTo(link: string, from: string, on: Gathered): string {
     if (ELSEWHERE.test(link)) return link;

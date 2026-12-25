@@ -5,13 +5,12 @@ Who publishes this site, who hosts it, and what it knows of you: nothing, apart 
 ## Legal notice
 
 - **Publisher.** The Ligamen authors: a free, open source project, published for no commercial purpose. The publisher is
-  a person who acts in no professional capacity and stays anonymous, as article 1-1 II of the French law no. 2004-575 of
-  21 June 2004 allows.
+  a person who acts in no professional capacity and gives no name here.
 - **Contact.** Open an issue in the [repository](https://github.com/MaximeCornaton/ligamen/issues). For a security
   problem, see [SECURITY.md](../SECURITY.md): the report stays private.
 - **Host.** GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, United States, through GitHub Pages.
 - **Licence.** The code is under the [Apache License 2.0](../LICENSE). The licence covers the code, not the name or the
-  logo. The fonts of the site keep their own, the SIL Open Font License.
+  logo. The fonts of the site, Nunito and Gabarito, are under the SIL Open Font License.
 - **No warranty.** The software and this site are provided as they are, with no warranty and no liability, as sections 7
   and 8 of that licence say.
 - **Names.** Ligamen is not affiliated with Anthropic or OpenAI. Claude and Codex are theirs.
@@ -35,6 +34,6 @@ Ligamen sends nothing anywhere: it writes in one folder of your machine, and [Wh
 kept](../docs/usage.md#what-is-kept) says what, for how long, and who reads it. To remove it all: [Remove
 it](../README.md#remove-it).
 
-The project holds no data about you, so it has none to show you or to delete.
+The project holds no data about you, apart from what you write in an issue, which is public.
 
 Last changed on 25 December 2026.

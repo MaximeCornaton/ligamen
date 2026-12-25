@@ -1,7 +1,8 @@
 # Using Ligamen
 
-How to [install](../README.md#install) and [use](../README.md#use) Ligamen, what it keeps and for how long, what it asks
-of you, and what it does not do.
+When a conversation of a coding agent stops, Ligamen lets a new one take its work over. Here is how to
+[install](../README.md#install) and [use](../README.md#use) it, what it keeps and for how long, what it asks of you, and
+what it does not do.
 
 ## What is kept
 
@@ -32,7 +33,7 @@ Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 
 ## From a copy
 
-To use a copy of this repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
+To use a copy of Ligamen's repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
 install commands.
 
 ## With Codex
@@ -43,7 +44,7 @@ Not yet tried on a real Codex: this is what its documentation says.
     codex plugin add ligamen@ligamen
 
 No page of Codex writes out the second command: the form `ligamen@ligamen` comes from its source. Nor does one say that
-its command line reads the list of plugins that this repository holds: its pages say it of its desktop app.
+its command line reads the list of plugins that the repository of Ligamen holds: its pages say it of its desktop app.
 
 Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { readingPage } from "../build/reading.ts";
 import { type Ways, type WrittenPage, writtenPages } from "../build/written.ts";
 import { WRITTEN, type WrittenKind } from "../pages.ts";
 
@@ -48,6 +49,20 @@ describe("a page made from Markdown", () => {
     const titles = parts.map(({ title }) => title);
     for (const name of headings) expect(titles).toContain(name);
   });
+  test("the guide leaves out of the README only what is not about the plugin", async () => {
+    const { parts } = await pageOf("docs");
+    const text = await waysWith().read("README.md");
+    const left = [...text.matchAll(/^## (.+)$/gm)]
+      .map(([, name = ""]) => name)
+      .filter((name) => !parts.some(({ title }) => title === name));
+    expect(left).toEqual(["Read more", "Contributing", "Licence"]);
+  });
+  test.each(["Install", "Docs", "Nav"])("two elements named as %s stop the build", async (name) => {
+    const shell = await Bun.file(join(import.meta.dir, "../reading.html")).text();
+    const page = await pageOf("docs", { [USAGE]: (text) => `${text}\n### ${name}\n` });
+    const build = () => readingPage(shell.replace("<frame-top>", '<nav id="nav">'), "docs", page);
+    expect(build).toThrow(`two elements named ${name.toLowerCase()}`);
+  });
   test("is titled and described by its file, with no markup", async () => {
     const opening = "# A `b`\n\nTo *c*\n[d](#permissions). Then more.\n";
     const page = await pageOf("docs", {
@@ -78,10 +93,10 @@ describe("a page made from Markdown", () => {
     });
     expect(parts.at(-1)?.html).toContain("## Not a heading");
   });
-  test("a part that is gone, and a heading said twice, stop the build", async () => {
+  test("a part that is gone, and a file with no title, stop the build", async () => {
     const gone = pageOf("docs", { [USAGE]: (text) => text.replace("## Permissions", "## Rights") });
     await expect(gone).rejects.toThrow("docs/usage.md has no part permissions");
-    const twice = pageOf("docs", { [USAGE]: (text) => `${text}\n### Install\n` });
-    await expect(twice).rejects.toThrow("two headings install");
+    const bare = pageOf("docs", { [USAGE]: (text) => text.replace(/^# .*\n\n/, "") });
+    await expect(bare).rejects.toThrow("does not begin with a title and a text");
   });
 });

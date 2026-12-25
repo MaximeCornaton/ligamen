@@ -21,6 +21,13 @@ describe.each(written)("a page of results, on %s in %s", (kind, language) => {
   });
 });
 
+test("no two pages have the same words", () => {
+  const said = written.flatMap(([kind, language]) =>
+    Object.values(textOf(kind, language)).slice(0, 2),
+  );
+  expect(new Set(said).size).toBe(said.length);
+});
+
 test("each page of text is there, and the home page is none of them", () => {
   expect(["home", ...TEXTS.keys()]).toEqual([...PAGES.names]);
 });

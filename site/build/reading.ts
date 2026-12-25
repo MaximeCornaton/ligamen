@@ -1,7 +1,7 @@
 /** A page of text, from its shell (reading.html): what is read stands in the HTML, with no script to wait for. */
 import { fromShell, type Kind } from "../pages.ts";
 import { WORDS } from "../text/words.ts";
-import type { WrittenPage } from "./written.ts";
+import { idsIn, type WrittenPage } from "./written.ts";
 
 const { links } = WORDS.en;
 /** The pages that lead to each other at their top, and the name of each. */
@@ -30,6 +30,11 @@ export function readingPage(shell: string, kind: Kind, { opening, parts }: Writt
   const page = new HTMLRewriter();
   for (const [id, html] of Object.entries(inside))
     page.on(`#${id}`, { element: (box) => void box.setInnerContent(html, { html: true }) });
-  page.on("#docs-rail", { element: (rail) => void rail.setAttribute("aria-label", links.here) });
-  return page.transform(shell);
+  const named = { "docs-switch": links.docs, "docs-rail": links.here };
+  for (const [id, name] of Object.entries(named))
+    page.on(`#${id}`, { element: (box) => void box.setAttribute("aria-label", name) });
+  const html = page.transform(shell);
+  const twice = idsIn(html).find((id, at, ids) => ids.indexOf(id) !== at);
+  if (twice) throw new Error(`the page ${kind} has two elements named ${twice}`);
+  return html;
 }
