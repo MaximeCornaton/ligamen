@@ -58,6 +58,7 @@ asked() (
 # told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message. xargs, since a
 # command refuses a long list. False when one cannot be read.
 told() (
+  # shellcheck disable=SC2016 # awk reads it, not the shell
   cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v ORS= '
     FNR == 1 { if (NR > 1) print "\n"; print FILENAME ":" }
     { print " " $0 }
