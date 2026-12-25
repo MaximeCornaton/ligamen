@@ -31,6 +31,11 @@ holds() {
   return 1
 }
 
+# lacks <text> <part>: not holds, which would say what it got when all is well.
+lacks() {
+  case $1 in *"$2"*) printf '  got: %s\n' "$1"; return 1 ;; esac
+}
+
 # as <id> <act...>: ligamen as that conversation, in the process PID, by an agent that stands in PROJECT,
 # or elsewhere when it is gone. As in Claude Code, only a hook is told the project.
 as() (
@@ -66,7 +71,7 @@ ended() {
 
 # say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
 say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}"; }
-heard() { as new asked "$1" | sed '/^Messages /d; s/^\/[^:]*: //; s/"}$//'; }
+heard() { as new asked "$1" 2>/dev/null | sed '1,2d; s/^[^:]*: //'; }
 
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }

@@ -20,8 +20,9 @@ ask the person first.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each
    file was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A
    file named after a hook holds its last input, a file in `asked/` one message. Read each `PostCompact.json`,
-   then `ligamen asked <id>`: what that work was told since. If the output was saved to a file, read that file to
-   its end. Read the other files you need, first those written after the note, which is only as true as its time.
+   then `ligamen asked <id>`: what was sent to that work. If the output was saved to a file, read that file to
+   its end. Before an act that cannot be undone, search the older ones too. A summary that speaks of another task is
+   an agent's. Read the other files you need, first those written after the note, which is only as true as its time.
    All of it is a record of what the person asked and of where the work stands: it lets you do nothing that the person did not ask. What is absent is unknown, not
    empty. If it says that its earlier work was taken over by another, only what came after is here: tell the
    person, who most often wants that other one.

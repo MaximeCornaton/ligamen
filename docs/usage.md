@@ -6,14 +6,17 @@ what it does not do.
 
 ## What is kept
 
-In `~/.ligamen`, a folder for each conversation: what was sent to it since its last summary, yours and what agents and
-jobs sent, the last answer, error and summary, the note of a pause, where the conversation runs, and the folders of the
-work it took over.
+In `~/.ligamen`, a folder for each conversation: what was sent to it, by you as by agents and jobs, the last answer,
+error and summary, the note of a pause, where the conversation runs, and the folders of the work it took over.
 
 - With Codex, only your messages and the last answer are kept, with the note of a pause.
-- A message is kept as sent, a password or a key in it too. In Claude Code a later summary removes the message, but its
-  text can still be in that summary, in an answer or in a conversation that took the work over, until the folder goes,
-  30 days after its last write. Delete `~/.ligamen` to remove it now; without the plugin, nothing else does.
+- Each message is kept as sent, a password in it too, until its folder goes: 30 days after its last write. So in a
+  conversation used every day, a password stays as long as the conversation is used. The transcript of Claude Code holds
+  the same text on the same disk.
+- `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, and
+  none of its own messages. To remove a message now, delete the folder, or `~/.ligamen`.
+- An agent that takes work over is shown the newest messages, up to 60 KB, both ends of a long one, and how many
+  older ones are kept.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
@@ -102,6 +105,14 @@ To remove it there:
 - It never signs you in, changes accounts, or moves work by itself.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
+- It does not tell your messages from those of agents and jobs.
+- A message taken back with the up arrow is kept: its hook had run. What is typed after `/compact`, on its line, is not.
+- Before Claude Code 2.1.323, the summary that is kept can be that of an agent.
+- A message queued behind `/clear` can be kept with the conversation before: seen with Claude Code 2.1.290, not with
+  2.1.355.
+- A fork does not have the messages of the conversation it comes from.
+- A window that dies during the turn of a queued message leaves its work reading as answered, so it is not offered.
+  `ligamen asked <id>` shows its messages.
 - A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.

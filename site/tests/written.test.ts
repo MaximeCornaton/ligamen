@@ -166,7 +166,7 @@ describe("a page in another language", () => {
     ],
     ["another command", swap("`/hooks`", "`/hook`"), "/hook]"],
     ["another link", swap("#installer", "#utiliser"), "../README.md#use]"],
-    ["another number", swap("30 jours", "3 jours"), "is li [3, "],
+    ["another number", swap("30 jours", "3 jours"), "that of the first is li [30"],
     [
       "a paragraph more in the middle",
       swap("## Permissions\n", "## Permissions\n\nAvant.\n"),

@@ -6,15 +6,19 @@ temps, ce qu’il vous demande, et ce qu’il ne fait pas.
 
 ## Ce qui est gardé
 
-Dans `~/.ligamen`, un dossier par conversation : ce qui lui a été envoyé depuis son dernier résumé, par vous comme par
-des agents et des tâches, la dernière réponse, la dernière erreur et le dernier résumé, la note d’une pause, où tourne la
-conversation, et les dossiers du travail qu’elle a repris.
+Dans `~/.ligamen`, un dossier par conversation : ce qui lui a été envoyé, par vous comme par des agents et des tâches,
+la dernière réponse, la dernière erreur et le dernier résumé, la note d’une pause, où tourne la conversation, et les
+dossiers du travail qu’elle a repris.
 
 - Avec Codex, seuls vos messages et la dernière réponse sont gardés, avec la note d’une pause.
-- Un message est gardé tel qu’envoyé, mot de passe ou clé compris. Dans Claude Code, un résumé ultérieur retire le
-  message, mais son texte peut rester dans ce résumé, dans une réponse ou dans une conversation qui a repris le travail,
-  jusqu’à ce que le dossier parte, 30 jours après sa dernière écriture. Supprimez `~/.ligamen` pour l’enlever tout de
-  suite ; sans le plugin, rien d’autre ne le fait.
+- Chaque message est gardé tel qu’envoyé, mot de passe compris, jusqu’à ce que son dossier parte : 30 jours après sa
+  dernière écriture. Dans une conversation utilisée tous les jours, un mot de passe reste donc aussi longtemps que la
+  conversation sert. La transcription de Claude Code contient le même texte sur le même disque.
+- `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
+  repris partent, et aucun de ses propres messages. Pour enlever un message tout de suite, supprimez le dossier, ou
+  `~/.ligamen`.
+- Un agent qui reprend un travail voit les messages les plus récents, jusqu’à 60 Ko, les deux bouts d’un long
+  message, et combien de plus anciens sont gardés.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -107,6 +111,15 @@ Pour l’y retirer :
 - Il ne vous connecte jamais, ne change pas de compte et ne déplace aucun travail de lui-même.
 - Il ne ferme pas de conversation, et n’appuie pas sur Entrée à votre place.
 - Il garde le dernier tour terminé, pas ce qui s’est passé ensuite : l’agent qui reprend vérifie les fichiers et git.
+- Il ne distingue pas vos messages de ceux des agents et des tâches.
+- Un message repris avec la flèche du haut est gardé : son hook avait tourné. Ce qui est tapé après `/compact`, sur la
+  même ligne, ne l’est pas.
+- Avant Claude Code 2.1.323, le résumé gardé peut être celui d’un agent.
+- Un message en attente derrière `/clear` peut être gardé avec la conversation d’avant : vu avec Claude Code 2.1.290, pas
+  avec 2.1.355.
+- Un fork n’a pas les messages de la conversation dont il vient.
+- Une fenêtre qui meurt pendant le tour d’un message en attente laisse son travail passer pour répondu : il n’est donc
+  pas proposé. `ligamen asked <id>` montre ses messages.
 - Une conversation fermée après un tour que vous avez interrompu passe pour coupée.
 - Il ne peut pas savoir qu’un travail est fini : une fois mis en pause ou repris, il est proposé jusqu’à ce qu’un agent
   ou vous le disiez, ou que son dossier soit supprimé.
@@ -124,4 +137,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 2372bffbc250 -->
+<!-- From docs/usage.md, 14d8499bb4a6 -->

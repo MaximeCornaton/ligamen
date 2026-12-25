@@ -5,13 +5,11 @@ SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the st
 keep() {
   if "${AGENT}_wakes" "$2"; then wakes=yes; else wakes=no; fi
   state=$(state_after "$1" "$wakes")
-  be_kept
-  # A summary that could not be written covers nothing.
   case $1 in
-    UserPromptSubmit) add "$ME" "$2" ;;
-    *) put "$ME" "$1.json" "$2" && [ "$1" = PostCompact ] && drop_covered_if_alone "$ME" ;;
+    UserPromptSubmit) write_kept add "$ME" "$2" ;;
+    *) write_kept put "$ME" "$1.json" "$2" ;;
   esac
-  [ -z "$state" ] || put "$ME" state "$state"
+  [ -z "$state" ] || write_kept put "$ME" state "$state"
 }
 
 one_left() { echo; }

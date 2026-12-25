@@ -86,6 +86,12 @@ be_kept() {
   has "$ME" "process.$MY_PROCESS" || record_process
 }
 
+# write_kept <write...>: a write for this conversation, made once more when another took its folder just then.
+write_kept() {
+  be_kept
+  "$@" || { be_kept && "$@"; }
+}
+
 read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
@@ -151,18 +157,6 @@ look_at_processes() {
 is_running() {
   RUNS=no
   each_folder "$1" look_at_processes
-}
-
-look_elsewhere() {
-  [ "$2" = "process.$MY_PROCESS" ] || look_at_process "$1" "$2"
-}
-
-# drop_covered_if_alone <id>: what a summary or a forgetting covers, unless another window has this
-# conversation open: what that one was told is in no summary of this one. Sets RUNS.
-drop_covered_if_alone() {
-  RUNS=no
-  each "$1" process look_elsewhere
-  [ "$RUNS" = yes ] || drop_covered "$1"
 }
 
 agent_of() {

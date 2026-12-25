@@ -9,7 +9,7 @@ deux sont derrière un seul port.
 | Module | Son seul rôle | Patron |
 | :- | :- | :- |
 | `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
-| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée | simples fonctions |
+| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper et borner ce qui est montré | simples fonctions, filtres purs |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
 | `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`) sur les faits du dépôt |
 | `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
@@ -72,11 +72,12 @@ repris. `tests/rules.test.sh` en contient le tableau.
 
 ## Les décisions
 
-- **Un message ne part qu’une fois donné à un résumé.** Chacun est gardé tel qu’envoyé, un fichier chacun. À un résumé,
-  et quand une conversation oublie son propre travail, ceux écrits jusqu’à la fin de son dernier tour partent, sauf si
-  une autre fenêtre la tient ouverte. Ce qui est arrivé depuis reste, quel que soit l’ordre dans lequel un agent lance ses
-  hooks. Un résumé peut encore omettre ce qu’il a reçu : le journal n’est donc pas tout ce qui a été demandé, seulement ce
-  qu’aucun résumé n’a encore reçu.
+- **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
+  est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un résumé
+  le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une partie
+  seulement. Ni un résumé ni `forget` n’en enlève donc. `forget` ajoute une ligne : ce qui est au-dessus est terminé.
+  `ligamen asked` montre les plus récents qui tiennent, les deux bouts d’un long message, et dit combien de plus anciens
+  sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
   est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
   arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
@@ -162,4 +163,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 9eead387766b -->
+<!-- From docs/architecture.md, 375359859b73 -->

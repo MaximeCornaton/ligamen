@@ -101,7 +101,7 @@ line=$(printf '%s\n' "$said" | head -n 1)
 check 'by its pid, age, name and folder' holds "$(printf '%s\n' "$line" | awk -F '\t' '{ print NF, $1, ($2 ~ /^[0-9:-]+$/), tolower(substr($3, 1, 6)), $4 }')" "4 $database 1 python $odd"
 check 'then the rule for stopping, in one line' is "$(printf '%s\n' "$said" | sed 1d)" "$rule"
 check 'and nothing else' is "$(printf '%s\n' "$said" | wc -l | tr -d ' ')" 2
-check 'no password comes out' not holds "$said" from-the >/dev/null
+check 'no password comes out' lacks "$said" from-the
 
 run "$me" "$base/project" tree
 tree=$TOP

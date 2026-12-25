@@ -21,33 +21,49 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
-# starts <bytes> <after>: for each file named on stdin, its path and at most that many bytes of its text on
-# one line, from what follows <after>, else from its start. A cut leaves no half of a character, one of
-# two to four bytes, nor of an escape of JSON.
-starts() {
-  LC_ALL=C awk -v most="$1" -v after="$2" '
-    function whole(cut,   run, escaped) {
+# ends <head> <tail> <after>: for each file named on stdin, its path and its text on one line: the JSON string that
+# follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes, give
+# or take five: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON. False
+# when a file cannot be read.
+ends() {
+  LC_ALL=C awk -v head="$1" -v tail="$2" -v after="$3" '
+    # The bytes up to that place, short of a character or an escape that it would cut.
+    function whole(place,   cut) {
+      cut = substr(text, 1, place)
       if (match(cut, /([\300-\337]|[\340-\357][\200-\277]?|[\360-\367][\200-\277]?[\200-\277]?)$/))
         cut = substr(cut, 1, RSTART - 1)
       # A backslash that no other one escapes, alone or before a u that lacks some of its four digits.
-      if (match(cut, /\\+(u[0-9a-fA-F]*)?$/)) {
-        run = substr(cut, RSTART)
-        match(run, /^\\+/)
-        escaped = length(run) - RLENGTH
-        if (RLENGTH % 2 && escaped < 5) cut = substr(cut, 1, length(cut) - escaped - 1)
+      if (cut ~ /(^|[^\\])(\\\\)*\\(u[0-9a-fA-F]?[0-9a-fA-F]?[0-9a-fA-F]?)?$/) {
+        match(cut, /\\(u[0-9a-fA-F]*)?$/)
+        cut = substr(cut, 1, RSTART - 1)
       }
-      return cut
+      return length(cut)
     }
     {
       path = $0
       text = ""
-      while ((getline line < path) > 0) text = text (text == "" ? "" : " ") line
+      while ((got = (getline line < path)) > 0) text = text (text == "" ? "" : " ") line
       close(path)
-      at = index(text, after)
-      if (at) text = substr(text, at + length(after))
-      if (length(text) > most) text = whole(substr(text, 1, most))
+      if (got < 0) exit 1
+      if (at = index(text, after)) {
+        text = substr(text, at + length(after))
+        match(text, /^([^"\\]|\\.)*/)
+        text = substr(text, 1, RLENGTH)
+      }
+      if (length(text) > head + tail)
+        text = substr(text, 1, whole(head)) " [cut: read the file] " substr(text, whole(length(text) - tail) + 1)
       print path ": " text
-    }' | plain
+    }'
+}
+
+# newest <bytes>: the last lines of a text that fit.
+newest() {
+  LC_ALL=C awk -v most="$1" '
+    { line[NR] = $0 }
+    END {
+      for (at = NR; at && (most -= length(line[at]) + 1) >= 0; at--);
+      while (at < NR) print line[++at]
+    }'
 }
 
 one_line() {

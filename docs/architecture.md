@@ -8,7 +8,7 @@ happened, skills read it back. The core names no agent and no software: both are
 | Module | Its one job | Pattern |
 | :- | :- | :- |
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
-| `lib/basics.sh` | what every layer uses: saying no, reading an input | plain functions |
+| `lib/basics.sh` | what every layer uses: saying no, reading an input, cutting and bounding what is shown | plain functions, pure filters |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
 | `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`) over the facts of the store |
 | `lib/programs.sh` | which programs of the machine a conversation left | pure rule (`left_roots`) over one adapter for each system |
@@ -68,10 +68,11 @@ holds its table.
 
 ## Decisions
 
-- **A message goes only once a summary was given it.** Each is kept as sent, a file each. At a compaction, and when a
-  conversation forgets its own work, those written up to the end of its last turn go, unless another window has it open.
-  What arrived since stays, in whatever order an agent runs its hooks. A summary may still leave out what it was given:
-  so the log is not all that was asked, only what no summary was given yet.
+- **Nothing said to a work is removed before its folder; what is shown is bounded.** Each message is kept as sent, in
+  its own file. No event says that the model was given a message, nor that a summary holds it: UserPromptSubmit runs when
+  a message is typed, a summary can be that of an agent or of a part only. So neither a summary nor `forget` removes one.
+  `forget` adds a line: what is above it is finished. `ligamen asked` shows the newest that fit, both ends of a long one,
+  and says how many older ones are kept, and where. What cannot be read is said to be so, never to be empty.
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
