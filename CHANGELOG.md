@@ -8,6 +8,9 @@
 - Work of a conversation that cannot be told open or closed is offered as `cut, or still at work`.
 - A new conversation is told of unfinished work, no longer of work that was left, and `/ligamen:continue` asks you to
   close a conversation that is open before it takes its work, or, where Ligamen cannot tell, whether it is closed.
+- In a Claude Code started from a shell of Codex, the commands that need to know who runs are refused: start it from a
+  shell of its own.
+- What 0.5.0 kept is read as it is: there is nothing to move.
 - `ligamen` called with nothing or with a word it does not know exits 1, no longer 2, which blocks an agent.
 - With a copy used where it is, a conversation that is open while you update it keeps nothing until you type
   `/reload-plugins` in it, and says so.

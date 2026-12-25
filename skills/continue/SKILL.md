@@ -32,7 +32,7 @@ ask the person first.
    does, and two must not do the same work: so only once it is closed. `still open: yes` is proof that it is not:
    ask the person to close it, run `ligamen read <id>` again, and take it once that says `no`. `unknown` proves
    nothing: ask the person whether it is closed, their word is enough. If it still says `yes` once they have closed
-   it, as it can after a `/clear`, ask them to close this window too and go on from another. Then run
+   it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run
    `ligamen take <id>`. If it says that another conversation took the work, that is the one to go on with: say so, and
    start again at 2 with it if the person agrees. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.

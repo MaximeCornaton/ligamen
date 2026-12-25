@@ -41,8 +41,8 @@ no conversation.
 
 Without a process, a conversation that did not end is `unknown`: open, or dead without a word. Its work is offered as
 unfinished and said to be so, since to hide it would lose that of an agent that died. A crash sends no end, so it can
-stay `unknown` for good: the skill then takes the person's word that it is closed. `yes` is proof that it is not, and
-the skill waits for `no`.
+stay `unknown` for good. `yes` is what a process shows; what an agent does with each of the three is in the skill
+`continue`.
 
 ## The folder is the work
 

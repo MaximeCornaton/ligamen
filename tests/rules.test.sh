@@ -144,7 +144,7 @@ done
 step() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" "$root/skills/$2/SKILL.md" | sed '$d' | tr '\n' ' ' | tr -s ' '; }
 check 'an open conversation is not taken before it reads as closed' holds "$(step 5 continue)" '`still open: yes` is proof that it is not: ask the person to close it, run `ligamen read <id>` again, and take it once that says `no`.'
 check 'where nothing can tell, the word of the person is enough' holds "$(step 5 continue)" '`unknown` proves nothing: ask the person whether it is closed, their word is enough.'
-check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'If it still says `yes` once they have closed it, as it can after a `/clear`, ask them to close this window too and go on from another. Then run `ligamen take <id>`.'
+check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'If it still says `yes` once they have closed it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run `ligamen take <id>`.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"

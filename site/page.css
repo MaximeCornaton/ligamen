@@ -162,6 +162,9 @@ noscript pre {
     translate: 40px -60px;
   }
 }
+.talk {
+  container-type: inline-size;
+}
 .talk .bar {
   display: grid;
   /* The height of its button, which less motion takes away */
@@ -189,9 +192,9 @@ noscript pre {
   border-radius: var(--round-1);
   background: var(--glass);
 }
+/* As high with one button as with four: nothing under the demo moves while it plays */
 .acts {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-3);
   border-top: 1px solid var(--line);
@@ -202,6 +205,20 @@ noscript pre {
   border: 1px solid var(--line);
   border-radius: var(--round-1);
   transition: background-color var(--quick);
+}
+/* Where its window has no room for four in a row */
+@container (max-width: 560px) {
+  .acts {
+    display: grid;
+    grid-template: repeat(2, var(--target)) / repeat(2, 1fr);
+  }
+  .acts button {
+    padding-inline: var(--space-1);
+  }
+  .acts .main {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: center;
+  }
 }
 .acts button:hover {
   background: var(--glass);
@@ -568,9 +585,7 @@ noscript pre {
   .papers {
     grid-template: auto auto / 1fr;
   }
-  .acts button {
-    padding-inline: var(--space-2);
-  }
+
   .short {
     margin-left: 0;
   }
