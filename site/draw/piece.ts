@@ -79,13 +79,6 @@ export function drawPiece(
 export const drawStanding = (hue: Hue, parent: Element): Piece =>
   drawBody(STANDING, hue, { x: 0, y: 0, side: SIDE }, parent);
 
-/** A conversation alone in its drawing, `side` pixels wide, its tab towards what is below. */
-export function standingAlone(hue: Hue, side: number): SVGSVGElement {
-  const own = draw("svg", { viewBox: "-52 -52 112 152", width: side, "aria-hidden": "true" });
-  drawStanding(hue, own);
-  return own;
-}
-
 /** Where something stands on a piece of a line, on the screen: the middle of its top once it rests in its place, even
     while it still falls there. */
 export const topOf = (line: SVGSVGElement, place: number): DOMPoint =>

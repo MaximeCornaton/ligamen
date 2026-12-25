@@ -5,13 +5,9 @@ import { find, make } from "menisk/site/kit/dom.ts";
 import { heroSequence, riseHero, wordByWord } from "menisk/site/kit/hero.ts";
 import { page, type Rendering } from "menisk/site/kit/lifetime.ts";
 import { inviteTo } from "menisk/site/kit/onward.ts";
-import { hueOf, standingAlone } from "../draw/piece.ts";
 import { INSTALL } from "../program.ts";
 import type { Words } from "../text/words.ts";
 import { drawScene } from "./scene.ts";
-
-/** In pixels: the side of the piece that invites the reader down. */
-const INVITES = 34;
 
 export function showHero(words: Words, rendering: Rendering): void {
   const { title, lead, on } = words.hero;
@@ -22,7 +18,7 @@ export function showHero(words: Words, rendering: Rendering): void {
   const [left = "", agent = "", right = ""] = on.split("*");
   const blocks = [make("p", lead), command, make("p.small", left, make("b", agent), right)];
   find("promise").replaceChildren(make("h1", ...heading.nodes), ...blocks);
-  const onward = inviteTo("how", words.nav.how, standingAlone(hueOf(0), INVITES));
+  const onward = inviteTo("how", words.nav.how);
   scene.say(words);
   // Each word fits the one before it, and the work falls into its place, as they do in the scene.
   const ways = heading.words.map(({ element }) => {

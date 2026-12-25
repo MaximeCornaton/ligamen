@@ -48,10 +48,6 @@ noscript pre {
 .scene {
   position: relative;
 }
-/* The one button stops all that moves by itself on this screen */
-.hero:has(.paused) #onward svg {
-  animation-play-state: paused;
-}
 .scene .player {
   position: absolute;
   right: 0;

@@ -25,7 +25,6 @@ export function newPlayer(): Player {
     const act = playing ? "pause" : "play";
     path.setAttribute("d", ICONS[act]);
     button.setAttribute("aria-label", names[act]);
-    button.classList.toggle("paused", !playing);
   };
   const play = (now: boolean) => {
     playing = now;
