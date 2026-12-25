@@ -41,7 +41,7 @@ ancienne, seule, n’est pas une conversation.
 | :- | :- | :- |
 | un processus qui prouve qu’une conversation est ouverte | oui | non |
 | une tâche, planifiée ou non, qui la réveillera | oui | non |
-| les programmes laissés en marche peuvent être dits | oui | non : pas essayé |
+| de quoi savoir quels programmes elle a laissés en marche | oui | non : pas essayé |
 | un tour qui a échoué | oui | non |
 | un résumé à qui l’on dit quoi garder | oui | non : il ignore ce que PreCompact affiche |
 | le temps laissé à un hook par défaut | 600 s, UserPromptSubmit 30, SessionEnd 1,5 | 600 s, SessionEnd 1 et au plus 3 |
@@ -97,9 +97,9 @@ repris. `tests/rules.test.sh` en contient le tableau.
   laissé quand aucun processus d’agent vivant n’est parmi ses ancêtres. Un parent qui vaut 1 serait le mauvais test : la
   plupart des programmes qu’une conversation ouverte détache l’ont aussi. Un arbre qui contient un agent vivant sert
   encore, et celui qui a un terminal est à la personne : ni l’un ni l’autre n’est listé. Un travail repris ne compte
-  qu’une fois sa conversation connue pour fermée. Une liste de programmes où manque l’agent qui la demande est celle
-  d’un autre espace de processus : rien ne peut être dit. La règle pour arrêter est la ligne qui finit chaque réponse,
-  et les skills disent seulement de la suivre.
+  qu’une fois que l’on sait sa conversation fermée. Une liste de programmes où manque l’agent qui la demande est celle
+  d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter est la ligne qui finit chaque
+  réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.

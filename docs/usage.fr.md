@@ -29,31 +29,31 @@ conversation.
 
 Un programme comme une base de test peut survivre à la conversation qui l’a lancé. `ligamen running` liste, pour l’agent
 qui met en pause ou reprend un travail, les programmes qui portent l’identifiant de cette conversation, ou d’un travail
-qu’elle a repris et dont la conversation est connue pour fermée : numéro de processus, âge, nom et dossier, jamais une
+qu’elle a repris et dont Ligamen sait la conversation fermée : numéro de processus, âge, nom et dossier, jamais une
 ligne de commande. D’un arbre, seul le sommet est montré. Ligamen n’en arrête aucun : la ligne qui finit sa réponse,
-quelle qu’elle soit, dit quand l’agent le fait.
+quelle qu’elle soit, dit quand l’agent doit en arrêter un.
 
-Pas listés : ce que l’agent tient encore, un programme qui a un terminal ou en a un sous lui, et un programme qui a sous
-lui un agent que Ligamen sait ouvert.
+Pas listés : ce qui dépend encore de l’agent, un programme qui a un terminal ou en a un sous lui, et un programme qui a
+sous lui un agent que Ligamen sait ouvert.
 
 La liste peut en manquer :
 
 - ce qui tourne dans un conteneur ;
 - un programme qui cache son environnement, comme `/bin/sh` et `/bin/sleep` d’Apple, ou qui change de nom, comme un
   programme Node peut le faire, un serveur Next peut-être ;
-- tout ce qui vient de Codex : ce qu’il laisse en marche ne peut pas encore être dit.
+- tout ce qui vient de Codex : Ligamen ne sait pas encore dire ce qu’il laisse en marche.
 
 Là où le système ne montre pas les autres programmes ou le processus de l’agent, comme dans certains bacs à sable,
 Ligamen dit qu’il ne peut pas le savoir.
 
-Elle peut aussi lister ce qui n’est pas un reste :
+La liste peut aussi montrer ce qui n’a pas été laissé :
 
 - un agent que Ligamen n’a jamais enregistré, une fois détaché : lancé sans son historique, un Codex lancé depuis un
   shell de Claude Code, ou un agent sans le plugin ;
 - un éditeur ou un navigateur que l’agent a ouvert, qui porte peut-être l’identifiant : pas essayé ;
 - un programme dont un autre se sert : lancé dans une deuxième fenêtre de la même conversation, ou, dans une
   conversation restée ouverte après la reprise de son travail, un programme dont se sert désormais celle qui l’a repris ;
-- sur macOS, un programme dont l’environnement contient seulement le texte ` CLAUDE_CODE_SESSION_ID=<id>` dans une
+- sur macOS, un programme dont l’environnement ne contient le texte ` CLAUDE_CODE_SESSION_ID=<id>` que dans une
   autre valeur.
 
 ## Permissions
