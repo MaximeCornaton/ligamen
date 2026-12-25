@@ -2,8 +2,8 @@
 
 <h1 align="center">Ligamen</h1>
 
-<p align="center">Your conversation stopped at a usage limit. Its work did not have to.<br>
-Ligamen keeps where each conversation is, so that a new one goes on from there.</p>
+<p align="center">A usage limit, a crash or a closed window stopped your conversation?<br>
+A new one takes its work over.</p>
 
 <p align="center">
   <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
@@ -12,12 +12,17 @@ Ligamen keeps where each conversation is, so that a new one goes on from there.<
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a>
 </p>
 
-A conversation that you closed in the middle of its work, that was cut, or that you left for another account takes its
-context with it. With Ligamen, a new one opened in the same project tells you that work is unfinished, and goes on from
-where it was when you say "go on". At a usage limit, Claude Code goes on by itself in a conversation that stays open:
-Ligamen is for the others.
+Ligamen is a plugin of Claude Code. It keeps, in a folder on your machine, where each conversation is. Open a new one in
+the same project: it tells you that work is unfinished. Say "go on", and it reads what matters, checks the files and
+git, and goes on from there.
 
-It is made for Claude Code. Codex comes second: see [With Codex](#with-codex) for what is and is not there yet.
+- **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
+  stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
+- **Without loading everything again.** `claude --resume` opens the same conversation with all that was said in it. With
+  Ligamen the new one reads the last exchange, and the note of the pause if there was one.
+- **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a pause.
+
+Codex comes second, not yet tried on a real one: see [With Codex](docs/usage.md#with-codex).
 
 ## Install
 
@@ -51,35 +56,10 @@ A conversation that was cut needs no pause: what it last said is kept at each tu
 
 What is kept is the same everywhere on one machine: pause in one place, go on in another. Windows is not supported yet.
 
-## With Codex
-
-Not yet tried on a real Codex: what follows is what its documentation says.
-
-    codex plugin marketplace add MaximeCornaton/ligamen
-    codex plugin add ligamen@ligamen
-
-No page of Codex writes out the second command: the form `ligamen@ligamen` comes from its source. Nor does one say that
-its command line reads the list of plugins that this repository holds: its pages say it of its desktop app.
-
-Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
-
-| From | To | Expected |
-| :- | :- | :- |
-| Codex | Claude Code | yes: your last request and answer are kept, and a new conversation finds the work |
-| Codex | Codex | a new conversation is told that work is unfinished; going on there is not shown to work |
-| Claude Code | Codex | not shown to work |
-
-Going on inside Codex, by `$ligamen:pause`, `$ligamen:continue` or `$ligamen:reopen`, rests on three things that no page
-of Codex says: that the command of a plugin is found, that it learns which conversation runs it, and that a skill of a
-plugin is called by that form. Codex names no process, so Ligamen cannot tell whether one of its conversations is still
-open, nor that a turn failed.
-
 ## Remove it
 
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
-    codex plugin remove ligamen@ligamen
-    codex plugin marketplace remove ligamen
     rm -rf ~/.ligamen
 
 ## Read more
