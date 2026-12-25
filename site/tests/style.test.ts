@@ -34,3 +34,11 @@ test("what a finger aims at has one side, and the bar keeps it without its butto
   expect(css.match(/\b44px\b/g)).toHaveLength(1);
   expect(css).toMatch(/\.talk \.bar \{[^}]*grid-template-rows: var\(--target\);/);
 });
+
+test("the demo is as high with one button as with four, where its window is narrow", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  expect(css).toMatch(/\.talk \{[^}]*container-type: inline-size;/);
+  const narrow = css.match(/@container \([^)]*\) \{(.*?)\n\}/s)?.[1] ?? "";
+  expect(narrow).toMatch(/\.acts \{[^}]*grid-template: repeat\(2, var\(--target\)\) /);
+  expect(css).not.toMatch(/\.acts \{[^}]*flex-wrap/);
+});
