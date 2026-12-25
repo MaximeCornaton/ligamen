@@ -1,6 +1,6 @@
 import { BLOCK_LABELS, type Hue, onHue, type Pose, poseOf, SIDE } from "menisk/site/kit/block.ts";
 import { labeller } from "menisk/site/kit/label.ts";
-import { draw, ink } from "menisk/site/kit/svg.ts";
+import { type Attributes, draw, ink, set } from "menisk/site/kit/svg.ts";
 
 const drawLabel = labeller<typeof BLOCK_LABELS.cube>();
 
@@ -29,39 +29,74 @@ const BESIDE_TAB = { x: 15, face: 64 };
 /** The edge goes down and a little to the right, as that of every block of the family: the face again, at each step. */
 const EDGE = { x: 6, y: 15, steps: 6 };
 
+/** Where pieces that fit are drawn: every edge under every face. A tab in its hollow hides the depth of both, and each
+    piece lies over the one before it. */
+export interface Layers {
+  edges: SVGGElement;
+  faces: SVGGElement;
+}
+export const layersIn = (parent: Element): Layers => ({
+  edges: draw("g", {}, parent),
+  faces: draw("g", {}, parent),
+});
+
+/** The edge and the face of a conversation: what is asked of one is done to both. */
 export interface Piece {
-  node: SVGGElement;
+  set: (attributes: Attributes) => void;
   /** Says whether the conversation still runs: one that stopped is pale. */
   live: (runs: boolean) => void;
+  remove: () => void;
 }
 
-/** The one factory of the pieces: a face, its edge under it, and its reflection. */
-function drawBody(d: string, hue: Hue, pose: Pose, parent: Element): Piece {
-  const node = draw("g", { transform: poseOf(pose), class: "piece" }, parent);
-  // A stopped one is a paler self (piece.css).
+/** Gives an element the hue of a conversation: a piece, or what tells of it (piece.css). */
+export function wear(element: ElementCSSInlineStyle, hue: Hue): void {
   for (const part of ["", "-edge", "-shine"])
-    node.style.setProperty(`--piece${part}`, ink(`${hue}${part}`));
+    element.style.setProperty(`--piece${part}`, ink(`${hue}${part}`));
+}
+
+/** The one factory of the pieces: a face with its reflection, and its edge in the layer under. */
+function drawBody(
+  d: string,
+  hue: Hue,
+  pose: Pose,
+  { edges, faces }: Layers,
+): Piece & { top: SVGGElement } {
+  const body = { transform: poseOf(pose), class: "piece" };
+  const [under, top] = [draw("g", body, edges), draw("g", body, faces)];
+  const both = [under, top];
+  for (const node of both) wear(node, hue);
   for (let step = EDGE.steps; step > 0; step--) {
     const part = step / EDGE.steps;
     const moved = `translate(${EDGE.x * part} ${EDGE.y * part})`;
-    draw("path", { d, class: "edge", transform: moved }, node);
+    draw("path", { d, class: "edge", transform: moved }, under);
   }
-  draw("path", { d, class: "face" }, node);
+  draw("path", { d, class: "face" }, top);
   const shine = { fill: "none", "stroke-linecap": "round", class: "shine" };
-  draw("path", { d: "M-38-20Q-38-38-20-38H-8", "stroke-width": 6.5, ...shine }, node);
-  return { node, live: (runs) => node.classList.toggle("stopped", !runs) };
+  draw("path", { d: "M-38-20Q-38-38-20-38H-8", "stroke-width": 6.5, ...shine }, top);
+  return {
+    top,
+    set(attributes) {
+      for (const node of both) set(node, attributes);
+    },
+    live(runs) {
+      for (const node of both) node.classList.toggle("stopped", !runs);
+    },
+    remove() {
+      for (const node of both) node.remove();
+    },
+  };
 }
 
 /** A conversation: a block that fits the next one, with a name or without. The first of a line has nothing to fit into. */
 export function drawPiece(
   { hue, hollow, label }: { hue: Hue; hollow: boolean; label?: string },
   pose: Pose,
-  parent: Element,
+  layers: Layers,
 ): Piece {
-  const piece = drawBody(hollow ? NEXT : FIRST, hue, pose, parent);
+  const piece = drawBody(hollow ? NEXT : FIRST, hue, pose, layers);
   if (label === undefined) return piece;
   drawLabel(
-    piece.node,
+    piece.top,
     BLOCK_LABELS.cube,
     {
       x: hollow ? BESIDE_TAB.x : 0,
@@ -76,8 +111,10 @@ export function drawPiece(
 }
 
 /** A conversation that stands on an edge, its tab in it (draw/seam.ts). */
-export const drawStanding = (hue: Hue, parent: Element): Piece =>
-  drawBody(STANDING, hue, { x: 0, y: 0, side: SIDE }, parent);
+export function drawStanding(hue: Hue, parent: Element): { node: SVGGElement; piece: Piece } {
+  const node = draw("g", {}, parent);
+  return { node, piece: drawBody(STANDING, hue, { x: 0, y: 0, side: SIDE }, layersIn(node)) };
+}
 
 /** Where something stands on a piece of a line, on the screen: the middle of its top once it rests in its place, even
     while it still falls there. */
@@ -101,18 +138,14 @@ export function drawLine(labels: readonly string[], side: number, before = 0) {
     height: (LINE.height * side) / SIDE,
     "aria-hidden": "true",
   });
-  // The last one is drawn first: the tab of each lies over the hollow of the next.
-  const pieces = labels
-    .map((label, place) => ({ label, place }))
-    .reverse()
-    .map(({ label, place }) =>
-      drawPiece(
-        { hue: hueOf(before + place), hollow: place > 0, label },
-        { x: place * STEP, y: 0, side: SIDE },
-        drawing,
-      ),
-    )
-    .reverse();
+  const layers = layersIn(drawing);
+  const pieces = labels.map((label, place) =>
+    drawPiece(
+      { hue: hueOf(before + place), hollow: place > 0, label },
+      { x: place * STEP, y: 0, side: SIDE },
+      layers,
+    ),
+  );
   return { drawing, pieces };
 }
 

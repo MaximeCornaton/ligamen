@@ -69,9 +69,20 @@ export const idsIn = (html: string) =>
 const FIRST_SENTENCE = /^.*?\.(?= |$)/;
 const plain = (markdown = "") => Bun.markdown.render(markdown).replaceAll("\n", " ").trim();
 
+/** A list where each thing begins with its name, in bold and with a full stop of its own. */
+const FACT = /<li><strong>((?:(?!<\/strong>).)+)\.<\/strong> ((?:(?!<\/?[uo]l>|<li>).)+)<\/li>\n/gs;
+const LIST = /<ul>\n((?:(?!<\/?[uo]l>).)+)<\/ul>/gs;
+/** Such a list is drawn as short facts (the kit's docs.css), any other stays as it is. */
+const withFacts = (html: string) =>
+  html.replace(LIST, (list, items: string) =>
+    items.replace(FACT, "") === ""
+      ? `<dl class="facts">\n${items.replace(FACT, "<div><dt>$1</dt><dd>$2</dd></div>\n")}</dl>`
+      : list,
+  );
+
 /** A file, cut at its `## ` headings. It is cut once rendered: a line of code never reads as a heading. */
 function cut(path: string, markdown: string) {
-  const html = Bun.markdown.html(markdown, { headings: { ids: true } });
+  const html = withFacts(Bun.markdown.html(markdown, { headings: { ids: true } }));
   const [opening = "", ...parts] = html.split(PART);
   const [title, description] = markdown.split("\n\n");
   return {

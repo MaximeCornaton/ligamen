@@ -14,7 +14,7 @@
   --shadow:
     0 1px 2px light-dark(oklch(0.25 0.085 var(--hue) / 0.12), rgb(0 0 0 / 0.4)),
     0 12px 32px -8px light-dark(oklch(0.25 0.085 var(--hue) / 0.26), rgb(0 0 0 / 0.6));
-  /* A sheet of paper, on the folder or alone */
+  /* A sheet of paper alone; those of the folder are tinted (page.css) */
   --sheet-paper: light-dark(#fff, oklch(0.4 0.1 var(--hue)));
   --sheet-shadow: 0 -2px 10px light-dark(oklch(0.25 0.085 var(--hue) / 0.14), rgb(0 0 0 / 0.45));
   --water: oklch(0.68 0.15 var(--hue));
@@ -26,7 +26,11 @@
   /* The work */
   --accent: light-dark(#e8502b, #ff8a66);
   --runs: light-dark(#04794e, #3ddc9f);
-  --waits: light-dark(#b84a00, #ffb454);
+  --waits: light-dark(#955c00, #ffb454);
+  /* What Ligamen says by itself */
+  --tells: light-dark(#b8286c, #ff9cc4);
+  /* The work, in small letters */
+  --works: light-dark(#bd3c16, #ffa184);
   /* What comes in takes its time: conversations are heavier than words */
   --stagger: 100ms;
   --rise-time: 0.75s;

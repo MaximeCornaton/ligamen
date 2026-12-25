@@ -2,13 +2,14 @@ import { comeIn } from "menisk/site/kit/coming.ts";
 import { find, heading, make, whileSeen } from "menisk/site/kit/dom.ts";
 import { onEnd, page, type Rendering } from "menisk/site/kit/lifetime.ts";
 import * as demo from "../demo.ts";
-import { drawLine, fitting, topOf, workAlone } from "../draw/piece.ts";
+import { drawLine, fitting, hueOf, topOf, wear, workAlone } from "../draw/piece.ts";
 import { drawSeam } from "../draw/seam.ts";
 import { LEFT, OFFER, PAUSED, takenOver } from "../program.ts";
 import type { Words } from "../text/words.ts";
 import { english } from "./english.ts";
 import { drawFolder, type Folder } from "./folder.ts";
 import { newPlayer } from "./player.ts";
+import type { Tone } from "./tone.ts";
 
 /** Milliseconds between two moments of the demo. */
 const BEAT = 1900;
@@ -17,6 +18,8 @@ const PIECE = 80;
 const WORK = 46;
 /** Pixels from a hollow to the next, in the seam of the stage. */
 const SEAM_EVERY = 230;
+/** What each moment of the way tells of: it keeps, it stops, it tells you, it goes on. */
+const WAY = ["asks", "stops", "tells", "works"] as const satisfies readonly Tone[];
 
 /** What stays on the page while the demo goes on. */
 interface Stage {
@@ -60,7 +63,9 @@ export function showHow(words: Words, rendering: Rendering): void {
   const half = make("div.half");
   const status = make("p.heard");
   status.setAttribute("role", "status");
-  const moments = way.map(([name, text]) => make("li", make("h3", name), make("p", text)));
+  const moments = way.map(([name, text], place) =>
+    make(`li.${WAY[place] ?? WAY[0]}`, make("h3", name), make("p", text)),
+  );
   const opening = heading(title, lead);
   const demonstration = make("div.stage", half, play);
   const list = make("ol.moments", ...moments);
@@ -149,7 +154,7 @@ function refresh(): void {
   line.forEach(({ state }, place) => {
     stage.line.pieces[place]?.live(!demo.isStop(state));
   });
-  show(name, last.id, () => [make("b", words.how.conversation), text(last.id)]);
+  show(name, last.id, () => [make("b", words.how.conversation), whoIs(last.id)]);
   show(lines, talks, said);
   show(acts, last.state, offered);
   folder.show(demo.kept(talks));
@@ -161,7 +166,13 @@ function refresh(): void {
   });
   placeWork();
 }
-const text = (words: string) => document.createTextNode(words);
+
+/** The name of a conversation, in the hue it has in the line. */
+function whoIs(id: string): HTMLElement {
+  const name = make("span.who", id);
+  wear(name, hueOf(talks.findIndex((talk) => talk.id === id)));
+  return name;
+}
 
 /** The work stands on the conversation that does it; when that one stops, it goes into the folder. */
 function placeWork(): void {
@@ -178,7 +189,7 @@ function placeWork(): void {
 function said(): Node[] {
   const { how } = stage.words;
   const last = demo.current(talks);
-  if (last.state === "told") return [english(make("p.told", LEFT, make("br"), OFFER))];
+  if (last.state === "told") return [english(make("p.told.tells", LEFT, make("br"), OFFER))];
   const lines: Node[] =
     talks.length === 1
       ? [make("p.asked", `> ${how.ask}`)]
@@ -190,17 +201,17 @@ function said(): Node[] {
   const steps = how.steps.map((step, index) => {
     const id = by[index];
     const now = index === by.length && last.state === "working";
-    const mark = id ? "✓" : now ? "●" : "○";
-    const row = make(id ? "li.did" : now ? "li.now" : "li", `${mark} ${step}`);
-    if (id) row.append(make("i", id));
+    const [kind, mark] = id ? ["li.did.done", "✓"] : now ? ["li.now.works", "●"] : ["li", "○"];
+    const row = make(kind, make("span.mark", mark), ` ${step}`);
+    if (id) row.append(whoIs(id));
     return row;
   });
   lines.push(make("ul", ...steps));
   if (demo.isStop(last.state))
     lines.push(
       last.state === "pause"
-        ? english(make("p.ends", PAUSED))
-        : make("p.ends", how.ends[last.state].text),
+        ? english(make("p.ends.stops", PAUSED))
+        : make("p.ends.stops", how.ends[last.state].text),
     );
   if (last.state === "finished") lines.push(make("p.asked", how.finished));
   return lines;
@@ -219,8 +230,12 @@ function heard(): string {
 function offered(): Node[] {
   const { how } = stage.words;
   const { state } = demo.current(talks);
-  const act = (label: string, change: (now: demo.Talks) => demo.Talks, main = false) => {
-    const button = make(main ? "button.main" : "button", label);
+  const act = (
+    label: string,
+    change: (now: demo.Talks) => demo.Talks,
+    kind: Tone | "main" = "main",
+  ) => {
+    const button = make(`button.${kind}`, label);
     button.setAttribute("type", "button");
     button.addEventListener("click", () => {
       player.play(false);
@@ -232,10 +247,10 @@ function offered(): Node[] {
   };
   if (state === "working")
     return [
-      act(how.work, demo.work),
-      ...demo.STOPS.map((stop) => act(how.stops[stop], (now) => demo.stop(now, stop))),
+      act(how.work, demo.work, "works"),
+      ...demo.STOPS.map((stop) => act(how.stops[stop], (now) => demo.stop(now, stop), "stops")),
     ];
-  if (state === "told") return [act(stage.words.quoted(how.go), demo.take, true)];
-  if (state === "finished") return [act(how.again, demo.begin, true)];
-  return [act(how.open, demo.open, true)];
+  if (state === "told") return [act(stage.words.quoted(how.go), demo.take)];
+  if (state === "finished") return [act(how.again, demo.begin)];
+  return [act(how.open, demo.open)];
 }

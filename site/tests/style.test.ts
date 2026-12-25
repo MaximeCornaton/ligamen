@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { Glob } from "bun";
 import { stuckHovers } from "menisk/site/kit/css.ts";
+import { TONES } from "../sections/tone.ts";
 
 const site = join(import.meta.dir, "..");
 /** Words that a browser takes for a colour, and that name none. */
@@ -56,4 +57,13 @@ test("a tab says it is the current one by the line that aiming at it draws, neve
   const current = css.match(/#docs-switch a\[aria-current\] \{([^}]*)\}/)?.[1] ?? "";
   expect(current).toContain("background-size:");
   expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/);
+});
+
+test("each thing a part tells of has its colour, and no two the same", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  const hues = TONES.map(
+    (tone) => css.match(new RegExp(`^\\.${tone} \\{\\s*--tone: (var\\([^)]+\\));`, "m"))?.[1],
+  );
+  expect(hues).not.toContain(undefined);
+  expect(new Set(hues).size).toBe(TONES.length);
 });

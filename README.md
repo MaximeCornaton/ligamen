@@ -2,8 +2,8 @@
 
 <h1 align="center">Ligamen</h1>
 
-<p align="center">A usage limit, a crash or a window closed mid-task stopped your conversation?<br>
-A new one takes its work over.</p>
+<p align="center">A window closed mid-task, a crash, or a usage limit you will not wait out?<br>
+A new conversation takes the work over.</p>
 
 <p align="center">
   <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>

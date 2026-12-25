@@ -86,6 +86,23 @@ describe("a page made from Markdown", () => {
     const last = page.parts.find(({ id }) => id === "what-it-does-not-do")?.html ?? "";
     expect(linksOf(last)).toEqual(Object.values(said));
   });
+  test("a list whose things are all named in bold is drawn as facts, any other as a list", async () => {
+    const lists = [
+      "- **One `a`.** Its [text](#permissions),\n  on two lines.\n- **Two.** Its **own** text.",
+      "- **One.** Its text.\n- Two, that has no name.",
+      "- **One**, that goes on.",
+    ];
+    const page = await pageOf("docs", {
+      [USAGE]: (text) => [text, ...lists].join("\n\nThen:\n\n"),
+    });
+    const last = page.parts.find(({ id }) => id === "what-it-does-not-do")?.html ?? "";
+    expect(last).toContain(
+      '<dl class="facts">\n<div><dt>One <code>a</code></dt><dd>Its <a href="#permissions">text</a>,\non two lines.</dd></div>\n<div><dt>Two</dt><dd>Its <strong>own</strong> text.</dd></div>\n</dl>',
+    );
+    expect(last.match(/<dl/g)).toHaveLength(1);
+    expect(last).toContain("<li>Two, that has no name.</li>");
+    expect(last).toContain("<li><strong>One</strong>, that goes on.</li>");
+  });
   test("a line of code is no heading", async () => {
     const code = "\n```\n## Not a heading\n```\n";
     const { parts } = await pageOf("architecture", {

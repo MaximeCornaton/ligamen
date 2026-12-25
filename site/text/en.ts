@@ -27,7 +27,7 @@ export const en: Words = {
   },
   how: {
     title: "Go on, break it.",
-    lead: "An agent is at work. Stop it however you like: the work moves to the next conversation.",
+    lead: "An agent is at work. Stop it however you like: a new conversation can take the work over.",
     ask: "Rebuild the checkout page",
     steps: [
       "Read the old page",
@@ -54,7 +54,7 @@ export const en: Words = {
       ["It keeps", "At each exchange, your request and the agent’s answer go in a folder."],
       [
         "It stops",
-        "A usage limit, an error, a window closed mid-task: what matters is already in the folder.",
+        "A window closed mid-task, a crash, a limit: your last request and the last answer are already in the folder.",
       ],
       ["It tells you", "A conversation opened in the same project says that work is unfinished."],
       [
