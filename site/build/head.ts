@@ -1,6 +1,6 @@
 /** What Ligamen says of itself to a search or a shared link: neither runs the page, so it is in its HTML. */
 import { join } from "node:path";
-import { heads, paperOf } from "menisk/site/kit/head.ts";
+import { heads } from "menisk/site/kit/head.ts";
 import { GUIDE, SITE, SOURCE } from "../addresses.ts";
 import { INSTALL } from "../program.ts";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language, WORDS } from "../text/words.ts";
@@ -16,7 +16,8 @@ export const { allPages, pageIn, sitemap } = heads<"home", Language>({
   languages: LANGUAGE_CODES,
   locales: { en: "en_US", fr: "fr_FR" },
   defaultLanguage: DEFAULT_LANGUAGE,
-  paper: paperOf(await Bun.file(join(import.meta.dir, "../theme.css")).text(), "--ground"),
+  theme: await Bun.file(join(import.meta.dir, "../theme.css")).text(),
+  paper: "--ground",
   kinds: ["home"],
   pathOf: () => "",
   textOf: (_, language) => WORDS[language].meta,

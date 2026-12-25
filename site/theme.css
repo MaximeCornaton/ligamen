@@ -29,6 +29,8 @@
   --accent: light-dark(#e8502b, #ff8a66);
   --runs: light-dark(#04794e, #3ddc9f);
   --waits: light-dark(#b84a00, #ffb454);
+  /* The longest of the two lines to install stands whole */
+  --command-width: none;
 }
 .night {
   --paper: var(--night);

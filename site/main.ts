@@ -2,7 +2,7 @@ import { arrive, comingIn, sectionOf } from "menisk/site/kit/arrival.ts";
 import { find } from "menisk/site/kit/dom.ts";
 import { showHeader } from "menisk/site/kit/header.ts";
 import { newRendering } from "menisk/site/kit/lifetime.ts";
-import { first, settle } from "./language.ts";
+import { first, onReturn } from "./language.ts";
 import { LIGHT } from "./light.ts";
 import { drawFit } from "./sections/fit.ts";
 import { showFooter } from "./sections/footer.ts";
@@ -21,12 +21,10 @@ function speak(language: Language): void {
   showHeader(words.nav);
   for (const show of [showHero, showHow, showKept, showWhere, showInstall]) show(words, rendering);
   for (const id of Object.keys(words.nav)) arrive(comingIn(sectionOf(find(id))), rendering, true);
-  showFooter(words, (chosen) => {
-    settle(chosen);
-    speak(chosen);
-  });
+  showFooter(words, speak);
 }
 
 LIGHT.shine(LIGHT.lightNow());
 drawFit();
 speak(first());
+onReturn(speak);

@@ -47,6 +47,7 @@ export function showWhere(words: Words, { life }: Rendering): void {
       make("div.small.note", several, make("p", more)),
     ),
   );
+  paint();
   seen(bridge, life, GOES_WHEN_SEEN).then(
     () => bridge.classList.add("seen"),
     // The page speaks another language before the reader came here: that one waits in turn.

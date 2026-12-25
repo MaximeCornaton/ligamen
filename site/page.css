@@ -38,10 +38,6 @@ noscript pre {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* The longest of the two lines to install stands whole: the kit cuts at the length of its own */
-#hero .command code {
-  max-width: none;
-}
 /* The conversations of long ago leave on the left: the whole drawing fades there at once */
 #scene {
   width: 100%;
