@@ -419,7 +419,7 @@ as a take p >/dev/null
 say a one
 for event in PreCompact PostCompact Stop StopFailure; do event a "$event" >/dev/null; done
 printf 'Name: x\n' | as a pause >/dev/null
-check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | sed 's/^process\..*/process/; s/^from\..*/from/' | sort | tr '\n' ' ')" \
+check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | sed 's/^process\..*/process/; s/^from\..*/from/' | LC_ALL=C sort | tr '\n' ' ')" \
   'PostCompact.json Stop.json StopFailure.json asked from note.md process state where '
 check 'and is listed with its messages on one line' is "$(as new read a | grep -c ' asked$')" 2
 check 'never each of them' is "$(as new read a | grep -cE ' [0-9]+\.[0-9]+$')" 0
