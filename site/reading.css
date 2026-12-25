@@ -27,6 +27,9 @@
 #docs-switch:empty {
   display: none;
 }
+#docs-plain p {
+  margin-bottom: var(--space-4);
+}
 #docs-switch a[aria-current] {
   color: var(--ink);
   /* The line that aiming at a link draws (the kit's base.css), already there */

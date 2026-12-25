@@ -8,6 +8,7 @@
 #   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
 umask 077
 STORE=${HOME:?}/.ligamen
+unset TAKEN
 KEPT_DAYS=30
 
 # make <id>: its folder. Nothing else makes one, see record.
@@ -65,6 +66,36 @@ holder_of() {
     HOLDER=${HOLDER##*/}
   done
   [ "$HOLDER" != "$1" ] || HOLDER=
+}
+
+# Sets TAKEN, the folder of every work that was taken, a path in the store on each line. Listed once by a
+# process: a look at every conversation asks for them for each one, and each listing reads the whole store.
+list_taken() {
+  [ -z "${TAKEN+listed}" ] || return 0
+  TAKEN='
+'
+  for one in "$STORE"/*/from.*; do
+    [ ! -d "$one" ] || TAKEN="$TAKEN${one#"$STORE"/}
+"
+  done
+}
+
+# each_folder <id> <act>: runs the act on every place that holds files of that conversation: its folder, and
+# each that another took. The place is named as an id is: a path in the store.
+each_folder() {
+  "$2" "$1"
+  list_taken
+  set -f
+  IFS='
+'
+  # Neither the id nor the act, which stay first, ends as a folder it looks for.
+  # shellcheck disable=SC2086 # cut at its lines on purpose, once for all
+  set -- "$1" "$2" $TAKEN
+  unset IFS
+  set +f
+  for place; do
+    case $place in *".$1") "$2" "$place" ;; esac
+  done
 }
 
 is_kept() {

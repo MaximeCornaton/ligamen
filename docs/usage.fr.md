@@ -25,6 +25,37 @@ dernier résumé, la note d’une pause, où tourne la conversation, et les doss
 Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
 conversation.
 
+## Ce qui tourne encore
+
+Un programme comme une base de test peut survivre à la conversation qui l’a lancé. `ligamen running` liste, pour l’agent
+qui met en pause ou reprend un travail, les programmes qui portent l’identifiant de cette conversation, ou d’un travail
+qu’elle a repris et dont Ligamen sait la conversation fermée : numéro de processus, âge, nom et dossier, jamais une
+ligne de commande. D’un arbre, seul le sommet est montré. Ligamen n’en arrête aucun : la ligne qui finit sa réponse,
+quelle qu’elle soit, dit quand l’agent doit en arrêter un.
+
+Pas listés : ce qui dépend encore de l’agent, un programme qui a un terminal ou en a un sous lui, et un programme qui a
+sous lui un agent que Ligamen sait ouvert.
+
+La liste peut en manquer :
+
+- ce qui tourne dans un conteneur ;
+- un programme qui cache son environnement, comme `/bin/sh` et `/bin/sleep` d’Apple, ou qui change de nom, comme un
+  programme Node peut le faire, un serveur Next peut-être ;
+- tout ce qui vient de Codex : Ligamen ne sait pas encore dire ce qu’il laisse en marche.
+
+Là où le système ne montre pas les autres programmes ou le processus de l’agent, comme dans certains bacs à sable,
+Ligamen dit qu’il ne peut pas le savoir.
+
+La liste peut aussi montrer ce qui n’a pas été laissé :
+
+- un agent que Ligamen n’a jamais enregistré, une fois détaché : lancé sans son historique, un Codex lancé depuis un
+  shell de Claude Code, ou un agent sans le plugin ;
+- un éditeur ou un navigateur que l’agent a ouvert, qui porte peut-être l’identifiant : pas essayé ;
+- un programme dont un autre se sert : lancé dans une deuxième fenêtre de la même conversation, ou, dans une
+  conversation restée ouverte après la reprise de son travail, un programme dont se sert désormais celle qui l’a repris ;
+- sur macOS, un programme dont l’environnement ne contient le texte ` CLAUDE_CODE_SESSION_ID=<id>` que dans une
+  autre valeur.
+
 ## Permissions
 
 Dans Claude Code, les skills autorisent leurs propres commandes, mais seulement jusqu’à votre message suivant : Claude
@@ -88,4 +119,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 704312445a8f -->
+<!-- From docs/usage.md, f62665a50c8f -->

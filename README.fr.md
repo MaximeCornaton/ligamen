@@ -41,7 +41,7 @@ cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
 
 | Vous tapez | Ce qui se passe |
 | :- | :- |
-| `/ligamen:pause` | L’agent amène le travail à un point sûr et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
+| `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
 | `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
@@ -81,4 +81,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, a9944818d686 -->
+<!-- From README.md, 8ec86bbcb5ef -->

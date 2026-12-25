@@ -19,6 +19,11 @@ codex_me() {
   esac
 }
 
+# Whether its programs inherit which conversation started them was not tried on a real one.
+codex_marks() {
+  return 1
+}
+
 # Nothing that Codex tells a hook says that something will wake the conversation.
 codex_wakes() {
   return 1

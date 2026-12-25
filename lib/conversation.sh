@@ -126,22 +126,49 @@ look_at() {
   from "$1" state read_state
 }
 
+# process_runs <id> <name>: whether the process of that file still runs, its pid and its start.
+process_runs() {
+  START=
+  from "$1" "$2" read_start
+  kill -0 "${2#*.}" 2>/dev/null && [ "$(start_of "${2#*.}")" = "$START" ]
+}
+
 # No process to ask about says that the conversation is open and nothing more.
 look_at_process() {
   if [ "$2" = "process.$NO_PROCESS" ]; then
     [ "$RUNS" = yes ] || RUNS=unknown
     return
   fi
-  START=
-  from "$1" "$2" read_start
-  if kill -0 "${2#*.}" 2>/dev/null && [ "$(start_of "${2#*.}")" = "$START" ]; then RUNS=yes; fi
+  if process_runs "$1" "$2"; then RUNS=yes; fi
+}
+
+look_at_processes() {
+  each "$1" process look_at_process
 }
 
 # is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
-# with none to ask about, else no.
+# with none to ask about, else no. Its work can have been taken while it stayed open.
 is_running() {
   RUNS=no
-  each "$1" process look_at_process
+  each_folder "$1" look_at_processes
+}
+
+agent_of() {
+  [ "$2" = "process.$NO_PROCESS" ] || ! process_runs "$1" "$2" || printf '%s\n' "${2#*.}"
+}
+
+held_agents() {
+  each "$1/$2" process agent_of
+}
+
+# The pid of every agent process that runs, a line each: this one, and each that any conversation or work
+# taken over is recorded with.
+live_agents() {
+  printf '%s\n' "$MY_PROCESS"
+  ids | while IFS= read -r id; do
+    each "$id" process agent_of
+    each "$id" from held_agents
+  done
 }
 
 # how_left <id>: sets HOW and RUNS for the conversation looked at. To ask whether it runs costs
