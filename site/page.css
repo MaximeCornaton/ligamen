@@ -129,12 +129,13 @@ noscript pre {
   margin-bottom: -14px;
   overflow: hidden;
 }
-.chain .piece:last-child {
+/* It grows, and never fades: its edge would show through its face */
+.chain .piece:last-child > .body {
   animation: fits 0.6s var(--rise-ease);
 }
 @keyframes fits {
   from {
-    opacity: 0;
+    scale: 0;
     translate: 40px -60px;
   }
 }
@@ -574,7 +575,7 @@ noscript pre {
 }
 @media (prefers-reduced-motion: reduce) {
   .seen .passes,
-  .chain .piece:last-child {
+  .chain .piece:last-child > .body {
     animation: none;
   }
   .play > .work,

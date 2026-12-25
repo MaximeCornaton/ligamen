@@ -18,8 +18,6 @@ const PIECE = 80;
 const WORK = 46;
 /** Pixels from a hollow to the next, in the seam of the stage. */
 const SEAM_EVERY = 230;
-/** What each moment of the way tells of: it keeps, it stops, it tells you, it goes on. */
-const WAY = ["asks", "stops", "tells", "works"] as const satisfies readonly Tone[];
 
 /** What stays on the page while the demo goes on. */
 interface Stage {
@@ -63,9 +61,15 @@ export function showHow(words: Words, rendering: Rendering): void {
   const half = make("div.half");
   const status = make("p.heard");
   status.setAttribute("role", "status");
-  const moments = way.map(([name, text], place) =>
-    make(`li.${WAY[place] ?? WAY[0]}`, make("h3", name), make("p", text)),
-  );
+  const moment = (tone: Tone, [name, text]: (typeof way)[number]) =>
+    make(`li.${tone}`, make("h3", name), make("p", text));
+  const [keeps, stops, tells, goes] = way;
+  const moments = [
+    moment("asks", keeps),
+    moment("stops", stops),
+    moment("tells", tells),
+    moment("works", goes),
+  ];
   const opening = heading(title, lead);
   const demonstration = make("div.stage", half, play);
   const list = make("ol.moments", ...moments);
@@ -154,7 +158,7 @@ function refresh(): void {
   line.forEach(({ state }, place) => {
     stage.line.pieces[place]?.live(!demo.isStop(state));
   });
-  show(name, last.id, () => [make("b", words.how.conversation), whoIs(last.id)]);
+  show(name, last.id, () => [make("b", words.how.conversation), whoIs(talks.length - 1)]);
   show(lines, talks, said);
   show(acts, last.state, offered);
   folder.show(demo.kept(talks));
@@ -168,9 +172,9 @@ function refresh(): void {
 }
 
 /** The name of a conversation, in the hue it has in the line. */
-function whoIs(id: string): HTMLElement {
-  const name = make("span.who", id);
-  wear(name, hueOf(talks.findIndex((talk) => talk.id === id)));
+function whoIs(place: number): HTMLElement {
+  const name = make("span.who", demo.idAt(place));
+  wear(name, hueOf(place));
   return name;
 }
 
@@ -199,11 +203,12 @@ function said(): Node[] {
         ];
   const by = demo.done(talks);
   const steps = how.steps.map((step, index) => {
-    const id = by[index];
+    const place = by[index];
+    const did = place !== undefined;
     const now = index === by.length && last.state === "working";
-    const [kind, mark] = id ? ["li.did.done", "✓"] : now ? ["li.now.works", "●"] : ["li", "○"];
+    const [kind, mark] = did ? ["li.did.done", "✓"] : now ? ["li.now.works", "●"] : ["li", "○"];
     const row = make(kind, make("span.mark", mark), ` ${step}`);
-    if (id) row.append(whoIs(id));
+    if (did) row.append(whoIs(place));
     return row;
   });
   lines.push(make("ul", ...steps));

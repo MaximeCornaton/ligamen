@@ -50,7 +50,7 @@ export interface Words {
   kept: {
     title: string;
     lead: string;
-    costs: readonly Counted[];
+    costs: readonly [Counted, Counted, Counted];
     long: string;
     short: string;
     note: Record<NotePart, string>;

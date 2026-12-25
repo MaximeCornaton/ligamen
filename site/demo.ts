@@ -24,9 +24,9 @@ const become = (talks: Talks, change: Partial<Talk>): Talks => [
   ...talks.slice(0, -1),
   { ...current(talks), ...change },
 ];
-/** Which conversation did each of the steps that are done. */
-export const done = (talks: Talks): string[] =>
-  talks.flatMap(({ id, did }) => Array.from({ length: did }, () => id));
+/** Which conversation, by its place, did each of the steps that are done. */
+export const done = (talks: Talks): number[] =>
+  talks.flatMap(({ did }, place) => Array.from({ length: did }, () => place));
 
 export function work(talks: Talks): Talks {
   const { state, did } = current(talks);
