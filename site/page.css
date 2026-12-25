@@ -121,17 +121,12 @@ noscript pre {
 }
 .play > .work {
   inset: 0 auto auto 0;
-  transition: translate 0.8s var(--ease-soft);
 }
 .chain {
   /* The room of the work, on its piece; the pieces stand behind the window */
   padding: 34px 0 0 var(--space-4);
   margin-bottom: -14px;
   overflow: hidden;
-}
-/* It grows, and never fades: its edge would show through its face */
-.chain .piece:last-child > .body {
-  animation: fits 0.6s var(--rise-ease);
 }
 @keyframes fits {
   from {
@@ -287,7 +282,6 @@ noscript pre {
   );
   color: var(--ink);
   font: var(--text-small);
-  transition: translate 0.7s var(--rise-ease);
 }
 .sheet b {
   display: block;
@@ -497,8 +491,6 @@ noscript pre {
 }
 .seen .passes {
   offset-distance: 82%;
-  /* Once the two windows have come in */
-  animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1) var(--rise-time) backwards;
 }
 @keyframes passes {
   from {
@@ -573,15 +565,24 @@ noscript pre {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .seen .passes,
-  .chain .piece:last-child > .body {
-    animation: none;
+/* What goes from one place to another, for who accepts movement */
+@media (prefers-reduced-motion: no-preference) {
+  .play > .work {
+    transition: translate 0.8s var(--ease-soft);
   }
-  .play > .work,
   .sheet {
-    transition: none;
+    transition: translate 0.7s var(--rise-ease);
   }
+  /* It grows, and never fades: its edge would show through its face */
+  .chain .piece:last-child > .body {
+    animation: fits 0.6s var(--rise-ease);
+  }
+  .seen .passes {
+    /* Once the two windows have come in */
+    animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1) var(--rise-time) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
   .player {
     display: none;
   }

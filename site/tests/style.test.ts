@@ -70,8 +70,16 @@ test("each thing a part tells of has its colour, and no two the same", async () 
 
 test("the last piece of the demo comes in by its size, edge and face together", async () => {
   const css = await Bun.file(join(site, "page.css")).text();
-  expect(css).toMatch(/\n\.chain \.piece:last-child > \.body \{\s*animation: fits /);
+  expect(css).toMatch(/\n {2}\.chain \.piece:last-child > \.body \{\s*animation: fits /);
   const [, way = ""] = css.match(/@keyframes fits \{(.*?)\n\}/s) ?? [];
   expect(way).toContain("scale: 0;");
   expect(way).not.toContain("opacity");
+});
+
+test("nothing of the page goes from a place to another for who asked for less movement", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  const moving = /@media \(prefers-reduced-motion: no-preference\) \{.*?\n\}/s;
+  const moves = /^ *(?:animation: |transition: .*\btranslate\b)/gm;
+  expect(css.match(moving)?.[0].match(moves)?.length).toBeGreaterThan(2);
+  expect(css.replace(moving, "").match(moves)).toBeNull();
 });

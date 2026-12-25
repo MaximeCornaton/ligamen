@@ -146,6 +146,22 @@ test("the two windows are those of the places chosen, before any choice and afte
     }
 });
 
+test("a conversation has one hue: that of its piece, wherever the demo names it", async () => {
+  await open();
+  const hueOf = (one: Element | undefined) =>
+    one?.getAttribute("style")?.match(/--piece: ([^;]+)/)?.[1];
+  const hues = new Set<string | undefined>();
+  // The last act that the demo offers stops a conversation, opens the next one or takes the work over: it goes on.
+  for (let act = 0; act < 12; act++) {
+    all("#how .acts button").at(-1)?.click();
+    const named = hueOf(all("#how .bar .who")[0]);
+    expect(named).toBe(hueOf(all("#how .chain .piece").at(-1)));
+    hues.add(named);
+  }
+  expect(hues.size).toBeGreaterThan(1);
+  expect(hues).not.toContain(undefined);
+});
+
 describe("the language", () => {
   test("a link to a section keeps the one on the screen, whatever another tab chose", async () => {
     await open();

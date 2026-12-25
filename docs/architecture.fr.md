@@ -135,7 +135,8 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 - **Une seule idée visuelle** : le travail est une balle, une conversation est une pièce, et les pièces s’emboîtent
   (`draw/piece.ts`). Chaque conversation a sa teinte, plus pâle une fois arrêtée ; l’orange est réservé au travail.
   Quand une conversation s’arrête, la balle va dans le dossier, puis sur la pièce suivante. Là où des pièces
-  s’emboîtent, toutes les tranches sont dessinées sous toutes les faces (`layersIn`).
+  s’emboîtent, toutes les tranches sont dessinées sous toutes les faces (`layersIn`) ; une pièce qui arrive
+  grandit et n’est jamais transparente, sinon sa tranche se verrait à travers sa face.
 - **Une couleur dit de quoi l’on parle** (`sections/tone.ts`) : ce qu’une personne demande, ce qui est fait, ce qui
   s’est arrêté, ce que Ligamen dit sans qu’on le lui demande, le travail. `page.css` donne à chacun sa couleur, pour la
   démo et pour la liste de ce qui est gardé.
@@ -144,4 +145,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, d7139d22488a -->
+<!-- From docs/architecture.md, fa06af2a8178 -->
