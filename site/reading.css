@@ -8,7 +8,7 @@
   background: var(--glass);
 }
 #docs-band > div {
-  width: min(var(--rail-width) + var(--space-5) + var(--doc-column), 100% - 2 * var(--margin));
+  width: min(var(--reading-width), 100% - 2 * var(--margin));
   margin-inline: auto;
 }
 #docs-opening {
@@ -30,10 +30,13 @@
 #docs-switch a {
   padding-block: var(--space-2);
 }
-#docs-switch a:is(:hover, [aria-current]) {
-  color: var(--ink);
+@media (hover: hover) {
+  #docs-switch a:hover {
+    color: var(--ink);
+  }
 }
 #docs-switch a[aria-current] {
+  color: var(--ink);
   box-shadow: 0 2px var(--accent);
 }
 #docs {
@@ -43,10 +46,6 @@
 /* The title of a part stands under that of the page */
 #docs-text h2 {
   font: var(--text-figure);
-}
-/* What one types is read whole: the table scrolls */
-#docs-text :is(td, th) code {
-  overflow-wrap: normal;
 }
 @media (max-width: 880px) {
   #docs-band {
