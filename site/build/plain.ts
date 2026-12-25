@@ -1,6 +1,6 @@
 /** What a page says only to who runs no script: the way to each of its other languages, whose choice a script draws at
     its foot. */
-import { fromShell, type Kind, spokenIn, type Folder } from "../pages.ts";
+import { type Folder, fromShell, type Kind, spokenIn } from "../pages.ts";
 import { LANGUAGE_CODES, LANGUAGES } from "../text/words.ts";
 
 /** `shell` with those ways where it keeps their place. */

@@ -26,12 +26,15 @@ export async function build(out: string): Promise<void> {
   const home = await Bun.file(join(out, HOME)).text();
   const reading = await Bun.file(join(out, READING)).text();
   rmSync(join(out, READING));
-  for (const { kind, language } of allPages()) {
-    const text = writtenIn(kind, language);
-    const shell = text ? readingPage(reading, kind, language, text) : home;
-    const page = pageIn(withOthers(shell, kind, language), kind, language);
-    await Bun.write(join(out, page.file), await written(page.html, page.url));
-  }
+  // No page waits for another: each is written in a process of its own.
+  await Promise.all(
+    allPages().map(async ({ kind, language }) => {
+      const text = writtenIn(kind, language);
+      const shell = text ? readingPage(reading, kind, language, text) : home;
+      const page = pageIn(withOthers(shell, kind, language), kind, language);
+      await Bun.write(join(out, page.file), await written(page.html, page.url));
+    }),
+  );
   await Bun.write(join(out, IMAGE.file), Bun.file(join(import.meta.dir, IMAGE.file)));
   for (const { name, from } of licenceFiles()) await Bun.write(join(out, name), Bun.file(from));
   await Bun.write(join(out, "sitemap.xml"), sitemap());

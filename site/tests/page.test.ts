@@ -297,7 +297,9 @@ describe("a page of text", () => {
     await open(`${HOME}docs/architecture/#decisions`);
     expect(sent.mock.calls).toEqual([["/ligamen/fr/docs/architecture/#decisions"]]);
     // It is on its way: nothing more is drawn of a page in another language.
-    expect(all("#footer-links a").length).toBe(0);
+    const file = Bun.file(join(site, "docs/architecture/index.html"));
+    const served = new DOMParser().parseFromString(await file.text(), "text/html");
+    expect(document.body.innerHTML === served.body.innerHTML).toBe(true);
   });
   test("at an address that says its language, or in that of the reader, none is sent away", async () => {
     const sent = sentTo();
