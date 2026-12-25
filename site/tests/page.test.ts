@@ -1,74 +1,146 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { STORE } from "../light.ts";
+import { PLACE_IDS, PLACES } from "../places.ts";
 import { LANGUAGE_CODES, LANGUAGES, type Language, WORDS } from "../text/words.ts";
 
 const HOME = "https://example.org/ligamen/";
+const at = (language: Language) => `${HOME}${language}/`;
 
-/** The whole page, opened once in a browser in memory: each test finds it as the one before left it. */
+/** The program of the page in one file: an import of it runs all of it again, and shares nothing with the last run. */
+const built = mkdtempSync(join(tmpdir(), "ligamen-page-"));
+const PROGRAM = "main.js";
 beforeAll(async () => {
-  // Nothing is laid out here: what moves has no length to move by.
+  await Bun.build({
+    entrypoints: [join(import.meta.dir, "../main.ts")],
+    outdir: built,
+    throw: true,
+  });
+});
+afterAll(() => rmSync(built, { recursive: true }));
+
+/** The page as it is before its program runs: a browser in memory, in which nothing is laid out. */
+beforeEach(async () => {
+  // Without a size, what moves has no way to go.
   const settings = { device: { prefersReducedMotion: "reduce" } } as const;
   GlobalRegistrator.register({ url: HOME, settings });
   const html = await Bun.file(join(import.meta.dir, "../index.html")).text();
   document.body.innerHTML = html.slice(html.indexOf("<header"), html.indexOf("</body>"));
-  await import("../main.ts");
 });
-afterAll(() => GlobalRegistrator.unregister());
+afterEach(() => GlobalRegistrator.unregister());
+
+/** The runs so far: each has a name of its own, so that it is not taken for the last one. */
+let runs = 0;
+async function open(address = HOME): Promise<void> {
+  history.replaceState(null, "", address);
+  runs += 1;
+  await import(`${join(built, PROGRAM)}?run=${runs}`);
+}
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
-const titles = () => all("#how h2, #kept h2, #where h2, #install h2").map((one) => one.textContent);
-const titlesIn = (language: Language) => {
-  const { how, kept, where, install } = WORDS[language];
-  return [how, kept, where, install].map(({ title }) => title);
-};
-const press = (language: Language) =>
-  all("#languages button")
-    .find((button) => button.textContent === LANGUAGES[language])
-    ?.click();
+const pressed = (box: ParentNode) =>
+  [...box.querySelectorAll('[aria-pressed="true"]')].map((button) => button.textContent);
+const press = (box: ParentNode | undefined, name: string) =>
+  [...(box?.querySelectorAll("button") ?? [])].find((one) => one.textContent === name)?.click();
+const pressLanguage = (language: Language) => press(all("#languages")[0], LANGUAGES[language]);
 /** The reader goes back, forward or to a section: the address is another one, and the page is told. */
-const returnTo = (path: string) => {
-  history.replaceState(null, "", path);
+const returnTo = (address: string) => {
+  history.replaceState(null, "", address);
   dispatchEvent(new PopStateEvent("popstate"));
 };
+/** What the page says of its language, wherever it says it. */
+const said = () => ({
+  lang: document.documentElement.lang,
+  title: document.title,
+  sections: all("section h2").map((title) => title.textContent),
+  pressed: pressed(all("#languages")[0] ?? document),
+});
+const saidIn = (language: Language) => {
+  const { meta, how, kept, where, install } = WORDS[language];
+  return {
+    lang: language,
+    title: meta.title,
+    sections: [how, kept, where, install].map(({ title }) => title),
+    pressed: [LANGUAGES[language]],
+  };
+};
 
-test("the page opens in the language of a reader who chose none", () => {
-  expect(titles()).toEqual(titlesIn("en"));
-  expect(STORE.kept("language")).toBeNull();
+describe("the page as it opens", () => {
+  test.each([...LANGUAGE_CODES])("at an address in %s, it speaks that language", async (code) => {
+    await open(at(code));
+    expect(said()).toEqual(saidIn(code));
+  });
+  test.each([
+    ["en-GB", "en"],
+    ["fr-FR", "fr"],
+    ["de-DE", "en"],
+  ] as const)("in a browser in %s and at no language, it speaks %s", async (browser, language) => {
+    Object.defineProperty(navigator, "language", { value: browser });
+    await open();
+    expect(said()).toEqual(saidIn(language));
+  });
+  test("it keeps nothing of a reader who chose nothing", async () => {
+    await open();
+    expect(localStorage).toHaveLength(0);
+  });
+  test("every part of it is drawn", async () => {
+    await open();
+    const parts = all("#nav, #promise, #scene, section, #footer, #footer-links");
+    expect(parts).toHaveLength(9);
+    for (const part of parts) expect(part.innerHTML).not.toBe("");
+  });
+  test.each(["#lights", "#languages", "#where .choice"])("%s has one choice made", async (name) => {
+    await open();
+    const boxes = all(name);
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const box of boxes) expect(pressed(box)).toHaveLength(1);
+  });
 });
 
-test("the two windows and the way between them stand there before any choice", () => {
-  const parts = all("#where .bridge > *").map((part) => part.classList[0]);
-  expect(parts).toEqual(["terminal", "joint", "terminal"]);
-});
-
-test.each(["#lights", "#languages", "#where .choice"])("%s shows what is chosen", (switches) => {
-  const boxes = all(switches);
-  expect(boxes.length).toBeGreaterThan(0);
-  for (const box of boxes) expect(box.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+test("the two windows are those of the places chosen, before any choice and after each", async () => {
+  await open();
+  const parts = () => all("#where .bridge > *");
+  const chosen = () => all("#where .choice").flatMap(pressed);
+  const drawn = () => all("#where .bridge .bar b").map((name) => name.textContent ?? "");
+  expect(parts().map((part) => part.classList[0])).toEqual(["terminal", "joint", "terminal"]);
+  expect(drawn()).toEqual(chosen());
+  for (const box of [0, 1])
+    for (const { name } of PLACE_IDS.map((id) => PLACES[id])) {
+      press(all("#where .choice")[box], name);
+      expect(drawn()[box]).toBe(name);
+      expect(drawn()).toEqual(chosen());
+    }
 });
 
 describe("the language", () => {
-  test("a link to a section keeps the one on the screen, whatever another tab chose", () => {
+  test("a link to a section keeps the one on the screen, whatever another tab chose", async () => {
+    await open();
     STORE.keep("language", "fr");
     returnTo(`${HOME}#kept`);
-    expect(titles()).toEqual(titlesIn("en"));
+    expect(said()).toEqual(saidIn("en"));
   });
-  test.each([...LANGUAGE_CODES].reverse())("a press on %s is said, addressed and kept", (code) => {
-    press(code);
-    expect(titles()).toEqual(titlesIn(code));
-    expect(location.pathname).toBe(`/ligamen/${code}/`);
-    expect(STORE.kept("language")).toBe(code);
-  });
-  test("a press on the one shown is a choice too", () => {
-    STORE.keep("language", "fr");
-    press("en");
-    expect(STORE.kept("language")).toBe("en");
-  });
-  test("going back to an address says the page in its language, and keeps nothing", () => {
-    returnTo(`${HOME}fr/`);
-    expect(titles()).toEqual(titlesIn("fr"));
-    expect(STORE.kept("language")).toBe("en");
+  test.each([
+    ["en", "fr"],
+    ["fr", "en"],
+  ] as const)(
+    "from %s, a press on %s is said, addressed and kept; Back undoes the first two",
+    async (one, other) => {
+      await open(at(one));
+      pressLanguage(other);
+      expect(said()).toEqual(saidIn(other));
+      expect(location.href).toBe(at(other));
+      expect(STORE.kept("language")).toBe(other);
+      returnTo(at(one));
+      expect(said()).toEqual(saidIn(one));
+      expect(STORE.kept("language")).toBe(other);
+    },
+  );
+  test("a press on the one shown is a choice too", async () => {
+    await open(at("fr"));
+    pressLanguage("fr");
+    expect(STORE.kept("language")).toBe("fr");
   });
 });

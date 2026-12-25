@@ -42,7 +42,7 @@ export const en: Words = {
     ends: {
       limit: { sheet: "Why it stopped", text: "Usage limit reached" },
       close: { sheet: "Why it stopped", text: "Window closed" },
-      pause: { sheet: "The agent’s note", text: "The goal, the plan, what is next" },
+      pause: { sheet: "The agent’s note", text: "Goal, plan, next step" },
     },
     work: "Next step",
     open: "Open a new conversation",

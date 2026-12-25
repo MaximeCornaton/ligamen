@@ -19,8 +19,9 @@ git, and goes on from there.
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
   stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
 - **Without loading everything again.** `claude --resume` opens the same conversation with all that was said in it. With
-  Ligamen the new one reads the last exchange, and the note of the pause if there was one.
-- **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a pause.
+  Ligamen the new one reads the last exchange, and the note of the pause or the last summary if there was one.
+- **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
+  pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
 
 Codex comes second, not yet tried on a real one: see [With Codex](docs/usage.md#with-codex).
 
@@ -40,7 +41,7 @@ is known to it. To try it: `/ligamen:pause`, then open a new conversation and sa
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. |
+| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
 A conversation that was cut needs no pause: what it last said is kept at each turn.

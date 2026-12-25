@@ -202,7 +202,7 @@ noscript pre {
   border-radius: var(--round-1);
   transition: background-color var(--quick);
 }
-/* Where its window has no room for four in a row */
+/* Where its window has no room for four in a row: they take 589 px in French, the longest */
 @container (max-width: 590px) {
   .acts {
     display: grid;

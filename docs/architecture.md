@@ -108,6 +108,9 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 - **`build/head.ts` is what a search or a shared link reads**, in each language, at `/`, `/en/` and `/fr/`: the kit writes the
   tags, the words are in `text/`. `addresses.ts` holds every address. `tests/build.test.ts` builds
   the page and follows its links.
+- **`tests/page.test.ts` opens the page as a reader does**, in a browser in memory (happy-dom, for the tests only):
+  what is drawn before any choice, the language that is said, addressed and kept. It lays nothing out: what depends
+  on a width is looked at in a real browser.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
   conversation stops, the ball goes into the folder, then on to the next piece.
 
