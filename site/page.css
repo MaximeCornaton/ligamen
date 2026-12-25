@@ -38,10 +38,6 @@ noscript pre {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* The longest of the two lines to install stands whole: the kit cuts at the length of its own */
-#hero .command code {
-  max-width: none;
-}
 /* The conversations of long ago leave on the left: the whole drawing fades there at once */
 #scene {
   width: 100%;
@@ -206,8 +202,8 @@ noscript pre {
   border-radius: var(--round-1);
   transition: background-color var(--quick);
 }
-/* Where its window has no room for four in a row */
-@container (max-width: 560px) {
+/* Where its window has no room for four in a row: they take 589 px in French, the longest */
+@container (max-width: 590px) {
   .acts {
     display: grid;
     grid-template: repeat(2, var(--target)) / repeat(2, 1fr);
@@ -585,7 +581,6 @@ noscript pre {
   .papers {
     grid-template: auto auto / 1fr;
   }
-
   .short {
     margin-left: 0;
   }

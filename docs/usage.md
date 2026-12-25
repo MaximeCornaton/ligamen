@@ -34,6 +34,34 @@ Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 To use a copy of this repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
 install commands.
 
+## With Codex
+
+Not yet tried on a real Codex: this is what its documentation says.
+
+    codex plugin marketplace add MaximeCornaton/ligamen
+    codex plugin add ligamen@ligamen
+
+No page of Codex writes out the second command: the form `ligamen@ligamen` comes from its source. Nor does one say that
+its command line reads the list of plugins that this repository holds: its pages say it of its desktop app.
+
+Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
+
+| From | To | Expected |
+| :- | :- | :- |
+| Codex | Claude Code | yes: your last request and answer are kept, and a new conversation finds the work |
+| Codex | Codex | a new conversation is told that work is unfinished; going on there is not shown to work |
+| Claude Code | Codex | not shown to work |
+
+Going on inside Codex, by `$ligamen:pause`, `$ligamen:continue` or `$ligamen:reopen`, rests on three things that no page
+of Codex says: that the command of a plugin is found, that it learns which conversation runs it, and that a skill of a
+plugin is called by that form. Codex names no process, so Ligamen cannot tell whether one of its conversations is still
+open, nor that a turn failed.
+
+To remove it there:
+
+    codex plugin remove ligamen@ligamen
+    codex plugin marketplace remove ligamen
+
 ## What it does not do
 
 - It never signs you in, changes accounts, or moves work by itself.

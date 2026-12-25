@@ -1,7 +1,7 @@
 {
   "name": "ligamen",
   "version": "0.6.0",
-  "description": "Links one conversation of a coding agent to the next: keeps where each one is, so another can go on.",
+  "description": "A usage limit, a crash or a closed window stopped your conversation? A new one takes its work over.",
   "author": { "name": "The Ligamen Authors" },
   "license": "Apache-2.0"
 }

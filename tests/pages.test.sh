@@ -15,14 +15,24 @@ for name in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '/ligame
   check "a skill that is named exists: $name" [ -f "skills/$name/SKILL.md" ]
 done
 
+# The headings of a page as the address of each, the way GitHub writes them, between bars.
+headings() { sed -n 's/^##* //p' "$1" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9_\n-' | tr '\n' '|'; }
+
 en=$(printf '\342\200\223') em=$(printf '\342\200\224')
 for page in $pages; do
   for link in $(grep -oE '\]\([^)#]*|(href|src)="[^"#]*' "$page" | sed 's/^[^("]*[("]//' | grep -v '^[a-z]*:'); do
     check "$page leads to a file: $link" [ -e "$(dirname "$page")/$link" ]
   done
+  for link in $(grep -oE '\]\([^)]*#[^)]*' "$page" | cut -c3- | grep -v '^[a-z]*:'); do
+    target=${link%%#*}
+    check "$page leads to a heading: $link" holds "|$(headings "$(dirname "$page")/${target:-$(basename "$page")}")|" "|${link#*#}|"
+  done
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0
 done
 
+said=$(sed -n 's/^ *"description": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)
+check 'the plugin says what it is' [ -n "$said" ]
+check 'the README says it under its title' holds "$(sed '1,/<h1/d; /^$/d; s/<br>//' README.md | head -2 | tr '\n' ' ')" "$said"
 check 'the changelog begins with the version of the plugin' is \
   "$(sed -n 's/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
 done_testing
