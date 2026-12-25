@@ -4,6 +4,9 @@
  */
 import { posix } from "node:path";
 import { type Kind, WRITTEN, type WrittenKind } from "../pages.ts";
+import type { Language } from "../text/words.ts";
+import { plain } from "./markdown.ts";
+import { type Read, type Text, textsIn } from "./translation.ts";
 
 /** One part of a page: a file, and the id of a `## ` heading in it. */
 type Part = readonly [file: string, id: string];
@@ -36,6 +39,11 @@ const MANIFEST: Record<WrittenKind, Source> = {
   architecture: { file: "docs/architecture.md" },
   legal: { file: "site/legal.md" },
 };
+const FILES = [
+  ...new Set(
+    Object.values(MANIFEST).flatMap(({ file, parts = [] }) => [file, ...parts.map(([one]) => one)]),
+  ),
+];
 
 export interface WrittenPart {
   id: string;
@@ -53,7 +61,7 @@ export interface WrittenPage {
 
 /** Where the files and the pages are. */
 export interface Ways {
-  read(path: string): Promise<string>;
+  read: Read;
   page(kind: WrittenKind): string;
   /** Where to read a file that no page is made of. */
   file(path: string): string;
@@ -68,12 +76,21 @@ export const idsIn = (html: string) =>
   [...html.matchAll(/ id="([^"]+)"/g)].map(([, id = ""]) => id);
 /** What a page of results has the room to show. */
 const FIRST_SENTENCE = /^.*?\.(?= |$)/;
-const plain = (markdown = "") => Bun.markdown.render(markdown).replaceAll("\n", " ").trim();
 
-/** A file, cut at its `## ` headings. It is cut once rendered: a line of code never reads as a heading. */
-function cut(path: string, markdown: string) {
-  const html = Bun.markdown.html(markdown, { headings: { ids: true } });
-  const [opening = "", ...parts] = html.split(PART);
+/** A list where each thing begins with its name, in bold and with a full stop of its own. */
+const FACT = /<li><strong>((?:(?!<\/strong>).)+)\.<\/strong> ((?:(?!<\/?[uo]l>|<li>).)+)<\/li>\n/gs;
+const LIST = /<ul>\n((?:(?!<\/?[uo]l>).)+)<\/ul>/gs;
+/** Such a list is drawn as short facts (the kit's docs.css), any other stays as it is. */
+const withFacts = (html: string) =>
+  html.replace(LIST, (list, items: string) =>
+    items.replace(FACT, "") === ""
+      ? `<dl class="facts">\n${items.replace(FACT, "<div><dt>$1</dt><dd>$2</dd></div>\n")}</dl>`
+      : list,
+  );
+
+/** A file, cut at its `## ` headings. */
+function cut(path: string, { markdown, html }: Text) {
+  const [opening = "", ...parts] = withFacts(html).split(PART);
   const [title, description] = markdown.split("\n\n");
   return {
     title: plain(title?.replace(/^# /, "")),
@@ -88,31 +105,32 @@ function cut(path: string, markdown: string) {
 }
 
 /** The pages of the manifest, with no link followed yet. */
-async function gathered(read: Ways["read"]) {
-  const files = new Map<string, ReturnType<typeof cut>>();
-  async function fileOf(path: string) {
-    const known = files.get(path) ?? cut(path, await read(path));
-    files.set(path, known);
-    return known;
+function gathered(texts: ReadonlyMap<string, Text>) {
+  const files = new Map([...texts].map(([path, text]) => [path, cut(path, text)]));
+  function fileOf(path: string) {
+    const file = files.get(path);
+    if (!file) throw new Error(`${path} is not read`);
+    return file;
   }
-  async function partOf([path, id]: Part) {
-    const part = (await fileOf(path)).parts.find((one) => one.id === id);
+  function partOf([path, id]: Part) {
+    const part = fileOf(path).parts.find((one) => one.id === id);
     if (!part) throw new Error(`${path} has no part ${id}`);
     return { ...part, from: path };
   }
-  return Promise.all(
-    WRITTEN.map(async (kind) => {
-      const { file, parts } = MANIFEST[kind];
-      const { parts: own, ...top } = await fileOf(file);
-      const taken = parts ?? own.map(({ id }): Part => [file, id]);
-      return { ...top, kind, file, parts: await Promise.all(taken.map(partOf)) };
-    }),
-  );
+  return WRITTEN.map((kind) => {
+    const { file, parts } = MANIFEST[kind];
+    const { parts: own, ...top } = fileOf(file);
+    const taken = parts ?? own.map(({ id }): Part => [file, id]);
+    return { ...top, kind, file, parts: taken.map(partOf) };
+  });
 }
 
-/** Every page of text. A link to what one of them holds goes there, any other to the file itself. */
-export async function writtenPages(ways: Ways): Promise<ReadonlyMap<Kind, WrittenPage>> {
-  const pages = await gathered(ways.read);
+/** Every page of text in a language. A link to what one of them holds goes there, any other to the file itself. */
+export async function writtenPages(
+  ways: Ways,
+  language: Language,
+): Promise<ReadonlyMap<Kind, WrittenPage>> {
+  const pages = gathered(await textsIn(language, FILES, ways.read));
   type Gathered = (typeof pages)[number];
 
   const idsOf = ({ parts }: Gathered, from: string) =>

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { Glob } from "bun";
 import { stuckHovers } from "menisk/site/kit/css.ts";
+import { TONES } from "../sections/tone.ts";
 
 const site = join(import.meta.dir, "..");
 /** Words that a browser takes for a colour, and that name none. */
@@ -56,4 +57,29 @@ test("a tab says it is the current one by the line that aiming at it draws, neve
   const current = css.match(/#docs-switch a\[aria-current\] \{([^}]*)\}/)?.[1] ?? "";
   expect(current).toContain("background-size:");
   expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/);
+});
+
+test("each thing a part tells of has its colour, and no two the same", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  const hues = TONES.map(
+    (tone) => css.match(new RegExp(`^\\.${tone} \\{\\s*--tone: (var\\([^)]+\\));`, "m"))?.[1],
+  );
+  expect(hues).not.toContain(undefined);
+  expect(new Set(hues).size).toBe(TONES.length);
+});
+
+test("the last piece of the demo comes in by its size, edge and face together", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  expect(css).toMatch(/\n {2}\.chain \.piece:last-child > \.body \{\s*animation: fits /);
+  const [, way = ""] = css.match(/@keyframes fits \{(.*?)\n\}/s) ?? [];
+  expect(way).toContain("scale: 0;");
+  expect(way).not.toContain("opacity");
+});
+
+test("nothing of the page goes from a place to another for who asked for less movement", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  const moving = /@media \(prefers-reduced-motion: no-preference\) \{.*?\n\}/s;
+  const moves = /^ *(?:animation: |transition: .*\btranslate\b)/gm;
+  expect(css.match(moving)?.[0].match(moves)?.length).toBeGreaterThan(2);
+  expect(css.replace(moving, "").match(moves)).toBeNull();
 });

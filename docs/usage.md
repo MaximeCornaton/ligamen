@@ -28,8 +28,8 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 A program such as a test database can outlive the conversation that started it. `ligamen running` lists, for the
 agent that pauses or takes work over, the programs that carry the id of this conversation, or of a work it took over
-whose conversation is known to be closed: process id, age, name and folder, never a command line. Of a tree it shows the top
-only. Ligamen stops none: the line that ends its answer, whatever the answer, says when the agent does.
+whose conversation is known to be closed: process id, age, name and folder, never a command line. Of a tree it shows
+the top only. Ligamen stops none: the line that ends its answer, whatever the answer, says when the agent does.
 
 Not listed: what the agent still holds, a program that has a terminal or has one below it, and a program that has
 below it an agent that Ligamen knows to be open.
@@ -98,7 +98,7 @@ To remove it there:
 - It never signs you in, changes accounts, or moves work by itself.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
-- A turn you interrupted, then closed, reads as cut.
+- A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are

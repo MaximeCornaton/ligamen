@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import * as demo from "../demo.ts";
 
-const [first, second] = [demo.idAt(0), demo.idAt(1)];
-
 describe("the demo", () => {
   const stopped = demo.stop(demo.work(demo.begin()), "pause");
   const told = demo.open(stopped);
@@ -28,7 +26,7 @@ describe("the demo", () => {
   test("each step is done once, by the conversation that had the work", () => {
     let talks = taken;
     for (let step = 0; step < demo.STEPS * 2; step++) talks = demo.work(talks);
-    expect(demo.done(talks)).toEqual([first, first, ...Array(demo.STEPS - 2).fill(second)]);
+    expect(demo.done(talks)).toEqual([0, 0, ...Array(demo.STEPS - 2).fill(1)]);
     expect(demo.current(talks).state).toBe("finished");
     expect(demo.kept(talks).answer).toBe(demo.STEPS - 1);
   });

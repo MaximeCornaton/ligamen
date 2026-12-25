@@ -10,7 +10,7 @@ export interface Folder {
   show: (kept: Kept) => void;
 }
 
-/** A sheet of the folder: its name, what is written on it, and its classes: its place in the folder, `out` when it shows. */
+/** A sheet of the folder: its name, what is written on it, and its classes: its place in the folder, its tone, `out` when it shows. */
 function sheet(name: string, place = "") {
   const title = make("b", name);
   const text = make("p");
@@ -20,9 +20,9 @@ function sheet(name: string, place = "") {
 /** The folder where Ligamen keeps a conversation, with what it holds now. */
 export function drawFolder(words: Words): Folder {
   const { how } = words;
-  const end = sheet("", ".end");
-  const answer = sheet(how.sheets.answer, ".answer.out");
-  const request = sheet(how.sheets.request, ".out");
+  const end = sheet("", ".end.stops");
+  const answer = sheet(how.sheets.answer, ".answer.done.out");
+  const request = sheet(how.sheets.request, ".asks.out");
   writeText(request.text, how.ask);
   const mouth = make("div.mouth");
   const front = make("div.front", mouth, make("b", how.folder), make("code", "~/.ligamen"));

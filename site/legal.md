@@ -32,10 +32,9 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 
 ## Privacy of the plugin
 
-Ligamen sends nothing anywhere: it writes in one folder of your machine, and [What is
-kept](../docs/usage.md#what-is-kept) says what, for how long, and who reads it. To remove it all: [Remove
-it](../README.md#remove-it).
-
-The project holds no data about you, apart from what you write in an issue, which is public.
+- **It sends nothing.** It writes in one folder of your machine: [What is kept](../docs/usage.md#what-is-kept) says
+  what, how long, and who reads it.
+- **To remove it all.** [Remove it](../README.md#remove-it) says how, the folder included.
+- **Your data.** The project holds none, apart from what you write in an issue, which is public.
 
 Last changed on 25 December 2026.

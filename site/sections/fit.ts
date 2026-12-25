@@ -15,21 +15,21 @@ const WORK = 22;
 export function drawFit(box: Element, standing: readonly number[]): void {
   const seam = drawSeam(box, EVERY, page.life);
   const pieces = standing.map((at, place) => {
-    const piece = drawStanding(hueOf(place), seam.above);
+    const { node, piece } = drawStanding(hueOf(place), seam.above);
     const last = place === standing.length - 1;
     piece.live(last);
-    if (last) workOn(piece.node, 0, WORK);
-    return { at, piece };
+    if (last) workOn(node, 0, WORK);
+    return { at, node };
   });
   comeIn(
     page,
     box,
-    pieces.map(({ piece }) => [piece.node, "above"]),
+    pieces.map(({ node }) => [node, "above"]),
   );
   seam.onPlaced((middles) => {
-    for (const { at, piece } of pieces) {
+    for (const { at, node } of pieces) {
       const x = middles[Math.min(middles.length - 1, Math.floor(at * middles.length))] ?? 0;
-      set(piece.node, { transform: poseOf({ x, y: -SIDE / 2, side: SIDE }) });
+      set(node, { transform: poseOf({ x, y: -SIDE / 2, side: SIDE }) });
     }
   });
 }

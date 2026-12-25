@@ -9,9 +9,9 @@ const STOPS = 450;
 const FITS = 950;
 const GOES = 700;
 const CYCLE = WORKS + STOPS + FITS + GOES;
-/** The next one comes from this far along the line, and is seen whole after this part of its way. */
+/** The next one comes from this far along the line, and has its size after this part of its way. */
 const FAR = 190;
-const APPEARS = 0.4;
+const GROWS = 0.4;
 /** The work goes over in one jump this high; it is this much flatter as it lands, for this long, and what it lands on
     gives way by this much. */
 const JUMP = { high: 46, flatter: 0.16, lands: 380, gives: 7 };
@@ -30,7 +30,8 @@ export interface Moment {
   eye: number;
   work: { at: number; high: number; flat: number };
   gives: number;
-  piece: (each: number) => { away: number; seen: number; runs: boolean };
+  /** How far each one still is from its place, and how much of its size it has. */
+  piece: (each: number) => { away: number; grown: number; runs: boolean };
 }
 
 /** How much of a moment is over at `time`: from 0 to 1. */
@@ -38,10 +39,11 @@ const partOf = (time: number, start: number, lasts: number) =>
   Math.min(1, Math.max(0, (time - start) / lasts));
 const settle = (part: number) => 1 - (1 - part) ** 4;
 const glide = (part: number) => part ** 2 * (3 - 2 * part);
-/** The way of a conversation that comes along the line and fits. */
+/** The way of a conversation that comes along the line and fits. It grows, and never fades: its edge would show through
+    its face. */
 const fitted = (part: number) => ({
   away: FAR * (1 - settle(part)),
-  seen: Math.min(1, part / APPEARS),
+  grown: settle(Math.min(1, part / GROWS)),
 });
 
 /** The line comes to be, until the work touches its place. */

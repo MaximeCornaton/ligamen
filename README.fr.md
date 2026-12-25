@@ -1,0 +1,84 @@
+<p align="center"><img src="site/logo.svg" alt="" width="88" height="88"></p>
+
+<h1 align="center">Ligamen</h1>
+
+<p align="center">Fenêtre fermée en plein travail, plantage, ou limite d’usage dont vous ne voulez pas attendre la fin ?<br>
+Une nouvelle conversation reprend le travail.</p>
+
+<p align="center">
+  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
+  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-14213d"></a>
+  <img alt="macOS et Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
+  <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
+</p>
+
+Ligamen est un plugin de Claude Code. Il garde, dans un dossier de votre machine, où en est chaque conversation. Ouvrez-en
+une nouvelle dans le même projet : elle vous dit qu’un travail n’est pas fini. Dites « continue » : elle lit ce qui
+compte, vérifie les fichiers et git, et reprend à partir de là.
+
+- **Sans attendre.** À une limite d’usage, Claude Code continue tout seul quand elle est levée, dans une conversation
+  restée ouverte. Ligamen sert à continuer tout de suite, depuis un autre compte auquel vous vous êtes connecté, ou quand
+  la fenêtre n’est plus là.
+- **Sans tout recharger.** `claude --resume` rouvre la même conversation avec tout ce qui s’y est dit. Avec Ligamen, la
+  nouvelle lit le dernier échange, et la note de la pause ou le dernier résumé s’il y en a un.
+- **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
+  pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
+
+Codex vient ensuite, pas encore essayé en conditions réelles : voir [Avec Codex](docs/usage.fr.md#avec-codex).
+
+## Installer
+
+Dans Claude Code, il lui faut la version 2.1.214 ou une plus récente, et rien d’autre.
+
+    claude plugin marketplace add MaximeCornaton/ligamen
+    claude plugin install ligamen@ligamen
+
+Après une installation, ou une mise à jour par `claude plugin update ligamen@ligamen`, tapez `/reload-plugins` dans une
+conversation déjà ouverte. Ligamen ne connaît que ce qui a tourné avec lui. Pour l’essayer : `/ligamen:pause`, fermez
+cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
+
+## Utiliser
+
+| Vous tapez | Ce qui se passe |
+| :- | :- |
+| `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
+| `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
+| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
+
+Une conversation coupée n’a pas besoin de pause : ce qu’elle a dit en dernier est gardé à chaque tour.
+
+## Où ça marche
+
+| Claude Code dans | Garder, mettre en pause, continuer | Tout rouvrir |
+| :- | :- | :- |
+| VS Code | oui | un onglet par conversation |
+| un terminal, celui d’un IDE JetBrains compris | oui | une fenêtre par conversation, sur macOS et Linux, une fois que vous y avez envoyé un message |
+| l’application de bureau, sur votre machine | oui selon la documentation de Claude Code, pas encore essayé | aucun lien n’en ouvre une : l’agent vous donne les messages à coller |
+| le web, dans une session cloud | non : elle ne voit pas ce qui est gardé sur votre machine | non |
+
+Ce qui est gardé est le même partout sur une machine : mettez en pause à un endroit, continuez à un autre. Dans
+l’application de bureau, `claude -p` et l’Agent SDK, `/reload-plugins` demande la version 2.1.260. Windows n’est pas
+encore pris en charge.
+
+## Le retirer
+
+    claude plugin uninstall ligamen@ligamen
+    claude plugin marketplace remove ligamen
+    rm -rf ~/.ligamen
+
+## En savoir plus
+
+- [docs/usage.fr.md](docs/usage.fr.md) : ce qui est gardé et combien de temps, les permissions, les limites.
+- [docs/architecture.fr.md](docs/architecture.fr.md) : comment il est construit, et pourquoi.
+- [CLAUDE.md](CLAUDE.md) : les règles pour changer le code (en anglais).
+
+## Contribuer
+
+Les rapports de bugs et les idées sont les bienvenus dans les issues. Le code venu de l’extérieur n’est pas accepté pour
+l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité : [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
+
+<!-- From README.md, 8ec86bbcb5ef -->
