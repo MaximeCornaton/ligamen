@@ -1,28 +1,32 @@
 import { find } from "menisk/site/kit/dom.ts";
-import { column, link, offerLanguages, offerLights } from "menisk/site/kit/footer.ts";
-import { ARCHITECTURE, GUIDE, LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
+import { column, link, offerLights } from "menisk/site/kit/footer.ts";
+import { homeOf } from "menisk/site/kit/header.ts";
+import { menu } from "menisk/site/kit/menu.ts";
+import { LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
 import { LANGUAGE } from "../language.ts";
 import { LIGHT } from "../light.ts";
-import { LANGUAGES, type Language, type Words } from "../text/words.ts";
+import type { Words } from "../text/words.ts";
 
-export function showFooter(words: Words, speak: (language: Language) => void): void {
-  offerLanguages(LANGUAGE, LANGUAGES, words.language, speak);
+/** The foot of every page. The languages are offered by the page that has several (main.ts). */
+export function showFooter(words: Words): void {
   offerLights(LIGHT, words.lights);
   const { links } = words;
+  const home = homeOf();
   find("footer-links").replaceChildren(
     column(
-      links.here,
-      Object.entries(words.nav).map(([id, name]) => link(name, `#${id}`)),
+      home ? links.home : links.here,
+      menu(words.nav, home).map(({ name, href }) => link(name, href)),
     ),
     column(links.docs, [
-      link(links.guide, GUIDE, true),
-      link(links.made, ARCHITECTURE, true),
+      link(links.guide, LANGUAGE.linkTo("docs")),
+      link(links.made, LANGUAGE.linkTo("architecture")),
       link(links.releases, RELEASES, true),
     ]),
     column(links.project, [
       link("GitHub", SOURCE, true),
       link(links.licence, LICENCE, true),
       link(links.security, SECURITY, true),
+      link(links.legal, LANGUAGE.linkTo("legal")),
       link("Menisk", MENISK, true),
     ]),
   );

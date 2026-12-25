@@ -1,0 +1,40 @@
+/* What is drawn on every page: a conversation, and the edge that parts of a page fit by. */
+/* A conversation (draw/piece.ts). One that stopped gives its colour back to the page, and stays in its place */
+.piece path {
+  transition:
+    fill var(--settle),
+    stroke var(--settle);
+}
+.piece .face {
+  fill: var(--violet);
+}
+.piece .edge {
+  fill: var(--violet-edge);
+}
+.piece .shine {
+  stroke: var(--violet-shine);
+}
+.piece.stopped .face {
+  fill: var(--glass-3);
+}
+.piece.stopped .edge {
+  fill: var(--stopped-edge);
+}
+.piece.stopped .shine {
+  stroke: var(--stopped-shine);
+}
+.piece.stopped text {
+  fill: var(--ink);
+}
+
+/* Where two parts of the page fit (draw/seam.ts) */
+.seam {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  /* An svg without a height draws nothing: what it shows overflows it */
+  height: 1px;
+}
+.seam .hollows {
+  fill: var(--above);
+}

@@ -4,8 +4,9 @@ name: site
 # of the site is red.
 on:
   pull_request:
-    # lib/, skills/ and README.md: the page shows what they say, word for word (site/tests/program.test.ts).
-    paths: &paths ["site/**", "lib/**", "skills/**", "README.md", ".github/workflows/site.yml"]
+    # lib/, skills/ and README.md: the page shows what they say, word for word (site/tests/program.test.ts). docs/ and
+    # README.md: pages are made from them (site/build/written.ts).
+    paths: &paths ["site/**", "lib/**", "skills/**", "docs/**", "README.md", ".github/workflows/site.yml"]
   push:
     branches: [main]
     paths: *paths

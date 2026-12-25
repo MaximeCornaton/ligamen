@@ -1,0 +1,40 @@
+/** A page of text, from its shell (reading.html): what is read stands in the HTML, with no script to wait for. */
+import { fromShell, type Kind } from "../pages.ts";
+import { WORDS } from "../text/words.ts";
+import { idsIn, type WrittenPage } from "./written.ts";
+
+const { links } = WORDS.en;
+/** The pages that lead to each other at their top, and the name of each. */
+const SWITCH = [
+  ["docs", links.guide],
+  ["architecture", links.made],
+] as const;
+
+function switchOn(kind: Kind): string {
+  if (!SWITCH.some(([one]) => one === kind)) return "";
+  return SWITCH.map(([one, name]) => {
+    const current = one === kind ? ' aria-current="page"' : "";
+    return `<a href="${fromShell(one)}"${current}>${name}</a>`;
+  }).join("");
+}
+
+export function readingPage(shell: string, kind: Kind, { opening, parts }: WrittenPage): string {
+  const inside = {
+    "docs-switch": switchOn(kind),
+    "docs-opening": opening,
+    "docs-rail": parts.map(({ id, title }) => `<a href="#${id}">${title}</a>`).join(""),
+    "docs-text": parts
+      .map(({ id, html }) => `<section class="part prose" id="${id}">${html}</section>`)
+      .join(""),
+  };
+  const page = new HTMLRewriter();
+  for (const [id, html] of Object.entries(inside))
+    page.on(`#${id}`, { element: (box) => void box.setInnerContent(html, { html: true }) });
+  const named = { "docs-switch": links.docs, "docs-rail": links.here };
+  for (const [id, name] of Object.entries(named))
+    page.on(`#${id}`, { element: (box) => void box.setAttribute("aria-label", name) });
+  const html = page.transform(shell);
+  const twice = idsIn(html).find((id, at, ids) => ids.indexOf(id) !== at);
+  if (twice) throw new Error(`the page ${kind} has two elements named ${twice}`);
+  return html;
+}

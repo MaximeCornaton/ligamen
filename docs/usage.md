@@ -1,6 +1,8 @@
 # Using Ligamen
 
-The [README](../README.md) says how to install it, what you type and where it works. This page says the rest.
+When a conversation of a coding agent stops, Ligamen lets a new one take its work over. Here is how to
+[install](../README.md#install) and [use](../README.md#use) it, what it keeps and for how long, what it asks of you, and
+what it does not do.
 
 ## What is kept
 
@@ -13,8 +15,8 @@ pause, where the conversation runs, and the folders of the work it took over.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
   that nothing wrote to for 30 days, whatever `cleanupPeriodDays` you set for the transcripts. Once you uninstall it,
   they stay until you remove them.
-- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since it
-  can be all that is kept.
+- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since
+  it can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
   `--no-session-persistence`. Ligamen has no such switch for Codex.
 
@@ -24,14 +26,14 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 ## Permissions
 
-In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
-`ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
+In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for
+the last one, `ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
 
 Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 
 ## From a copy
 
-To use a copy of this repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
+To use a copy of Ligamen's repository where it is, give its path in place of `MaximeCornaton/ligamen` in the first of the two
 install commands.
 
 ## With Codex
@@ -42,7 +44,7 @@ Not yet tried on a real Codex: this is what its documentation says.
     codex plugin add ligamen@ligamen
 
 No page of Codex writes out the second command: the form `ligamen@ligamen` comes from its source. Nor does one say that
-its command line reads the list of plugins that this repository holds: its pages say it of its desktop app.
+its command line reads the list of plugins that the repository of Ligamen holds: its pages say it of its desktop app.
 
 Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex skips them.
 

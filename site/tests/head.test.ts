@@ -1,34 +1,40 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { allPages, IMAGE, pageIn } from "../build/head.ts";
-import { DEFAULT_LANGUAGE, WORDS } from "../text/words.ts";
+import { IMAGE, TEXTS, textOf } from "../build/head.ts";
+import { PAGES } from "../pages.ts";
 
 /** What a page of results shows before it cuts, in letters. */
 const SEEN = { title: 60, description: 160 };
-const read = (path: string) => Bun.file(join(import.meta.dir, "..", path));
 
-test("each address carries the words of its language, for who runs nothing", async () => {
-  const shell = await read("index.html").text();
-  const pages = allPages().map(({ kind, language }) => ({
-    ...pageIn(shell, kind, language),
-    words: WORDS[language || DEFAULT_LANGUAGE],
-  }));
-  expect(pages.map(({ file }) => file)).toEqual(["index.html", "en/index.html", "fr/index.html"]);
-  for (const { html, words } of pages) {
-    expect(html).toContain(`<html lang="${words.language}">`);
-    expect(html).toContain(`<title>${words.meta.title}</title>`);
-    expect(html).toContain(`<meta name="description" content="${words.meta.description}">`);
-  }
+const written = PAGES.names.flatMap((kind) =>
+  PAGES.languagesFor(kind).map((language) => [kind, language] as const),
+);
+
+describe.each(written)("a page of results, on %s in %s", (kind, language) => {
+  test.each(["title", "description"] as const)("shows the %s whole", (part) => {
+    const said = textOf(kind, language)[part];
+    expect(said).not.toBe("");
+    expect(said.length).toBeLessThanOrEqual(SEEN[part]);
+  });
+  test("names Ligamen in its title, once", () => {
+    expect(textOf(kind, language).title.match(/Ligamen/g)).toHaveLength(1);
+  });
 });
 
-describe.each(Object.values(WORDS))("a page of results, in $language", ({ meta }) => {
-  test.each(["title", "description"] as const)("shows the %s whole", (part) => {
-    expect(meta[part].length).toBeLessThanOrEqual(SEEN[part]);
-  });
+test("no two pages have the same words", () => {
+  const said = written.flatMap(([kind, language]) =>
+    Object.values(textOf(kind, language)).slice(0, 2),
+  );
+  expect(new Set(said).size).toBe(said.length);
+});
+
+test("each page of text is there, and the home page is none of them", () => {
+  expect(["home", ...TEXTS.keys()]).toEqual([...PAGES.names]);
 });
 
 test("the card of a shared link has the size that is said", async () => {
   // The width and the height of a PNG are at its bytes 16 and 20.
-  const header = new DataView(await read(IMAGE.file).slice(0, 24).arrayBuffer());
+  const card = Bun.file(join(import.meta.dir, "..", IMAGE.file));
+  const header = new DataView(await card.slice(0, 24).arrayBuffer());
   expect([header.getUint32(16), header.getUint32(20)]).toEqual([IMAGE.width, IMAGE.height]);
 });

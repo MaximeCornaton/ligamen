@@ -3,6 +3,8 @@
 A plugin for coding agents in plain POSIX shell: no dependency, no daemon, nothing to build. Hooks write what
 happened, skills read it back. The core names no agent and no software: both are behind one port.
 
+## The modules
+
 | Module | Its one job | Pattern |
 | :- | :- | :- |
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
@@ -101,17 +103,24 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 
 - **Its base is that of Menisk's page**: `menisk/site/kit`, pinned to a commit. The width, the header, the windows, the
   arrival of the sections are there; what is here is particular to Ligamen, its colours first (`theme.css`).
-- **`program.ts` holds what the program prints and what one types to it.** A test finds each sentence in `lib/`, `skills/` or the
-  README, save what Claude Code prints after an install.
-- **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself, waits while
-  somebody aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation, `sections/folder.ts` what is kept of it.
-- **`build/head.ts` is what a search or a shared link reads**, in each language, at `/`, `/en/` and `/fr/`: the kit writes the
-  tags, the words are in `text/`. `addresses.ts` holds every address. `tests/build.test.ts` builds
-  the page and follows its links.
-- **`tests/page.test.ts` opens the page as a reader does**, in a browser in memory (happy-dom, for the tests only):
+- **`program.ts` holds what the program prints and what one types to it.** A test finds each sentence in `lib/`,
+  `skills/` or the README, save what Claude Code prints after an install.
+- **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself, waits while somebody
+  aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation,
+  `sections/folder.ts` what is kept of it.
+- **A text has one home.** The pages of text, this one among them, are made from the Markdown of the repository at each
+  build, in its language only. `build/written.ts` is the one way from Markdown to a page: its manifest says which parts
+  a page is made of, and a link to a file that is a page leads to the page. So a heading that a page names cannot be
+  renamed or doubled without the build saying so.
+- **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
+- **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
+  `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.
+- **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom, for the tests only):
   what is drawn before any choice, the language that is said, addressed and kept. It lays nothing out: what depends
   on a width is looked at in a real browser.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
   conversation stops, the ball goes into the folder, then on to the next piece.
 
     cd site && bun install && bun run check && bun run dev
+
+`bun run dev` serves the home page. The pages of text are written by `bun run build`, into `site/dist`.

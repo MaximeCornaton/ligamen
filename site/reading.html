@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Ligamen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="./logo.svg">
+    <link rel="stylesheet" href="./node_modules/menisk/site/kit/scale.css">
+    <link rel="stylesheet" href="./node_modules/menisk/site/kit/base.css">
+    <link rel="stylesheet" href="./node_modules/menisk/site/kit/docs.css">
+    <link rel="stylesheet" href="./theme.css">
+    <link rel="stylesheet" href="./piece.css">
+    <link rel="stylesheet" href="./reading.css">
+    <script type="module" src="./reading.ts"></script>
+  </head>
+  <body data-home="%%HOME%%" data-page="%%PAGE%%">
+    <header id="top">
+      <frame-top></frame-top>
+    </header>
+    <!-- The build writes the text here (build/reading.ts): it is read with no script. -->
+    <main>
+      <div id="docs-band">
+        <div>
+          <nav id="docs-switch"></nav>
+          <div id="docs-opening" class="prose"></div>
+        </div>
+      </div>
+      <!-- The text fits into the band above it (sections/fit.ts). -->
+      <div id="docs">
+        <div id="docs-body" class="page">
+          <nav id="docs-rail"></nav>
+          <article id="docs-text"></article>
+        </div>
+      </div>
+      <footer id="bottom" role="contentinfo">
+        <frame-bottom></frame-bottom>
+      </footer>
+    </main>
+  </body>
+</html>
