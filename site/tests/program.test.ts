@@ -34,7 +34,7 @@ describe("the page shows what the program says, word for word", () => {
   test("a work taken over", async () => {
     expect(await read("lib/acts.sh")).toContain(`printf '${takenOver("%s")}\\n'`);
   });
-  test("a work left", async () => {
+  test("an unfinished work", async () => {
     const hooks = await read("lib/hooks.sh");
     expect(hooks).toContain(`said="${LEFT.replace("1.", "$left.")}"`);
     expect(hooks).toContain(`"systemMessage":"%s ${OFFER}"`);

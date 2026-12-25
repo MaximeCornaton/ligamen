@@ -58,10 +58,10 @@ export const en: Words = {
         "It stops",
         "A usage limit, an error, a window closed mid-task: what matters is already in the folder.",
       ],
-      ["It tells you", "A conversation opened in the same project says that work was left."],
+      ["It tells you", "A conversation opened in the same project says that work is unfinished."],
       [
         "It goes on",
-        `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over.`,
+        `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over once the old one is closed.`,
       ],
     ],
   },
@@ -77,7 +77,7 @@ export const en: Words = {
       [
         "1 message",
         "to tell you",
-        "The new conversation says that work was left, to you and to its agent.",
+        "The new conversation says that work is unfinished, to you and to its agent.",
       ],
       [
         "1 note",
@@ -102,9 +102,9 @@ export const en: Words = {
     from: "I stop in",
     to: "I go on in",
     reopen: {
-      vscode: `Several conversations left? ${REOPEN} opens a tab for each.`,
-      terminal: `Several conversations left? ${REOPEN} opens a window for each.`,
-      jetbrains: `Several conversations left? In its terminal, ${REOPEN} opens a window for each.`,
+      vscode: `Several unfinished conversations? ${REOPEN} opens a tab for each.`,
+      terminal: `Several unfinished conversations? ${REOPEN} opens a window for each.`,
+      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} opens a window for each.`,
     },
     more: "Not on Windows yet, nor in web sessions, which cannot see your machine.",
   },
@@ -116,7 +116,7 @@ export const en: Words = {
       ["0", "Nothing runs in the background.", "Ligamen writes at each exchange, then stops."],
       [
         `${KEPT_DAYS}`,
-        `Work that was left waits ${KEPT_DAYS}\u00a0days.`,
+        `Unfinished work waits ${KEPT_DAYS}\u00a0days.`,
         "After that, Ligamen deletes it.",
       ],
     ],

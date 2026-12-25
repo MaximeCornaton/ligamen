@@ -2,21 +2,6 @@
 # Conversations that start, stop, pause and go on, through the facade as Claude Code calls it.
 . "$(dirname "$0")/lib.sh"
 
-# ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
-ask() { event "$1" UserPromptSubmit; }
-finish() { event "$1" Stop; }
-fail_at() { ask "$1" >/dev/null && event "$1" StopFailure '{"error":"rate_limit"}'; }
-pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && finish "$1"; }
-# offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
-offered() {
-  within "${1:-$base/project}" start new >/dev/null
-  within "${1:-$base/project}" as new list | cut -f1,2,4 | tr '\t' '|' | sort
-  rm -r "$store/new"
-}
-afresh() { rm -rf "${store:?}"; }
-# ended <function...>: runs it as a process that has ended when it returns.
-ended() { in_ended_process "$@"; }
-
 # What is kept.
 check 'the first one is told nothing' is "$(start a)" ''
 event a UserPromptSubmit '{"prompt":"three poems"}'
@@ -33,8 +18,8 @@ check 'a finished turn is not work left' is "$(offered)" ''
 fail_at a
 told() { python3 -c 'import json, sys
 said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecificOutput"]["hookEventName"], said["hookSpecificOutput"]["additionalContext"])'; }
-check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: work left in this project by earlier conversations: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: work left in this project by earlier conversations: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
-check 'and after a clear' holds "$(start b clear)" 'conversations: 1.'
+check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: unfinished work of earlier conversations in this project: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: unfinished work of earlier conversations in this project: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
+check 'and after a clear' holds "$(start b clear)" 'in this project: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
 check 'it is listed with how it was left' is "$(as b list)" 'a	stopped by an error	still open: yes	'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
@@ -341,5 +326,18 @@ check 'a store that cannot be written never blocks' event g UserPromptSubmit 2>/
 mkdir "$base/broken" "$base/broken/bin"
 cp "$root/bin/ligamen" "$base/broken/bin/"
 check 'nor does a broken install' "$SH" "$base/broken/bin/ligamen" hook Stop </dev/null 2>/dev/null
-check 'an act it does not know is refused' not as g fly 2>/dev/null
+# An agent that does not know args runs a hook line bare, and takes a 2 as an order to block.
+for act in '' fly; do
+  status=0
+  as g $act >/dev/null 2>&1 || status=$?
+  check "bare or unknown is refused, and blocks no agent: '$act'" is "$status" 1
+done
+# The hook lines of 0.5.0, which a conversation open during an update still runs, name no agent.
+afresh
+for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
+  check "a line of before the update, $event, says what to type" is "$(echo '{}' | as a hook "$event" 2>&1)" '{"systemMessage":"Ligamen was updated: type /reload-plugins"}'
+done
+check 'nor is a part of a name an agent' holds "$(echo '{}' | as a hook claud SessionStart 2>&1)" 'Ligamen was updated'
+check 'nor is a pattern that would match one' holds "$(echo '{}' | as a hook '*' SessionStart 2>&1)" 'Ligamen was updated'
+check 'and keeps nothing' [ ! -e "$store" ]
 done_testing

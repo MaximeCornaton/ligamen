@@ -10,12 +10,17 @@ noscript pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* The side of what a finger aims at */
+:root {
+  --target: 44px;
+}
+
 /* Stops and starts what moves by itself; with less movement asked for, nothing does. What holds it gives it its place */
 .player {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--target);
+  height: var(--target);
   border-radius: 50%;
   color: var(--soft);
   transition: background-color var(--quick);
@@ -157,8 +162,14 @@ noscript pre {
     translate: 40px -60px;
   }
 }
+.talk {
+  container-type: inline-size;
+}
 .talk .bar {
-  display: flex;
+  display: grid;
+  /* The height of its button, which less motion takes away */
+  grid-template-rows: var(--target);
+  grid-auto-flow: column;
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-1) 0 var(--space-3);
@@ -181,19 +192,33 @@ noscript pre {
   border-radius: var(--round-1);
   background: var(--glass);
 }
+/* As high with one button as with four: nothing under the demo moves while it plays */
 .acts {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-3);
   border-top: 1px solid var(--line);
 }
 .acts button {
-  min-height: 44px;
+  min-height: var(--target);
   padding-inline: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--round-1);
   transition: background-color var(--quick);
+}
+/* Where its window has no room for four in a row */
+@container (max-width: 560px) {
+  .acts {
+    display: grid;
+    grid-template: repeat(2, var(--target)) / repeat(2, 1fr);
+  }
+  .acts button {
+    padding-inline: var(--space-1);
+  }
+  .acts .main {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: center;
+  }
 }
 .acts button:hover {
   background: var(--glass);
@@ -560,9 +585,7 @@ noscript pre {
   .papers {
     grid-template: auto auto / 1fr;
   }
-  .acts button {
-    padding-inline: var(--space-2);
-  }
+
   .short {
     margin-left: 0;
   }

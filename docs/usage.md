@@ -7,13 +7,16 @@ The [README](../README.md) says how to install it, what you type and where it wo
 In `~/.ligamen`, a folder for each conversation: your last request, the last answer, error and summary, the note of a
 pause, where the conversation runs, and the folders of the work it took over.
 
-- It is as sensitive as your transcripts: only your user can read it, and nothing leaves your machine.
-- Work that was left is offered as long as its folder is there: one that nothing wrote to for 30 days goes, whatever
-  `cleanupPeriodDays` you set for the transcripts.
+- With Codex, only your last request and last answer are kept, with the note of a pause.
+- It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
+  there goes to its model, as with any file it opens.
+- Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
+  that nothing wrote to for 30 days, whatever `cleanupPeriodDays` you set for the transcripts. Once you uninstall it,
+  they stay until you remove them.
 - When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since it
   can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
-  `--no-session-persistence`.
+  `--no-session-persistence`. Ligamen has no such switch for Codex.
 
 ## One work, one conversation
 
@@ -21,8 +24,10 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 ## Permissions
 
-The skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
+In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
 `ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
+
+Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 
 ## From a copy
 
@@ -36,7 +41,15 @@ install commands.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
-  you say so, or for 30 days.
+  you say so, or its folder is deleted.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
   one project.
+- Codex names no process: Ligamen cannot tell whether one of its conversations is still open until Codex ends it,
+  which it does when it closes, when the conversation is archived or deleted, or once it has been idle and open nowhere
+  for 30 minutes. Until then its work is offered as `cut, or still at work`: close Codex before you go on elsewhere.
+- In a Codex started from a shell of Claude Code, or a Claude Code started from a shell of Codex, the commands of
+  Ligamen that need to know who runs are refused: start the second from a shell of its own.
+- A `/clear` typed between an update and `/reload-plugins` leaves the conversation before it reading as open until its
+  window closes.
+- Ligamen 0.5.0 on the same machine reads an open Codex conversation as closed: update both.
 - A conversation that you move to the background goes on under another id, so the first one can read as cut.

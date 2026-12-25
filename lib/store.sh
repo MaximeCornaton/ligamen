@@ -1,10 +1,10 @@
 # The repository: the only code that knows where things are kept, and that writes, moves or removes there.
 # One folder for each conversation. The folder is its work, and to take the work over is to move it:
 #   where                its project, then its folder, a line each
-#   process.<pid>        the start of a process that has it open
+#   process.<pid>        the start of a process that has it open, process.none when the agent names none
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
-#   <event>.json         the last input of that hook, as Claude Code sent it
+#   <event>.json         the last input of that hook, as the agent sent it
 #   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
 umask 077
 STORE=${HOME:?}/.ligamen

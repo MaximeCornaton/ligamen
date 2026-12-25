@@ -3,16 +3,18 @@
 # A hook that exits otherwise than 0 can block the agent: in a hook, every exit is 0.
 [ "${1:-}" != hook ] || trap 'exit 0' EXIT
 
-for part in store conversation surfaces hooks acts; do . "${0%/*}/../lib/$part.sh"; done
+LIB=${0%/*}/../lib
+for part in basics store conversation agents hooks acts; do . "$LIB/$part.sh"; done
 
 case ${1:-} in
-  hook | pause | list | read | take | forget | reopen)
+  hook | pause | list | read | take | forget | prompts | reopen)
     act=$1
     shift
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | reopen <surface>\n' >&2
-    exit 2
+    printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | prompts | reopen <surface>\n' >&2
+    # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
+    exit 1
     ;;
 esac

@@ -18,7 +18,7 @@ export const PAUSE = "/ligamen:pause";
 export const REOPEN = "/ligamen:reopen";
 export const PAUSED = "paused, safe to close";
 export const takenOver = (id: string) => `taken over: ${id}`;
-export const LEFT = "Ligamen: work left in this project by earlier conversations: 1.";
+export const LEFT = "Ligamen: unfinished work of earlier conversations in this project: 1.";
 export const OFFER = "Say: go on, or say that it is finished.";
 /** What Claude Code 2.1 prints once each line of INSTALL has run. */
 export const INSTALLED: readonly string[] = [

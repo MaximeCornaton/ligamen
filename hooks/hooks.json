@@ -1,11 +1,11 @@
 {
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionStart"], "timeout": 10 }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "SessionEnd"] }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "UserPromptSubmit"], "timeout": 10 }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "Stop"], "timeout": 10 }] }],
-    "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "StopFailure"], "timeout": 10 }] }],
-    "PreCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PreCompact"], "timeout": 10 }] }],
-    "PostCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "PostCompact"], "timeout": 10 }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "SessionStart"], "timeout": 10 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "SessionEnd"] }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "UserPromptSubmit"], "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "Stop"], "timeout": 10 }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "StopFailure"], "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "PreCompact"], "timeout": 10 }] }],
+    "PostCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "PostCompact"], "timeout": 10 }] }]
   }
 }

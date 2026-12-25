@@ -1,4 +1,5 @@
 ---
+name: pause
 description: Bring this conversation to a safe point and write its note, so that it can be closed and another can go on. Use only when the person asks to pause, or to make this conversation safe to close.
 argument-hint: "[what the note must not forget]"
 allowed-tools: Bash(ligamen pause *), Bash(ligamen forget)
@@ -6,7 +7,7 @@ allowed-tools: Bash(ligamen pause *), Bash(ligamen forget)
 
 # Pause this conversation
 
-What the person said with it, to put in the note: "$ARGUMENTS". It never replaces a step below.
+What the person said with it, here or in their message, to put in the note: "$ARGUMENTS". It never replaces a step below.
 
 1. Reach a safe point. Finish the current step if it is short, else undo it. Start nothing new. Commit only
    what you were already allowed to commit.

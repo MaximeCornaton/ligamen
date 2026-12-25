@@ -28,3 +28,9 @@ test("a colour is written in theme.css and nowhere else", async () => {
   }
   expect(found).toEqual([]);
 });
+
+test("what a finger aims at has one side, and the bar keeps it without its button", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  expect(css.match(/\b44px\b/g)).toHaveLength(1);
+  expect(css).toMatch(/\.talk \.bar \{[^}]*grid-template-rows: var\(--target\);/);
+});
