@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readingPage } from "../build/reading.ts";
+import { stampOf } from "../build/translation.ts";
 import { type Ways, type WrittenPage, writtenPages } from "../build/written.ts";
 import { WRITTEN, type WrittenKind } from "../pages.ts";
 
@@ -19,7 +20,7 @@ const waysWith = (changed: Said = {}): Ways => ({
   file: (path) => `file:${path}`,
 });
 async function pageOf(kind: WrittenKind, changed?: Said): Promise<WrittenPage> {
-  const page = (await writtenPages(waysWith(changed))).get(kind);
+  const page = (await writtenPages(waysWith(changed), "en")).get(kind);
   if (!page) throw new Error(`no page ${kind}`);
   return page;
 }
@@ -28,7 +29,7 @@ const linksOf = (html: string) =>
 
 describe("a page made from Markdown", () => {
   test("leads only to pages and files that are there", async () => {
-    const pages = await writtenPages(waysWith());
+    const pages = await writtenPages(waysWith(), "en");
     expect([...pages.keys()]).toEqual([...WRITTEN]);
     const links = [...pages.values()].flatMap(({ opening, parts }) =>
       linksOf(opening + parts.map(({ html }) => html).join("")),
@@ -60,7 +61,8 @@ describe("a page made from Markdown", () => {
   test.each(["Install", "Docs", "Nav"])("two elements named as %s stop the build", async (name) => {
     const shell = await Bun.file(join(import.meta.dir, "../reading.html")).text();
     const page = await pageOf("docs", { [USAGE]: (text) => `${text}\n### ${name}\n` });
-    const build = () => readingPage(shell.replace("<frame-top>", '<nav id="nav">'), "docs", page);
+    const build = () =>
+      readingPage(shell.replace("<frame-top>", '<nav id="nav">'), "docs", "", page);
     expect(build).toThrow(`two elements named ${name.toLowerCase()}`);
   });
   test("is titled and described by its file, with no markup", async () => {
@@ -115,5 +117,56 @@ describe("a page made from Markdown", () => {
     await expect(gone).rejects.toThrow("docs/usage.md has no part permissions");
     const bare = pageOf("docs", { [USAGE]: (text) => text.replace(/^# .*\n\n/, "") });
     await expect(bare).rejects.toThrow("does not begin with a title and a text");
+  });
+});
+
+describe("a page in another language", () => {
+  const FRENCH = "docs/usage.fr.md";
+  const inFrench = (changed?: Said) => writtenPages(waysWith(changed), "fr");
+  /** The first file and its translation, both changed, the second made from the first. */
+  const both = (one: (text: string) => string, other: (text: string) => string): Said => ({
+    [USAGE]: one,
+    [FRENCH]: (text) => {
+      const [body = "", first = ""] = [
+        text.replace(/\n<!-- .*\n$/, ""),
+        readFileSync(join(repository, USAGE), "utf8"),
+      ];
+      return `${other(body)}\n${stampOf(USAGE, one(first))}\n`;
+    },
+  });
+  const same = (text: string) => text;
+
+  test("is the file beside the first, each part and each link named as there", async () => {
+    const legal = (await inFrench()).get("legal");
+    const first = await pageOf("legal");
+    expect(legal?.title).toBe("Mentions légales et confidentialité");
+    expect(legal?.parts.map(({ id }) => id)).toEqual(first.parts.map(({ id }) => id));
+    const links = (page?: WrittenPage) => page?.parts.flatMap(({ html }) => linksOf(html));
+    expect(links(legal)).toEqual(links(first));
+    expect(links(legal)).toContain("page:docs#what-is-kept");
+  });
+  test("one that is behind the first stops the build, and is told what to end with", async () => {
+    const more = (text: string) => `${text}\nMore.\n`;
+    const text = more(await waysWith().read(USAGE));
+    await expect(inFrench({ [USAGE]: more })).rejects.toThrow(
+      `${FRENCH} is behind ${USAGE}: once it says the same, it ends with ${stampOf(USAGE, text)}`,
+    );
+  });
+  test.each([
+    ["a paragraph", (text: string) => `${text}\nEncore.\n`, "it lacks [] and adds [p]"],
+    [
+      "a command",
+      (text: string) => text.replace("`/hooks`", "`/hook`"),
+      "it lacks [/hooks] and adds [/hook]",
+    ],
+    [
+      "a link",
+      (text: string) => text.replace("#installer", "#utiliser"),
+      "it lacks [../README.md#install] and adds [../README.md#use]",
+    ],
+  ])("%s that is not that of the first stops the build", async (_, changed, said) => {
+    await expect(inFrench(both(same, changed))).rejects.toThrow(
+      `${FRENCH} is not made as ${USAGE}: ${said}`,
+    );
   });
 });

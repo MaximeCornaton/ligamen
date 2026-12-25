@@ -14,8 +14,14 @@ const SERVED = [
   ["en/index.html", "home", "en"],
   ["fr/index.html", "home", "fr"],
   ["docs/index.html", "docs", "en"],
+  ["en/docs/index.html", "docs", "en"],
+  ["fr/docs/index.html", "docs", "fr"],
   ["docs/architecture/index.html", "architecture", "en"],
+  ["en/docs/architecture/index.html", "architecture", "en"],
+  ["fr/docs/architecture/index.html", "architecture", "fr"],
   ["legal/index.html", "legal", "en"],
+  ["en/legal/index.html", "legal", "en"],
+  ["fr/legal/index.html", "legal", "fr"],
 ] as const;
 const PAGES = SERVED.map(([file]) => file);
 const HOMES = SERVED.filter(([, kind]) => kind === "home").map(([file]) => file);
@@ -66,7 +72,7 @@ describe("what is published", () => {
   );
   test.each(HOMES)("%s says what matters to who runs nothing", async (page) => {
     expect(await read(page)).toMatch(
-      /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+docs\/">.+<a href="[./]+legal\/">/s,
+      /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+(?:\w+\/)?docs\/">.+<a href="[./]+(?:\w+\/)?legal\/">/s,
     );
   });
   test.each(TEXTS)("%s holds its whole text, one title, and leads home", async (page) => {
@@ -75,7 +81,8 @@ describe("what is published", () => {
     expect(html.match(/<section class="part prose" id="[^"]+"><h2>/g)?.length).toBeGreaterThan(2);
     expect(html).not.toContain("%%");
     expect(html).toMatch(/<nav id="docs-rail" aria-label="[^"]+">/);
-    const home = "../".repeat(page.split("/").length - 1);
+    const [folder = ""] = page.match(/^(?:en|fr)(?=\/)/) ?? [];
+    const home = "../".repeat(page.split("/").length - (folder ? 2 : 1));
     expect(html).toContain(`data-home="${home}"`);
     expect(html).toContain(`<a class="brand" href="${home}">`);
   });
@@ -98,10 +105,33 @@ describe("what is published", () => {
       expect(legal).toContain(`href="${addresses.SITE}${name}"`);
     }
   });
+  test("a page is the same in each language: its parts, their addresses, its code", async () => {
+    const shape = (html: string) => {
+      const [text = ""] = html.match(/<article id="docs-text">.*<\/article>/s) ?? [];
+      return [...text.matchAll(/ id="[^"]+"|<code>[^<]*|<(?:h\d|p|li|t[dh]|d[dt])\b/g)]
+        .map(([one]) => one)
+        .toSorted();
+    };
+    for (const page of ["docs", "docs/architecture", "legal"]) {
+      const [english, french] = await Promise.all(
+        ["en", "fr"].map((language) => read(`${language}/${page}/index.html`)),
+      );
+      expect(shape(english ?? "").length).toBeGreaterThan(10);
+      expect(shape(french ?? "")).toEqual(shape(english ?? ""));
+      expect(french).not.toBe(english);
+    }
+  });
   test("the guide and the architecture lead to each other, and say which one is read", async () => {
     const ways = async (page: string) =>
       [...(await read(page)).matchAll(/<nav id="docs-switch"[^>]*>(.*?)<\/nav>/gs)][0]?.[1];
-    const [guide, made, legal] = await Promise.all(TEXTS.map(ways));
+    const [guide, made, legal, french] = await Promise.all(
+      [
+        "docs/index.html",
+        "docs/architecture/index.html",
+        "legal/index.html",
+        "fr/docs/index.html",
+      ].map(ways),
+    );
     const current = ' aria-current="page"';
     expect(guide).toBe(
       `<a href="../docs/"${current}>Guide</a><a href="../docs/architecture/">Architecture</a>`,
@@ -110,6 +140,9 @@ describe("what is published", () => {
       `<a href="../../docs/">Guide</a><a href="../../docs/architecture/"${current}>Architecture</a>`,
     );
     expect(legal).toBe("");
+    expect(french).toBe(
+      `<a href="../../fr/docs/"${current}>Guide</a><a href="../../fr/docs/architecture/">Architecture</a>`,
+    );
   });
   test("it asks nothing of another server, and tells none of its reader", async () => {
     const files = [...new Glob("**/*.{html,css,js}").scanSync(out)];

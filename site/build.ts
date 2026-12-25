@@ -1,9 +1,9 @@
-/** Builds the site into site/dist: the home page, again under /en/ and /fr/ to be shared in one language, and the text. */
+/** Builds the site into site/dist: each page, again under /en/ and /fr/ to be shared in one language. */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { licenceFiles } from "menisk/site/kit/fonts.ts";
 import frame from "./build/frame.ts";
-import { allPages, IMAGE, pageIn, plainIn, sitemap, TEXTS } from "./build/head.ts";
+import { allPages, IMAGE, pageIn, plainIn, sitemap, writtenIn } from "./build/head.ts";
 import { readingPage } from "./build/reading.ts";
 
 const HOME = "index.html";
@@ -24,9 +24,9 @@ export async function build(out: string): Promise<void> {
   rmSync(join(out, READING));
   if (!home.includes(PLAIN)) throw new Error(`${HOME} has no ${PLAIN}`);
   for (const { kind, language } of allPages()) {
-    const text = TEXTS.get(kind);
+    const text = writtenIn(kind, language);
     const shell = text
-      ? readingPage(reading, kind, text)
+      ? readingPage(reading, kind, language, text)
       : home.replace(PLAIN, () => plainIn(language));
     const { file, html } = pageIn(shell, kind, language);
     await Bun.write(join(out, file), html);

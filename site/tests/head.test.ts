@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { IMAGE, TEXTS, textOf } from "../build/head.ts";
+import { IMAGE, textOf, writtenIn } from "../build/head.ts";
 import { PAGES } from "../pages.ts";
 
 /** What a page of results shows before it cuts, in letters. */
@@ -28,8 +28,13 @@ test("no two pages have the same words", () => {
   expect(new Set(said).size).toBe(said.length);
 });
 
-test("each page of text is there, and the home page is none of them", () => {
-  expect(["home", ...TEXTS.keys()]).toEqual([...PAGES.names]);
+test("each page of text is there in each language, and the home page is none of them", () => {
+  for (const [kind, language] of written)
+    expect([kind, language, writtenIn(kind, language) === undefined]).toEqual([
+      kind,
+      language,
+      kind === "home",
+    ]);
 });
 
 test("the card of a shared link has the size that is said", async () => {

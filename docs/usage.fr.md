@@ -1,0 +1,91 @@
+# Utiliser Ligamen
+
+Quand une conversation d’un agent de code s’arrête, Ligamen permet à une nouvelle de reprendre son travail. Voici
+comment l’[installer](../README.fr.md#installer) et l’[utiliser](../README.fr.md#utiliser), ce qu’il garde et combien de temps, ce
+qu’il vous demande, et ce qu’il ne fait pas.
+
+## Ce qui est gardé
+
+Dans `~/.ligamen`, un dossier par conversation : votre dernière demande, la dernière réponse, la dernière erreur et le
+dernier résumé, la note d’une pause, où tourne la conversation, et les dossiers du travail qu’elle a repris.
+
+- Avec Codex, seules votre dernière demande et la dernière réponse sont gardées, avec la note d’une pause.
+- C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
+  nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
+- Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
+  dossiers où rien n’a été écrit depuis 30 jours, quel que soit le `cleanupPeriodDays` que vous avez choisi pour les
+  transcriptions. Une fois Ligamen désinstallé, ils restent jusqu’à ce que vous les retiriez.
+- Quand Claude Code résume une conversation, Ligamen demande au résumé de garder le plan, les tâches et les branches,
+  car il peut être tout ce qui reste.
+- Pour ne rien garder d’une conversation, lancez-la avec `CLAUDE_CODE_SKIP_PROMPT_HISTORY` défini. Ligamen ne voit pas
+  `--no-session-persistence`. Il n’a pas de réglage de ce genre pour Codex.
+
+## Un travail, une conversation
+
+Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
+conversation.
+
+## Permissions
+
+Dans Claude Code, les skills autorisent leurs propres commandes, mais seulement jusqu’à votre message suivant : Claude
+Code peut donc vous demander votre accord pour la dernière, `ligamen forget`. Avec `Bash(ligamen *)` dans
+`permissions.allow` de vos réglages, il ne le demande pas.
+
+Codex demande avant qu’une commande écrive hors de l’espace de travail, où se trouve `~/.ligamen`.
+
+## Depuis une copie
+
+Pour utiliser une copie du dépôt de Ligamen là où elle est, donnez son chemin à la place de `MaximeCornaton/ligamen`
+dans la première des deux commandes d’installation.
+
+## Avec Codex
+
+Pas encore essayé sur un vrai Codex : voici ce que dit sa documentation.
+
+    codex plugin marketplace add MaximeCornaton/ligamen
+    codex plugin add ligamen@ligamen
+
+Aucune page de Codex n’écrit la deuxième commande : la forme `ligamen@ligamen` vient de son code. Aucune ne dit non plus
+que sa ligne de commande lit la liste de plugins du dépôt de Ligamen : ses pages le disent de son application de bureau.
+
+Tapez ensuite `/hooks` dans Codex et faites confiance aux hooks de Ligamen : d’ici là, Codex les ignore.
+
+| De | Vers | Attendu |
+| :- | :- | :- |
+| Codex | Claude Code | oui : votre dernière demande et la réponse sont gardées, et une nouvelle conversation trouve le travail |
+| Codex | Codex | une nouvelle conversation apprend qu’un travail est inachevé ; y continuer n’est pas prouvé |
+| Claude Code | Codex | pas prouvé |
+
+Continuer dans Codex, par `$ligamen:pause`, `$ligamen:continue` ou `$ligamen:reopen`, repose sur trois choses qu’aucune
+page de Codex ne dit : que la commande d’un plugin est trouvée, qu’elle apprend quelle conversation la lance, et qu’un
+skill de plugin s’appelle sous cette forme. Codex ne nomme aucun processus : Ligamen ne peut donc pas dire si une de ses
+conversations est encore ouverte, ni qu’un tour a échoué.
+
+Pour l’y retirer :
+
+    codex plugin remove ligamen@ligamen
+    codex plugin marketplace remove ligamen
+
+## Ce qu’il ne fait pas
+
+- Il ne vous connecte jamais, ne change pas de compte et ne déplace aucun travail de lui-même.
+- Il ne ferme pas de conversation, et n’appuie pas sur Entrée à votre place.
+- Il garde le dernier tour terminé, pas ce qui s’est passé ensuite : l’agent qui reprend vérifie les fichiers et git.
+- Un tour que vous avez interrompu, puis fermé, passe pour coupé.
+- Il ne peut pas savoir qu’un travail est fini : une fois mis en pause ou repris, il est proposé jusqu’à ce qu’un agent
+  ou vous le disiez, ou que son dossier soit supprimé.
+- Un dossier qui n’est dans aucun dépôt git est son propre projet. Si votre dossier personnel est un dépôt, tous ceux
+  qu’il contient font un seul projet.
+- Codex ne nomme aucun processus : Ligamen ne peut pas dire si une de ses conversations est encore ouverte tant que
+  Codex n’y a pas mis fin, ce qu’il fait quand il se ferme, quand la conversation est archivée ou supprimée, ou quand
+  elle est restée 30 minutes sans rien faire et ouverte nulle part. D’ici là, son travail est proposé comme
+  `cut, or still at work` (coupé, ou encore en cours) : fermez Codex avant de continuer ailleurs.
+- Dans un Codex lancé depuis un shell de Claude Code, ou un Claude Code lancé depuis un shell de Codex, les commandes de
+  Ligamen qui ont besoin de savoir qui tourne sont refusées : lancez le second depuis son propre shell.
+- Un `/clear` tapé entre une mise à jour et `/reload-plugins` laisse la conversation d’avant passer pour ouverte jusqu’à
+  la fermeture de sa fenêtre.
+- Ligamen 0.5.0, sur la même machine, prend une conversation Codex ouverte pour fermée : mettez les deux à jour.
+- Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
+  pour coupée.
+
+<!-- From docs/usage.md, 6e3407e66f12 -->
