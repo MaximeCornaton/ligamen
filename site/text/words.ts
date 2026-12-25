@@ -21,6 +21,8 @@ export interface Words {
   meta: { title: string; description: string; imageAlt: string };
   /** The sections of the page, by their id. */
   nav: { how: string; kept: string; where: string; install: string };
+  /** What the menu of those sections is called. */
+  menu: string;
   lights: { system: string; day: string; night: string };
   /** What stops and starts what moves by itself. */
   player: { play: string; pause: string };
@@ -85,5 +87,7 @@ export interface Words {
     string
   >;
   footer: string;
+  /** Before the name of the author. */
+  madeBy: string;
 }
 export const WORDS: Record<Language, Words> = { en, fr };

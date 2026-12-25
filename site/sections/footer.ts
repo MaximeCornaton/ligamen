@@ -1,5 +1,5 @@
 import { find } from "menisk/site/kit/dom.ts";
-import { column, link, offerLights } from "menisk/site/kit/footer.ts";
+import { column, link, offerLights, showNote } from "menisk/site/kit/footer.ts";
 import { homeOf } from "menisk/site/kit/header.ts";
 import { menu } from "menisk/site/kit/menu.ts";
 import { LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
@@ -7,7 +7,7 @@ import { LANGUAGE } from "../language.ts";
 import { LIGHT } from "../light.ts";
 import type { Words } from "../text/words.ts";
 
-/** The foot of every page. The languages are offered by the page that has several (main.ts). */
+/** The foot of every page. The languages are offered by the page that has several (home.ts). */
 export function showFooter(words: Words): void {
   offerLights(LIGHT, words.lights);
   const { links } = words;
@@ -30,5 +30,5 @@ export function showFooter(words: Words): void {
       link("Menisk", MENISK, true),
     ]),
   );
-  find("footer").textContent = words.footer;
+  showNote(words.footer, words.madeBy);
 }

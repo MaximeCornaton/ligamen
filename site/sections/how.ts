@@ -23,8 +23,6 @@ interface Stage {
   words: Words;
   play: HTMLElement;
   chain: HTMLElement;
-  /** The width there is for the pieces, in pixels: the line shows the last ones that hold in it. */
-  room: number;
   line: ReturnType<typeof drawLine>;
   name: HTMLElement;
   lines: HTMLElement;
@@ -37,6 +35,8 @@ interface Stage {
 
 let talks = demo.begin();
 let stage: Stage;
+/** The width there is for the pieces, in pixels, as the screen last said it: the line shows the last ones that hold. */
+let room = 0;
 let since = 0;
 /** The demo plays by itself. Once the reader acts it is theirs, each step included, until they start it again. */
 const player = newPlayer();
@@ -77,7 +77,6 @@ export function showHow(words: Words, rendering: Rendering): void {
     words,
     play,
     chain,
-    room: 0,
     line: drawLine([], PIECE),
     name,
     lines,
@@ -88,8 +87,8 @@ export function showHow(words: Words, rendering: Rendering): void {
     status,
   };
   drawn.clear();
-  // Drawn at once: the rest of the page is measured right after.
-  fit();
+  // Drawn at once: the rest of the page is measured right after. The screen is read once it is laid out.
+  refresh();
   const sized = new ResizeObserver(fit);
   sized.observe(play);
   onEnd(rendering.life, () => sized.disconnect());
@@ -98,8 +97,9 @@ export function showHow(words: Words, rendering: Rendering): void {
 /** The line shows what the width of its window allows. */
 function fit(): void {
   const { chain } = stage;
-  stage.room = chain.clientWidth - Number.parseFloat(getComputedStyle(chain).paddingLeft);
+  room = chain.clientWidth - Number.parseFloat(getComputedStyle(chain).paddingLeft);
   refresh();
+  placeWork();
 }
 
 whileSeen(
@@ -118,6 +118,7 @@ function become(next: demo.Talks): void {
   if (next === talks) return;
   talks = next;
   refresh();
+  placeWork();
 }
 
 /** What each part was drawn for: it is drawn again only when that changes, so what is under the finger or
@@ -131,7 +132,7 @@ function show(part: HTMLElement, of: unknown, content: () => Node[]): void {
 }
 
 function refresh(): void {
-  const { words, chain, room, name, lines, acts, folder, way } = stage;
+  const { words, chain, name, lines, acts, folder, way } = stage;
   const last = demo.current(talks);
   const line = talks.slice(-fitting(room, PIECE));
   show(
@@ -159,7 +160,6 @@ function refresh(): void {
     if (index === moment) each.setAttribute("aria-current", "step");
     else each.removeAttribute("aria-current");
   });
-  placeWork();
 }
 const text = (words: string) => document.createTextNode(words);
 

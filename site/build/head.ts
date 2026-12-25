@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { heads, type PageText } from "menisk/site/kit/head.ts";
 import { fileAt, SITE, SOURCE } from "../addresses.ts";
 import { fromShell, type Kind, PAGES } from "../pages.ts";
-import { INSTALL } from "../program.ts";
-import { DEFAULT_LANGUAGE, type Language, WORDS } from "../text/words.ts";
+import { type Language, WORDS } from "../text/words.ts";
 import { writtenPages } from "./written.ts";
 
 const NAME = "Ligamen";
@@ -55,19 +54,3 @@ export const { allPages, pageIn, sitemap } = heads<Kind, Language>({
           sameAs: SOURCE,
         },
 });
-
-/** The page for who runs nothing: its promise, how to install it, and where the rest is written. */
-export function plainIn(language: Language | ""): string {
-  const { hero, install, links } = WORDS[language || DEFAULT_LANGUAGE];
-  const safe = Bun.escapeHTML;
-  const title = hero.title.replaceAll("*", "").replaceAll("\n", " ");
-  return [
-    "<noscript>",
-    `<h1>${safe(title)}</h1>`,
-    `<p>${safe(hero.lead)}</p>`,
-    `<pre>${safe(INSTALL.join("\n"))}</pre>`,
-    `<p><a href="${fromShell("docs")}">${safe(install.guide)}</a></p>`,
-    `<p><a href="${fromShell("legal")}">${safe(links.legal)}</a></p>`,
-    "</noscript>",
-  ].join("");
-}

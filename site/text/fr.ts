@@ -20,6 +20,7 @@ export const fr: Words = {
     where: "Où ça marche",
     install: "Installer",
   },
+  menu: "Rubriques",
   lights: { system: "Auto", day: "Clair", night: "Sombre" },
   copy: "Copier",
   copied: "Copié",
@@ -144,5 +145,6 @@ export const fr: Words = {
     security: "Sécurité",
     legal: "Mentions légales (en anglais)",
   },
-  footer: "Gratuit et open source. Par les auteurs de Menisk, sans lien avec Anthropic.",
+  footer: "Gratuit et open source. Sans lien avec Anthropic.",
+  madeBy: "Fait par",
 };

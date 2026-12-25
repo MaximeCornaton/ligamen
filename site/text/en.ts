@@ -15,6 +15,7 @@ export const en: Words = {
       "Ligamen. Conversations stop. Work goes on. Three conversations fit together like pieces, and a ball, the work, stands on the last one.",
   },
   nav: { how: "How it works", kept: "What is kept", where: "Where it works", install: "Install" },
+  menu: "Sections",
   lights: { system: "Auto", day: "Light", night: "Dark" },
   copy: "Copy",
   copied: "Copied",
@@ -133,5 +134,6 @@ export const en: Words = {
     security: "Security",
     legal: "Legal and privacy",
   },
-  footer: "Free and open source. By the authors of Menisk, not affiliated with Anthropic.",
+  footer: "Free and open source. Not affiliated with Anthropic.",
+  madeBy: "Made by",
 };

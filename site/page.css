@@ -2,11 +2,6 @@
 .work-word {
   color: var(--accent);
 }
-/* Without JavaScript: the line to install is read whole on a phone too */
-noscript pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 /* The side of what a finger aims at */
 :root {
   --target: 44px;
@@ -94,6 +89,14 @@ noscript pre {
 .play > .work {
   inset: 0 auto auto 0;
   transition: translate 0.8s var(--ease-soft);
+}
+/* What only a script works: the buttons of the demo, and the work, which it places once the page is laid out */
+@media (scripting: none) {
+  .player,
+  .acts,
+  .play > .work {
+    display: none;
+  }
 }
 .chain {
   /* The room of the work, on its piece; the pieces stand behind the window */

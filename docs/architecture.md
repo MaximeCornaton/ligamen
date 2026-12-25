@@ -118,9 +118,16 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 - **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
 - **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
   `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.
-- **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom, for the tests only):
+- **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom):
   what is drawn before any choice, the language that is said, addressed and kept. It lays nothing out: what depends
   on a width is looked at in a real browser.
+- **Every page holds its words as built.** The build draws the sections as a page does, in a browser in memory, and
+  writes each box marked `data-written` into the HTML; the script then draws the same boxes again. A crawler and a reader
+  with no script read them. `menisk/site/kit/build/written.ts` takes the browser as a port, which `build/drawn.ts` fills
+  with happy-dom (port and adapter); `home.ts` draws the home page and `around.ts` what stands around every page, one
+  door each for the script and the build alike (facade). Each page is written in a process of its own: its modules keep
+  what they made of the browser they were loaded in. That browser lays nothing out: a size or a place is read only once
+  the page is on a screen.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). Each conversation
   has its hue, paler once it stopped; orange is that of the work alone. When a conversation stops, the ball goes into the
   folder, then on to the next piece.

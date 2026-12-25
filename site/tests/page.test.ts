@@ -104,6 +104,22 @@ describe("the page as it opens", () => {
     expect(parts).toHaveLength(9);
     for (const part of parts) expect(part.innerHTML).not.toBe("");
   });
+  // Every box of a written page is drawn again by its script: one drawn onto what it holds would say it twice.
+  test.each(["", "en/", "fr/", "docs/", "legal/"])(
+    "at /%s, drawing it again changes nothing of what it says",
+    async (address) => {
+      const served = await Bun.file(join(site, address, "index.html")).text();
+      const written = new DOMParser().parseFromString(served, "text/html");
+      await open(`${HOME}${address}`);
+      const boxes = [...written.querySelectorAll("[data-written]")];
+      expect(boxes.length).toBeGreaterThan(2);
+      for (const box of boxes)
+        expect([box.id, document.getElementById(box.id)?.innerHTML]).toEqual([
+          box.id,
+          box.innerHTML,
+        ]);
+    },
+  );
   test("it uses what was chosen on an earlier visit", async () => {
     STORE.keep("language", "fr");
     STORE.keep("light", "night");
@@ -184,6 +200,8 @@ describe("a page of text", () => {
       for (const part of drawn()) expect(part.innerHTML).not.toBe("");
       const rail = all("#docs-rail a").map((link) => link.getAttribute("href"));
       expect(rail).toEqual(all("#docs-text .part").map(({ id }) => `#${id}`));
+      // Where the reader is in the page is read at the next frame, once the page is on the screen.
+      await new Promise(requestAnimationFrame);
       expect(all("#docs-rail [aria-current]")).toHaveLength(1);
     },
   );
