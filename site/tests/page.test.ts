@@ -216,6 +216,15 @@ describe("a page of text", () => {
     const named = all("#privacy-of-this-site code").map((name) => name.textContent);
     expect(named.toSorted()).toEqual([...kept, "localStorage"].toSorted());
   });
+  test("every link inside a page leads to a place that is there", async () => {
+    for (const from of ["en/", "fr/", "docs/", "docs/architecture/", "legal/"]) {
+      await open(`${HOME}${from}`);
+      const inside = all('a[href^="#"]').map((link) => link.getAttribute("href") ?? "");
+      expect(inside.length).toBeGreaterThan(0);
+      for (const to of inside)
+        expect([from, to, document.getElementById(to.slice(1)) !== null]).toEqual([from, to, true]);
+    }
+  });
   test("the guide is one press away from the lines to install", async () => {
     await open(at("fr"));
     expect(all("a.guide").map((link) => link.getAttribute("href"))).toEqual(["/ligamen/docs/"]);

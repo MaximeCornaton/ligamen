@@ -59,6 +59,7 @@ export function drawScene(svg: Element) {
   }
 
   let time = RESTS_AT;
+  let opened = 0;
   const goTo = (then: number) => {
     time = then;
     paint(momentAt(time));
@@ -67,13 +68,18 @@ export function drawScene(svg: Element) {
   whileSeen(
     svg,
     (elapsed) => {
-      if (!player.playing()) return;
-      goTo(time + elapsed);
+      const opening = time < TOUCHES;
+      if (player.playing())
+        // The opening ends by the clock (its wait), so it is drawn by the clock: a slow frame does not leave it behind.
+        goTo(opening ? Math.min(TOUCHES, OPENS_AT + performance.now() - opened) : time + elapsed);
+      // Stopped while the line still comes in, it is shown whole.
+      else if (opening) goTo(RESTS_AT);
     },
     page.life,
   );
   const arrival: Part = {
     play(signal) {
+      opened = performance.now();
       goTo(OPENS_AT);
       return wait(TOUCHES - OPENS_AT, signal);
     },
