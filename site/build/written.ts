@@ -1,0 +1,155 @@
+/**
+ * The pages of text, made from the Markdown of the repository: a text has one home, which GitHub and the site both
+ * show. The manifest says which parts a page is made of; the rest of this file is the only way from Markdown to a page.
+ */
+import { posix } from "node:path";
+import { type Kind, WRITTEN, type WrittenKind } from "../pages.ts";
+
+/** One part of a page: a file, and the id of a `## ` heading in it. */
+type Part = readonly [file: string, id: string];
+interface Source {
+  /** Its title and its opening are those of the page. */
+  file: string;
+  /** In the order of the page; all those of the file when it says none. */
+  parts?: readonly Part[];
+}
+
+const README = "README.md";
+const USAGE = "docs/usage.md";
+const MANIFEST: Record<WrittenKind, Source> = {
+  docs: {
+    file: USAGE,
+    parts: [
+      [README, "install"],
+      [README, "use"],
+      [README, "where-it-works"],
+      [USAGE, "with-codex"],
+      [USAGE, "what-is-kept"],
+      [USAGE, "one-work-one-conversation"],
+      [USAGE, "permissions"],
+      [USAGE, "what-it-does-not-do"],
+      [README, "remove-it"],
+      [USAGE, "from-a-copy"],
+    ],
+  },
+  architecture: { file: "docs/architecture.md" },
+  legal: { file: "site/legal.md" },
+};
+
+export interface WrittenPart {
+  id: string;
+  title: string;
+  html: string;
+}
+export interface WrittenPage {
+  title: string;
+  /** The first sentence of its text, with no markup. */
+  description: string;
+  /** What stands before the first part, the title included. */
+  opening: string;
+  parts: readonly WrittenPart[];
+}
+
+/** Where the files and the pages are. */
+export interface Ways {
+  read(path: string): Promise<string>;
+  page(kind: WrittenKind): string;
+  /** Where to read a file that no page is made of. */
+  file(path: string): string;
+}
+
+const PART = /^(?=<h2 id=")/m;
+const HEADING = /^<h2 id="([^"]+)">(.*)<\/h2>\n/;
+const ID = / id="([^"]+)"/g;
+const ELSEWHERE = /^[a-z]+:/;
+
+/** What a page of results has the room to show. */
+const FIRST_SENTENCE = /^.*?\.(?= |$)/;
+const plain = (markdown = "") => Bun.markdown.render(markdown).replaceAll("\n", " ").trim();
+
+/** A file, cut at its `## ` headings. It is cut once rendered: a line of code never reads as a heading. */
+function cut(path: string, markdown: string) {
+  const html = Bun.markdown.html(markdown, { headings: { ids: true } });
+  const [opening = "", ...parts] = html.split(PART);
+  const [title, description] = markdown.split("\n\n");
+  return {
+    title: plain(title?.replace(/^# /, "")),
+    description: plain(description).match(FIRST_SENTENCE)?.[0] ?? "",
+    opening,
+    parts: parts.map((part): WrittenPart => {
+      const [heading, id, title] = part.match(HEADING) ?? [];
+      if (!heading || !id || !title) throw new Error(`${path} has a heading that is not read`);
+      return { id, title, html: `<h2>${title}</h2>\n${part.slice(heading.length)}` };
+    }),
+  };
+}
+
+/** The pages of the manifest, with no link followed yet. */
+async function gathered(read: Ways["read"]) {
+  const files = new Map<string, ReturnType<typeof cut>>();
+  async function fileOf(path: string) {
+    const known = files.get(path) ?? cut(path, await read(path));
+    files.set(path, known);
+    return known;
+  }
+  async function partOf([path, id]: Part) {
+    const part = (await fileOf(path)).parts.find((one) => one.id === id);
+    if (!part) throw new Error(`${path} has no part ${id}`);
+    return { ...part, from: path };
+  }
+  return Promise.all(
+    WRITTEN.map(async (kind) => {
+      const { file, parts } = MANIFEST[kind];
+      const { parts: own, ...top } = await fileOf(file);
+      const taken = parts ?? own.map(({ id }): Part => [file, id]);
+      return { ...top, kind, file, parts: await Promise.all(taken.map(partOf)) };
+    }),
+  );
+}
+
+/** Every page of text. A link to what one of them holds goes there, any other to the file itself. */
+export async function writtenPages(ways: Ways): Promise<ReadonlyMap<Kind, WrittenPage>> {
+  const pages = await gathered(ways.read);
+  type Gathered = (typeof pages)[number];
+
+  const idsOf = ({ parts }: Gathered, from?: string) =>
+    parts
+      .filter((part) => !from || part.from === from)
+      .flatMap(({ id, html }) => [id, ...[...html.matchAll(ID)].map(([, inner = ""]) => inner)]);
+  for (const page of pages) {
+    const twice = idsOf(page).find((id, at, ids) => ids.indexOf(id) !== at);
+    if (twice) throw new Error(`the page ${page.kind} has two headings ${twice}`);
+  }
+
+  function wayTo(link: string, from: string, on: Gathered): string {
+    if (ELSEWHERE.test(link)) return link;
+    const [target = "", id = ""] = link.split("#");
+    const path = target ? posix.join(posix.dirname(from), target) : from;
+    const there = pages.find((one) => (id ? idsOf(one, path).includes(id) : one.file === path));
+    const anchor = id && `#${id}`;
+    if (there === on && anchor) return anchor;
+    return `${there ? ways.page(there.kind) : ways.file(path)}${anchor}`;
+  }
+  const led = (html: string, from: string, on: Gathered) =>
+    new HTMLRewriter()
+      .on("a[href]", {
+        element: (a) => void a.setAttribute("href", wayTo(a.getAttribute("href") ?? "", from, on)),
+      })
+      .transform(html);
+
+  return new Map(
+    pages.map((page) => [
+      page.kind,
+      {
+        title: page.title,
+        description: page.description,
+        opening: led(page.opening, page.file, page),
+        parts: page.parts.map(({ id, title, html, from }) => ({
+          id,
+          title,
+          html: led(html, from, page),
+        })),
+      },
+    ]),
+  );
+}

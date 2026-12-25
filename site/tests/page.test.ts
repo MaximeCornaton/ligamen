@@ -3,33 +3,41 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { build } from "../build.ts";
 import { STORE } from "../light.ts";
+import { PAGES, WRITTEN } from "../pages.ts";
 import { PLACE_IDS, PLACES } from "../places.ts";
 import { LANGUAGE_CODES, LANGUAGES, type Language, WORDS } from "../text/words.ts";
 
 const HOME = "https://example.org/ligamen/";
 const at = (language: Language) => `${HOME}${language}/`;
 
-/** The program of the page in one file: an import of it runs all of it again, and shares nothing with the last run. */
-let built = "";
-const PROGRAM = "main.js";
+/**
+ * The site as it is published, and the program of each kind of page in one file: an import of it runs all of it again,
+ * and shares nothing with the last run.
+ */
+const folder = mkdtempSync(join(tmpdir(), "ligamen-page-"));
+const site = join(folder, "site");
+const programs = join(folder, "programs");
 beforeAll(async () => {
-  built = mkdtempSync(join(tmpdir(), "ligamen-page-"));
+  await build(site);
   await Bun.build({
-    entrypoints: [join(import.meta.dir, "../main.ts")],
-    outdir: built,
+    entrypoints: ["main", "reading"].map((name) => join(import.meta.dir, `../${name}.ts`)),
+    outdir: programs,
     throw: true,
   });
 });
-afterAll(() => rmSync(built, { recursive: true }));
+afterAll(() => rmSync(folder, { recursive: true }));
 
-/** The page as it is before its program runs: a browser in memory, in which nothing is laid out. */
-beforeEach(async () => {
-  // Without a size, what moves has no way to go.
-  const settings = { device: { prefersReducedMotion: "reduce" } } as const;
+/** A browser in memory, in which nothing is laid out. */
+beforeEach(() => {
+  const settings = {
+    // Without a size, what moves has no way to go.
+    device: { prefersReducedMotion: "reduce" },
+    // The styles and the program that the page asks for are not read from its address.
+    handleDisabledFileLoadingAsSuccess: true,
+  } as const;
   GlobalRegistrator.register({ url: HOME, settings });
-  const html = await Bun.file(join(import.meta.dir, "../index.html")).text();
-  document.body.innerHTML = html.slice(html.indexOf("<header"), html.indexOf("</body>"));
 });
 afterEach(() => GlobalRegistrator.unregister());
 
@@ -37,8 +45,11 @@ afterEach(() => GlobalRegistrator.unregister());
 let runs = 0;
 async function open(address = HOME): Promise<void> {
   history.replaceState(null, "", address);
+  const html = await Bun.file(join(site, address.slice(HOME.length), "index.html")).text();
+  const page = new DOMParser().parseFromString(html, "text/html");
+  document.replaceChildren(page.documentElement);
   runs += 1;
-  await import(`${join(built, PROGRAM)}?run=${runs}`);
+  await import(`${join(programs, document.body.dataset.page ? "reading" : "main")}.js?run=${runs}`);
 }
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
@@ -157,5 +168,51 @@ describe("the language", () => {
     await open(at("fr"));
     pressLanguage("fr");
     expect(STORE.kept("language")).toBe("fr");
+  });
+});
+
+describe("a page of text", () => {
+  const drawn = () => all("#nav, #lights, #footer, #footer-links, .seam");
+  test.each([...WRITTEN])(
+    "%s is its HTML, and its program draws what stands around",
+    async (kind) => {
+      const address = `${HOME}${PAGES.folderOf(kind, "")}`;
+      await open(address);
+      expect(document.documentElement.lang).toBe("en");
+      expect(all("#languages button")).toHaveLength(0);
+      expect(drawn()).toHaveLength(5);
+      for (const part of drawn()) expect(part.innerHTML).not.toBe("");
+      const rail = all("#docs-rail a").map((link) => link.getAttribute("href"));
+      expect(rail).toEqual(all("#docs-text .part").map(({ id }) => `#${id}`));
+      expect(all("#docs-rail [aria-current]")).toHaveLength(1);
+    },
+  );
+  test("every link to a page of the site is whole, from wherever it is drawn", async () => {
+    for (const from of ["", "fr/", "docs/", "docs/architecture/", "legal/"]) {
+      await open(`${HOME}${from}`);
+      const links = all("#footer-links a").map((link) => link.getAttribute("href"));
+      for (const kind of WRITTEN) expect(links).toContain(`/ligamen/${PAGES.folderOf(kind, "")}`);
+    }
+  });
+  test("the guide is one press away from the lines to install", async () => {
+    await open(at("fr"));
+    expect(all("a.guide").map((link) => link.getAttribute("href"))).toEqual(["/ligamen/docs/"]);
+  });
+  test("the foot names the sections for what they are there: of this page, or of the home page", async () => {
+    const { here, home } = WORDS.en.links;
+    const first = () => all("#footer-links h3")[0]?.textContent;
+    await open(at("en"));
+    expect(first()).toBe(here);
+    await open(`${HOME}docs/`);
+    expect(first()).toBe(home);
+  });
+  test("a reader who chose French goes back to a home page that speaks it", async () => {
+    STORE.keep("language", "fr");
+    await open(`${HOME}docs/architecture/`);
+    const [brand] = all("a.brand");
+    const home = new URL(brand?.getAttribute("href") ?? "", location.href).href;
+    expect(home).toBe(HOME);
+    await open(home);
+    expect(said()).toEqual(saidIn("fr"));
   });
 });

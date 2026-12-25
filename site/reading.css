@@ -1,0 +1,55 @@
+/* What a page of text has of its own (the kit's docs.css has the rest): the band at its top, which the text fits into. */
+:root {
+  /* A conversation stands there on the text, with the work on it */
+  --stands: 170px;
+}
+#docs-band {
+  padding-block: var(--space-5) var(--space-6);
+  background: var(--glass);
+}
+#docs-band > div {
+  width: min(var(--rail-width) + var(--space-5) + var(--doc-column), 100% - 2 * var(--margin));
+  margin-inline: auto;
+}
+#docs-opening {
+  max-width: var(--doc-width);
+}
+#docs-opening h1 {
+  font: var(--text-heading);
+}
+#docs-switch {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  font: var(--text-button);
+  color: var(--soft);
+}
+#docs-switch:empty {
+  display: none;
+}
+#docs-switch a {
+  padding-block: var(--space-2);
+}
+#docs-switch a:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+#docs-switch a[aria-current] {
+  box-shadow: 0 2px var(--accent);
+}
+#docs {
+  --above: var(--glass);
+  position: relative;
+}
+/* The title of a part stands under that of the page */
+#docs-text h2 {
+  font: var(--text-figure);
+}
+/* What one types is read whole: the table scrolls */
+#docs-text :is(td, th) code {
+  overflow-wrap: normal;
+}
+@media (max-width: 880px) {
+  #docs-band {
+    padding-bottom: var(--stands);
+  }
+}

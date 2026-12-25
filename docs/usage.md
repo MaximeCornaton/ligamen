@@ -1,6 +1,7 @@
 # Using Ligamen
 
-The [README](../README.md) says how to install it, what you type and where it works. This page says the rest.
+How to [install](../README.md#install) and [use](../README.md#use) Ligamen, what it keeps and for how long, what it asks
+of you, and what it does not do.
 
 ## What is kept
 
@@ -13,8 +14,8 @@ pause, where the conversation runs, and the folders of the work it took over.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
   that nothing wrote to for 30 days, whatever `cleanupPeriodDays` you set for the transcripts. Once you uninstall it,
   they stay until you remove them.
-- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since it
-  can be all that is kept.
+- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since
+  it can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
   `--no-session-persistence`. Ligamen has no such switch for Codex.
 
@@ -24,8 +25,8 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 ## Permissions
 
-In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for the last one,
-`ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
+In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for
+the last one, `ligamen forget`. With `Bash(ligamen *)` in `permissions.allow` of your settings, it does not.
 
 Codex asks before a command writes outside the workspace, as `~/.ligamen` is.
 

@@ -73,7 +73,16 @@ export interface Words {
     guide: string;
   };
   links: Record<
-    "here" | "docs" | "project" | "guide" | "made" | "releases" | "licence" | "security",
+    | "here"
+    | "home"
+    | "docs"
+    | "project"
+    | "guide"
+    | "made"
+    | "releases"
+    | "licence"
+    | "security"
+    | "legal",
     string
   >;
   footer: string;

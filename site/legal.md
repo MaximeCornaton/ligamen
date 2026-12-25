@@ -1,0 +1,40 @@
+# Legal and privacy
+
+Who publishes this site, who hosts it, and what it knows of you: nothing, apart from what its host logs.
+
+## Legal notice
+
+- **Publisher.** The Ligamen authors: a free, open source project, published for no commercial purpose. The publisher is
+  a person who acts in no professional capacity and stays anonymous, as article 1-1 II of the French law no. 2004-575 of
+  21 June 2004 allows.
+- **Contact.** Open an issue in the [repository](https://github.com/MaximeCornaton/ligamen/issues). For a security
+  problem, see [SECURITY.md](../SECURITY.md): the report stays private.
+- **Host.** GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, United States, through GitHub Pages.
+- **Licence.** The code is under the [Apache License 2.0](../LICENSE). The licence covers the code, not the name or the
+  logo. The fonts of the site keep their own, the SIL Open Font License.
+- **No warranty.** The software and this site are provided as they are, with no warranty and no liability, as sections 7
+  and 8 of that licence say.
+- **Names.** Ligamen is not affiliated with Anthropic or OpenAI. Claude and Codex are theirs.
+
+## Privacy of this site
+
+- **It collects nothing.** No cookie, no analytics, no advertising. The fonts, the images and the scripts all come from
+  this site: your browser asks nothing of another server to show a page.
+- **What stays in your browser.** Once you choose a language or a light, the page keeps that choice in the
+  `localStorage` of your browser, as `ligamen-language` and `ligamen-light`. It is sent nowhere. Clear the data of the
+  site to remove it: that of the other sites under the same address, as Menisk's, goes with it.
+- **Its host.** GitHub serves the pages, and the project does not see what GitHub logs.
+  [GitHub says](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) that it logs
+  and stores the IP address of a visitor for security purposes. Its
+  [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) says the
+  rest.
+
+## Privacy of the plugin
+
+Ligamen sends nothing anywhere: it writes in one folder of your machine, and [What is
+kept](../docs/usage.md#what-is-kept) says what, for how long, and who reads it. To remove it all: [Remove
+it](../README.md#remove-it).
+
+The project holds no data about you, so it has none to show you or to delete.
+
+Last changed on 25 December 2026.

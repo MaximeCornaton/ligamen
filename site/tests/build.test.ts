@@ -1,16 +1,34 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
+import { Glob } from "bun";
 import * as addresses from "../addresses.ts";
+import { textOf } from "../build/head.ts";
 import { build } from "../build.ts";
 
-const PAGES = ["index.html", "en/index.html", "fr/index.html"];
-const FILES = `${addresses.SOURCE}/blob/main/`;
+/** Each file that is served, what it is and the language it speaks. */
+const SERVED = [
+  ["index.html", "home", "en"],
+  ["en/index.html", "home", "en"],
+  ["fr/index.html", "home", "fr"],
+  ["docs/index.html", "docs", "en"],
+  ["docs/architecture/index.html", "architecture", "en"],
+  ["legal/index.html", "legal", "en"],
+] as const;
+const PAGES = SERVED.map(([file]) => file);
+const HOMES = SERVED.filter(([, kind]) => kind === "home").map(([file]) => file);
+const TEXTS = PAGES.filter((file) => !HOMES.includes(file));
+const FILES = addresses.fileAt("");
+/** What makes a browser ask another server for something, and what would tell one of the reader. */
+const ASKED =
+  /(?:<(?:script|img|iframe)\b[^>]* src|url\(|import\(|fetch\(|@import)[="'( ]*(?:https?:)?\/\/[^"')]*/g;
+const TOLD = /document\.cookie|sendBeacon/;
 const repository = join(import.meta.dir, "../..");
 
 describe("what is published", () => {
   let out = "";
+  const read = (file: string) => Bun.file(join(out, file)).text();
   beforeAll(async () => {
     out = mkdtempSync(join(tmpdir(), "ligamen-site-"));
     await build(out);
@@ -18,15 +36,66 @@ describe("what is published", () => {
   afterAll(() => rmSync(out, { recursive: true, force: true }));
 
   test.each(PAGES)("%s leads only to files that are there", async (page) => {
-    const html = await Bun.file(join(out, page)).text();
-    const links = [...html.matchAll(/(?:href|src)="(\.[^"#]*)"/g)].map(([, link = ""]) => link);
+    const html = await read(page);
+    const links = [...html.matchAll(/(?:href|src)="([.#][^"]*)"/g)].map(([, link = ""]) => link);
     expect(links.length).toBeGreaterThan(3);
-    for (const link of links)
-      expect([link, existsSync(join(out, dirname(page), link))]).toEqual([link, true]);
+    for (const link of links) {
+      const [path = "", id] = link.split("#");
+      const file = path.endsWith("/") ? `${path}index.html` : path || basename(page);
+      const there = join(dirname(page), file);
+      expect([link, existsSync(join(out, there))]).toEqual([link, true]);
+      if (id) expect([link, (await read(there)).includes(` id="${id}"`)]).toEqual([link, true]);
+    }
   });
-  test.each(PAGES)("%s says what matters to who runs nothing", async (page) => {
-    const html = await Bun.file(join(out, page)).text();
-    expect(html).toMatch(/<noscript><h1>.+<pre>claude plugin marketplace add /);
+  test("every page is there, and no other", () => {
+    const files = [...new Glob("**/*.html").scanSync(out)];
+    expect(files.toSorted()).toEqual(PAGES.toSorted());
+  });
+  test.each(SERVED)(
+    "%s carries the words of %s in %s, for who runs nothing",
+    async (file, kind, language) => {
+      const html = await read(file);
+      const { title, description } = textOf(kind, language);
+      expect(html).toContain(`<html lang="${language}">`);
+      expect(html).toContain(`<title>${Bun.escapeHTML(title)}</title>`);
+      expect(html).toContain(`<meta name="description" content="${Bun.escapeHTML(description)}">`);
+    },
+  );
+  test.each(HOMES)("%s says what matters to who runs nothing", async (page) => {
+    expect(await read(page)).toMatch(
+      /<noscript><h1>.+<pre>claude plugin marketplace add .+<a href="[./]+docs\/">/s,
+    );
+  });
+  test.each(TEXTS)("%s holds its whole text, one title, and leads home", async (page) => {
+    const html = await read(page);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html.match(/<section class="part prose" id="[^"]+"><h2>/g)?.length).toBeGreaterThan(2);
+    expect(html).not.toContain("%%");
+    expect(html).toMatch(/<nav id="docs-rail" aria-label="[^"]+">/);
+    const home = "../".repeat(page.split("/").length - 1);
+    expect(html).toContain(`data-home="${home}"`);
+    expect(html).toContain(`<a class="brand" href="${home}">`);
+  });
+  test("the guide and the architecture lead to each other, and say which one is read", async () => {
+    const ways = async (page: string) =>
+      [...(await read(page)).matchAll(/<nav id="docs-switch">(.*?)<\/nav>/gs)][0]?.[1];
+    const [guide, made, legal] = await Promise.all(TEXTS.map(ways));
+    const current = ' aria-current="page"';
+    expect(guide).toBe(
+      `<a href="../docs/"${current}>Guide</a><a href="../docs/architecture/">Architecture</a>`,
+    );
+    expect(made).toBe(
+      `<a href="../../docs/">Guide</a><a href="../../docs/architecture/"${current}>Architecture</a>`,
+    );
+    expect(legal).toBe("");
+  });
+  test("it asks nothing of another server, and tells none of its reader", async () => {
+    const files = [...new Glob("**/*.{html,css,js}").scanSync(out)];
+    expect(files.length).toBeGreaterThan(PAGES.length + 2);
+    for (const file of files) {
+      const text = await read(file);
+      expect([file, text.match(ASKED), TOLD.test(text)]).toEqual([file, null, false]);
+    }
   });
   test("every address of the head and of the map is one of its pages, or a file of it", async () => {
     for (const file of [...PAGES, "sitemap.xml"]) {
@@ -44,8 +113,10 @@ test("the README leads to the address where the page is served", async () => {
 });
 
 test("each file of the repository that the page leads to is there", () => {
-  const files = Object.values(addresses).filter((address) => address.startsWith(FILES));
-  expect(files.length).toBeGreaterThan(3);
+  const files = Object.values(addresses)
+    .filter((address) => typeof address === "string")
+    .filter((address) => address.startsWith(FILES));
+  expect(files.length).toBeGreaterThan(1);
   for (const file of files)
     expect([file, existsSync(join(repository, file.slice(FILES.length)))]).toEqual([file, true]);
 });

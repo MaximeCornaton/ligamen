@@ -1,0 +1,87 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { type Ways, type WrittenPage, writtenPages } from "../build/written.ts";
+import { WRITTEN, type WrittenKind } from "../pages.ts";
+
+const repository = join(import.meta.dir, "../..");
+const USAGE = "docs/usage.md";
+type Said = Record<string, (text: string) => string>;
+
+/** The repository, with some of its files said otherwise. */
+const waysWith = (changed: Said = {}): Ways => ({
+  read: async (path) => {
+    const text = await Bun.file(join(repository, path)).text();
+    return changed[path]?.(text) ?? text;
+  },
+  page: (kind) => `page:${kind}`,
+  file: (path) => `file:${path}`,
+});
+async function pageOf(kind: WrittenKind, changed?: Said): Promise<WrittenPage> {
+  const page = (await writtenPages(waysWith(changed))).get(kind);
+  if (!page) throw new Error(`no page ${kind}`);
+  return page;
+}
+const linksOf = (html: string) =>
+  [...html.matchAll(/<a href="([^"]*)"/g)].map(([, link = ""]) => link);
+
+describe("a page made from Markdown", () => {
+  test("leads only to pages and files that are there", async () => {
+    const pages = await writtenPages(waysWith());
+    expect([...pages.keys()]).toEqual([...WRITTEN]);
+    const links = [...pages.values()].flatMap(({ opening, parts }) =>
+      linksOf(opening + parts.map(({ html }) => html).join("")),
+    );
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) {
+      const [to = "", path = ""] = link.split("#")[0]?.split(":") ?? [];
+      if (to === "file") expect([link, existsSync(join(repository, path))]).toEqual([link, true]);
+      if (to === "page")
+        expect([link, WRITTEN.some((kind) => kind === path)]).toEqual([link, true]);
+    }
+  });
+  test("the guide says all that its own file says", async () => {
+    const { parts } = await pageOf("docs");
+    const text = await waysWith().read(USAGE);
+    const headings = [...text.matchAll(/^## (.+)$/gm)].map(([, name = ""]) => name);
+    expect(headings.length).toBeGreaterThan(3);
+    const titles = parts.map(({ title }) => title);
+    for (const name of headings) expect(titles).toContain(name);
+  });
+  test("is titled and described by its file, with no markup", async () => {
+    const opening = "# A `b`\n\nTo *c*\n[d](#permissions). Then more.\n";
+    const page = await pageOf("docs", {
+      [USAGE]: (text) => text.replace(/^.*?(?=\n## )/s, opening),
+    });
+    expect([page.title, page.description]).toEqual(["A b", "To c d."]);
+    expect(page.opening).toStartWith("<h1");
+  });
+  test("a link goes to the part, the page or the file that has what it names", async () => {
+    const said = {
+      "#permissions": "#permissions",
+      "../README.md#use": "#use",
+      "../README.md#licence": "file:README.md#licence",
+      "architecture.md": "page:architecture",
+      "architecture.md#tests": "page:architecture#tests",
+      "../LICENSE": "file:LICENSE",
+      "https://example.com/#h": "https://example.com/#h",
+    };
+    const line = Object.keys(said).map((link) => `[a](${link})`);
+    const page = await pageOf("docs", { [USAGE]: (text) => `${text}\n${line.join(" ")}\n` });
+    const last = page.parts.find(({ id }) => id === "what-it-does-not-do")?.html ?? "";
+    expect(linksOf(last)).toEqual(Object.values(said));
+  });
+  test("a line of code is no heading", async () => {
+    const code = "\n```\n## Not a heading\n```\n";
+    const { parts } = await pageOf("architecture", {
+      "docs/architecture.md": (text) => text + code,
+    });
+    expect(parts.at(-1)?.html).toContain("## Not a heading");
+  });
+  test("a part that is gone, and a heading said twice, stop the build", async () => {
+    const gone = pageOf("docs", { [USAGE]: (text) => text.replace("## Permissions", "## Rights") });
+    await expect(gone).rejects.toThrow("docs/usage.md has no part permissions");
+    const twice = pageOf("docs", { [USAGE]: (text) => `${text}\n### Install\n` });
+    await expect(twice).rejects.toThrow("two headings install");
+  });
+});

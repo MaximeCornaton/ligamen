@@ -125,6 +125,7 @@ export const en: Words = {
   },
   links: {
     here: "On this page",
+    home: "Home page",
     docs: "Docs",
     project: "Project",
     guide: "Guide",
@@ -132,6 +133,7 @@ export const en: Words = {
     releases: "Releases",
     licence: "License",
     security: "Security",
+    legal: "Legal and privacy",
   },
   footer: "Free and open source. By the authors of Menisk, not affiliated with Anthropic.",
 };
