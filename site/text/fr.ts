@@ -68,9 +68,12 @@ export const fr: Words = {
       ],
       [
         "Il vous prévient",
-        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé.",
+        "Une conversation ouverte dans le même projet dit qu’un travail n’est pas fini.",
       ],
-      ["Ça repart", `Dites ${quoted(GO)}. L’agent lit, vérifie les fichiers et git, puis reprend.`],
+      [
+        "Ça repart",
+        `Dites ${quoted(GO)}. L’agent lit, vérifie les fichiers et git, puis reprend, une fois l’ancienne fermée.`,
+      ],
     ],
   },
   kept: {
@@ -85,7 +88,7 @@ export const fr: Words = {
       [
         "1 message",
         "pour prévenir",
-        "La nouvelle conversation dit qu’un travail a été laissé, à vous et à son agent.",
+        "La nouvelle conversation dit qu’un travail n’est pas fini, à vous et à son agent.",
       ],
       [
         "1 note",
@@ -110,9 +113,9 @@ export const fr: Words = {
     from: "Je m’arrête dans",
     to: "Je reprends dans",
     reopen: {
-      vscode: `Plusieurs conversations laissées\u00a0? ${REOPEN} ouvre un onglet pour chacune.`,
-      terminal: `Plusieurs conversations laissées\u00a0? ${REOPEN} ouvre une fenêtre pour chacune.`,
-      jetbrains: `Plusieurs conversations laissées\u00a0? Dans son terminal, ${REOPEN} ouvre une fenêtre pour chacune.`,
+      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} ouvre un onglet pour chacune.`,
+      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} ouvre une fenêtre pour chacune.`,
+      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} ouvre une fenêtre pour chacune.`,
     },
     more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
   },
@@ -124,7 +127,7 @@ export const fr: Words = {
       ["0", "Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],
       [
         `${KEPT_DAYS}`,
-        `Un travail laissé attend ${KEPT_DAYS}\u00a0jours.`,
+        `Un travail inachevé attend ${KEPT_DAYS}\u00a0jours.`,
         "Après, Ligamen l’efface.",
       ],
     ],

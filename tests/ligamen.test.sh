@@ -338,5 +338,6 @@ for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompac
   check "a line of before the update, $event, says what to type" is "$(echo '{}' | as a hook "$event" 2>&1)" '{"systemMessage":"Ligamen was updated: type /reload-plugins"}'
 done
 check 'nor is a part of a name an agent' holds "$(echo '{}' | as a hook claud SessionStart 2>&1)" 'Ligamen was updated'
+check 'nor is a pattern that would match one' holds "$(echo '{}' | as a hook '*' SessionStart 2>&1)" 'Ligamen was updated'
 check 'and keeps nothing' [ ! -e "$store" ]
 done_testing

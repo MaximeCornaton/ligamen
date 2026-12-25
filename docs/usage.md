@@ -8,9 +8,11 @@ In `~/.ligamen`, a folder for each conversation: your last request, the last ans
 pause, where the conversation runs, and the folders of the work it took over.
 
 - With Codex, only your last request and last answer are kept, with the note of a pause.
-- It is as sensitive as your transcripts: only your user can read it, and nothing leaves your machine.
-- Work that was left is offered as long as its folder is there: one that nothing wrote to for 30 days goes, whatever
-  `cleanupPeriodDays` you set for the transcripts.
+- It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
+  there goes to its model, as with any file it opens.
+- Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
+  that nothing wrote to for 30 days, whatever `cleanupPeriodDays` you set for the transcripts. Once you uninstall it,
+  they stay until you remove them.
 - When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since it
   can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
@@ -39,7 +41,7 @@ install commands.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
 - A turn you interrupted, then closed, reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
-  you say so, or for 30 days.
+  you say so, or its folder is deleted.
 - A folder that is in no git repository is its own project. If your home folder is a repository, all those under it are
   one project.
 - Codex names no process: Ligamen cannot tell whether one of its conversations is still open until Codex ends it,
