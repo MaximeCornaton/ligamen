@@ -41,6 +41,22 @@ const BASE = new URL(addresses.SITE).pathname;
 const TOLD = /document\.cookie|sendBeacon/;
 const repository = join(import.meta.dir, "../..");
 
+/** The text of each element of `html` that `selector` matches, as written, read by a parser. */
+function textsOf(html: string, selector: string): string[] {
+  const texts: string[] = [];
+  new HTMLRewriter()
+    .on(selector, {
+      element() {
+        texts.push("");
+      },
+      text({ text }) {
+        texts.push(texts.pop() + text);
+      },
+    })
+    .transform(html);
+  return texts;
+}
+
 describe("what is published", () => {
   let out = "";
   const read = (file: string) => Bun.file(join(out, file)).text();
@@ -82,18 +98,17 @@ describe("what is published", () => {
   test.each(HOMES)("%s holds its words: each heading once, and how to install", async (page) => {
     const html = await read(page);
     const words = WORDS[page.startsWith("fr/") ? "fr" : "en"];
-    const headings = (tag: string) =>
-      [...html.matchAll(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "gs"))].map(([, inside = ""]) =>
-        inside.replace(/<[^>]*>/g, ""),
-      );
     const plain = (text: string) => Bun.escapeHTML(text.replaceAll("*", "").replaceAll("\n", " "));
-    expect(headings("h1").map((text) => text.replace(/\s+/g, " "))).toEqual([
+    expect(textsOf(html, "h1").map((text) => text.replace(/\s+/g, " "))).toEqual([
       plain(words.hero.title),
     ]);
     const { how, kept, where, install } = words;
-    expect(headings("h2")).toEqual([how, kept, where, install].map(({ title }) => plain(title)));
+    expect(textsOf(html, "h2")).toEqual(
+      [how, kept, where, install].map(({ title }) => plain(title)),
+    );
     // A command may hold breaks between its words.
-    for (const line of INSTALL) expect(html.replace(/<[^>]*>/g, "")).toContain(line);
+    const commands = textsOf(html, "code").join("\n");
+    for (const line of INSTALL) expect(commands).toContain(line);
     expect(html).not.toContain("<noscript");
     expect(html).toContain(`>${AUTHOR.name}</a>`);
   });
