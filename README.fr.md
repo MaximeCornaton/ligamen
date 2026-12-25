@@ -20,7 +20,7 @@ compte, vérifie les fichiers et git, et reprend à partir de là.
   restée ouverte. Ligamen sert à continuer tout de suite, depuis un autre compte auquel vous vous êtes connecté, ou quand
   la fenêtre n’est plus là.
 - **Sans tout recharger.** `claude --resume` rouvre la même conversation avec tout ce qui s’y est dit. Avec Ligamen, la
-  nouvelle lit le dernier échange, et la note de la pause ou le dernier résumé s’il y en a un.
+  nouvelle lit ce que vous avez demandé et la dernière réponse, et la note de la pause ou le dernier résumé s’il y en a un.
 - **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
   pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
 
@@ -81,4 +81,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 8ec86bbcb5ef -->
+<!-- From README.md, 8718cb104c03 -->

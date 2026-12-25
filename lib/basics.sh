@@ -21,6 +21,35 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
+# starts <bytes> <after>: for each file named on stdin, its path and at most that many bytes of its text on
+# one line, from what follows <after>, else from its start. A cut leaves no half of a character, one of
+# two to four bytes, nor of an escape of JSON.
+starts() {
+  LC_ALL=C awk -v most="$1" -v after="$2" '
+    function whole(cut,   run, escaped) {
+      if (match(cut, /([\300-\337]|[\340-\357][\200-\277]?|[\360-\367][\200-\277]?[\200-\277]?)$/))
+        cut = substr(cut, 1, RSTART - 1)
+      # A backslash that no other one escapes, alone or before a u that lacks some of its four digits.
+      if (match(cut, /\\+(u[0-9a-fA-F]*)?$/)) {
+        run = substr(cut, RSTART)
+        match(run, /^\\+/)
+        escaped = length(run) - RLENGTH
+        if (RLENGTH % 2 && escaped < 5) cut = substr(cut, 1, length(cut) - escaped - 1)
+      }
+      return cut
+    }
+    {
+      path = $0
+      text = ""
+      while ((getline line < path) > 0) text = text (text == "" ? "" : " ") line
+      close(path)
+      at = index(text, after)
+      if (at) text = substr(text, at + length(after))
+      if (length(text) > most) text = whole(substr(text, 1, most))
+      print path ": " text
+    }' | plain
+}
+
 one_line() {
   tr -d '\n' | plain
 }

@@ -173,7 +173,7 @@ for surface in $(surfaces); do
 done
 check 'and may ask what to paste' grep -qF 'Bash(ligamen prompts)' "$root/skills/reopen/SKILL.md"
 
-for act in 'read *' 'take *'; do
+for act in 'read *' 'asked *' 'take *'; do
   check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done
 # step <number> <skill>: that step, in one line.
@@ -182,6 +182,31 @@ check 'an open conversation is not taken before it reads as closed' holds "$(ste
 check 'where nothing can tell, the word of the person is enough' holds "$(step 5 continue)" '`unknown` proves nothing: ask the person whether it is closed, their word is enough.'
 check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'If it still says `yes` once they have closed it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run `ligamen take <id>`.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
+check 'what the work was told is read after its summaries, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json`, then `ligamen asked <id>`: what that work was told since. If the output was saved to a file, read that file to its end.'
+for skill in continue reopen; do
+  check "$skill says of each work what tells it apart" holds "$(tr '\n' ' ' <"$root/skills/$skill/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
+done
+check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
+
+# A message that is cut leaves no half of a character or of an escape, wherever the cut falls.
+. "$LIB/store.sh"
+text='a\\b \"c\" é € 🎉 \n \t \u00e9 \\u12 \\\\ end'
+printf '%s' "$text" >"$base/message"
+bytes=$(($(wc -c <"$base/message")))
+cuts=1
+while [ "$cuts" -le "$bytes" ]; do
+  printf '%s\n' "$base/message" | starts "$cuts" '"prompt":"' | tail -c "+$((${#base} + 11))"
+  cuts=$((cuts + 1))
+done >"$base/cuts"
+check 'at every bound, a whole start of the text, and at most some bytes short' python3 -c 'import json, sys
+whole = open(sys.argv[1], "rb").read()
+cuts = open(sys.argv[2], "rb").read().split(b"\n")[:-1]
+assert len(cuts) == len(whole), (len(cuts), len(whole))
+for bound, cut in enumerate(cuts, 1):
+    assert whole.startswith(cut) and bound - 6 < len(cut) <= bound, (bound, cut)
+    json.loads("\"" + cut.decode() + "\"")' "$base/message" "$base/cuts"
+check 'from what follows the field of a message' is "$(printf '{"a":1,"prompt":"xy"}' >"$base/message" && printf '%s\n' "$base/message" | starts 2 '"prompt":"')" "$base/message: xy"
+check 'else from its start' is "$(printf '{"a":1}' >"$base/message" && printf '%s\n' "$base/message" | starts 3 '"prompt":"')" "$base/message: {\"a"
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do
@@ -195,7 +220,6 @@ check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the 
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.
-. "$LIB/store.sh"
 mkdir -p "$store/a" "$store/b/from.1.a" "$store/c/from.2.a" "$store/b/from.3.xa"
 shown() { printf '%s ' "$1"; }
 check 'a conversation has its folder and each that was taken of it' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '

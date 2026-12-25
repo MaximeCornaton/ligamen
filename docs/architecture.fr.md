@@ -55,7 +55,8 @@ skill `continue`.
 
 `~/.ligamen/<id>` est le travail de cette conversation, et `lib/store.sh` dit ce qu’il contient. Reprendre un travail,
 c’est déplacer ce dossier dans celui de qui le reprend, sous le nom `from.<seconds>.<id>`. Un seul changement de nom
-emporte la note, les dernières entrées et ce que cette conversation avait elle-même repris. Tout le reste en découle :
+emporte la note, les messages, les dernières entrées et ce que cette conversation avait elle-même repris. Tout le reste en
+découle :
 
 - si plusieurs veulent le reprendre, un seul gagne, et un disque plein n’y change rien, puisque rien n’est copié ;
 - l’ancienne conversation ne tient plus rien, elle n’est donc plus proposée, et ce qu’elle fait ensuite est un nouveau
@@ -71,6 +72,11 @@ repris. `tests/rules.test.sh` en contient le tableau.
 
 ## Les décisions
 
+- **Un message ne part qu’une fois donné à un résumé.** Chacun est gardé tel qu’envoyé, un fichier chacun. À un résumé,
+  et quand une conversation oublie son propre travail, ceux écrits jusqu’à la fin de son dernier tour partent, sauf si
+  une autre fenêtre la tient ouverte. Ce qui est arrivé depuis reste, quel que soit l’ordre dans lequel un agent lance ses
+  hooks. Un résumé peut encore omettre ce qu’il a reçu : le journal n’est donc pas tout ce qui a été demandé, seulement ce
+  qu’aucun résumé n’a encore reçu.
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
   est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
   arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
@@ -156,4 +162,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, a0c4543c7df0 -->
+<!-- From docs/architecture.md, 9eead387766b -->

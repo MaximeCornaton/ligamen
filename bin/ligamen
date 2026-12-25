@@ -7,13 +7,13 @@ LIB=${0%/*}/../lib
 for part in basics store conversation programs agents hooks acts; do . "$LIB/$part.sh"; done
 
 case ${1:-} in
-  hook | pause | list | read | take | forget | prompts | reopen | running)
+  hook | pause | list | read | asked | take | forget | prompts | reopen | running)
     act=$1
     shift
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list | read <id> | take <id> | forget [id] | prompts | reopen <surface> | running\n' >&2
+    printf 'usage: ligamen pause <note | list | read <id> | asked <id> | take <id> | forget [id] | prompts | reopen <surface> | running\n' >&2
     # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
     exit 1
     ;;

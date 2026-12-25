@@ -19,7 +19,7 @@ git, and goes on from there.
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
   stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
 - **Without loading everything again.** `claude --resume` opens the same conversation with all that was said in it. With
-  Ligamen the new one reads the last exchange, and the note of the pause or the last summary if there was one.
+  Ligamen the new one reads what you asked and the last answer, and the note of the pause or the last summary if there was one.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
   pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
 

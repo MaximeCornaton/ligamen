@@ -6,17 +6,22 @@ temps, ce qu’il vous demande, et ce qu’il ne fait pas.
 
 ## Ce qui est gardé
 
-Dans `~/.ligamen`, un dossier par conversation : votre dernière demande, la dernière réponse, la dernière erreur et le
-dernier résumé, la note d’une pause, où tourne la conversation, et les dossiers du travail qu’elle a repris.
+Dans `~/.ligamen`, un dossier par conversation : ce qui lui a été envoyé depuis son dernier résumé, par vous comme par
+des agents et des tâches, la dernière réponse, la dernière erreur et le dernier résumé, la note d’une pause, où tourne la
+conversation, et les dossiers du travail qu’elle a repris.
 
-- Avec Codex, seules votre dernière demande et la dernière réponse sont gardées, avec la note d’une pause.
+- Avec Codex, seuls vos messages et la dernière réponse sont gardés, avec la note d’une pause.
+- Un message est gardé tel qu’envoyé, mot de passe ou clé compris. Dans Claude Code, un résumé ultérieur retire le
+  message, mais son texte peut rester dans ce résumé, dans une réponse ou dans une conversation qui a repris le travail,
+  jusqu’à ce que le dossier parte, 30 jours après sa dernière écriture. Supprimez `~/.ligamen` pour l’enlever tout de
+  suite ; sans le plugin, rien d’autre ne le fait.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
   dossiers où rien n’a été écrit depuis 30 jours, quel que soit le `cleanupPeriodDays` que vous avez choisi pour les
   transcriptions. Une fois Ligamen désinstallé, ils restent jusqu’à ce que vous les retiriez.
-- Quand Claude Code résume une conversation, Ligamen demande au résumé de garder le plan, les tâches planifiées et les
-  branches, car il peut être tout ce qui reste.
+- Quand Claude Code résume une conversation, Ligamen demande au résumé de garder le plan, les tâches planifiées, les
+  branches et vos consignes et interdictions qui tiennent toujours, car il peut être tout ce qui reste.
 - Pour ne rien garder d’une conversation, lancez-la avec `CLAUDE_CODE_SKIP_PROMPT_HISTORY` défini. Ligamen ne voit pas
   `--no-session-persistence`. Il n’a pas de réglage de ce genre pour Codex.
 
@@ -83,7 +88,7 @@ Tapez ensuite `/hooks` dans Codex et faites confiance aux hooks de Ligamen : d�
 
 | De | Vers | Attendu |
 | :- | :- | :- |
-| Codex | Claude Code | oui : votre dernière demande et la réponse sont gardées, et une nouvelle conversation trouve le travail |
+| Codex | Claude Code | oui : vos messages et la dernière réponse sont gardés, et une nouvelle conversation trouve le travail |
 | Codex | Codex | une nouvelle conversation apprend qu’un travail est inachevé ; rien ne montre encore qu’on puisse y continuer |
 | Claude Code | Codex | rien ne le montre encore |
 
@@ -119,4 +124,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, f62665a50c8f -->
+<!-- From docs/usage.md, 2372bffbc250 -->

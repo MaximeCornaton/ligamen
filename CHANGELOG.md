@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- A conversation that takes work over reads everything sent to it since its last summary, no longer the last message
+  only. A message is kept as sent, a password in it too: see [What is kept](docs/usage.md#what-is-kept).
+- A summary of Claude Code is asked to keep your orders and prohibitions, in your words.
+- The list of unfinished work says when each was last written, and `/ligamen:reopen` names each work before the prompt
+  to paste.
+- The list finds the work even from a conversation of which nothing is recorded yet.
+- The note of a conversation that has no name gets a few words that name its work.
+
 ## 0.7.0
 
 - `ligamen running` shows the programs that this work left running, such as a test database, and when to stop one.

@@ -153,6 +153,18 @@ is_running() {
   each_folder "$1" look_at_processes
 }
 
+look_elsewhere() {
+  [ "$2" = "process.$MY_PROCESS" ] || look_at_process "$1" "$2"
+}
+
+# drop_covered_if_alone <id>: what a summary or a forgetting covers, unless another window has this
+# conversation open: what that one was told is in no summary of this one. Sets RUNS.
+drop_covered_if_alone() {
+  RUNS=no
+  each "$1" process look_elsewhere
+  [ "$RUNS" = yes ] || drop_covered "$1"
+}
+
 agent_of() {
   [ "$2" = "process.$NO_PROCESS" ] || ! process_runs "$1" "$2" || printf '%s\n' "${2#*.}"
 }
@@ -198,6 +210,11 @@ left_here() {
   look_at "$ME"
   project=$PROJECT
   folder=$FOLDER
+  # This conversation may have sent no hook: it is where it stands.
+  [ -n "$folder" ] || {
+    folder=$MY_FOLDER
+    project=$(project_of "$folder")
+  }
   ids | while IFS= read -r id; do
     [ "$id" != "$ME" ] || continue
     look_at "$id"

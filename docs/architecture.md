@@ -52,8 +52,8 @@ stay `unknown` for good. `yes` is what a process shows; what an agent does with 
 ## The folder is the work
 
 `~/.ligamen/<id>` is the work of that conversation, and `lib/store.sh` lists what is in it. To take work over is to
-move that folder into the one of the taker, as `from.<seconds>.<id>`. One rename carries the note, the last inputs
-and what that conversation had itself taken. Everything else follows:
+move that folder into the one of the taker, as `from.<seconds>.<id>`. One rename carries the note, the messages and
+last inputs, and what that conversation had itself taken. Everything else follows:
 
 - of several takers one wins, and a full disk changes nothing, since nothing is copied;
 - the old conversation holds nothing any more, so it is not offered, and what it does later is new work;
@@ -68,6 +68,10 @@ holds its table.
 
 ## Decisions
 
+- **A message goes only once a summary was given it.** Each is kept as sent, a file each. At a compaction, and when a
+  conversation forgets its own work, those written up to the end of its last turn go, unless another window has it open.
+  What arrived since stays, in whatever order an agent runs its hooks. A summary may still leave out what it was given:
+  so the log is not all that was asked, only what no summary was given yet.
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been

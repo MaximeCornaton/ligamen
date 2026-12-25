@@ -22,7 +22,7 @@ What the person said with it, here or in their message, to put in the note: "$AR
    `END_OF_LIGAMEN_NOTE` alone.
 
        ligamen pause <<'END_OF_LIGAMEN_NOTE'
-       Name: <the name of this conversation>
+       Name: <the name of this conversation, else a few words that name the work>
        Goal: <what the person asked, in their terms, with what they added since>
        Plan and tasks: <each with its state>
        Records: <the files that record the work>

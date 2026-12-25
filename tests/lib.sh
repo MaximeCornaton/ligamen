@@ -64,6 +64,10 @@ ended() {
   unset PID
 }
 
+# say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
+say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}"; }
+heard() { as new asked "$1" | sed '/^Messages /d; s/^\/[^:]*: //; s/"}$//'; }
+
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }
 finish() { event "$1" Stop; }
@@ -72,7 +76,7 @@ pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pa
 # offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
 offered() {
   within "${1:-$base/project}" start new >/dev/null
-  within "${1:-$base/project}" as new list 2>/dev/null | cut -f1,2,4 | tr '\t' '|' | sort
+  within "${1:-$base/project}" as new list 2>/dev/null | cut -f1,3,5 | tr '\t' '|' | sort
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }

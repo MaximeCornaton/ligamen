@@ -4,12 +4,16 @@
 #   process.<pid>        the start of a process that has it open, process.none when the agent names none
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
-#   <event>.json         the last input of that hook, as the agent sent it
+#   asked/<seconds>.<pid>  a message no summary holds yet, as the agent sent it
+#   <event>.json         the last input of that hook, as the agent sent it. Before 0.8.0, that of
+#                        UserPromptSubmit was the one message kept: it is read and dropped as one of asked/
 #   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
 umask 077
 STORE=${HOME:?}/.ligamen
 unset TAKEN
 KEPT_DAYS=30
+ASKED=asked
+ASKED_BEFORE=UserPromptSubmit.json
 
 # make <id>: its folder. Nothing else makes one, see record.
 make() {
@@ -26,6 +30,44 @@ put() {
   (printf '%s\n' "$3") >"$part" && mv -f "$part" "$into/$2" && return
   rm -f "${STORE:?}/${1:?}/.part.$$"
   return 1
+}
+
+# add <id> <text>: one message more. $$ is that of the hook: two of one second are two processes.
+add() {
+  held=${STORE:?}/${1:?}/$ASKED
+  # No -p: a folder that another just took is not made again.
+  [ -d "$held" ] || mkdir "$held" 2>/dev/null || [ -d "$held" ] || return
+  put "$1" "$ASKED/$(date +%s).$$" "$2"
+}
+
+# there <path...>: whether the first is there. A pattern that matched nothing stays as written.
+there() {
+  [ -e "$1" ]
+}
+
+# drop_covered <id>: its messages written up to the end of its last turn, Stop.json. What arrived since
+# stays, and so does all while no turn has ended. A message that came during a summary is in none, and
+# none came before the Stop.
+drop_covered() {
+  work=${STORE:?}/${1:?}
+  [ -f "$work/Stop.json" ] || return 0
+  set --
+  ! there "$work/$ASKED" || set -- "$work/$ASKED"
+  ! there "$work/$ASKED_BEFORE" || set -- "$@" "$work/$ASKED_BEFORE"
+  # find fails on what is not there, so only what is, and at least one.
+  [ "$#" -eq 0 ] || find "$@" -type f ! -newer "$work/Stop.json" -exec rm -f {} +
+}
+
+# asked <id>: each message kept of that work, that of what it took over too, the oldest first by the time it
+# was written, which a rename keeps. False when they cannot be listed.
+asked() {
+  work=${STORE:?}/${1:?}
+  set --
+  for held in "$work" "$work"/from.*; do
+    ! there "$held/$ASKED"/* || set -- "$@" "$held/$ASKED"/*
+    ! there "$held/$ASKED_BEFORE" || set -- "$@" "$held/$ASKED_BEFORE"
+  done
+  [ "$#" -eq 0 ] || ls -tr "$@"
 }
 
 # drop <id> <name>
@@ -106,6 +148,11 @@ has() {
   [ -f "$STORE/$1/$2" ]
 }
 
+# has_in_work <id> <name>: in its folder, or in one it took over.
+has_in_work() {
+  there "$STORE/$1/$2" || there "$STORE/$1"/from.*/"$2"
+}
+
 # from <id> <name> <reader...>: runs the reader on that file, not at all without it. A reader that
 # is a function sets its variables here, and starts no process.
 from() {
@@ -121,10 +168,22 @@ each() {
   done
 }
 
-# dated <id>: where its files are, then each with the time it was written, the last one first.
+# dated <id>: where its files are, then each with the time it was written, the last one first, in its
+# folder and in each it took over. asked/ is one line: the messages have their own act.
 dated() {
-  printf '%s\n' "$STORE/$1"
-  LC_ALL=C ls -ltR "$STORE/$1"
+  work=$STORE/$1
+  printf '%s\n' "$work"
+  set -- "$work"
+  ! there "$work"/from.* || set -- "$work" "$work"/from.*
+  LC_ALL=C ls -lt "$@"
+}
+
+# written <id>: when its work was last written, by the time of its state, else of its folder, which a look
+# moves too.
+written() {
+  last=$STORE/$1/state
+  [ -f "$last" ] || last=$STORE/$1
+  LC_ALL=C date -r "$last" '+%d %b %H:%M'
 }
 
 # Every conversation, the last one written first.

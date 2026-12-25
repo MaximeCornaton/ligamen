@@ -6,17 +6,21 @@ what it does not do.
 
 ## What is kept
 
-In `~/.ligamen`, a folder for each conversation: your last request, the last answer, error and summary, the note of a
-pause, where the conversation runs, and the folders of the work it took over.
+In `~/.ligamen`, a folder for each conversation: what was sent to it since its last summary, yours and what agents and
+jobs sent, the last answer, error and summary, the note of a pause, where the conversation runs, and the folders of the
+work it took over.
 
-- With Codex, only your last request and last answer are kept, with the note of a pause.
+- With Codex, only your messages and the last answer are kept, with the note of a pause.
+- A message is kept as sent, a password or a key in it too. In Claude Code a later summary removes the message, but its
+  text can still be in that summary, in an answer or in a conversation that took the work over, until the folder goes,
+  30 days after its last write. Delete `~/.ligamen` to remove it now; without the plugin, nothing else does.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
   that nothing wrote to for 30 days, whatever `cleanupPeriodDays` you set for the transcripts. Once you uninstall it,
   they stay until you remove them.
-- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs and the branches, since
-  it can be all that is kept.
+- When Claude Code sums a conversation up, Ligamen asks the summary to hold the plan, the jobs, the branches and your
+  orders and prohibitions that still hold, since it can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
   `--no-session-persistence`. Ligamen has no such switch for Codex.
 
@@ -79,7 +83,7 @@ Then type `/hooks` in Codex and trust the hooks of Ligamen: until you do, Codex 
 
 | From | To | Expected |
 | :- | :- | :- |
-| Codex | Claude Code | yes: your last request and answer are kept, and a new conversation finds the work |
+| Codex | Claude Code | yes: your messages and the last answer are kept, and a new conversation finds the work |
 | Codex | Codex | a new conversation is told that work is unfinished; going on there is not shown to work |
 | Claude Code | Codex | not shown to work |
 
