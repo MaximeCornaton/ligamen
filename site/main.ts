@@ -2,7 +2,7 @@ import { arrive, comingIn, sectionOf } from "menisk/site/kit/arrival.ts";
 import { find } from "menisk/site/kit/dom.ts";
 import { showHeader } from "menisk/site/kit/header.ts";
 import { newRendering } from "menisk/site/kit/lifetime.ts";
-import { first, onReturn } from "./language.ts";
+import { LANGUAGE } from "./language.ts";
 import { LIGHT } from "./light.ts";
 import { drawFit } from "./sections/fit.ts";
 import { showFooter } from "./sections/footer.ts";
@@ -26,5 +26,5 @@ function speak(language: Language): void {
 
 LIGHT.shine(LIGHT.lightNow());
 drawFit();
-speak(first());
-onReturn(speak);
+speak(LANGUAGE.first());
+LANGUAGE.onReturn(speak);

@@ -1,12 +1,12 @@
 import { find } from "menisk/site/kit/dom.ts";
 import { column, link, offerLanguages, offerLights } from "menisk/site/kit/footer.ts";
 import { ARCHITECTURE, GUIDE, LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
-import { settle } from "../language.ts";
+import { LANGUAGE } from "../language.ts";
 import { LIGHT } from "../light.ts";
-import { LANGUAGE_CODES, LANGUAGES, type Language, type Words } from "../text/words.ts";
+import { LANGUAGES, type Language, type Words } from "../text/words.ts";
 
 export function showFooter(words: Words, speak: (language: Language) => void): void {
-  offerLanguages(LANGUAGE_CODES, LANGUAGES, words.language, settle, speak);
+  offerLanguages(LANGUAGE, LANGUAGES, words.language, speak);
   offerLights(LIGHT, words.lights);
   const { links } = words;
   find("footer-links").replaceChildren(
