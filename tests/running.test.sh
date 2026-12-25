@@ -189,6 +189,7 @@ run "$older" "$base/project" detached
 left=$TOP
 as "$window" take "$older" >/dev/null
 check 'nor what one still open started, its work taken' is "$(listed "$window" | grep -cw "$left")" 0
+check 'whatever the shell of the person holds' is "$(export TAKEN=; listed "$window" | grep -cw "$left")" 0
 by "$agent" event "$older" SessionEnd
 check 'listed once it is cleared, though its process goes on' is "$(listed "$window" | grep -cw "$left")" 1
 

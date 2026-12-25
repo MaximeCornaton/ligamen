@@ -85,17 +85,16 @@ list_taken() {
 each_folder() {
   "$2" "$1"
   list_taken
-  rest=$TAKEN
-  while case $rest in *".$1
-"*) ;; *) false ;; esac do
-    before=${rest%%".$1
-"*}
-    rest=${rest#*".$1
-"}
-    rest="
-$rest"
-    "$2" "${before##*
-}.$1"
+  set -f
+  IFS='
+'
+  # Neither the id nor the act, which stay first, ends as a folder it looks for.
+  # shellcheck disable=SC2086 # cut at its lines on purpose, once for all
+  set -- "$1" "$2" $TAKEN
+  unset IFS
+  set +f
+  for place; do
+    case $place in *".$1") "$2" "$place" ;; esac
   done
 }
 
