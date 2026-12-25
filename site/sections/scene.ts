@@ -1,5 +1,5 @@
 import type { Part } from "menisk/site/kit/arrival.ts";
-import { SIDE } from "menisk/site/kit/block.ts";
+import { poseOf, SIDE } from "menisk/site/kit/block.ts";
 import { whileSeen } from "menisk/site/kit/dom.ts";
 import { page, wait } from "menisk/site/kit/lifetime.ts";
 import { draw, set } from "menisk/site/kit/svg.ts";
@@ -42,12 +42,9 @@ export function drawScene(svg: Element) {
       transform: `translate(${(ball.at * STEP).toFixed(2)} ${foot.toFixed(2)}) scale(${(1 + ball.flat).toFixed(3)} ${(1 - ball.flat).toFixed(3)}) translate(0 ${-RADIUS - 1})`,
     });
     for (let each = Math.max(0, place - BEHIND); each <= place + 1; each++) {
-      const { away, seen, runs } = pieceOf(each);
+      const { away, grown, runs } = pieceOf(each);
       const piece = pieceAt(each);
-      piece.set({
-        transform: `translate(${(each * STEP + away).toFixed(2)} 0)`,
-        opacity: seen,
-      });
+      piece.set({ transform: poseOf({ x: each * STEP + away, y: 0, side: SIDE * grown }) });
       piece.live(runs);
     }
     for (const [each, piece] of shown) {

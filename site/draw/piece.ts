@@ -61,10 +61,14 @@ function drawBody(
   pose: Pose,
   { edges, faces }: Layers,
 ): Piece & { top: SVGGElement } {
-  const body = { transform: poseOf(pose), class: "piece" };
-  const [under, top] = [draw("g", body, edges), draw("g", body, faces)];
-  const both = [under, top];
+  const placed = { transform: poseOf(pose), class: "piece" };
+  const both = [draw("g", placed, edges), draw("g", placed, faces)] as const;
   for (const node of both) wear(node, hue);
+  // What a stylesheet moves is inside what has the place: it turns and grows around the middle of the piece.
+  const [under, top] = [
+    draw("g", { class: "body" }, both[0]),
+    draw("g", { class: "body" }, both[1]),
+  ];
   for (let step = EDGE.steps; step > 0; step--) {
     const part = step / EDGE.steps;
     const moved = `translate(${EDGE.x * part} ${EDGE.y * part})`;

@@ -128,7 +128,8 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   on a width is looked at in a real browser.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). Each conversation
   has its hue, paler once it stopped; orange is that of the work alone. When a conversation stops, the ball goes into the
-  folder, then on to the next piece. Where pieces fit, every edge is drawn under every face (`layersIn`).
+  folder, then on to the next piece. Where pieces fit, every edge is drawn under every face (`layersIn`);
+  a piece that comes grows and never fades, which would show its edge through its face.
 - **A colour says who speaks** (`sections/tone.ts`): what a person asks, what is done, what stopped, what Ligamen says by
   itself, the work. `page.css` gives each its colour, for the demo and for the list of what is kept.
 

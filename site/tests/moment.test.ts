@@ -16,8 +16,8 @@ describe("the scene of the first screen", () => {
     const first = momentAt(OPENS_AT);
     const whole = momentAt(TOUCHES);
     for (let each = 0; each <= BEHIND; each++) {
-      expect(first.piece(each).seen).toBe(0);
-      expect(whole.piece(each)).toEqual({ away: 0, seen: 1, runs: each === BEHIND });
+      expect(first.piece(each).grown).toBe(0);
+      expect(whole.piece(each)).toEqual({ away: 0, grown: 1, runs: each === BEHIND });
     }
     expect(whole.work.high).toBeCloseTo(0);
   });

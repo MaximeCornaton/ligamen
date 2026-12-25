@@ -21,8 +21,6 @@ const TALK: readonly (readonly number[])[] = [
   [89, 73],
 ];
 const WORK = 58;
-/** What each cost tells of: nothing is spent, Ligamen speaks, the next one is asked to read. */
-const COSTS = ["done", "tells", "asks"] as const satisfies readonly Tone[];
 /** What each part of the note tells of. */
 const NOTE: Record<NotePart, Tone> = {
   Goal: "asks",
@@ -59,14 +57,10 @@ export function showKept(words: Words, rendering: Rendering): void {
   const opening = heading(title, lead);
   const read = make("div.short", page, workAlone(WORK));
   const papers = make("div.papers", talk, read, make("p.small", long), make("p.small", short));
-  const prices = costs.map(([figure, what, text], place) =>
-    make(
-      `li.${COSTS[place] ?? COSTS[0]}`,
-      make("b.figure", figure),
-      make("h3", what),
-      make("p", text),
-    ),
-  );
+  const price = (tone: Tone, [figure, what, text]: (typeof costs)[number]) =>
+    make(`li.${tone}`, make("b.figure", figure), make("h3", what), make("p", text));
+  const [keeping, telling, goingOn] = costs;
+  const prices = [price("done", keeping), price("tells", telling), price("asks", goingOn)];
   const list = make("ul.costs", ...prices);
   const last = make("p.small.note", without);
   find("kept").replaceChildren(make("div.page", opening, make("div.beside", papers, list), last));

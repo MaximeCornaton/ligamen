@@ -113,8 +113,9 @@ describe("what is published", () => {
         expect([page, css.includes(name)]).toEqual([page, true]);
     }
   });
-  test("the licence of each font goes with it, and the legal page leads there", async () => {
+  test("the legal page is made of facts, and leads to the licence of each font, which is there", async () => {
     const legal = await read("legal/index.html");
+    expect(legal.match(/<dl class="facts">/g)).toHaveLength(3);
     for (const name of Object.values(FONT_LICENCES)) {
       expect(await read(name)).toContain("SIL OPEN FONT LICENSE");
       expect(legal).toContain(`href="${addresses.SITE}${name}"`);

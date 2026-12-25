@@ -67,3 +67,11 @@ test("each thing a part tells of has its colour, and no two the same", async () 
   expect(hues).not.toContain(undefined);
   expect(new Set(hues).size).toBe(TONES.length);
 });
+
+test("the last piece of the demo comes in by its size, edge and face together", async () => {
+  const css = await Bun.file(join(site, "page.css")).text();
+  expect(css).toMatch(/\n\.chain \.piece:last-child > \.body \{\s*animation: fits /);
+  const [, way = ""] = css.match(/@keyframes fits \{(.*?)\n\}/s) ?? [];
+  expect(way).toContain("scale: 0;");
+  expect(way).not.toContain("opacity");
+});
