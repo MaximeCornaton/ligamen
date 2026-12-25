@@ -2,26 +2,40 @@
 import { join } from "node:path";
 import { heads, type PageText } from "menisk/site/kit/head.ts";
 import { fileAt, SITE, SOURCE } from "../addresses.ts";
-import { fromShell, type Kind, PAGES } from "../pages.ts";
-import { type Language, WORDS } from "../text/words.ts";
-import { writtenPages } from "./written.ts";
+import { type Folder, fromShell, type Kind, PAGES, spokenIn } from "../pages.ts";
+import { LANGUAGE_CODES, type Language, WORDS } from "../text/words.ts";
+import { type WrittenPage, writtenPages } from "./written.ts";
 
 const NAME = "Ligamen";
 /** The card of a shared link. */
 export const IMAGE = { file: "social.png", width: 1280, height: 640 };
 
 const REPOSITORY = join(import.meta.dir, "../..");
-/** The pages of text; the home page is not one. */
-export const TEXTS = await writtenPages({
-  read: (path) => Bun.file(join(REPOSITORY, path)).text(),
-  page: fromShell,
-  file: fileAt,
-});
+const pagesOfText = (folder: Folder) =>
+  writtenPages(
+    {
+      read: (path) => Bun.file(join(REPOSITORY, path)).text(),
+      page: (kind) => fromShell(kind, folder),
+      file: fileAt,
+    },
+    spokenIn(folder),
+  );
+/** Those of each language folder: their links stay in it. */
+const TEXTS = new Map(
+  await Promise.all(
+    (["", ...LANGUAGE_CODES] as const).map(
+      async (folder) => [folder, await pagesOfText(folder)] as const,
+    ),
+  ),
+);
+/** What a page of text says; nothing for the home page, which is not one. */
+export const writtenIn = (kind: Kind, folder: Folder): WrittenPage | undefined =>
+  TEXTS.get(folder)?.get(kind);
 
 /** What a search or a shared link shows of a page. */
 export function textOf(kind: Kind, language: Language): PageText {
   const { meta } = WORDS[language];
-  const text = TEXTS.get(kind);
+  const text = writtenIn(kind, language);
   if (!text) return meta;
   const { title, description } = text;
   return { ...meta, title: title.includes(NAME) ? title : `${title} · ${NAME}`, description };

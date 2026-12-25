@@ -1,13 +1,14 @@
 /**
- * Builds the site into site/dist: the home page, again under /en/ and /fr/ to be shared in one language, and the text.
- * The words of every page are written into its HTML.
+ * Builds the site into site/dist: each page, again under /en/ and /fr/ to be shared in one language. The words of every
+ * page are written into its HTML.
  */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { licenceFiles } from "menisk/site/kit/fonts.ts";
 import { written } from "./build/drawn.ts";
 import frame from "./build/frame.ts";
-import { allPages, IMAGE, pageIn, sitemap, TEXTS } from "./build/head.ts";
+import { allPages, IMAGE, pageIn, sitemap, writtenIn } from "./build/head.ts";
+import { withOthers } from "./build/plain.ts";
 import { readingPage } from "./build/reading.ts";
 
 const HOME = "index.html";
@@ -26,10 +27,10 @@ export async function build(out: string): Promise<void> {
   const reading = await Bun.file(join(out, READING)).text();
   rmSync(join(out, READING));
   for (const { kind, language } of allPages()) {
-    const text = TEXTS.get(kind);
-    const page = pageIn(text ? readingPage(reading, kind, text) : home, kind, language);
-    const html = await written(page.html, page.url);
-    await Bun.write(join(out, page.file), html);
+    const text = writtenIn(kind, language);
+    const shell = text ? readingPage(reading, kind, language, text) : home;
+    const page = pageIn(withOthers(shell, kind, language), kind, language);
+    await Bun.write(join(out, page.file), await written(page.html, page.url));
   }
   await Bun.write(join(out, IMAGE.file), Bun.file(join(import.meta.dir, IMAGE.file)));
   for (const { name, from } of licenceFiles()) await Bun.write(join(out, name), Bun.file(from));

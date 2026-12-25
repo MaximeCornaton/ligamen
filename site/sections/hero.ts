@@ -1,10 +1,11 @@
-import { arrive, cameFromOutside, finished } from "menisk/site/kit/arrival.ts";
+import { arrive, finished } from "menisk/site/kit/arrival.ts";
 import { WAYS } from "menisk/site/kit/coming.ts";
 import { showCommand } from "menisk/site/kit/command.ts";
 import { find, make } from "menisk/site/kit/dom.ts";
 import { heroSequence, riseHero, wordByWord } from "menisk/site/kit/hero.ts";
 import { page, type Rendering } from "menisk/site/kit/lifetime.ts";
 import { inviteTo } from "menisk/site/kit/onward.ts";
+import { LANGUAGE } from "../language.ts";
 import { INSTALL } from "../program.ts";
 import type { Words } from "../text/words.ts";
 import { drawScene } from "./scene.ts";
@@ -29,11 +30,11 @@ export function showHero(words: Words, rendering: Rendering): void {
   arrive(
     { play: (signal) => finished(riseHero(sequence, signal)), end() {} },
     rendering,
-    cameFromOutside(),
+    LANGUAGE.cameFromOutside(),
   );
 }
 
 // The line of conversations is drawn once for the visit.
 const scene = drawScene(find("scene"));
 find("scene").after(scene.button);
-arrive(scene.arrival, page, cameFromOutside());
+arrive(scene.arrival, page, LANGUAGE.cameFromOutside());

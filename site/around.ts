@@ -2,9 +2,10 @@
 // build writes it into their HTML.
 import { showHeader } from "menisk/site/kit/header.ts";
 import { showFooter } from "./sections/footer.ts";
-import type { Words } from "./text/words.ts";
+import type { Language, Words } from "./text/words.ts";
 
-export function showAround(words: Words): void {
+/** `speak` shows the page in the other language that its reader chooses. */
+export function showAround(words: Words, speak: (language: Language) => void): void {
   showHeader(words.nav, words.menu);
-  showFooter(words);
+  showFooter(words, speak);
 }

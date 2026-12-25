@@ -13,7 +13,8 @@ async function drawPage(): Promise<void> {
   const { page, language } = PAGES.read(location.pathname);
   const spoken = language ?? PAGES.plainLanguageOf(page);
   if (page === "home") (await import("../home.ts")).speak(spoken);
-  else (await import("../around.ts")).showAround(WORDS[spoken]);
+  // Its reader chooses no language while it is being written.
+  else (await import("../around.ts")).showAround(WORDS[spoken], () => {});
 }
 
 if (import.meta.main) await writeOne(GlobalRegistrator, drawPage);

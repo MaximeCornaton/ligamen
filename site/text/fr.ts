@@ -33,7 +33,7 @@ export const fr: Words = {
   },
   how: {
     title: "Allez-y, cassez-la.",
-    lead: "Un agent travaille. Vous l’arrêtez comme vous voulez\u00a0: le travail passe à la conversation suivante.",
+    lead: "Un agent travaille. Vous l’arrêtez comme vous voulez\u00a0: une nouvelle conversation peut reprendre le travail.",
     ask: "Refais la page de paiement",
     steps: [
       "Lire l’ancienne page",
@@ -63,7 +63,7 @@ export const fr: Words = {
       ],
       [
         "Ça s’arrête",
-        "Limite d’usage, erreur, fenêtre fermée en plein travail\u00a0: l’essentiel est déjà dans le dossier.",
+        "Fenêtre fermée en plein travail, plantage, limite\u00a0: votre dernière demande et la dernière réponse sont déjà dans le dossier.",
       ],
       [
         "Il vous prévient",
@@ -131,19 +131,19 @@ export const fr: Words = {
       ],
     ],
     remove: "Pour l’enlever\u00a0:",
-    guide: "Lire le guide (en anglais)",
+    guide: "Lire le guide",
   },
   links: {
     here: "Sur cette page",
     home: "Accueil",
     docs: "Docs",
     project: "Projet",
-    guide: "Guide (en anglais)",
-    made: "Architecture (en anglais)",
+    guide: "Guide",
+    made: "Architecture",
     releases: "Versions",
     licence: "Licence",
     security: "Sécurité",
-    legal: "Mentions légales (en anglais)",
+    legal: "Mentions légales",
   },
   footer: "Gratuit et open source. Sans lien avec Anthropic.",
   madeBy: "Fait par",

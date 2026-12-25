@@ -16,7 +16,9 @@ for name in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '/ligame
 done
 
 # The headings of a page as the address of each, the way GitHub writes them, between bars.
-headings() { sed -n 's/^##* //p' "$1" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9_\n-' | tr '\n' '|'; }
+# Letters with an accent are left out on both sides: tr reads bytes.
+address() { LC_ALL=C tr '[:upper:] ' '[:lower:]-' | LC_ALL=C tr -cd 'a-z0-9_\n-'; }
+headings() { sed -n 's/^##* //p' "$1" | address | tr '\n' '|'; }
 
 en=$(printf '\342\200\223') em=$(printf '\342\200\224')
 for page in $pages; do
@@ -25,7 +27,7 @@ for page in $pages; do
   done
   for link in $(grep -oE '\]\([^)]*#[^)]*' "$page" | cut -c3- | grep -v '^[a-z]*:'); do
     target=${link%%#*}
-    check "$page leads to a heading: $link" holds "|$(headings "$(dirname "$page")/${target:-$(basename "$page")}")|" "|${link#*#}|"
+    check "$page leads to a heading: $link" holds "|$(headings "$(dirname "$page")/${target:-$(basename "$page")}")|" "|$(printf '%s\n' "${link#*#}" | address)|"
   done
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0
 done

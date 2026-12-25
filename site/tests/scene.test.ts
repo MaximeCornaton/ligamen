@@ -119,3 +119,16 @@ test("the scene goes on by itself, and stands still while the reader stops it", 
   elapse(TOUCHES, FRAME);
   expect(scene.shown()).not.toBe(start);
 });
+
+test("a piece of the scene comes in by its size, and is never seen through", () => {
+  const scene = sceneOf();
+  scene.open();
+  const sizes = new Set<string>();
+  while (now < OPENING + 2 * TOUCHES) {
+    elapse(FRAME, FRAME);
+    expect(scene.shown()).not.toContain("opacity");
+    for (const [size] of scene.shown().matchAll(/scale\([^)]+\)/g)) sizes.add(size);
+  }
+  expect(sizes.size).toBeGreaterThan(10);
+  scene.end();
+});

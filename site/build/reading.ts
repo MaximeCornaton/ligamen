@@ -1,26 +1,31 @@
 /** A page of text, from its shell (reading.html): what is read stands in the HTML, with no script to wait for. */
-import { fromShell, type Kind } from "../pages.ts";
-import { WORDS } from "../text/words.ts";
+import { type Folder, fromShell, type Kind, spokenIn } from "../pages.ts";
+import { WORDS, type Words } from "../text/words.ts";
 import { idsIn, type WrittenPage } from "./written.ts";
 
-const { links } = WORDS.en;
 /** The pages that lead to each other at their top, and the name of each. */
 const SWITCH = [
-  ["docs", links.guide],
-  ["architecture", links.made],
+  ["docs", "guide"],
+  ["architecture", "made"],
 ] as const;
 
-function switchOn(kind: Kind): string {
+function switchOn(kind: Kind, folder: Folder, links: Words["links"]): string {
   if (!SWITCH.some(([one]) => one === kind)) return "";
   return SWITCH.map(([one, name]) => {
     const current = one === kind ? ' aria-current="page"' : "";
-    return `<a href="${fromShell(one)}"${current}>${name}</a>`;
+    return `<a href="${fromShell(one, folder)}"${current}>${links[name]}</a>`;
   }).join("");
 }
 
-export function readingPage(shell: string, kind: Kind, { opening, parts }: WrittenPage): string {
+export function readingPage(
+  shell: string,
+  kind: Kind,
+  folder: Folder,
+  { opening, parts }: WrittenPage,
+): string {
+  const { links } = WORDS[spokenIn(folder)];
   const inside = {
-    "docs-switch": switchOn(kind),
+    "docs-switch": switchOn(kind, folder, links),
     "docs-opening": opening,
     "docs-rail": parts.map(({ id, title }) => `<a href="#${id}">${title}</a>`).join(""),
     "docs-text": parts

@@ -1,0 +1,148 @@
+# Comment Ligamen est fait
+
+Un plugin pour les agents de code, en simple shell POSIX : aucune dépendance, aucun programme qui reste en marche, rien
+à construire. Des hooks écrivent ce qui s’est passé, des skills le relisent. Le cœur ne nomme ni agent ni logiciel : les
+deux sont derrière un seul port.
+
+## Les modules
+
+| Module | Son seul rôle | Patron |
+| :- | :- | :- |
+| `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
+| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée | simples fonctions |
+| `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
+| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`) sur les faits du dépôt |
+| `lib/agents.sh` et `lib/agents/` | quel agent est aux commandes, ce qu’il sait dire et comment ses conversations s’ouvrent | port, un adaptateur par agent |
+| `lib/hooks.sh` | ce que fait chaque événement | répartiteur |
+| `lib/acts.sh` | ce qu’une personne demande | une fonction par geste |
+
+## Le port
+
+Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
+sien, qui tourne, si quelque chose réveillera la conversation, ce qu’une personne tape pour appeler un skill, et le lien
+qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
+message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
+`.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
+lisent les mêmes `skills/`.
+
+Une ligne de hook nomme son agent et donne l’événement dans les mots de Ligamen, qui sont les noms que les deux agents
+emploient : un agent qui en a d’autres les traduit sur ces lignes. Une ligne qui n’en nomme aucun date d’avant une mise
+à jour, et dit seulement de taper `/reload-plugins`. Les deux agents documentent la même sortie : le cœur l’écrit une
+fois.
+
+La commande d’un skill n’a que son shell pour dire qui elle est, et seule une commande qui en a besoin le demande :
+`read` répond partout. Un shell qui nomme deux agents, l’un lancé depuis l’autre, est refusé. Chacun des deux se nomme :
+Claude Code par `CLAUDE_CODE_SESSION_ID`, Codex par `CODEX_THREAD_ID`, présent dans chaque version lue de son code,
+depuis la 0.100. L’identifiant donné à ses hooks, `CODEX_SESSION_ID`, n’existe que depuis la 0.148.0 : une version plus
+ancienne, seule, n’est pas une conversation.
+
+|  | Claude Code | Codex |
+| :- | :- | :- |
+| un processus qui prouve qu’une conversation est ouverte | oui | non |
+| une tâche, planifiée ou non, qui la réveillera | oui | non |
+| un tour qui a échoué | oui | non |
+| un résumé à qui l’on dit quoi garder | oui | non : il ignore ce que PreCompact affiche |
+| le temps laissé à un hook par défaut | 600 s, UserPromptSubmit 30, SessionEnd 1,5 | 600 s, SessionEnd 1 et au plus 3 |
+
+Sans processus, une conversation qui n’a pas pris fin est `unknown` : ouverte, ou morte sans un mot. Son travail est
+proposé et dit inachevé : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin,
+elle peut donc rester `unknown` pour de bon. `yes` est ce que montre un processus ; ce que l’agent fait de chacun des
+trois est dans le skill `continue`.
+
+## Le dossier est le travail
+
+`~/.ligamen/<id>` est le travail de cette conversation, et `lib/store.sh` dit ce qu’il contient. Reprendre un travail,
+c’est déplacer ce dossier dans celui de qui le reprend, sous le nom `from.<seconds>.<id>`. Un seul changement de nom
+emporte la note, les dernières entrées et ce que cette conversation avait elle-même repris. Tout le reste en découle :
+
+- si plusieurs veulent le reprendre, un seul gagne, et un disque plein n’y change rien, puisque rien n’est copié ;
+- l’ancienne conversation ne tient plus rien, elle n’est donc plus proposée, et ce qu’elle fait ensuite est un nouveau
+  travail ;
+- qui a repris le travail n’est écrit nulle part : c’est le dossier qui le contient, et c’est donc encore juste quand le
+  travail revient.
+
+`state` contient un mot, la dernière chose arrivée : `asked`, `answered`, `waiting` (elle a répondu, et une tâche,
+planifiée ou non, doit la réveiller) ou `failed`. « En pause » n’en est pas un : la note est la pause. « Coupée » n’est
+jamais écrit, car un processus qui meurt n’écrit rien. `left_as` déduit comment le travail a été laissé de cet état, de
+ce qu’un processus la garde ouverte ou non (oui, non ou inconnu), et de la promesse faite : une note, ou un travail
+repris. `tests/rules.test.sh` en contient le tableau.
+
+## Les décisions
+
+- **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
+  est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
+  arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
+  regard ne lance donc aucun processus, sauf si le travail a pu être laissé.
+- **Une promesse dure jusqu’à ce que quelqu’un y mette fin.** Sans promesse, une réponse est une fin. Une note dit que
+  le travail est à l’abri, et Claude Code lance UserPromptSubmit aussi pour le message d’un agent, d’une tâche planifiée
+  ou d’une autre conversation, sans dire lequel : rien de ce qui suit une pause ne cache donc son travail. Un travail
+  repris garde la promesse. Elle prend fin avec `ligamen forget`, ou après 30 jours sans un mot.
+- **Une conversation, un travail.** Celle qui a une note ou qui tient un travail n’en reprend pas d’autre. La dernière
+  note vaut donc pour toute la lignée de conversations, et oublier ne peut désigner qu’un travail.
+- **Un dossier n’existe jamais sans le lieu de son travail**, sinon il ne serait proposé à personne : seul `record` en
+  crée un, et écrire dans un dossier qui vient d’être repris échoue. Un projet connu n’est jamais remplacé par rien.
+- **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
+- **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
+  documentées.
+- **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
+  proposé dans le projet, et dans le dossier de chaque conversation qui en a fait une partie.
+- **Un processus, c’est son numéro et son heure de départ**, car un numéro est redonné, et un fichier pour chacun, car
+  une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Là où le système cache les autres
+  processus, comme dans certains bacs à sable, tous passent pour fermés : le skill interroge aussi `claude agents`.
+  `process.none` est celui d’un agent qui n’en nomme aucun.
+- **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
+- **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
+  lui, le sait.
+
+## Les tests
+
+    for test in tests/*.test.sh; do sh "$test"; done
+
+`SH=dash` lance le programme dans un autre shell. `rules.test.sh` tient les règles pures et la forme du code,
+`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `agents.test.sh`
+Codex et le travail qui passe d’un agent à l’autre, et `pages.test.sh` ce que les pages disent du code.
+
+## Le site
+
+`site/` est la page qui présente Ligamen, construite par Bun et servie par GitHub Pages. Le programme n’en sait rien, et
+ses outils sont dans son propre `package.json` : le plugin reste sans dépendance.
+
+- **Sa base est celle de la page de Menisk** : `menisk/site/kit`, fixée à un commit. La largeur, l’en-tête, les
+  fenêtres, l’arrivée de chaque partie d’une section (`comeIn`) sont là-bas ; ce qui est ici est propre à Ligamen, ses
+  couleurs d’abord (`theme.css`).
+- **`sections/moment.ts` est le temps du premier dessin**, en fonctions pures : où sont chaque conversation et le
+  travail à chaque instant, dès l’ouverture. `sections/scene.ts` dessine cet instant et ne décide de rien.
+- **`program.ts` contient ce que le programme affiche et ce qu’on lui tape.** Un test retrouve chaque phrase dans
+  `lib/`, `skills/` ou le README, sauf ce que Claude Code affiche après une installation.
+- **`demo.ts` contient les règles de la démo**, des fonctions pures sans page dedans. Elle joue toute seule, attend
+  quand quelqu’un vise un de ses boutons, et appartient au lecteur dès son premier geste. `sections/how.ts` dessine la
+  conversation, `sections/folder.ts` ce qui en est gardé.
+- **Un texte n’est écrit qu’à un endroit.** Les pages de texte, celle-ci comprise, sont faites à partir du Markdown du
+  dépôt à chaque construction. `build/written.ts` est le seul chemin du Markdown à une page : son manifeste dit de
+  quelles parties une page est faite, et un lien vers un fichier qui est une page mène à la page. Un titre qu’une page
+  nomme ne peut donc être ni renommé ni doublé sans que la construction le dise. Une liste où chaque chose commence par
+  son nom, en gras et suivi d’un point, est dessinée en fiches : la page légale.
+- **Une traduction est le même fichier à côté du premier** (`usage.fr.md`), pour GitHub et pour le site. Sa dernière
+  ligne dit de quel état du premier elle vient : quand celui-ci change, la construction s’arrête jusqu’à ce que la
+  traduction soit revue. Bloc par bloc, elle a les mêmes codes, liens et nombres, sinon la construction dit où elle
+  diffère. Le sens des mots, aucun programme ne le vérifie : c’est à qui l’écrit de le tenir.
+- **`pages.ts` contient toutes les pages**, leur dossier et leurs langues ; `addresses.ts` contient ce qui est ailleurs.
+- **`build/head.ts` est ce qu’une recherche ou un lien partagé lit** de chaque page : la base écrit les balises, les
+  mots sont dans `text/` ou dans le Markdown. `tests/build.test.ts` construit le site et suit ses liens.
+- **`tests/page.test.ts` ouvre chaque page comme un lecteur**, dans un navigateur en mémoire (happy-dom, pour les tests
+  seulement) : ce qui est dessiné avant tout choix, la langue qui est parlée, mise dans l’adresse et gardée. Il ne met
+  rien en page : ce qui dépend d’une largeur se regarde dans un vrai navigateur.
+- **Une seule idée visuelle** : le travail est une balle, une conversation est une pièce, et les pièces s’emboîtent
+  (`draw/piece.ts`). Chaque conversation a sa teinte, plus pâle une fois arrêtée ; l’orange est réservé au travail.
+  Quand une conversation s’arrête, la balle va dans le dossier, puis sur la pièce suivante. Là où des pièces
+  s’emboîtent, toutes les tranches sont dessinées sous toutes les faces (`layersIn`) ; une pièce qui arrive
+  grandit et n’est jamais transparente, sinon sa tranche se verrait à travers sa face.
+- **Une couleur dit de quoi l’on parle** (`sections/tone.ts`) : ce qu’une personne demande, ce qui est fait, ce qui
+  s’est arrêté, ce que Ligamen dit sans qu’on le lui demande, le travail. `page.css` donne à chacun sa couleur, pour la
+  démo et pour la liste de ce qui est gardé.
+
+    cd site && bun install && bun run check && bun run dev
+
+`bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
+
+<!-- From docs/architecture.md, fa06af2a8178 -->
