@@ -90,14 +90,6 @@
   inset: 0 auto auto 0;
   transition: translate 0.8s var(--ease-soft);
 }
-/* What only a script works: the buttons of the demo, and the work, which it places once the page is laid out */
-@media (scripting: none) {
-  .player,
-  .acts,
-  .play > .work {
-    display: none;
-  }
-}
 .chain {
   /* The room of the work, on its piece; the pieces stand behind the window */
   padding: 34px 0 0 var(--space-4);
@@ -564,6 +556,18 @@
     transition: none;
   }
   .player {
+    display: none;
+  }
+}
+
+/* What only a script works: the buttons of the demo, the pickers with their labels, and the work, which it places once
+   the page is laid out.
+   Last in the sheet, so that no rule after it shows one again. */
+@media (scripting: none) {
+  .player,
+  .acts,
+  .picks,
+  .play > .work {
     display: none;
   }
 }

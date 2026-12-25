@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Glob } from "bun";
 import { AUTHOR } from "menisk/site/kit/author.ts";
+import { shownAgain } from "menisk/site/kit/css.ts";
 import { FONT_LICENCES } from "menisk/site/kit/fonts.ts";
 import * as addresses from "../addresses.ts";
 import { textOf } from "../build/head.ts";
@@ -95,6 +96,15 @@ describe("what is published", () => {
     for (const line of INSTALL) expect(html.replace(/<[^>]*>/g, "")).toContain(line);
     expect(html).not.toContain("<noscript");
     expect(html).toContain(`>${AUTHOR.name}</a>`);
+  });
+  test("what is hidden with no script is not shown again by another rule", async () => {
+    const kit = dirname(Bun.resolveSync("menisk/site/kit/base.css", import.meta.dir));
+    const found = [join(import.meta.dir, ".."), kit].flatMap((folder) =>
+      [...new Glob("*.css").scanSync(folder)].map((name) => join(folder, name)),
+    );
+    expect(found.length).toBeGreaterThan(5);
+    const sheets = found.map(async (name) => ({ name, source: await Bun.file(name).text() }));
+    expect(shownAgain(await Promise.all(sheets))).toEqual([]);
   });
   test("the legal page names the author as the publisher", async () => {
     expect(await read("legal/index.html")).toContain(`<strong>Publisher.</strong> ${AUTHOR.name},`);
