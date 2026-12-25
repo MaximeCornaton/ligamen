@@ -1,0 +1,49 @@
+/* What a page of text has of its own (the kit's docs.css has the rest): the band at its top, which the text fits into. */
+:root {
+  /* The room of the conversation that stands there on the text, with the work on it (sections/fit.ts) */
+  --stands: 170px;
+}
+#docs-band {
+  padding-block: var(--space-5) var(--space-6);
+  background: var(--glass);
+}
+#docs-band > div {
+  width: min(var(--reading-width), 100% - 2 * var(--margin));
+  margin-inline: auto;
+}
+#docs-opening {
+  max-width: min(var(--doc-width), 100% - var(--stands));
+}
+#docs-opening h1 {
+  font: var(--text-heading);
+}
+#docs-switch {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  font: var(--text-button);
+  color: var(--soft);
+}
+#docs-switch:empty {
+  display: none;
+}
+#docs-switch a[aria-current] {
+  color: var(--ink);
+  box-shadow: 0 2px var(--accent);
+}
+#docs {
+  --above: var(--glass);
+  position: relative;
+}
+/* The title of a part stands under that of the page */
+#docs-text h2 {
+  font: var(--text-figure);
+}
+@media (max-width: 880px) {
+  #docs-band {
+    padding-bottom: var(--stands);
+  }
+  #docs-opening {
+    max-width: none;
+  }
+}

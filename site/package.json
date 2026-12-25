@@ -13,7 +13,7 @@
     "@biomejs/biome": "^2.6.11",
     "@happy-dom/global-registrator": "21.0.4",
     "@types/bun": "^1.4.5",
-    "menisk": "github:MaximeCornaton/menisk#d8679bb952e4e710494c565b96b53a81dff80690",
+    "menisk": "github:MaximeCornaton/menisk#c8afb5bbdd0e671b471a976d3c6087e7b96f46ce",
     "typescript": "^7.0.2"
   }
 }

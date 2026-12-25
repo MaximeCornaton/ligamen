@@ -1,9 +1,9 @@
 import { arrive } from "menisk/site/kit/arrival.ts";
 import { blockAlone } from "menisk/site/kit/block.ts";
-import { find, heading, leaving, make } from "menisk/site/kit/dom.ts";
+import { find, heading, make } from "menisk/site/kit/dom.ts";
 import type { Rendering } from "menisk/site/kit/lifetime.ts";
 import { typedWindow } from "menisk/site/kit/typed.ts";
-import { GUIDE } from "../addresses.ts";
+import { LANGUAGE } from "../language.ts";
 import { INSTALL, INSTALLED, UNINSTALL } from "../program.ts";
 import type { Words } from "../text/words.ts";
 
@@ -18,7 +18,8 @@ export function showInstall(words: Words, rendering: Rendering): void {
     counted("-1", remove, ...UNINSTALL.map((line) => make("code", line))),
   ];
   const { window, typing } = typedWindow("zsh", INSTALL, INSTALLED, words);
-  const more = leaving(make("a.guide", guide), GUIDE);
+  const more = make("a.guide", guide);
+  more.setAttribute("href", LANGUAGE.linkTo("docs"));
   find("install").replaceChildren(
     make("div.page.install", heading(title, lead), window, make("ul.counted", ...list), more),
   );
