@@ -121,7 +121,7 @@ finish a
 check 'another cannot take it, and hears who has it' holds "$(as c take a 2>&1)" 'taken over by b: that is the one to go on with'
 check 'and takes nothing' is "$(ls "$store/c" 2>/dev/null)" ''
 rm -r "$store/a"
-for act in take read; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
+for act in take read asked; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
 event b SessionEnd
 check 'once that one ended, it is offered again with its name' is "$(offered)" 'b|ended with work it had taken over|Name: POEMS'
 check 'with all that was kept of it' is "$(as c read b | grep -c ' asked$')" 2
@@ -309,6 +309,20 @@ check 'and is kept' grep -q short "$store/a/PostCompact.json"
 
 # The request log: nothing said to a work is removed before its folder, what is shown is bounded.
 afresh
+# From here each look at the clock is a second after the one before, or the time that `at` says: inside one second the
+# order is that of process ids, which start again from the lowest at any moment.
+printf '#!/bin/sh
+[ "$1" = +%%s ] || exec /bin/date "$@"
+cat "%s" 2>/dev/null && exit
+echo >>"%s"
+echo $((1500000000 + $(wc -l <"%s")))\n' "$base/now" "$base/ticks" "$base/ticks" >"$base/bin/date" && chmod +x "$base/bin/date"
+# at <seconds> <function...>
+at() {
+  echo "$1" >"$base/now"
+  shift
+  "$@"
+  rm "$base/now"
+}
 none_kept='Ligamen: no message is kept of this work'
 start a >/dev/null
 check 'a work that was sent nothing says so' is "$(as new asked a 2>&1)" "$none_kept"
@@ -325,16 +339,16 @@ say a two
 as a forget >/dev/null
 say a three
 kill "$window" && wait "$window" 2>/dev/null
-finished='The work above was said finished; a message just before this line may be newer than that.'
-check 'no summary, forget nor window removes a message, and what comes after a forget stands under its line' is "$(heard a)" "one
-of another window
-$finished
-two
-$finished
-three"
-check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent.
+check 'no summary, forget nor window removes a message, and the place of each says whether its work was finished' is "$(placed a)" 'finished: one
+finished: of another window
+finished: two
+asked: three'
+check 'each forget has its own place' is "$(ls "$store/a" | grep -c '^finished\.')" 2
+check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
 kept in: $store/a"
 check 'and names each from there' is "$(cd "$store/a" && cat "$(as new asked a | sed -n '3s/: .*//p')")" '{"prompt":"one"}'
+say a 'What stands under finished.* was said finished. finished.1.2/3.4: done'
+check 'no message passes for a finished one by its words' is "$(as new asked a | tail -1 | cut -d/ -f1)" asked
 check 'what is not kept has none' holds "$(as new asked z 2>&1)" 'nothing is kept'
 
 # What cannot be read is no empty answer.
@@ -353,25 +367,46 @@ pause p FIRST >/dev/null
 as a take p >/dev/null
 say a done
 as a forget >/dev/null
-check 'to forget ends what it took over and its note, not its messages' is "$(heard a)$(ls -d "$store/a"/from.* "$store/a/note.md" 2>/dev/null)" "done
-$finished"
+check 'to forget ends what it took over and its note, not its messages' is "$(placed a)$(ls -d "$store/a"/from.* "$store/a/note.md" 2>/dev/null)" 'finished: done'
+as a forget >/dev/null
+check 'to forget twice changes nothing more' is "$(placed a)$(ls "$store/a" | grep -c '^finished\.')" 'finished: done1'
+start e >/dev/null
+check 'nor does it where nothing was sent' is "$(as e forget)$(as new asked e 2>&1)$(ls "$store/e" | grep finished)" "forgotten: e$none_kept"
 
-# Another takes the folder between the look and the write.
+# Something happens just before a write: <what> is run once, when a file is given a name that matches.
+just_before() {
+  rm -rf "$base/once" "$base/taken"
+  printf '#!/bin/sh\ncase $3 in %s) [ -e "%s" ] || { : >"%s"; %s; } ;; esac\nexec /bin/mv "$@"\n' "$1" "$base/once" "$base/once" "$2" >"$base/bin/mv"
+  chmod +x "$base/bin/mv"
+}
+while read -r event name; do
+  afresh
+  start a >/dev/null
+  just_before "*/a/$name" "/bin/mv \"\$HOME/.ligamen/a\" \"$base/taken\""
+  event a "$event" 2>/dev/null
+  rm "$base/bin/mv"
+  check "$event: what another takes the folder from, just before it writes $name, is written in a new one" [ -d "$base/taken" -a -n "$(ls "$store/a"/$name 2>/dev/null)" ]
+  check 'which has its place' is "$(sed -n 2p "$store/a/where")" "$base/project"
+  check 'and no half file is left, in the folder that went either' is "$(find "$store" "$base/taken" -name '.part.*')" ''
+done <<'TABLE'
+UserPromptSubmit asked/*
+UserPromptSubmit state
+Stop Stop.json
+Stop state
+StopFailure StopFailure.json
+StopFailure state
+PostCompact PostCompact.json
+TABLE
 afresh
-start a >/dev/null
-printf '#!/bin/sh\ncase $3 in */a/asked/*) [ -e "%s" ] || /bin/mv "${3%%/asked/*}" "%s" ;; esac\nexec /bin/mv "$@"\n' "$base/taken" "$base/taken" >"$base/bin/mv" && chmod +x "$base/bin/mv"
-rm -rf "$base/taken"
-say a 'said meanwhile' 2>/dev/null
+say a before
+just_before '*/a/asked/*' "\"$SH\" \"$root/bin/ligamen\" forget >/dev/null"
+say a meanwhile 2>/dev/null
 rm "$base/bin/mv"
-check 'a message whose folder was just taken is kept in a new one' is "$([ -d "$base/taken" ] && heard a)" 'said meanwhile'
-check 'which has its place' is "$(sed -n 2p "$store/a/where")" "$base/project"
+check 'a message that comes during a forget is not lost, nor said finished' is "$(placed a)" 'finished: before
+asked: meanwhile'
 
 # Its order is that of the time of sending, through every move.
-sent_at() {
-  printf '#!/bin/sh\necho %s\n' "$1" >"$base/bin/date" && chmod +x "$base/bin/date"
-  say "$2" "$3"
-  rm "$base/bin/date"
-}
+sent_at() { at "$1" say "$2" "$3"; }
 afresh
 sent_at 1000000003 b third
 sent_at 1000000002 a second
@@ -382,12 +417,46 @@ check 'what was taken over is told in the order it came' is "$(heard b)" 'first
 second
 third
 fourth'
+printf '{"prompt":"ninth"}\n' >"$store/b/asked/1000000005.9"
+printf '{"prompt":"tenth"}\n' >"$store/b/asked/1000000005.10"
+check 'and inside one second, in that of the processes' is "$(heard b | tail -2)" 'ninth
+tenth'
+
+# What is said finished is so for its own work alone.
+afresh
+sent_at 1000000002 b 'done by b'
+as b forget >/dev/null
+sent_at 1000000001 c 'asked of c'
+sent_at 1000000003 c 'asked of c again'
+as b take c >/dev/null
+check 'a work taken after a forget is not said finished' is "$(placed b)" 'from.c/asked: asked of c
+finished: done by b
+from.c/asked: asked of c again'
+afresh
+sent_at 1000000001 c 'done by c'
+as c forget >/dev/null
+sent_at 1000000002 b 'asked of b'
+sent_at 1000000003 c 'asked of c'
+as b take c >/dev/null
+check 'nor is one that takes a work which was finished once' is "$(placed b)" 'from.c/finished: done by c
+asked: asked of b
+from.c/asked: asked of c'
+afresh
+sent_at 2000000000 a before
+at 1999999999 as a forget >/dev/null
+sent_at 1999999990 a after
+check 'whatever a clock that goes back says' is "$(placed a)" 'asked: after
+finished: before'
 
 # What was written before 0.8.0.
 afresh
 start a >/dev/null
 echo '{"prompt":"of before"}' >"$store/a/UserPromptSubmit.json"
 check 'the one message kept before is told' is "$(heard a)" 'of before'
+start c >/dev/null
+cp "$store/a/UserPromptSubmit.json" "$store/c"
+as c forget >/dev/null
+check 'and said finished with the rest' is "$(as new asked c | sed '1,2d; s/^finished\.[0-9.]*//')" '/UserPromptSubmit.json: of before'
 say a 'of now'
 start b >/dev/null
 as b take a >/dev/null
@@ -405,23 +474,26 @@ awk -v into="$store/$hundred/asked" 'BEGIN {
   for (i = 1; i <= 17000; i++) { path = into "/" (1000000000 + i) ".1"; print "{\"prompt\":\"message " i "\"}" >path; close(path) }
 }'
 as b take "$hundred" >/dev/null
+chmod 0 "$store/b"/from.*/asked/1000000001.1
 shown=$(as new asked b)
 lines=$(printf '%s\n' "$shown" | sed 1,3d | wc -l | tr -d ' ')
 check 'a long log ends with its newest' is "$(printf '%s\n' "$shown" | tail -1 | sed 's/.*: //')" 'message 17000'
-check 'and says how many older ones are kept' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((17000 - lines))"
+check 'without one of those not shown being read, and says how many they are' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((17000 - lines))"
 bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
 check 'what is shown fills its bound and no more' [ "$bytes" -le 60000 -a "$bytes" -gt 59900 ]
 
 # Only these are in a folder: every conversation is looked at through the names of them all.
 afresh
 pause p POEMS >/dev/null
-as a take p >/dev/null
 say a one
+as a forget >/dev/null
+as a take p >/dev/null
+say a two
 for event in PreCompact PostCompact Stop StopFailure; do event a "$event" >/dev/null; done
 printf 'Name: x\n' | as a pause >/dev/null
-check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | sed 's/^process\..*/process/; s/^from\..*/from/' | LC_ALL=C sort | tr '\n' ' ')" \
-  'PostCompact.json Stop.json StopFailure.json asked from note.md process state where '
-check 'and is listed with its messages on one line' is "$(as new read a | grep -c ' asked$')" 2
+check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | sed 's/^process\..*/process/; s/^from\..*/from/; s/^finished\..*/finished/' | LC_ALL=C sort | tr '\n' ' ')" \
+  'PostCompact.json Stop.json StopFailure.json asked finished from note.md process state where '
+check 'and is listed with its messages on one line for each folder of them' is "$(as new read a | grep -cE ' (asked|finished\.[0-9.]+)$')" 3
 check 'never each of them' is "$(as new read a | grep -cE ' [0-9]+\.[0-9]+$')" 0
 
 # A message stays one line that starts with where it is, whatever it holds.
@@ -447,8 +519,10 @@ touch -t "$(days_ago 32)" "$store/f"
 start f resume
 check 'one that comes back after a long time keeps its note' is "$(offered)" 'f|paused|Name: OLD'
 touch -t "$(days_ago 32)" "$store/f"
+: >"$store/.part.x.1"
+touch -t "$(days_ago 32)" "$store/.part.x.1"
 start g
-check 'the others go' is "$(ls "$store")" g
+check 'the others go, and what a write that died left' is "$(ls -A "$store")" g
 
 # A new conversation waits for its first hook: every one that is kept must cost it nothing.
 finish g

@@ -15,8 +15,8 @@ dossiers du travail qu’elle a repris.
   dernière écriture. Dans une conversation utilisée tous les jours, un mot de passe reste donc aussi longtemps que la
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
-  repris partent, et aucun de ses propres messages. Pour enlever un message tout de suite, supprimez le dossier, ou
-  `~/.ligamen`.
+  repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
+  gardé d’une autre conversation. Pour enlever un message tout de suite, supprimez le dossier, ou `~/.ligamen`.
 - Un agent qui reprend un travail voit les messages les plus récents, jusqu’à 60 Ko, les deux bouts d’un long
   message, et combien de plus anciens sont gardés.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
@@ -137,4 +137,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 14d8499bb4a6 -->
+<!-- From docs/usage.md, 92e8a23e4fdb -->

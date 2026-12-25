@@ -13,8 +13,9 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 - Each message is kept as sent, a password in it too, until its folder goes: 30 days after its last write. So in a
   conversation used every day, a password stays as long as the conversation is used. The transcript of Claude Code holds
   the same text on the same disk.
-- `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, and
-  none of its own messages. To remove a message now, delete the folder, or `~/.ligamen`.
+- `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
+  their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another. To remove a
+  message now, delete the folder, or `~/.ligamen`.
 - An agent that takes work over is shown the newest messages, up to 60 KB, both ends of a long one, and how many
   older ones are kept.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads

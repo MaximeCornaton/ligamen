@@ -5,7 +5,9 @@
 - A conversation that takes work over reads what was sent to it, by you, agents and jobs, no longer the last message
   only: the newest, up to 60 KB, and where the older ones are.
 - Nothing sent to a conversation is removed before its folder, a password in it too: see
-  [What is kept](docs/usage.md#what-is-kept). `ligamen forget` marks the work finished and keeps the messages.
+  [What is kept](docs/usage.md#what-is-kept). `ligamen forget` in a conversation marks its work finished: the note and
+  the folders of the work it took over go, with their messages, and its own messages stay. `ligamen forget <id>` removes
+  all that is kept of another.
 - A summary of Claude Code is asked to keep your orders and prohibitions, in your words.
 - The list of unfinished work says when each was last written, and `/ligamen:reopen` names each work before the prompt
   to paste.

@@ -4,7 +4,8 @@
 #   process.<pid>        the start of a process that has it open, process.none when the agent names none
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
-#   asked/<seconds>.<pid>  a message as the agent sent it, or the line of a `forget`
+#   asked/<seconds>.<pid>  a message as the agent sent it
+#   finished.<seconds>.<pid>/  what was asked/, once its work was said finished
 #   <event>.json         the last input of that hook, as the agent sent it. Before 0.8.0, that of
 #                        UserPromptSubmit was the one message kept: it is read as one of asked/
 #   from.<seconds>.<id>  the folder of a conversation whose work it took over, and when
@@ -13,6 +14,7 @@ STORE=${HOME:?}/.ligamen
 unset TAKEN
 KEPT_DAYS=30
 ASKED=asked
+FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
 
 # make <id>: its folder. Nothing else makes one, see record.
@@ -20,39 +22,46 @@ make() {
   [ -d "$STORE/$1" ] || mkdir -p "$STORE/$1"
 }
 
-# put <id> <name> <text>: written beside, then given its name, so a file is there whole or not at all.
-# False when another conversation has just taken the folder. The subshell has the file as its output:
-# what a full disk refuses is not said elsewhere.
+# put <id> <name> <text>: written beside the folders, then given its name, so a file is there whole or not at
+# all, and a folder that is taken carries no half of one. The id is in the name beside: two containers that share a
+# home give the same pid. False when another conversation has just taken the folder. The subshell has the file as
+# its output: what a full disk refuses is not said elsewhere.
 put() {
-  into=${STORE:?}/${1:?}
-  part=$into/.part.$$
-  [ -d "$into" ] || return
-  (printf '%s\n' "$3") >"$part" && mv -f "$part" "$into/$2" && return
-  rm -f "${STORE:?}/${1:?}/.part.$$"
+  part=$STORE/.part.${1:?}.$$
+  [ -d "$STORE/$1" ] || return
+  (printf '%s\n' "$3") >"$part" && mv -f "$part" "$STORE/$1/$2" && return
+  rm -f "$part"
   return 1
+}
+
+# make_asked <id>: where its messages go. No -p: a folder that another just took is not made again.
+make_asked() {
+  held=${STORE:?}/${1:?}/$ASKED
+  [ -d "$held" ] || mkdir "$held" 2>/dev/null || [ -d "$held" ]
 }
 
 # add <id> <text>: one message more. $$ is that of the hook: two of one second are two processes.
 add() {
-  held=${STORE:?}/${1:?}/$ASKED
-  # No -p: a folder that another just took is not made again.
-  [ -d "$held" ] || mkdir "$held" 2>/dev/null || [ -d "$held" ] || return
+  make_asked "$1" || return
   put "$1" "$ASKED/$(date +%s).$$" "$2"
 }
 
-# asked <id>: each message kept of that work and of those it took over, a path in its folder, the oldest first by
-# the seconds in its name: the one of before 0.8.0 has none and leads. They are never the arguments of a
-# command, which refuses a long list. False when a folder cannot be read.
+# asked <id>: the name of each message kept of that work and of those it took over, a path in its folder, the
+# oldest first by its seconds: the one of before 0.8.0 has none and leads. False when a folder cannot be read.
 asked() (
   cd "${STORE:?}/${1:?}" || exit
-  names=$(find . \( -path "*/$ASKED/*" -o -name "$ASKED_BEFORE" \) -type f) || exit
+  names=$(find . \( -path "*/$ASKED/*" -o -path "*/$FINISHED.*/*" -o -name "$ASKED_BEFORE" \) -type f) || exit
   [ -z "$names" ] || printf '%s\n' "$names" |
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
-# inside <id> <command...>: runs it in its folder, where what `asked` prints is a path.
-inside() (
-  cd "${STORE:?}/${1:?}" && shift && "$@"
+# told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message. xargs, since a
+# command refuses a long list. False when one cannot be read.
+told() (
+  cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v ORS= '
+    FNR == 1 { if (NR > 1) print "\n"; print FILENAME ":" }
+    { print " " $0 }
+    END { if (NR) print "\n" }'
 )
 
 # drop <id> <name>
@@ -60,9 +69,14 @@ drop() {
   rm -f "${STORE:?}/${1:?}/${2:?}"
 }
 
-# drop_promise <id>: its note and what it took over. What it does now stays.
-drop_promise() {
-  rm -rf "${STORE:?}/${1:?}/note.md" "${STORE:?}/${1:?}"/from.*
+# finish <id>: its work is over. Its note and what it took over go. Its own messages stay, and their place says
+# that they are of a finished work: one rename, so a message that comes meanwhile is before it or in a new asked/.
+finish() {
+  work=${STORE:?}/${1:?}
+  rm -rf "$work/note.md" "$work"/from.*
+  # The one of before 0.8.0 goes with them.
+  [ ! -f "$work/$ASKED_BEFORE" ] || { make_asked "$1" && mv "$work/$ASKED_BEFORE" "$work/$ASKED/"; } || return
+  [ ! -d "$work/$ASKED" ] || mv "$work/$ASKED" "$work/$FINISHED.$(date +%s).$$"
 }
 
 # drop_all <id>
@@ -148,11 +162,15 @@ each() {
   done
 }
 
-# dated <id>: where its files are, then each with the time it was written, the last one first, in its
-# folder and in each it took over. asked/ is one line: the messages have their own act.
+# kept_in <id>: says where its files are.
+kept_in() {
+  printf 'kept in: %s\n' "$STORE/$1"
+}
+
+# dated <id>: each of its files with the time it was written, the last one first, in its folder and in each it
+# took over. A folder of messages is one line: they have their own act.
 dated() {
   work=$STORE/$1
-  printf '%s\n' "$work"
   set -- "$work" "$work"/from.*
   # A pattern that matched nothing stays as written.
   [ -e "$2" ] || set -- "$work"
@@ -172,7 +190,7 @@ ids() {
   ls -t "$STORE" 2>/dev/null
 }
 
-# Folders that nothing wrote to for KEPT_DAYS go.
+# What nothing wrote to for KEPT_DAYS goes: a folder, or the half file of a write that died.
 sweep() (
-  cd "$STORE" 2>/dev/null && find . ! -name . -prune -type d -mtime +"$KEPT_DAYS" -exec rm -rf {} +
+  cd "$STORE" 2>/dev/null && find . ! -name . -prune -mtime +"$KEPT_DAYS" -exec rm -rf {} +
 )

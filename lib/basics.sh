@@ -21,10 +21,10 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
-# ends <head> <tail> <after>: for each file named on stdin, its path and its text on one line: the JSON string that
-# follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes, give
-# or take five: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON. False
-# when a file cannot be read.
+# ends <head> <tail> <after>: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
+# that follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes,
+# give or take eleven: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON, of
+# which a character can take two.
 ends() {
   LC_ALL=C awk -v head="$1" -v tail="$2" -v after="$3" '
     # The bytes up to that place, short of a character or an escape that it would cut.
@@ -37,14 +37,13 @@ ends() {
         match(cut, /\\(u[0-9a-fA-F]*)?$/)
         cut = substr(cut, 1, RSTART - 1)
       }
+      # The first of a pair of escapes that make one character.
+      if (cut ~ /(^|[^\\])(\\\\)*\\u[dD][89abAB][0-9a-fA-F][0-9a-fA-F]$/) cut = substr(cut, 1, length(cut) - 6)
       return length(cut)
     }
     {
-      path = $0
-      text = ""
-      while ((got = (getline line < path)) > 0) text = text (text == "" ? "" : " ") line
-      close(path)
-      if (got < 0) exit 1
+      name = substr($0, 1, index($0, ": ") + 1)
+      text = substr($0, length(name) + 1)
       if (at = index(text, after)) {
         text = substr(text, at + length(after))
         match(text, /^([^"\\]|\\.)*/)
@@ -52,7 +51,7 @@ ends() {
       }
       if (length(text) > head + tail)
         text = substr(text, 1, whole(head)) " [cut: read the file] " substr(text, whole(length(text) - tail) + 1)
-      print path ": " text
+      print name text
     }'
 }
 

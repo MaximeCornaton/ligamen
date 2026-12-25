@@ -75,9 +75,13 @@ repris. `tests/rules.test.sh` en contient le tableau.
 - **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
   est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un résumé
   le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une partie
-  seulement. Ni un résumé ni `forget` n’en enlève donc. `forget` ajoute une ligne : ce qui est au-dessus est terminé.
-  `ligamen asked` montre les plus récents qui tiennent, les deux bouts d’un long message, et dit combien de plus anciens
-  sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
+  seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre les plus récents qui tiennent, les deux bouts d’un
+  long message, et dit combien de plus anciens sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
+- **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier de
+  ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs messages.
+  `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation. Une ligne au milieu des messages vaudrait
+  aussi pour ceux d’un autre travail, un message pourrait la citer, et une horloge qui recule la mettrait au mauvais
+  endroit.
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
   est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
   arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
@@ -163,4 +167,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 375359859b73 -->
+<!-- From docs/architecture.md, 97036847923f -->

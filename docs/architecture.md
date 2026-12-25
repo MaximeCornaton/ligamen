@@ -70,9 +70,13 @@ holds its table.
 
 - **Nothing said to a work is removed before its folder; what is shown is bounded.** Each message is kept as sent, in
   its own file. No event says that the model was given a message, nor that a summary holds it: UserPromptSubmit runs when
-  a message is typed, a summary can be that of an agent or of a part only. So neither a summary nor `forget` removes one.
-  `forget` adds a line: what is above it is finished. `ligamen asked` shows the newest that fit, both ends of a long one,
-  and says how many older ones are kept, and where. What cannot be read is said to be so, never to be empty.
+  a message is typed, a summary can be that of an agent or of a part only. So a summary removes none.
+  `ligamen asked` shows the newest that fit, both ends of a long one, and says how many older ones are kept, and where.
+  What cannot be read is said to be so, never to be empty.
+- **The place of a message says that its work is finished.** `ligamen forget` in a conversation renames the folder of
+  its own messages, which stay; the note and the folders of the work it took over go, with their messages.
+  `ligamen forget <id>` removes all that is kept of another. A line among the messages would speak for those of
+  another work too, a message could quote it, and a clock that goes back would misplace it.
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been

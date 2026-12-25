@@ -71,7 +71,9 @@ ended() {
 
 # say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
 say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}"; }
+# placed <id>: the same after the folder each is in, without its times.
 heard() { as new asked "$1" 2>/dev/null | sed '1,2d; s/^[^:]*: //'; }
+placed() { as new asked "$1" 2>/dev/null | sed '1,2d; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
 
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }
