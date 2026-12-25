@@ -12,7 +12,7 @@ export const fr: Words = {
     description:
       "Ligamen garde où en est chaque conversation de Claude Code. Quand l’une s’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
     imageAlt:
-      "Trois conversations s’emboîtent comme des pièces, et une bille, le travail, roule de l’une à l’autre.",
+      "Carte Ligamen : « Conversations stop. Work goes on. » Trois conversations s’emboîtent comme des pièces, et une bille, le travail, se tient sur la dernière.",
   },
   nav: {
     how: "Comment ça marche",
