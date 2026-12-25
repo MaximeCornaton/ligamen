@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { Glob } from "bun";
+import { stuckHovers } from "menisk/site/kit/css.ts";
 
 const site = join(import.meta.dir, "..");
 /** Words that a browser takes for a colour, and that name none. */
@@ -27,6 +28,13 @@ test("a colour is written in theme.css and nowhere else", async () => {
         if (!OF_NO_HUE.includes(word) && Bun.color(word, "css")) found.push(`${file}: ${word}`);
   }
   expect(found).toEqual([]);
+});
+
+test("nothing keeps answering a finger that is gone", async () => {
+  const files = [...new Glob("*.css").scanSync(site)];
+  expect(files.length).toBeGreaterThan(3);
+  for (const file of files)
+    expect([file, stuckHovers(await Bun.file(join(site, file)).text())]).toEqual([file, []]);
 });
 
 test("what a finger aims at has one side, and the bar keeps it without its button", async () => {

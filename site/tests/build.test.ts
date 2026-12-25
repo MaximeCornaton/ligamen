@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Glob } from "bun";
+import { FONT_LICENCES } from "menisk/site/kit/fonts.ts";
 import * as addresses from "../addresses.ts";
 import { textOf } from "../build/head.ts";
 import { build } from "../build.ts";
@@ -88,6 +89,13 @@ describe("what is published", () => {
       const css = await read(join(dirname(page), sheet));
       for (const name of [own, ".seam", ".piece"])
         expect([page, css.includes(name)]).toEqual([page, true]);
+    }
+  });
+  test("the licence of each font goes with it, and the legal page leads there", async () => {
+    const legal = await read("legal/index.html");
+    for (const name of Object.values(FONT_LICENCES)) {
+      expect(await read(name)).toContain("SIL OPEN FONT LICENSE");
+      expect(legal).toContain(`href="${addresses.SITE}${name}"`);
     }
   });
   test("the guide and the architecture lead to each other, and say which one is read", async () => {

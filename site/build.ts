@@ -1,6 +1,7 @@
 /** Builds the site into site/dist: the home page, again under /en/ and /fr/ to be shared in one language, and the text. */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
+import { licenceFiles } from "menisk/site/kit/fonts.ts";
 import frame from "./build/frame.ts";
 import { allPages, IMAGE, pageIn, plainIn, sitemap, TEXTS } from "./build/head.ts";
 import { readingPage } from "./build/reading.ts";
@@ -31,6 +32,7 @@ export async function build(out: string): Promise<void> {
     await Bun.write(join(out, file), html);
   }
   await Bun.write(join(out, IMAGE.file), Bun.file(join(import.meta.dir, IMAGE.file)));
+  for (const { name, from } of licenceFiles()) await Bun.write(join(out, name), Bun.file(from));
   await Bun.write(join(out, "sitemap.xml"), sitemap());
 }
 

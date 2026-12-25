@@ -10,7 +10,9 @@ Who publishes this site, who hosts it, and what it knows of you: nothing, apart 
   problem, see [SECURITY.md](../SECURITY.md): the report stays private.
 - **Host.** GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, United States, through GitHub Pages.
 - **Licence.** The code is under the [Apache License 2.0](../LICENSE). The licence covers the code, not the name or the
-  logo. The fonts of the site, Nunito and Gabarito, are under the SIL Open Font License.
+  logo. The fonts of the site keep their own licence, the SIL Open Font License: [that of
+Gabarito](https://maximecornaton.github.io/ligamen/gabarito-OFL.txt) and [that of
+Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 - **No warranty.** The software and this site are provided as they are, with no warranty and no liability, as sections 7
   and 8 of that licence say.
 - **Names.** Ligamen is not affiliated with Anthropic or OpenAI. Claude and Codex are theirs.

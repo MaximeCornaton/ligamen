@@ -12,7 +12,7 @@ export const en: Words = {
     description:
       "Ligamen keeps where each Claude Code conversation is. When one stops, a new one takes its work over. Free, on macOS and Linux.",
     imageAlt:
-      "Three conversations fit together like pieces, and a ball, the work, rolls from one to the next.",
+      "Ligamen. Conversations stop. Work goes on. Three conversations fit together like pieces, and a ball, the work, stands on the last one.",
   },
   nav: { how: "How it works", kept: "What is kept", where: "Where it works", install: "Install" },
   lights: { system: "Auto", day: "Light", night: "Dark" },
