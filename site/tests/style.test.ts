@@ -50,3 +50,10 @@ test("the demo is as high with one button as with four, where its window is narr
   expect(narrow).toMatch(/\.acts \{[^}]*grid-template: repeat\(2, var\(--target\)\) /);
   expect(css).not.toMatch(/\.acts \{[^}]*flex-wrap/);
 });
+
+test("a tab says it is the current one by the line that aiming at it draws, never by a second line", async () => {
+  const css = await Bun.file(join(site, "reading.css")).text();
+  const current = css.match(/#docs-switch a\[aria-current\] \{([^}]*)\}/)?.[1] ?? "";
+  expect(current).toContain("background-size:");
+  expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/);
+});

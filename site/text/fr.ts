@@ -27,10 +27,8 @@ export const fr: Words = {
   quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: "Limite d’usage, plantage, fenêtre fermée en plein travail\u00a0: Ligamen garde où en était votre agent. Ouvrez une nouvelle conversation, dites *, et elle reprend le travail.",
-    stops: ["limite d’usage", "fenêtre fermée", "en pause", "plantage"],
+    lead: "Garde où en était votre agent, pour que la conversation suivante prenne le relais.",
     on: "Pour *Claude Code*, sur macOS et Linux.",
-    once: "Tout est gardé dans un dossier, sur votre machine.",
   },
   how: {
     title: "Allez-y, cassez-la.",

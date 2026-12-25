@@ -1,4 +1,6 @@
+import { comeIn } from "menisk/site/kit/coming.ts";
 import { find, heading, make } from "menisk/site/kit/dom.ts";
+import type { Rendering } from "menisk/site/kit/lifetime.ts";
 import { workAlone } from "../draw/piece.ts";
 import type { Words } from "../text/words.ts";
 import { english } from "./english.ts";
@@ -19,7 +21,7 @@ const TALK: readonly (readonly number[])[] = [
 const WORK = 58;
 
 /** What is kept, what it costs, and the note that the next conversation reads instead of all the rest. */
-export function showKept(words: Words): void {
+export function showKept(words: Words, rendering: Rendering): void {
   const { title, lead, costs, long, short, note, without } = words.kept;
   const talk = make(
     "div.long",
@@ -42,27 +44,25 @@ export function showKept(words: Words): void {
       make("dd", text),
     ]),
   );
-  find("kept").replaceChildren(
-    make(
-      "div.page",
-      heading(title, lead),
-      make(
-        "div.beside",
-        make(
-          "div.papers",
-          talk,
-          make("div.short", page, workAlone(WORK)),
-          make("p.small", long),
-          make("p.small", short),
-        ),
-        make(
-          "ul.costs",
-          ...costs.map(([figure, what, text]) =>
-            make("li", make("b.figure", figure), make("h3", what), make("p", text)),
-          ),
-        ),
-      ),
-      make("p.small.note", without),
-    ),
+  const opening = heading(title, lead);
+  const read = make("div.short", page, workAlone(WORK));
+  const papers = make("div.papers", talk, read, make("p.small", long), make("p.small", short));
+  const prices = costs.map(([figure, what, text]) =>
+    make("li", make("b.figure", figure), make("h3", what), make("p", text)),
   );
+  const list = make("ul.costs", ...prices);
+  const last = make("p.small.note", without);
+  find("kept").replaceChildren(make("div.page", opening, make("div.beside", papers, list), last));
+  comeIn(rendering, opening);
+  // The note first, with the work on it; then the long conversation, turn by turn.
+  const turns = [...talk.children].map(
+    (turn, place) => [turn, place % 2 ? "left" : "right"] as const,
+  );
+  comeIn(rendering, papers, [[read, "above"], ...turns]);
+  comeIn(
+    rendering,
+    list,
+    prices.map((price) => [price, "right"]),
+  );
+  comeIn(rendering, last);
 }

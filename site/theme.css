@@ -11,8 +11,6 @@
   --glass: light-dark(oklch(0.955 0.022 var(--hue)), oklch(0.27 0.07 var(--hue)));
   --glass-2: light-dark(oklch(0.9 0.05 var(--hue)), oklch(0.35 0.095 var(--hue)));
   --glass-3: light-dark(oklch(0.84 0.08 var(--hue)), oklch(0.42 0.11 var(--hue)));
-  --stopped-shine: light-dark(oklch(0.955 0.022 var(--hue)), oklch(0.58 0.11 var(--hue)));
-  --stopped-edge: light-dark(oklch(0.75 0.1 var(--hue)), oklch(0.32 0.09 var(--hue)));
   --shadow:
     0 1px 2px light-dark(oklch(0.25 0.085 var(--hue) / 0.12), rgb(0 0 0 / 0.4)),
     0 12px 32px -8px light-dark(oklch(0.25 0.085 var(--hue) / 0.26), rgb(0 0 0 / 0.6));
@@ -29,6 +27,9 @@
   --accent: light-dark(#e8502b, #ff8a66);
   --runs: light-dark(#04794e, #3ddc9f);
   --waits: light-dark(#b84a00, #ffb454);
+  /* What comes in takes its time: conversations are heavier than words */
+  --stagger: 100ms;
+  --rise-time: 0.75s;
   /* The longest of the two lines to install stands whole */
   --command-width: none;
 }

@@ -1,3 +1,4 @@
+import { comeIn } from "menisk/site/kit/coming.ts";
 import { find, heading, make, offer, seen, terminal, writeText } from "menisk/site/kit/dom.ts";
 import type { Rendering } from "menisk/site/kit/lifetime.ts";
 import { idAt } from "../demo.ts";
@@ -14,7 +15,7 @@ const GOES_WHEN_SEEN = { threshold: 0.5 };
 /** Where the reader stops, and where the work goes on: they stay as chosen when the language changes. */
 const chosen: Record<"from" | "to", Place> = { from: "terminal", to: "vscode" };
 
-export function showWhere(words: Words, { life }: Rendering): void {
+export function showWhere(words: Words, rendering: Rendering): void {
   const { title, lead, reopen, more, from, to } = words.where;
   const bridge = make("div.bridge");
   const several = make("p");
@@ -24,8 +25,10 @@ export function showWhere(words: Words, { life }: Rendering): void {
       make("p.asked", `> ${words.how.go}`),
       english(make("p.quiet", takenOver(idAt(0)))),
     ];
-    bridge.replaceChildren(window(chosen.from, 0, old), joint(), window(chosen.to, 1, next));
+    const parts = [window(chosen.from, 0, old), joint(), window(chosen.to, 1, next)] as const;
+    bridge.replaceChildren(...parts);
     writeText(several, reopen[chosen.to]);
+    return parts;
   };
   const pick = (label: string, side: keyof typeof chosen) => {
     const box = make("div.choice");
@@ -38,17 +41,19 @@ export function showWhere(words: Words, { life }: Rendering): void {
     });
     return make("div.pick", make("p.small", label), box);
   };
-  find("where").replaceChildren(
-    make(
-      "div.page",
-      heading(title, lead),
-      make("div.picks", pick(from, "from"), pick(to, "to")),
-      bridge,
-      make("div.small.note", several, make("p", more)),
-    ),
-  );
-  paint();
-  seen(bridge, life, GOES_WHEN_SEEN).then(
+  const opening = heading(title, lead);
+  const picks = make("div.picks", pick(from, "from"), pick(to, "to"));
+  const last = make("div.small.note", several, make("p", more));
+  find("where").replaceChildren(make("div.page", opening, picks, bridge, last));
+  const [left, joined, right] = paint();
+  for (const part of [opening, picks, last]) comeIn(rendering, part);
+  // The two windows come from their sides, and the conversations that join them from above.
+  comeIn(rendering, bridge, [
+    [left, "left"],
+    [right, "right"],
+    [joined, "above"],
+  ]);
+  seen(bridge, rendering.life, GOES_WHEN_SEEN).then(
     () => bridge.classList.add("seen"),
     // The page speaks another language before the reader came here: that one waits in turn.
     () => {},

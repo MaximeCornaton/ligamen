@@ -1,28 +1,31 @@
 import { arrive, cameFromOutside, finished } from "menisk/site/kit/arrival.ts";
+import { WAYS } from "menisk/site/kit/coming.ts";
 import { showCommand } from "menisk/site/kit/command.ts";
 import { find, make } from "menisk/site/kit/dom.ts";
 import { heroSequence, riseHero, wordByWord } from "menisk/site/kit/hero.ts";
-import type { Rendering } from "menisk/site/kit/lifetime.ts";
+import { page, type Rendering } from "menisk/site/kit/lifetime.ts";
+import { inviteTo } from "menisk/site/kit/onward.ts";
 import { INSTALL } from "../program.ts";
 import type { Words } from "../text/words.ts";
 import { drawScene } from "./scene.ts";
 
 export function showHero(words: Words, rendering: Rendering): void {
-  const { title, lead, on, once } = words.hero;
+  const { title, lead, on } = words.hero;
   const [before = "", work = "", after = ""] = title.split("*");
   const heading = wordByWord(before, make("span.work-word", work), after);
-  const [start = "", end = ""] = lead.split("*");
   const command = make("div.command");
   showCommand(command, INSTALL, words);
   const [left = "", agent = "", right = ""] = on.split("*");
-  const blocks = [
-    make("p", start, make("b.go", words.quoted(words.how.go)), end),
-    command,
-    make("p.small", left, make("b", agent), right, make("br"), once),
-  ];
+  const blocks = [make("p", lead), command, make("p.small", left, make("b", agent), right)];
   find("promise").replaceChildren(make("h1", ...heading.nodes), ...blocks);
+  const onward = inviteTo("how", words.nav.how);
   scene.say(words);
-  const sequence = heroSequence(heading, blocks);
+  // Each word fits the one before it, and the work falls into its place, as they do in the scene.
+  const ways = heading.words.map(({ element }) => {
+    const way = element.classList.contains("work-word") ? "above" : "right";
+    return [element, WAYS[way]] as const;
+  });
+  const sequence = heroSequence(heading, [...blocks, onward], new Map(ways));
   arrive(
     { play: (signal) => finished(riseHero(sequence, signal)), end() {} },
     rendering,
@@ -33,3 +36,4 @@ export function showHero(words: Words, rendering: Rendering): void {
 // The line of conversations is drawn once for the visit.
 const scene = drawScene(find("scene"));
 find("scene").after(scene.button);
+arrive(scene.arrival, page, cameFromOutside());

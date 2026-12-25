@@ -29,7 +29,8 @@
 }
 #docs-switch a[aria-current] {
   color: var(--ink);
-  box-shadow: 0 2px var(--accent);
+  /* The line that aiming at a link draws (the kit's base.css), already there */
+  background-size: 100% 2px;
 }
 #docs {
   --above: var(--glass);

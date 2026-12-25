@@ -1,4 +1,3 @@
-import { arrive, comingIn, sectionOf } from "menisk/site/kit/arrival.ts";
 import { find } from "menisk/site/kit/dom.ts";
 import { offerLanguages } from "menisk/site/kit/footer.ts";
 import { showHeader } from "menisk/site/kit/header.ts";
@@ -21,7 +20,6 @@ function speak(language: Language): void {
   document.title = words.meta.title;
   showHeader(words.nav);
   for (const show of [showHero, showHow, showKept, showWhere, showInstall]) show(words, rendering);
-  for (const id of Object.keys(words.nav)) arrive(comingIn(sectionOf(find(id))), rendering, true);
   showFooter(words);
   offerLanguages(LANGUAGE, LANGUAGES, language, speak);
 }

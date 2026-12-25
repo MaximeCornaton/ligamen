@@ -113,7 +113,10 @@ leave running, with programs of its own, `agents.test.sh` Codex and work that go
 its tools are in its own `package.json`: the plugin keeps no dependency.
 
 - **Its base is that of Menisk's page**: `menisk/site/kit`, pinned to a commit. The width, the header, the windows, the
-  arrival of the sections are there; what is here is particular to Ligamen, its colours first (`theme.css`).
+  way each part of a section comes in (`comeIn`) are there; what is here is particular to Ligamen, its colours first
+  (`theme.css`).
+- **`sections/moment.ts` is the time of the first drawing**, pure functions: where each conversation and the work are at
+  each moment, from the opening on. `sections/scene.ts` draws that moment and decides nothing.
 - **`program.ts` holds what the program prints and what one types to it.** A test finds each sentence in `lib/`,
   `skills/` or the README, save what Claude Code prints after an install.
 - **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself, waits while somebody
@@ -129,8 +132,9 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 - **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom, for the tests only):
   what is drawn before any choice, the language that is said, addressed and kept. It lays nothing out: what depends
   on a width is looked at in a real browser.
-- **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). When a
-  conversation stops, the ball goes into the folder, then on to the next piece.
+- **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). Each conversation
+  has its hue, paler once it stopped; orange is that of the work alone. When a conversation stops, the ball goes into the
+  folder, then on to the next piece.
 
     cd site && bun install && bun run check && bun run dev
 

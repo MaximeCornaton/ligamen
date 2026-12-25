@@ -22,10 +22,8 @@ export const en: Words = {
   quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: "A usage limit, a crash, a window closed mid-task: Ligamen keeps where your agent was. Open a new conversation, say *, and it takes the work over.",
-    stops: ["usage limit", "window closed", "paused", "crash"],
+    lead: "Keeps where your coding agent was, so that the next conversation takes over.",
     on: "For *Claude Code*, on macOS and Linux.",
-    once: "Everything is kept in a folder on your machine.",
   },
   how: {
     title: "Go on, break it.",

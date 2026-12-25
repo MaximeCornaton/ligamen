@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SIDE } from "menisk/site/kit/block.ts";
-import { fitting, STEP, widthOf } from "../draw/piece.ts";
+import { fitting, hueOf, STEP, widthOf } from "../draw/piece.ts";
 
 describe("the pieces that a width shows whole", () => {
   test.each([1, 2, 5])("%i stand in the width they take, and not in a pixel less", (count) => {
@@ -11,4 +11,13 @@ describe("the pieces that a width shows whole", () => {
     expect(fitting(width + STEP / 2 - 1, side)).toBe(count);
   });
   test("one is always shown", () => expect(fitting(0, SIDE)).toBe(1));
+});
+
+// Orange is the work's: on a conversation, it would no longer be found at a glance. Yellow turns brown at night.
+test("no conversation wears the hue of the work, and two that touch never share one", () => {
+  const places = Array.from({ length: 12 }, (_, place) => place);
+  for (const place of places) {
+    expect(["orange", "yellow"]).not.toContain(hueOf(place));
+    expect(hueOf(place)).not.toBe(hueOf(place + 1));
+  }
 });
