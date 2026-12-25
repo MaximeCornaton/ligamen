@@ -6,6 +6,9 @@ export const INSTALL: readonly string[] = [
   `claude plugin marketplace add ${MARKETPLACE}`,
   `claude plugin install ${PLUGIN}`,
 ];
+/** The first version of Claude Code that runs it, and what a conversation already open needs. */
+export const NEEDS = "2.1.214";
+export const RELOAD = "/reload-plugins";
 export const UNINSTALL: readonly string[] = [
   `claude plugin uninstall ${PLUGIN}`,
   "claude plugin marketplace remove ligamen",

@@ -5,10 +5,12 @@ import {
   INSTALL,
   KEPT_DAYS,
   LEFT,
+  NEEDS,
   NOTE_PARTS,
   OFFER,
   PAUSE,
   PAUSED,
+  RELOAD,
   REOPEN,
   takenOver,
   UNINSTALL,
@@ -42,6 +44,8 @@ describe("the page shows what the program says, word for word", () => {
   test("its install", async () => {
     const readme = await read("README.md");
     for (const line of [...INSTALL, ...UNINSTALL]) expect(readme).toContain(line);
+    expect(readme).toContain(`it needs version ${NEEDS} or later`);
+    expect(readme).toContain(`type \`${RELOAD}\` in a conversation`);
   });
 });
 

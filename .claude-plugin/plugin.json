@@ -1,7 +1,7 @@
 {
   "name": "ligamen",
-  "version": "0.6.0",
-  "description": "A usage limit, a crash or a closed window stopped your conversation? A new one takes its work over.",
+  "version": "0.6.1",
+  "description": "A usage limit, a crash or a window closed mid-task stopped your conversation? A new one takes its work over.",
   "author": { "name": "The Ligamen Authors" },
   "license": "Apache-2.0"
 }

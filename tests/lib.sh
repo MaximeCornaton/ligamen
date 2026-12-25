@@ -72,7 +72,7 @@ pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pa
 # offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
 offered() {
   within "${1:-$base/project}" start new >/dev/null
-  within "${1:-$base/project}" as new list | cut -f1,2,4 | tr '\t' '|' | sort
+  within "${1:-$base/project}" as new list 2>/dev/null | cut -f1,2,4 | tr '\t' '|' | sort
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }
