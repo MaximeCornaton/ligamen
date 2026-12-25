@@ -2,6 +2,7 @@
 # What a conversation left running, with programs that this test starts. Each ends by itself once the
 # throwaway home is gone, however the test ends.
 . "$(dirname "$0")/lib.sh"
+. "$root/lib/programs.sh"
 trap 'exit 1' INT TERM
 
 # by <pid> <function...>: as a conversation whose agent is that process.
@@ -10,6 +11,9 @@ by() (
   shift
   "$@"
 )
+
+# The log of a run says which system was read.
+if has_proc; then echo 'environments read from /proc'; else echo 'environments read from ps'; fi
 
 # Ids of this run only: another run of this test, at the same time, has its own.
 me=me-$$ old=old-$$ older=older-$$ other=other-$$ window=window-$$
@@ -99,7 +103,7 @@ run "$me" "$base/project" terminal
 check 'a tree with a terminal is the person'\''s' is "$(listed "$me")" "$(pids "$database" "$tree")"
 
 # The system can give a folder with whatever is in its name: here the one command that says it does.
-if [ -r /proc/self/environ ]; then says=readlink prefix=; else says=lsof prefix=n; fi
+if has_proc; then says=readlink prefix=; else says=lsof prefix=n; fi
 printf '#!/bin/sh\nprintf "%s/a\\033[31m\\tb\\n"\n' "$prefix" >"$base/bin/$says" && chmod +x "$base/bin/$says"
 check 'a folder moves no cursor and makes no column' is "$(as "$me" running | sed '$d' | cut -f4- | sort -u)" '/a[31mb'
 rm "$base/bin/$says"
@@ -150,7 +154,7 @@ printf '#!/bin/sh\ncase $* in *ppid=*) exit 1 ;; esac\nexec /bin/ps "$@"\n' >"$b
 check 'nor the list of programs' cannot "$refused"
 rm "$base/bin/ps"
 # Where the system hides environments: Linux reads them with grep, elsewhere ps says them.
-if [ -r /proc/self/environ ]; then
+if has_proc; then
   printf '#!/bin/sh\nexit 2\n' >"$base/bin/grep" && chmod +x "$base/bin/grep"
   check 'environments hidden' cannot "$refused"
   rm "$base/bin/grep"
