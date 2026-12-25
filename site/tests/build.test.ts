@@ -81,7 +81,7 @@ describe("what is published", () => {
   });
   test("each page has its own styles, and those of what it draws", async () => {
     for (const [page, own] of [
-      ["index.html", "#hero"],
+      ["index.html", "#scene"],
       ["legal/index.html", "#docs-band"],
     ] as const) {
       const [, sheet = ""] =

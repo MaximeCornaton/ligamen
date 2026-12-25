@@ -1,3 +1,4 @@
+import { comeIn } from "menisk/site/kit/coming.ts";
 import { find, heading, make, whileSeen } from "menisk/site/kit/dom.ts";
 import { onEnd, page, type Rendering } from "menisk/site/kit/lifetime.ts";
 import * as demo from "../demo.ts";
@@ -60,14 +61,16 @@ export function showHow(words: Words, rendering: Rendering): void {
   const status = make("p.heard");
   status.setAttribute("role", "status");
   const moments = way.map(([name, text]) => make("li", make("h3", name), make("p", text)));
-  find("how").replaceChildren(
-    make(
-      "div.page",
-      heading(title, lead),
-      make("div.stage", half, play),
-      make("ol.moments", ...moments),
-      status,
-    ),
+  const opening = heading(title, lead);
+  const demonstration = make("div.stage", half, play);
+  const list = make("ol.moments", ...moments);
+  find("how").replaceChildren(make("div.page", opening, demonstration, list, status));
+  comeIn(rendering, opening);
+  comeIn(rendering, demonstration);
+  comeIn(
+    rendering,
+    list,
+    moments.map((moment) => [moment, "right"]),
   );
   drawSeam(half, SEAM_EVERY, rendering.life);
   stage = {
@@ -138,6 +141,7 @@ function refresh(): void {
       stage.line = drawLine(
         line.map(({ id }) => id),
         PIECE,
+        talks.length - line.length,
       );
       return [stage.line.drawing];
     },
