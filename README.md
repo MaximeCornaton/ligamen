@@ -44,7 +44,7 @@ a new one and say "go on".
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
-A conversation that was cut needs no pause: what it last said is kept at each turn.
+A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn.
 
 ## Where it works
 
@@ -67,6 +67,7 @@ and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not suppo
 ## Read more
 
 - [docs/usage.md](docs/usage.md): what is kept and for how long, permissions, limits.
+- [docs/recover.md](docs/recover.md): get your work back after a limit, a closed window or a crash, even without Ligamen.
 - [docs/architecture.md](docs/architecture.md): how it is built and why.
 - [CLAUDE.md](CLAUDE.md): the rules for changing the code.
 

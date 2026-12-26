@@ -45,7 +45,7 @@ cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
 | `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
-Une conversation coupée n’a pas besoin de pause : ce qu’elle a dit en dernier est gardé à chaque tour.
+Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour.
 
 ## Où ça marche
 
@@ -69,6 +69,8 @@ encore pris en charge.
 ## En savoir plus
 
 - [docs/usage.fr.md](docs/usage.fr.md) : ce qui est gardé et combien de temps, les permissions, les limites.
+- [docs/recover.fr.md](docs/recover.fr.md) : retrouver son travail après une limite, une fenêtre fermée ou un plantage,
+  même sans Ligamen.
 - [docs/architecture.fr.md](docs/architecture.fr.md) : comment il est construit, et pourquoi.
 - [CLAUDE.md](CLAUDE.md) : les règles pour changer le code (en anglais).
 
@@ -81,4 +83,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 8718cb104c03 -->
+<!-- From README.md, abe5b5dd58bb -->

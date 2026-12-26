@@ -39,6 +39,10 @@
   --above: var(--glass);
   position: relative;
 }
+/* The name of a part takes a second line in the rail: on one, as in any nav, a long name runs over the text */
+#docs-rail a {
+  white-space: normal;
+}
 /* The title of a part stands under that of the page */
 #docs-text h2 {
   font: var(--text-figure);

@@ -15,6 +15,7 @@
   to paste.
 - The list finds the work even from a conversation of which nothing is recorded yet.
 - The note of a conversation that has no name gets a few words that name its work.
+- A page says how to [get your work back](docs/recover.md) with Claude Code and git alone.
 
 ## 0.7.0
 

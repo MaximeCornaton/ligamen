@@ -24,6 +24,9 @@ const SERVED = [
   ["docs/index.html", "docs", "en"],
   ["en/docs/index.html", "docs", "en"],
   ["fr/docs/index.html", "docs", "fr"],
+  ["docs/recover/index.html", "recover", "en"],
+  ["en/docs/recover/index.html", "recover", "en"],
+  ["fr/docs/recover/index.html", "recover", "fr"],
   ["docs/architecture/index.html", "architecture", "en"],
   ["en/docs/architecture/index.html", "architecture", "en"],
   ["fr/docs/architecture/index.html", "architecture", "fr"],
@@ -239,7 +242,7 @@ describe("what is published", () => {
         .map(([one]) => one)
         .toSorted();
     };
-    for (const page of ["docs", "docs/architecture", "legal"]) {
+    for (const page of ["docs", "docs/recover", "docs/architecture", "legal"]) {
       const [english, french] = await Promise.all(
         ["en", "fr"].map((language) => read(`${language}/${page}/index.html`)),
       );

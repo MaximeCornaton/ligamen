@@ -2,7 +2,7 @@ import { pagesOf } from "menisk/site/kit/pages.ts";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from "./text/words.ts";
 
 /** The pages of text, made from the Markdown of the repository (build/written.ts). */
-export type WrittenKind = "docs" | "architecture" | "legal";
+export type WrittenKind = "docs" | "recover" | "architecture" | "legal";
 export type Kind = "home" | WrittenKind;
 
 /** Every page of the site: its folder, and the languages it is written in. */
@@ -11,6 +11,7 @@ export const PAGES = pagesOf<Kind, Language>({
   pages: {
     home: { folder: "", languages: LANGUAGE_CODES },
     docs: { folder: "docs", languages: LANGUAGE_CODES },
+    recover: { folder: "docs/recover", languages: LANGUAGE_CODES },
     architecture: { folder: "docs/architecture", languages: LANGUAGE_CODES },
     legal: { folder: "legal", languages: LANGUAGE_CODES },
   },
