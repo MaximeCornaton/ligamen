@@ -6,9 +6,10 @@ Vérifié le 26 décembre 2026 dans la documentation, en anglais, donnée à la 
 
 ## Après une limite d’usage
 
-Laissez la conversation ouverte. Avec un abonnement claude.ai, Claude Code (2.1.234 ou plus récent) attend que la limite
-soit levée, puis continue tout seul. Si vous fermez la conversation, l’attente s’arrête : rouvrez-la comme expliqué plus
-bas, et envoyez un message une fois la limite levée.
+Laissez la conversation ouverte. Dans un terminal, avec un abonnement claude.ai, Claude Code (2.1.234 ou plus récent)
+attend que la limite soit levée, puis continue tout seul. `Esc` arrête cette attente, et fermer la conversation aussi :
+rouvrez-la comme expliqué plus bas, et envoyez un message une fois la limite levée. Si l’ordinateur était en veille à ce
+moment-là, appuyez sur `Enter` quand Claude Code annonce que la limite est levée.
 
 - `/usage` montre vos limites et l’heure où chacune sera levée.
 - `/rate-limit-options` montre comment continuer : attendre, acheter de l’usage en plus ou passer à un abonnement
@@ -22,7 +23,10 @@ Documentation :
 
 ## Après une fenêtre fermée ou un plantage
 
-Claude Code enregistre chaque conversation au fur et à mesure. Dans le dossier où vous travailliez :
+Claude Code enregistre chaque conversation au fur et à mesure et, par défaut, supprime celle qui n’a pas servi depuis
+30 jours, sauf celles de l’application de bureau. Il le fait après le démarrage d’une conversation : pour en garder une
+ancienne, augmentez d’abord `cleanupPeriodDays` dans `~/.claude/settings.json`. Ensuite, dans le dossier où vous
+travailliez :
 
 - `claude --continue` rouvre la dernière conversation.
 - `claude --resume` affiche une liste où choisir. `Ctrl+W` y ajoute les autres worktrees du dépôt, et `Ctrl+A` tous les
@@ -32,9 +36,6 @@ Claude Code enregistre chaque conversation au fur et à mesure. Dans le dossier 
   passent dans **Archived sessions**.
 
 Les commandes qui tournaient en arrière-plan ne repartent pas avec la conversation.
-
-Par défaut, Claude Code supprime une conversation restée 30 jours sans servir, sauf celles de l’application de bureau.
-Pour les garder plus longtemps, augmentez `cleanupPeriodDays` dans `~/.claude/settings.json`.
 
 Documentation : [les sessions](https://code.claude.com/docs/en/sessions#resume-a-session),
 [VS Code](https://code.claude.com/docs/en/vs-code-guide#find-a-missing-session),
@@ -61,7 +62,8 @@ dans cet ordre :
 - `git status` : ce qui est modifié ou nouveau dans ce dossier, et pas encore commité.
 - `git worktree list` : les autres dossiers du dépôt. Le travail est peut-être dans l’un d’eux.
 - `git stash list` : ce qui a été mis de côté. `git stash apply` remet le dernier en place, et le garde dans la liste.
-- `git reflog` : les commits où vous êtes passé, même ceux qui ne sont plus dans aucune branche.
+- `git reflog`, dans le dossier où le travail a été fait : les commits par où il est passé, même ceux qui ne sont plus
+  dans aucune branche.
   `git branch <name> <commit>` en remet un dans une branche.
 
 Ce qui n’a jamais été ajouté, mis de côté ni commité n’est pas dans git.
@@ -76,4 +78,4 @@ conversation reprend le travail de celle qui s’est arrêtée, sans tout rechar
 autre compte auquel vous vous êtes connecté. Il ne connaît que les conversations qui ont tourné avec lui : il ne peut
 pas en retrouver une d’avant [son installation](../README.fr.md#installer).
 
-<!-- From docs/recover.md, a2e16f3d53c3 -->
+<!-- From docs/recover.md, 4494fb7dded5 -->

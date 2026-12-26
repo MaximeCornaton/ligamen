@@ -6,8 +6,10 @@ documentation that each part links to.
 
 ## After a usage limit
 
-Keep the conversation open. With a claude.ai subscription, Claude Code (2.1.234 or later) waits for the reset, then goes
-on by itself. If you close the conversation, the wait ends: open it again as below, and send a message after the reset.
+Keep the conversation open. In a terminal, with a claude.ai subscription, Claude Code (2.1.234 or later) waits for the
+reset, then goes on by itself. `Esc` ends that wait, and so does closing the conversation: open it again as below, and
+send a message after the reset. If your computer was asleep at the reset, press `Enter` when Claude Code says that the
+limit has reset.
 
 - `/usage` shows your limits and when each resets.
 - `/rate-limit-options` shows how to go on: wait, buy more usage, or take a larger plan. When the reset is more than 24
@@ -20,7 +22,9 @@ Documentation:
 
 ## After a closed window or a crash
 
-Claude Code saves each conversation as it goes. In the folder where you worked:
+Claude Code saves each conversation as it goes, and by default deletes one that was not used for 30 days, except those
+of the desktop app. It does so after a conversation starts: to keep an old one, first raise `cleanupPeriodDays` in
+`~/.claude/settings.json`. Then, in the folder where you worked:
 
 - `claude --continue` opens the last conversation again.
 - `claude --resume` shows a list to choose from. There, `Ctrl+W` adds the other worktrees of the repository, and
@@ -30,9 +34,6 @@ Claude Code saves each conversation as it goes. In the folder where you worked:
   under **Archived sessions**.
 
 Commands that ran in the background do not start again with the conversation.
-
-By default, Claude Code deletes a conversation that was not used for 30 days, except those of the desktop app. To keep
-them longer, raise `cleanupPeriodDays` in `~/.claude/settings.json`.
 
 Documentation: [sessions](https://code.claude.com/docs/en/sessions#resume-a-session),
 [VS Code](https://code.claude.com/docs/en/vs-code-guide#find-a-missing-session),
@@ -57,8 +58,8 @@ The files are on your disk, not in the conversation. If one is not as you expect
 - `git status`: what is changed or new in this folder, and not committed.
 - `git worktree list`: the other folders of the repository. The work may be in one of them.
 - `git stash list`: what was set aside. `git stash apply` puts the last one back, and keeps it in the list.
-- `git reflog`: the commits you were on, even those that no branch holds any more. `git branch <name> <commit>` gives
-  one a branch again.
+- `git reflog`, in the folder where the work was done: the commits you were on there, even those that no branch holds
+  any more. `git branch <name> <commit>` gives one a branch again.
 
 What was never added, stashed or committed is not in git.
 
