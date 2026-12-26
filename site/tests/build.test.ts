@@ -32,8 +32,8 @@ const SERVED = [
   ["fr/legal/index.html", "legal", "fr"],
 ] as const;
 const PAGES = SERVED.map(([file]) => file);
-const HOMES = SERVED.filter(([, kind]) => kind === "home").map(([file]) => file);
-const TEXTS = PAGES.filter((file) => !HOMES.includes(file));
+const HOMES = SERVED.filter(([, kind]) => kind === "home");
+const TEXTS = SERVED.filter(([, kind]) => kind !== "home").map(([file]) => file);
 const FILES = addresses.fileAt("");
 /** Links that are followed by a reader or read by a crawler: a browser asks nothing of them. */
 const FOLLOWED =
@@ -116,22 +116,28 @@ describe("what is published", () => {
       expect(html).toContain(`<meta name="description" content="${Bun.escapeHTML(description)}">`);
     },
   );
-  test.each(HOMES)("%s holds its words: each heading once, and how to install", async (page) => {
-    const html = await read(page);
-    const words = WORDS[page.startsWith("fr/") ? "fr" : "en"];
-    const plain = (text: string) => Bun.escapeHTML(text.replaceAll("*", "").replaceAll("\n", " "));
-    expect(textsOf(html, "h1").map((text) => text.replace(/\s+/g, " "))).toEqual([
-      plain(words.hero.title),
-    ]);
-    const { how, kept, where, install } = words;
-    expect(textsOf(html, "h2")).toEqual(
-      [how, kept, where, install].map(({ title }) => plain(title)),
-    );
-    // A command may hold breaks between its words.
-    const commands = textsOf(html, "code").join("\n");
-    for (const line of INSTALL) expect(commands).toContain(line);
-    expect(html).toContain(`>${addresses.AUTHOR.name}</a>`);
-  });
+  test.each(HOMES)(
+    "%s holds its words: each heading once, and how to install",
+    async (page, _kind, language) => {
+      const html = await read(page);
+      const words = WORDS[language];
+      const plain = (text: string) =>
+        Bun.escapeHTML(text.replaceAll("*", "").replaceAll("\n", " "));
+      expect(textsOf(html, "h1").map((text) => text.replace(/\s+/g, " "))).toEqual([
+        plain(words.hero.title),
+      ]);
+      const { how, kept, where, install } = words;
+      expect(textsOf(html, "h2")).toEqual(
+        [how, kept, where, install].map(({ title }) => plain(title)),
+      );
+      // The drawing of the first screen is there too, with its line of conversations.
+      expect(textsOf(html, "#scene .piece").length).toBeGreaterThan(2);
+      // A command may hold breaks between its words.
+      const commands = textsOf(html, "code").join("\n");
+      for (const line of INSTALL) expect(commands).toContain(line);
+      expect(html).toContain(`>${addresses.AUTHOR.name}</a>`);
+    },
+  );
   test("no control is shown until the script of its page ran: none came, it failed or it is late", async () => {
     const all = await Promise.all(
       PAGES.map(async (page) => ({ html: await read(page), css: await sheetOf(page) })),
@@ -144,12 +150,15 @@ describe("what is published", () => {
     const ran = counted("ran");
     expect(ran.map(({ shown }) => shown)).toEqual(ran.map(({ held }) => held));
     for (const [at, { held }] of ran.entries())
-      if (HOMES.some((home) => home === PAGES[at])) expect(held).toBeGreaterThan(10);
+      if (SERVED[at]?.[1] === "home") expect(held).toBeGreaterThan(10);
   });
-  test.each(HOMES)("%s asks to use its controls only where they are shown", async (page) => {
-    const { how, where } = WORDS[page.startsWith("fr/") ? "fr" : "en"];
-    expect(textsOf(await read(page), ".lead > .scripted")).toEqual([how.act, where.act]);
-  });
+  test.each(HOMES)(
+    "%s asks to use its controls only where they are shown",
+    async (page, _kind, language) => {
+      const { how, where } = WORDS[language];
+      expect(textsOf(await read(page), ".lead > .scripted")).toEqual([how.act, where.act]);
+    },
+  );
   test.each(PAGES)("%s follows its script from its first line, once", async (page) => {
     expect((await read(page)).split(`setAttribute('${SCRIPT_STATE}','coming')`)).toHaveLength(2);
   });

@@ -13,6 +13,8 @@ const LINE = { x: 236, y: 232, turn: -22, scale: 1.56 };
 const RADIUS = 27;
 /** One conversation after the other: each stops, the next one fits into it, and the work goes on. */
 export function drawScene(svg: Element) {
+  // In place of the one that the build wrote.
+  svg.replaceChildren();
   const line = draw("g", {}, svg);
   const layers = layersIn(line);
   const work = drawWork(RADIUS, line);

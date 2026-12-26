@@ -29,7 +29,7 @@ export const en: Words = {
   how: {
     title: "Go on, break it.",
     lead: "An agent is at work: when it stops, a new conversation can take the work over.",
-    act: "Stop it however you like.",
+    act: "Stop the agent however you like.",
     ask: "Rebuild the checkout page",
     steps: [
       "Read the old page",

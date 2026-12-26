@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { SCRIPT_STATE, type ScriptState } from "menisk/site/kit/script.ts";
 import { build } from "../build.ts";
+import { STEP } from "../draw/piece.ts";
 import { STORE } from "../light.ts";
 import { PAGES, WRITTEN } from "../pages.ts";
 import { PLACE_IDS, PLACES } from "../places.ts";
@@ -169,16 +170,17 @@ test("a conversation has one hue: that of its piece, wherever the demo names it"
 });
 
 describe("what moves", () => {
-  /** What was animated since it was last asked, and from what. */
-  let started: { moved: Element; from: Keyframe | undefined }[] = [];
+  /** What was animated since it was last asked, from what, and when. */
+  let started: { moved: Element; from: Keyframe | undefined; timing: KeyframeAnimationOptions }[] =
+    [];
   const newlyStarted = () => started.splice(0);
   beforeEach(async () => {
     await GlobalRegistrator.unregister();
     browse("no-preference");
     started = [];
     Object.defineProperty(Element.prototype, "animate", {
-      value(this: Element, [from]: Keyframe[]) {
-        started.push({ moved: this, from });
+      value(this: Element, [from]: Keyframe[], timing: KeyframeAnimationOptions) {
+        started.push({ moved: this, from, timing });
         return { finished: new Promise(() => {}), pause() {}, play() {}, cancel() {} };
       },
     });
@@ -210,6 +212,42 @@ describe("what moves", () => {
 
     press(all("#where .choice")[0], PLACES.jetbrains.name);
     expect(newlyStarted().map(({ moved }) => moved.getAttribute("class"))).toEqual(["passes"]);
+  });
+  test("the work goes over once the windows are there, and rests on the second conversation", async () => {
+    await open();
+    newlyStarted();
+    document.documentElement.style.setProperty("--rise-time", "321ms");
+    press(all("#where .choice")[0], PLACES.jetbrains.name);
+    const [over] = newlyStarted();
+    // Until then it waits where it starts, not where it rests.
+    expect(over?.timing).toMatchObject({ delay: 321, fill: "backwards" });
+
+    const css = await Bun.file(join(import.meta.dir, "../page.css")).text();
+    const [, start, end, rest] =
+      css.match(/offset-path: path\("M(\S+) 0H(\S+)"\);[^}]*offset-distance: (\S+)%;/) ?? [];
+    const stands = Number(start) + ((Number(end) - Number(start)) * Number(rest)) / 100;
+    const radius = Number(over?.moved.querySelector("circle")?.getAttribute("r"));
+    expect(Math.abs(stands - STEP)).toBeLessThan(radius);
+  });
+  test("the work of the demo has one place once the page is laid out, and leaves it at a stop", async () => {
+    const laidOut: (() => void)[] = [];
+    Object.defineProperty(globalThis, "ResizeObserver", {
+      value: class {
+        constructor(tell: () => void) {
+          laidOut.push(tell);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    });
+    await open();
+    for (const tell of [...laidOut, ...laidOut]) tell();
+    const places = () => all("#how .play > .work").map(({ style }) => style.translate);
+    const [working] = places();
+    expect(working).toEndWith("px");
+    all("#how .acts button").at(-1)?.click();
+    expect(places()).toHaveLength(1);
+    expect(places()).not.toEqual([working]);
   });
   test("another language draws the page in place: nothing comes in again", async () => {
     await open(at("en"));

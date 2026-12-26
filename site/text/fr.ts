@@ -34,7 +34,7 @@ export const fr: Words = {
   how: {
     title: "Allez-y, cassez-la.",
     lead: "Un agent travaille\u00a0: quand il s’arrête, une nouvelle conversation peut reprendre le travail.",
-    act: "Arrêtez-le comme vous voulez.",
+    act: "Arrêtez l’agent comme vous voulez.",
     ask: "Refais la page de paiement",
     steps: [
       "Lire l’ancienne page",
