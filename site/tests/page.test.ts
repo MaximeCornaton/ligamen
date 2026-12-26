@@ -347,6 +347,14 @@ describe("a page of text", () => {
       expect(document.documentElement.dataset.light).toBe("night");
     },
   );
+  test.each(["", "docs/"])("/%s follows the light chosen in another tab", async (path) => {
+    keep("light", "night");
+    await open(`${HOME}${path}`);
+    keep("light", "day");
+    dispatchEvent(new StorageEvent("storage", { key: "light" }));
+    expect(document.documentElement.dataset.light).toBe("day");
+    expect(pressed(all("#lights")[0] ?? document)).toEqual([WORDS.en.lights.day]);
+  });
   test("the legal page names all that a reader's choices keep", async () => {
     await open(at("en"));
     press(all("#lights")[0], WORDS.en.lights.night);
