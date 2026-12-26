@@ -194,18 +194,15 @@ describe("what is published", () => {
       expect(publisher).toStartWith(`${addresses.AUTHOR.name},`);
     },
   );
-  test.each(SERVED)(
-    "%s says to who runs nothing where its other language is, and no more",
-    async (page, _kind, spoken) => {
-      const [, plain = ""] = (await read(page)).match(/<noscript[^>]*>(.*?)<\/noscript>/s) ?? [];
-      const ways = [...plain.matchAll(/<a href="([^"]+)"/g)].map(([, way = ""]) =>
-        join(dirname(page), way, "index.html"),
-      );
-      const [folder = ""] = page.match(/^(?:en|fr)\//) ?? [];
-      const other = spoken === "en" ? "fr/" : "en/";
-      expect(ways).toEqual([`${other}${page.slice(folder.length)}`]);
-    },
-  );
+  test.each(SERVED)("%s leads to itself in each language, for who runs nothing", async (page) => {
+    const [, box = ""] = (await read(page)).match(/<div id="languages"[^>]*>(.*?)<\/div>/s) ?? [];
+    const ways = [...box.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, way = ""]) =>
+      join(way.slice(BASE.length), "index.html"),
+    );
+    const [folder = ""] = page.match(/^(?:en|fr)\//) ?? [];
+    const plain = page.slice(folder.length);
+    expect(ways).toEqual([`en/${plain}`, `fr/${plain}`]);
+  });
   test.each(TEXTS)("%s holds its whole text, one title, and leads home", async (page) => {
     const html = await read(page);
     expect(html.match(/<h1/g)).toHaveLength(1);

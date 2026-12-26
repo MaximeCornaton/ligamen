@@ -4,12 +4,11 @@ import { homeOf } from "menisk/site/kit/header.ts";
 import { menu } from "menisk/site/kit/menu.ts";
 import { AUTHOR, LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
 import { LANGUAGE } from "../language.ts";
-import { LIGHT } from "../light.ts";
 import { LANGUAGES, type Language, type Words } from "../text/words.ts";
 
 /** The foot of every page; `speak` shows the page in the other language that its reader chooses. */
 export function showFooter(words: Words, speak: (language: Language) => void): void {
-  offerLights(LIGHT, words.lights);
+  offerLights(words.lights);
   offerLanguages(LANGUAGE, LANGUAGES, words.language, speak);
   const { links } = words;
   const home = homeOf();

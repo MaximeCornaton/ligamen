@@ -22,8 +22,9 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 - **Il ne collecte rien.** Pas de cookie, pas de statistiques, pas de publicité. Les polices, les images et les scripts
   viennent tous de ce site : votre navigateur ne demande rien à un autre serveur pour afficher une page.
 - **Dans votre navigateur.** Quand vous choisissez une langue ou un thème, la page garde ce choix dans le `localStorage`
-  de votre navigateur, sous les noms `ligamen-language` et `ligamen-light`. Il n’est envoyé nulle part. Effacez les
-  données du site pour le retirer : celles des autres sites à la même adresse, comme celui de Menisk, partent avec.
+  de votre navigateur, sous les noms `language` et `light`. Les autres sites à la même adresse, comme celui de Menisk,
+  lisent le même choix. Il n’est envoyé nulle part. Effacez les données du site pour le retirer : celles de ces autres
+  sites partent avec.
 - **L’hébergeur.** GitHub sert les pages, et le projet ne voit pas ce que GitHub enregistre. [GitHub
 indique](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) qu’il enregistre et
   conserve l’adresse IP d’un visiteur pour des raisons de sécurité. Sa [déclaration de
@@ -38,6 +39,6 @@ gardé](../docs/usage.fr.md#ce-qui-est-gardé) dit quoi, combien de temps, et qu
 - **Vos données.** Le projet n’en détient aucune, sauf ce que vous écrivez dans une issue, qui est publique, ou dans un
   signalement de sécurité privé, qui ne l’est pas.
 
-Dernière mise à jour le 25 décembre 2026.
+Dernière mise à jour le 26 décembre 2026.
 
-<!-- From site/legal.md, f6cf6115d868 -->
+<!-- From site/legal.md, 6dbd3b9b7f10 -->

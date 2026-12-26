@@ -12,10 +12,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { keep, kept } from "menisk/site/kit/kept.ts";
 import { SCRIPT_STATE, type ScriptState } from "menisk/site/kit/script.ts";
 import { build } from "../build.ts";
 import { STEP } from "../draw/piece.ts";
-import { STORE } from "../light.ts";
 import { PAGES, WRITTEN } from "../pages.ts";
 import { PLACE_IDS, PLACES } from "../places.ts";
 import { LANGUAGE_CODES, LANGUAGES, type Language, WORDS } from "../text/words.ts";
@@ -71,9 +71,11 @@ async function open(address = HOME, state: ScriptState = "coming"): Promise<void
 const stateNow = () => document.documentElement.getAttribute(SCRIPT_STATE);
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 const pressed = (box: ParentNode) =>
-  [...box.querySelectorAll('[aria-pressed="true"]')].map((button) => button.textContent);
+  [...box.querySelectorAll('[aria-pressed="true"], [aria-current]')].map((one) => one.textContent);
 const press = (box: ParentNode | undefined, name: string) =>
-  [...(box?.querySelectorAll("button") ?? [])].find((one) => one.textContent === name)?.click();
+  [...(box?.querySelectorAll<HTMLElement>("button, a") ?? [])]
+    .find((one) => one.textContent === name)
+    ?.click();
 const pressLanguage = (language: Language) => press(all("#languages")[0], LANGUAGES[language]);
 /** The reader goes back, forward or to a section: the address is another one, and the page is told. */
 const returnTo = (address: string) => {
@@ -123,8 +125,8 @@ describe("the page as it opens", () => {
     expect(stateNow()).toBe("ran");
   });
   test("it uses what was chosen on an earlier visit", async () => {
-    STORE.keep("language", "fr");
-    STORE.keep("light", "night");
+    keep("language", "fr");
+    keep("light", "night");
     await open();
     expect(said()).toEqual(saidIn("fr"));
     expect(pressed(all("#lights")[0] ?? document)).toEqual([WORDS.fr.lights.night]);
@@ -267,7 +269,7 @@ describe("what moves", () => {
 describe("the language", () => {
   test("a link to a section keeps the one on the screen, whatever another tab chose", async () => {
     await open();
-    STORE.keep("language", "fr");
+    keep("language", "fr");
     returnTo(`${HOME}#kept`);
     expect(said()).toEqual(saidIn("en"));
   });
@@ -281,10 +283,10 @@ describe("the language", () => {
       pressLanguage(other);
       expect(said()).toEqual(saidIn(other));
       expect(location.href).toBe(at(other));
-      expect(STORE.kept("language")).toBe(other);
+      expect(kept("language")).toBe(other);
       returnTo(at(one));
       expect(said()).toEqual(saidIn(one));
-      expect(STORE.kept("language")).toBe(other);
+      expect(kept("language")).toBe(other);
     },
   );
   test("another language keeps the places chosen", async () => {
@@ -296,7 +298,7 @@ describe("the language", () => {
   test("a press on the one shown is a choice too", async () => {
     await open(at("fr"));
     pressLanguage("fr");
-    expect(STORE.kept("language")).toBe("fr");
+    expect(kept("language")).toBe("fr");
   });
 });
 
@@ -349,11 +351,11 @@ describe("a page of text", () => {
     await open(at("en"));
     press(all("#lights")[0], WORDS.en.lights.night);
     pressLanguage("fr");
-    const kept = Object.keys(localStorage);
-    expect(kept).toHaveLength(2);
+    const names = Object.keys(localStorage);
+    expect(names).toHaveLength(2);
     await open(`${HOME}legal/`);
     const named = all("#privacy-of-this-site code").map((name) => name.textContent);
-    expect(named.toSorted()).toEqual([...kept, "localStorage"].toSorted());
+    expect(named.toSorted()).toEqual([...names, "localStorage"].toSorted());
   });
   test("every link inside a page leads to a place that is there", async () => {
     for (const from of ["en/", "fr/", "docs/", "fr/docs/", "docs/architecture/", "fr/legal/"]) {
@@ -380,7 +382,7 @@ describe("a page of text", () => {
   const sentTo = () => spyOn(location, "replace").mockImplementation(() => {});
   test("at no language, a reader of French is sent to the French page, at the same part", async () => {
     const sent = sentTo();
-    STORE.keep("language", "fr");
+    keep("language", "fr");
     await open(`${HOME}docs/architecture/#decisions`);
     expect(sent.mock.calls).toEqual([["/ligamen/fr/docs/architecture/#decisions"]]);
     expect(stateNow()).toBe("leaving");
@@ -392,7 +394,7 @@ describe("a page of text", () => {
   test("at an address that says its language, or in that of the reader, none is sent away", async () => {
     const sent = sentTo();
     await open(`${HOME}docs/`);
-    STORE.keep("language", "fr");
+    keep("language", "fr");
     await open(`${HOME}en/docs/`);
     expect(all("#docs-opening h1")[0]?.textContent).toBe("Using Ligamen");
     expect(sent).not.toHaveBeenCalled();
@@ -402,7 +404,7 @@ describe("a page of text", () => {
     await open(`${HOME}en/docs/#permissions`);
     pressLanguage("fr");
     expect(location.href).toBe(`${HOME}fr/docs/#permissions`);
-    expect(STORE.kept("language")).toBe("fr");
+    expect(kept("language")).toBe("fr");
     expect(asked).toHaveBeenCalledTimes(1);
   });
   test("back at an address in another language, the page is asked again; at another part of it, not", async () => {

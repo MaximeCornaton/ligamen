@@ -1,9 +1,9 @@
 import { find } from "menisk/site/kit/dom.ts";
+import { followLight } from "menisk/site/kit/footer.ts";
 import { showHeader } from "menisk/site/kit/header.ts";
 import { newRendering } from "menisk/site/kit/lifetime.ts";
 import { ran } from "menisk/site/kit/script.ts";
 import { LANGUAGE } from "./language.ts";
-import { LIGHT } from "./light.ts";
 import { drawFit } from "./sections/fit.ts";
 import { showFooter } from "./sections/footer.ts";
 import { showHero } from "./sections/hero.ts";
@@ -23,7 +23,7 @@ function speak(language: Language): void {
   showFooter(words, speak);
 }
 
-LIGHT.shine(LIGHT.lightNow());
+followLight();
 // The end of the page fits into the rest of it.
 drawFit(find("fit"), [0.1, 0.72, 0.9]);
 speak(LANGUAGE.first());
