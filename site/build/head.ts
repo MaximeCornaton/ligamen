@@ -1,7 +1,7 @@
 /** What Ligamen says of itself to a search or a shared link: neither runs the page, so it is in its HTML. */
 import { join } from "node:path";
 import { heads, type PageText } from "menisk/site/kit/head.ts";
-import { fileAt, SITE, SOURCE } from "../addresses.ts";
+import { AUTHOR, fileAt, SITE, SOURCE } from "../addresses.ts";
 import { type Folder, fromShell, type Kind, PAGES, spokenIn } from "../pages.ts";
 import { LANGUAGE_CODES, type Language, WORDS } from "../text/words.ts";
 import { type WrittenPage, writtenPages } from "./written.ts";
@@ -41,9 +41,10 @@ export function textOf(kind: Kind, language: Language): PageText {
   return { ...meta, title: title.includes(NAME) ? title : `${title} · ${NAME}`, description };
 }
 
-export const { allPages, pageIn, sitemap } = heads<Kind, Language>({
+export const { allPages, placeOf, pageIn, sitemap } = heads<Kind, Language>({
   address: SITE,
   name: NAME,
+  author: AUTHOR,
   image: IMAGE,
   locales: { en: "en_US", fr: "fr_FR" },
   pages: PAGES,

@@ -28,7 +28,8 @@ export const en: Words = {
   },
   how: {
     title: "Go on, break it.",
-    lead: "An agent is at work. Stop it however you like: a new conversation can take the work over.",
+    lead: "An agent is at work: when it stops, a new conversation can take the work over.",
+    act: "Stop it however you like.",
     ask: "Rebuild the checkout page",
     steps: [
       "Read the old page",
@@ -97,7 +98,8 @@ export const en: Words = {
   },
   where: {
     title: "Pause here, go on there.",
-    lead: "The folder is the same everywhere on your machine. Choose where you stop, and where you go on.",
+    lead: "The folder is the same everywhere on your machine.",
+    act: "Choose where you stop, and where you go on.",
     from: "I stop in",
     to: "I go on in",
     reopen: {

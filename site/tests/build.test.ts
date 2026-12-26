@@ -3,11 +3,15 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Glob } from "bun";
-import { AUTHOR } from "menisk/site/kit/author.ts";
-import { shownAgain } from "menisk/site/kit/css.ts";
+import { controlsOf } from "menisk/site/kit/build/controls.ts";
+import { scriptOf } from "menisk/site/kit/build/written.ts";
+import { rulesOf, selectorsOf } from "menisk/site/kit/css.ts";
 import { FONT_LICENCES } from "menisk/site/kit/fonts.ts";
+import { SCRIPT_STATE, type ScriptState } from "menisk/site/kit/script.ts";
 import * as addresses from "../addresses.ts";
+import { written } from "../build/drawn.ts";
 import { textOf } from "../build/head.ts";
+import { PUBLISHED } from "../build/pages.ts";
 import { build } from "../build.ts";
 import { INSTALL } from "../program.ts";
 import { WORDS } from "../text/words.ts";
@@ -38,7 +42,12 @@ const FOLLOWED =
     lead, each with what stands under it. A program puts the address of the repository together as it runs, so it holds
     that one with its path still to come. */
 const PUT_TOGETHER = `${new URL(addresses.SOURCE).origin}/\${`;
-const KNOWN = ["http://www.w3.org/2000/svg", addresses.SOURCE, addresses.MENISK, AUTHOR.url];
+const KNOWN = [
+  "http://www.w3.org/2000/svg",
+  addresses.SOURCE,
+  addresses.MENISK,
+  addresses.AUTHOR.url,
+];
 const known = (address: string) =>
   address.startsWith(PUT_TOGETHER) ||
   KNOWN.some((one) => address === one || address.startsWith(one.endsWith("/") ? one : `${one}/`));
@@ -66,6 +75,12 @@ function textsOf(html: string, selector: string): string[] {
 describe("what is published", () => {
   let out = "";
   const read = (file: string) => Bun.file(join(out, file)).text();
+  /** The stylesheet that a page asks for. */
+  const sheetOf = async (page: string) => {
+    const [, sheet = ""] =
+      (await read(page)).match(/<link rel="stylesheet"[^>]* href="([^"]+)"/) ?? [];
+    return read(join(dirname(page), sheet));
+  };
   beforeAll(async () => {
     out = mkdtempSync(join(tmpdir(), "ligamen-site-"));
     await build(out);
@@ -115,22 +130,56 @@ describe("what is published", () => {
     // A command may hold breaks between its words.
     const commands = textsOf(html, "code").join("\n");
     for (const line of INSTALL) expect(commands).toContain(line);
-    expect(html).toContain(`>${AUTHOR.name}</a>`);
+    expect(html).toContain(`>${addresses.AUTHOR.name}</a>`);
   });
-  test("what is hidden with no script is not shown again by another rule", async () => {
-    const kit = dirname(Bun.resolveSync("menisk/site/kit/base.css", import.meta.dir));
-    const found = [join(import.meta.dir, ".."), kit].flatMap((folder) =>
-      [...new Glob("*.css").scanSync(folder)].map((name) => join(folder, name)),
+  test("no control is shown until the script of its page ran: none came, it failed or it is late", async () => {
+    const all = await Promise.all(
+      PAGES.map(async (page) => ({ html: await read(page), css: await sheetOf(page) })),
     );
-    expect(found.length).toBeGreaterThan(5);
-    const sheets = found.map(async (name) => ({ name, source: await Bun.file(name).text() }));
-    expect(shownAgain(await Promise.all(sheets))).toEqual([]);
+    const counted = (state?: ScriptState) =>
+      all.map(({ html, css }) => controlsOf(html, css, state));
+    const none = PAGES.map(() => 0);
+    expect(counted().map(({ shown }) => shown)).toEqual(none);
+    expect(counted("settled").map(({ shown }) => shown)).toEqual(none);
+    const ran = counted("ran");
+    expect(ran.map(({ shown }) => shown)).toEqual(ran.map(({ held }) => held));
+    for (const [at, { held }] of ran.entries())
+      if (HOMES.some((home) => home === PAGES[at])) expect(held).toBeGreaterThan(10);
   });
+  test.each(HOMES)("%s asks to use its controls only where they are shown", async (page) => {
+    const { how, where } = WORDS[page.startsWith("fr/") ? "fr" : "en"];
+    expect(textsOf(await read(page), ".lead > .scripted")).toEqual([how.act, where.act]);
+  });
+  test.each(PAGES)("%s follows its script from its first line, once", async (page) => {
+    expect((await read(page)).split(`setAttribute('${SCRIPT_STATE}','coming')`)).toHaveLength(2);
+  });
+  // The build refuses a page whose script draws a word that its HTML does not hold (the kit's build/written.ts). A box
+  // drawn onto what it holds, instead of in its place, would say it twice.
+  test.each(PUBLISHED)(
+    "drawing $file again changes nothing of it",
+    async ({ file, url, shell }) => {
+      const html = await read(file);
+      const script = await scriptOf(join(import.meta.dir, "..", shell));
+      expect(await written({ html, url, script })).toBe(html);
+    },
+  );
+  // What comes in is decided by the kit's arrival.ts: an animation that a stylesheet starts plays again under a reader
+  // who has the page already, whenever its script draws it.
+  test.each(["index.html", "legal/index.html"])(
+    "the stylesheet of %s starts no animation but those of a change of page",
+    async (page) => {
+      const started = rulesOf(await sheetOf(page))
+        .filter(({ declarations }) => declarations.some((one) => /^animation(-name)?:/.test(one)))
+        .flatMap(({ selector }) => selectorsOf(selector));
+      expect(started.length).toBeGreaterThan(0);
+      expect(started.filter((one) => !one.includes("::view-transition-"))).toEqual([]);
+    },
+  );
   test.each(SERVED.filter(([, kind]) => kind === "legal"))(
     "%s names the author as the publisher",
     async (page) => {
       const [publisher = ""] = textsOf(await read(page), "#docs-text dd");
-      expect(publisher).toStartWith(`${AUTHOR.name},`);
+      expect(publisher).toStartWith(`${addresses.AUTHOR.name},`);
     },
   );
   test.each(SERVED)(
@@ -161,9 +210,7 @@ describe("what is published", () => {
       ["index.html", "#scene"],
       ["legal/index.html", "#docs-band"],
     ] as const) {
-      const [, sheet = ""] =
-        (await read(page)).match(/<link rel="stylesheet"[^>]* href="([^"]+)"/) ?? [];
-      const css = await read(join(dirname(page), sheet));
+      const css = await sheetOf(page);
       for (const name of [own, ".seam", ".piece"])
         expect([page, css.includes(name)]).toEqual([page, true]);
     }

@@ -33,6 +33,8 @@ export interface Words {
   how: {
     title: string;
     lead: string;
+    /** What its controls are for: said only where they are shown. */
+    act: string;
     ask: string;
     steps: readonly string[];
     stops: Record<Stop, string>;
@@ -61,6 +63,8 @@ export interface Words {
   where: {
     title: string;
     lead: string;
+    /** What its controls are for: said only where they are shown. */
+    act: string;
     from: string;
     to: string;
     reopen: Record<Place, string>;
