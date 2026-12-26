@@ -22,8 +22,8 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 - **It collects nothing.** No cookie, no analytics, no advertising. The fonts, the images and the scripts all come from
   this site: your browser asks nothing of another server to show a page.
 - **What stays in your browser.** Once you choose a language or a light, the page keeps that choice in the
-  `localStorage` of your browser, as `ligamen-language` and `ligamen-light`. It is sent nowhere. Clear the data of the
-  site to remove it: that of the other sites under the same address, as Menisk's, goes with it.
+  `localStorage` of your browser, as `language` and `light`. The other sites under the same address, as Menisk's, read
+  the same choice. It is sent nowhere. Clear the data of the site to remove it: that of those other sites goes with it.
 - **Its host.** GitHub serves the pages, and the project does not see what GitHub logs.
   [GitHub says](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) that it logs
   and stores the IP address of a visitor for security purposes. Its
@@ -38,4 +38,4 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 - **Your data.** The project holds none, apart from what you write in an issue, which is public, or in a private
   security report, which is not.
 
-Last changed on 25 December 2026.
+Last changed on 26 December 2026.

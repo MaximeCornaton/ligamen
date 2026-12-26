@@ -27,9 +27,6 @@
 #docs-switch:empty {
   display: none;
 }
-#other-languages p {
-  margin-bottom: var(--space-4);
-}
 #docs-switch a[aria-current] {
   color: var(--ink);
   /* The line that aiming at a link draws (the kit's base.css), already there */
@@ -38,10 +35,6 @@
 #docs {
   --above: var(--glass);
   position: relative;
-}
-/* The name of a part takes a second line in the rail: on one, as in any nav, a long name runs over the text */
-#docs-rail a {
-  white-space: normal;
 }
 /* The title of a part stands under that of the page */
 #docs-text h2 {
