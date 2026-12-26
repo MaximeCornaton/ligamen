@@ -17,8 +17,9 @@ dossiers du travail qu’elle a repris.
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
   repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
-  gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans la conversation qui le tient, que
-  la commande nomme. Pour enlever un message tout de suite, supprimez le dossier, ou `~/.ligamen`.
+  gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
+  repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
+  `~/.ligamen`.
 - Un agent qui reprend un travail voit les messages les plus récents, jusqu’à 60 Ko, les deux bouts d’un long message,
   et combien de plus anciens sont gardés. Ils vont du plus ancien au plus récent, et celui que Ligamen 0.7.0 avait gardé
   vient avant les autres. Deux messages de la même seconde peuvent changer de place, comme n’importe lesquels une fois
@@ -141,4 +142,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 8a8f502034dc -->
+<!-- From docs/usage.md, 86fba5b2695b -->

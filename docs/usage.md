@@ -16,8 +16,8 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   conversation goes on.
 - `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
-  that was taken over from it: that stays with the conversation that holds it, which the command names. To remove a
-  message now, delete the folder, or `~/.ligamen`.
+  that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
+  remove a message now, delete the folder, or `~/.ligamen`.
 - An agent that takes work over is shown the newest messages, up to 60 KB, both ends of a long one, and how many older
   ones are kept. They come oldest first, and one that Ligamen 0.7.0 kept comes before the others. Two messages of one
   second may change places, and so may any once the clock of the machine was set back.

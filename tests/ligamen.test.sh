@@ -502,6 +502,10 @@ echo '{"prompt":"of before"}' >"$store/a/UserPromptSubmit.json"
 check 'the one message kept before is told' is "$(heard a)" 'of before'
 start c >/dev/null
 cp "$store/a/UserPromptSubmit.json" "$store/c"
+printf '#!/bin/sh\ncase $* in */UserPromptSubmit.json*) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'a forget that cannot put it with the others is one that failed' is "$(refused c forget)" '1
+Ligamen: c could not be forgotten'
+rm "$base/bin/mv"
 as c forget >/dev/null
 check 'and said finished with the rest' is "$(as new asked c | sed '1,2d; s/^finished\.[0-9.]*//')" '/UserPromptSubmit.json: of before'
 say a 'of now'
