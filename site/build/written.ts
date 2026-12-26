@@ -36,6 +36,7 @@ const MANIFEST: Record<WrittenKind, Source> = {
       [USAGE, "from-a-copy"],
     ],
   },
+  recover: { file: "docs/recover.md" },
   architecture: { file: "docs/architecture.md" },
   legal: { file: "site/legal.md" },
 };

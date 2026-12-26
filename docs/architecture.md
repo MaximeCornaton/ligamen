@@ -8,7 +8,7 @@ happened, skills read it back. The core names no agent and no software: both are
 | Module | Its one job | Pattern |
 | :- | :- | :- |
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
-| `lib/basics.sh` | what every layer uses: saying no, reading an input | plain functions |
+| `lib/basics.sh` | what every layer uses: saying no, reading an input, cutting and bounding what is shown | plain functions, pure filters |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
 | `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`) over the facts of the store |
 | `lib/programs.sh` | which programs of the machine a conversation left | pure rule (`left_roots`) over one adapter for each system |
@@ -52,8 +52,8 @@ stay `unknown` for good. `yes` is what a process shows; what an agent does with 
 ## The folder is the work
 
 `~/.ligamen/<id>` is the work of that conversation, and `lib/store.sh` lists what is in it. To take work over is to
-move that folder into the one of the taker, as `from.<seconds>.<id>`. One rename carries the note, the last inputs
-and what that conversation had itself taken. Everything else follows:
+move that folder into the one of the taker, as `from.<seconds>.<id>`. One rename carries the note, the messages and
+last inputs, and what that conversation had itself taken. Everything else follows:
 
 - of several takers one wins, and a full disk changes nothing, since nothing is copied;
 - the old conversation holds nothing any more, so it is not offered, and what it does later is new work;
@@ -68,6 +68,16 @@ holds its table.
 
 ## Decisions
 
+- **Nothing said to a work is removed before its folder; what is shown is bounded.** Each message is kept as sent, in
+  its own file. No event says that the model was given a message, nor that a summary holds it: UserPromptSubmit runs when
+  a message is typed, a summary can be that of an agent or of a part only. So a summary removes none.
+  `ligamen asked` shows the newest that fit, both ends of a long one, and says how many older ones are kept, and where.
+  What cannot be read is said to be so, never to be empty.
+- **The place of a message says that its work is finished.** `ligamen forget` in a conversation renames the folder of
+  its own messages, which stay; the note and the folders of the work it took over go, with their messages.
+  `ligamen forget <id>` removes all that is kept of another, except the work that was taken over from it. A line among
+  the messages would speak for those of another work too, a message could quote it, and a clock that goes back would
+  misplace it.
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been

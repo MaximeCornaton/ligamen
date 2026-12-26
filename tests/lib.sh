@@ -31,6 +31,11 @@ holds() {
   return 1
 }
 
+# lacks <text> <part>: not holds, which would say what it got when all is well.
+lacks() {
+  case $1 in *"$2"*) printf '  got: %s\n' "$1"; return 1 ;; esac
+}
+
 # as <id> <act...>: ligamen as that conversation, in the process PID, by an agent that stands in PROJECT,
 # or elsewhere when it is gone. As in Claude Code, only a hook is told the project.
 as() (
@@ -64,6 +69,12 @@ ended() {
   unset PID
 }
 
+# say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
+say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}"; }
+# placed <id>: the same after the folder each is in, without its times.
+heard() { as new asked "$1" 2>/dev/null | sed '1,2d; s/^[^:]*: //'; }
+placed() { as new asked "$1" 2>/dev/null | sed '1,2d; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
+
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }
 finish() { event "$1" Stop; }
@@ -72,7 +83,7 @@ pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pa
 # offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
 offered() {
   within "${1:-$base/project}" start new >/dev/null
-  within "${1:-$base/project}" as new list 2>/dev/null | cut -f1,2,4 | tr '\t' '|' | sort
+  within "${1:-$base/project}" as new list 2>/dev/null | cut -f1,3,5 | tr '\t' '|' | sort
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }

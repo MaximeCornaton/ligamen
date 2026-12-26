@@ -21,6 +21,50 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
+# ends <head> <tail> <after>: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
+# that follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes,
+# give or take eleven: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON, of
+# which a character can take two.
+ends() {
+  LC_ALL=C awk -v head="$1" -v tail="$2" -v after="$3" '
+    # The bytes up to that place, short of a character or an escape that it would cut.
+    function whole(place,   cut) {
+      cut = substr(text, 1, place)
+      if (match(cut, /([\300-\337]|[\340-\357][\200-\277]?|[\360-\367][\200-\277]?[\200-\277]?)$/))
+        cut = substr(cut, 1, RSTART - 1)
+      # A backslash that no other one escapes, alone or before a u that lacks some of its four digits.
+      if (cut ~ /(^|[^\\])(\\\\)*\\(u[0-9a-fA-F]?[0-9a-fA-F]?[0-9a-fA-F]?)?$/) {
+        match(cut, /\\(u[0-9a-fA-F]*)?$/)
+        cut = substr(cut, 1, RSTART - 1)
+      }
+      # The first of a pair of escapes that make one character.
+      if (cut ~ /(^|[^\\])(\\\\)*\\u[dD][89abAB][0-9a-fA-F][0-9a-fA-F]$/) cut = substr(cut, 1, length(cut) - 6)
+      return length(cut)
+    }
+    {
+      name = substr($0, 1, index($0, ": ") + 1)
+      text = substr($0, length(name) + 1)
+      if (at = index(text, after)) {
+        text = substr(text, at + length(after))
+        match(text, /^([^"\\]|\\.)*/)
+        text = substr(text, 1, RLENGTH)
+      }
+      if (length(text) > head + tail)
+        text = substr(text, 1, whole(head)) " [cut: read the file] " substr(text, whole(length(text) - tail) + 1)
+      print name text
+    }'
+}
+
+# newest <bytes>: the last lines of a text that fit.
+newest() {
+  LC_ALL=C awk -v most="$1" '
+    { line[NR] = $0 }
+    END {
+      for (at = NR; at && (most -= length(line[at]) + 1) >= 0; at--);
+      while (at < NR) print line[++at]
+    }'
+}
+
 one_line() {
   tr -d '\n' | plain
 }

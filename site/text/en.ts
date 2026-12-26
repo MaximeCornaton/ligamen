@@ -56,7 +56,7 @@ export const en: Words = {
       ["It keeps", "At each exchange, your request and the agent’s answer go in a folder."],
       [
         "It stops",
-        "A window closed mid-task, a crash, a limit: your last request and the last answer are already in the folder.",
+        "A window closed mid-task, a crash, a limit: all your requests and the last answer are already in the folder.",
       ],
       ["It tells you", "A conversation opened in the same project says that work is unfinished."],
       [
@@ -82,7 +82,7 @@ export const en: Words = {
       [
         "1 note",
         "to go on",
-        "The goal, the plan, what was ruled out and what is next. Then the last exchange.",
+        "The goal, the plan, what was ruled out and what is next. Then your requests and the last answer.",
       ],
     ],
     long: "The whole conversation",
@@ -94,7 +94,7 @@ export const en: Words = {
       Rejected: "To keep both pages: twice the tests.",
       "Next step": "Run the tests of the cart.",
     },
-    without: `The note is written when you type ${PAUSE}. If it is cut before that, the next one reads your last request, the last answer, and the summary if there is one.`,
+    without: `The note is written when you type ${PAUSE}. If it is cut before that, the next one reads your requests, the last answer, and the summary if there is one.`,
   },
   where: {
     title: "Pause here, go on there.",
@@ -130,6 +130,7 @@ export const en: Words = {
     docs: "Docs",
     project: "Project",
     guide: "Guide",
+    recover: "Get your work back",
     made: "Architecture",
     releases: "Releases",
     licence: "License",

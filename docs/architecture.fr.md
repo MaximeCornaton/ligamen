@@ -9,7 +9,7 @@ deux sont derrière un seul port.
 | Module | Son seul rôle | Patron |
 | :- | :- | :- |
 | `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
-| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée | simples fonctions |
+| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper et borner ce qui est montré | simples fonctions, filtres purs |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
 | `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`) sur les faits du dépôt |
 | `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
@@ -55,7 +55,8 @@ skill `continue`.
 
 `~/.ligamen/<id>` est le travail de cette conversation, et `lib/store.sh` dit ce qu’il contient. Reprendre un travail,
 c’est déplacer ce dossier dans celui de qui le reprend, sous le nom `from.<seconds>.<id>`. Un seul changement de nom
-emporte la note, les dernières entrées et ce que cette conversation avait elle-même repris. Tout le reste en découle :
+emporte la note, les messages, les dernières entrées et ce que cette conversation avait elle-même repris. Tout le reste en
+découle :
 
 - si plusieurs veulent le reprendre, un seul gagne, et un disque plein n’y change rien, puisque rien n’est copié ;
 - l’ancienne conversation ne tient plus rien, elle n’est donc plus proposée, et ce qu’elle fait ensuite est un nouveau
@@ -71,6 +72,16 @@ repris. `tests/rules.test.sh` en contient le tableau.
 
 ## Les décisions
 
+- **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
+  est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un résumé
+  le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une partie
+  seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre les plus récents qui tiennent, les deux bouts d’un
+  long message, et dit combien de plus anciens sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
+- **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier
+  de ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs
+  messages. `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation, sauf le travail qui lui a été
+  repris. Une ligne au milieu des messages vaudrait aussi pour ceux d’un autre travail, un message pourrait la citer, et
+  une horloge qui recule la mettrait au mauvais endroit.
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
   est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
   arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
@@ -172,4 +183,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, e4ccd870d38c -->
+<!-- From docs/architecture.md, 369860e4626c -->

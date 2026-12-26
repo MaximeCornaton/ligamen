@@ -241,13 +241,20 @@ describe("what moves", () => {
       },
     });
     await open();
+    const placed = () => all("#how .play > .work");
+    expect(placed()).toHaveLength(0);
     for (const tell of [...laidOut, ...laidOut]) tell();
-    const places = () => all("#how .play > .work").map(({ style }) => style.translate);
-    const [working] = places();
-    expect(working).toEndWith("px");
+    expect(placed()).toHaveLength(1);
+    const across = () => Number.parseFloat(placed()[0]?.style.translate ?? "");
+    const working = across();
+    // Nothing else is laid out: only the folder stands far from where the conversations are.
+    const FOLDER_AT = 1000;
+    const [mouth] = all("#how .mouth");
+    if (!mouth) throw new Error("the folder has no mouth");
+    mouth.getBoundingClientRect = () => new DOMRect(FOLDER_AT, 0);
     all("#how .acts button").at(-1)?.click();
-    expect(places()).toHaveLength(1);
-    expect(places()).not.toEqual([working]);
+    expect(placed()).toHaveLength(1);
+    expect(across()).toBeGreaterThan(working + FOLDER_AT / 2);
   });
   test("another language draws the page in place: nothing comes in again", async () => {
     await open(at("en"));

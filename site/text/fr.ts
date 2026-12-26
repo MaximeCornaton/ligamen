@@ -64,7 +64,7 @@ export const fr: Words = {
       ],
       [
         "Ça s’arrête",
-        "Fenêtre fermée en plein travail, plantage, limite\u00a0: votre dernière demande et la dernière réponse sont déjà dans le dossier.",
+        "Fenêtre fermée en plein travail, plantage, limite\u00a0: toutes vos demandes et la dernière réponse sont déjà dans le dossier.",
       ],
       [
         "Il vous prévient",
@@ -93,7 +93,7 @@ export const fr: Words = {
       [
         "1 note",
         "pour reprendre",
-        "Le but, le plan, ce qui a été écarté et la suite. Puis le dernier échange.",
+        "Le but, le plan, ce qui a été écarté et la suite. Puis vos demandes et la dernière réponse.",
       ],
     ],
     long: "Toute la conversation",
@@ -105,7 +105,7 @@ export const fr: Words = {
       Rejected: "Garder les deux pages\u00a0: deux fois plus de tests.",
       "Next step": "Lancer les tests du panier.",
     },
-    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit votre dernière demande, la dernière réponse et le résumé, s’il y en a un.`,
+    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit vos demandes, la dernière réponse et le résumé, s’il y en a un.`,
   },
   where: {
     title: "Une pause ici, la suite là-bas.",
@@ -141,6 +141,7 @@ export const fr: Words = {
     docs: "Docs",
     project: "Projet",
     guide: "Guide",
+    recover: "Retrouver son travail",
     made: "Architecture",
     releases: "Versions",
     licence: "Licence",

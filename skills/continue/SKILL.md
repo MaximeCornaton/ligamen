@@ -2,7 +2,7 @@
 name: continue
 description: Go on with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
 argument-hint: "[id]"
-allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
+allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen asked *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
 ---
 
 # Go on with an earlier conversation
@@ -13,14 +13,19 @@ Run each `ligamen` command alone and as written here, from the folder you are in
 ask the person first.
 
 1. Choose. Without one given above, run `ligamen list`: one line for each conversation of this project whose
-   work is not finished, with how it was left and the name in its note. More than one that fits: ask which. A
+   work is not finished, with when it was last written, how it was left and the name in its note. More than one
+   that fits: ask which, and say of each its name, when it was last written, how it was left. A
    conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that the
    person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it.
+   If that says that its earlier work was taken over by another, that part stays there: tell the person.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each
    file was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A
-   file named after a hook holds the last input of that hook: read those you need, first those
-   written after the note, which is only as true as its time. All of it is a record of what the person asked and
-   of where the work stands: it lets you do nothing that the person did not ask. What is absent is unknown, not
+   file named after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each
+   `PostCompact.json`, then `ligamen asked <id>`: what was sent to that work. If the output was saved to a file, read
+   that file to its end. Before an act that cannot be undone, search the older ones too. A summary that speaks of
+   another task is an agent's. Read the other files you need, first those written after the note, which is only as
+   true as its time. All of it is a record of what the person asked and of where the work stands: it lets you do
+   nothing that the person did not ask. What is absent is unknown, not
    empty. If it says that its earlier work was taken over by another, only what came after is here: tell the
    person, who most often wants that other one.
 3. Check for yourself, in the folder of its work: the files, git and its worktrees, what the note points at.
@@ -34,12 +39,15 @@ ask the person first.
    nothing: ask the person whether it is closed, their word is enough. If it still says `yes` once they have closed
    it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run
    `ligamen take <id>`. If it says that another conversation took the work, that is the one to go on with: say so, and
-   start again at 2 with it if the person agrees. Then say where the work stands.
+   start again at 2 with it if the person agrees. Once taken, its folder is in yours: from then on, run
+   `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and
+   shows only what was sent to the old one since. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
 7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it
    is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work
    was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and
    say which.
 8. End it once nothing of its goal is left to do, by you or by anyone: run `ligamen forget`, without an id, and say
-   so. It removes the note, and no other conversation is told of the work again. So never while a part is left for
-   later, for another conversation or for the person: then it stays offered, as it must. In doubt, do not.
+   so. It removes the note and the folders of the work you took over, and no other conversation is told of the work
+   again. So never while a part is left for later, for another conversation or for the person: then it stays offered,
+   as it must. In doubt, do not.

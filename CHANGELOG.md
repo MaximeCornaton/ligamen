@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0
+
+- A conversation that takes work over reads what was sent to it, by you, agents and jobs, no longer the last message
+  only: the newest, up to 60 KB, and where the older ones are.
+- Nothing sent to a conversation is removed before its folder, a password in it too: see
+  [What is kept](docs/usage.md#what-is-kept). `ligamen forget` in a conversation marks its work finished: the note and
+  the folders of the work it took over go, with their messages, and its own messages stay. `ligamen forget <id>` removes
+  all that is kept of another, except the work that was taken over from it.
+- `ligamen asked` and `ligamen forget`, as `ligamen read` did, name the conversation that took over the earlier work of
+  the one you name.
+- A summary of Claude Code is asked to keep your orders and prohibitions, in your words.
+- The list of unfinished work says when each was last written, and `/ligamen:reopen` names each work before the prompt
+  to paste.
+- The list finds the work even from a conversation of which nothing is recorded yet.
+- The note of a conversation that has no name gets a few words that name its work.
+- A page says how to [get your work back](docs/recover.md) with Claude Code and git alone.
+
 ## 0.7.0
 
 - `ligamen running` shows the programs that this work left running, such as a test database, and when to stop one.

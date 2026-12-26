@@ -6,11 +6,12 @@
 check 'the first one is told nothing' is "$(start a)" ''
 event a UserPromptSubmit '{"prompt":"three poems"}'
 event a Stop '{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
-check 'the inputs are kept as sent' holds "$(cat "$store/a/Stop.json" "$store/a/UserPromptSubmit.json")" 'the answer'
+check 'the inputs are kept as sent' is "$(cat "$store/a"/asked/* "$store/a/Stop.json")" '{"prompt":"three poems"}
+{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
 event a Stop '{"agent_id":"x","last_assistant_message":"of a subagent"}'
 check 'but not those of a subagent' not grep -q subagent "$store/a/Stop.json"
-check 'only the person can read them' is "$(ls -l "$store/a" | cut -c1-10 | grep -v total | sort -u)" '-rw-------'
-check 'nor enter the folder' is "$(ls -ld "$store/a" | cut -c1-10)" 'drwx------'
+check 'only the person can read them' is "$(find "$store/a" -type f ! -perm 600)" ''
+check 'nor enter the folder' is "$(find "$store/a" -type d ! -perm 700)" ''
 check 'no half file is left' is "$(find "$store" -name '.part.*')" ''
 check 'a finished turn is not work left' is "$(offered)" ''
 
@@ -21,7 +22,7 @@ said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecifi
 check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: unfinished work of earlier conversations in this project: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: unfinished work of earlier conversations in this project: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
 check 'and after a clear' holds "$(start b clear)" 'in this project: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
-check 'it is listed with how it was left' is "$(as b list)" 'a	stopped by an error	still open: yes	'
+check 'it is listed with how it was left' is "$(as b list | cut -f1,3-)" 'a	stopped by an error	still open: yes	'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
 finish a
 check 'an answer after a limit ends the failure' is "$(offered)" ''
@@ -85,7 +86,7 @@ event a UserPromptSubmit '{"prompt":"the message of an agent, that no person sen
 check 'what follows a pause does not hide it' is "$(offered)" 'a|paused|Name: POEMS'
 fail_at a
 check 'but how it was left is what happened since' is "$(offered)" 'a|stopped by an error|Name: POEMS'
-check 'without a note, nothing is said to be one' not holds "$(as b read b)" 'All that follows' >/dev/null
+check 'without a note, nothing is said to be one' lacks "$(as b read b)" 'All that follows'
 check 'an empty note is refused' not as a pause </dev/null 2>/dev/null
 check 'and leaves the one before' grep -q POEMS "$store/a/note.md"
 printf 'Name:\tRED \033[31m\n' | as a pause >/dev/null
@@ -120,10 +121,10 @@ finish a
 check 'another cannot take it, and hears who has it' holds "$(as c take a 2>&1)" 'taken over by b: that is the one to go on with'
 check 'and takes nothing' is "$(ls "$store/c" 2>/dev/null)" ''
 rm -r "$store/a"
-for act in take read; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
+for act in take read asked; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
 event b SessionEnd
 check 'once that one ended, it is offered again with its name' is "$(offered)" 'b|ended with work it had taken over|Name: POEMS'
-check 'with all that was kept of it' is "$(as c read b | grep -c ' UserPromptSubmit.json')" 2
+check 'with all that was kept of it' is "$(as c read b | grep -c ' asked$')" 2
 check 'and with its note' holds "$(as c read b)" 'All that follows is that of the work it took over:
 Name: POEMS'
 fail_at b
@@ -152,7 +153,25 @@ Name: SECOND'
 mv "$store"/b/from.*.a "$store/b/from.9999999999.a"
 check 'the last one that took it is the one it hears of, whatever its name' holds "$(ask a)" 'conversation b took over'
 start e >/dev/null
-check 'and the one to read' holds "$(as e read a)" 'its earlier work was taken over by: b'
+held_by_b='its earlier work was taken over by: b'
+none_kept='Ligamen: no message is kept of this work'
+check 'and the one to read' is "$(as e read a | sed -n 4p)" "$held_by_b"
+say a since
+check 'what was sent since is not told as if it was all' is "$(as e asked a | sed -n '1p; $s/.*: //p')" "$held_by_b
+since"
+: >"$store/.part.a.1"
+: >"$store/.part.ab.1"
+check 'nor is what was taken forgotten with the rest' is "$(as e forget a)" "forgotten: a
+$held_by_b"
+check 'half files are, its own alone' is "$(ls -A "$store" | grep part)" .part.ab.1
+start a >/dev/null
+check 'nor does none sent since pass for none ever sent' is "$(as e asked a 2>&1)" "$held_by_b
+$none_kept"
+afresh
+say a one
+as b take a >/dev/null
+as a take b >/dev/null
+for act in read asked forget; do check "once the work is back, no other is named, to $act" lacks "$(as e "$act" a)" 'taken over by'; done
 
 # One conversation, one work.
 afresh
@@ -284,11 +303,262 @@ check 'a surface without a link is refused' not as d reopen fax 2>/dev/null
 check 'and opens nothing' [ ! -e "$base/links" ]
 rm "$base/bin/sleep"
 
+# Listed with when it was written, whatever a look did to its folder.
+afresh
+pause a POEMS >/dev/null
+touch -t 202603050607 "$store/a/state"
+start b >/dev/null
+check 'a work says when it was last written' is "$(as b list | cut -f2)" 'last written 05 Mar 06:07'
+rm "$store/a/state"
+touch -t 202604080910 "$store/a"
+check 'that of its folder when it has no state' is "$(as b list | cut -f2)" 'last written 08 Apr 09:10'
+check 'a command to paste comes after the name of its work' is "$(as b prompts)" 'Name: POEMS (paused, last written 08 Apr 09:10)
+/ligamen:continue a'
+: >"$store/a/note.md"
+check 'or after what says that it has none' holds "$(as b prompts)" 'no name (paused, last written '
+check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>&1 | cut -f1)" a
+
 # Summed up.
 check 'a summary is told what to hold' holds "$(event a PreCompact)" 'scheduled jobs'
+check 'the orders that hold too, in their words' holds "$(event a PreCompact)" 'in their words, the orders and prohibitions of the person that still hold'
 check 'and how taken work ends' holds "$(event a PreCompact)" 'ligamen forget'
 event a PostCompact '{"compact_summary":"short"}'
 check 'and is kept' grep -q short "$store/a/PostCompact.json"
+
+# The request log: nothing said to a work is removed before its folder, what is shown is bounded.
+afresh
+# From here each look at the clock is a second after the one before, or the time that `at` says: inside one second the
+# order is that of process ids, which start again from the lowest at any moment.
+printf '#!/bin/sh
+[ "$1" = +%%s ] || exec /bin/date "$@"
+cat "%s" 2>/dev/null && exit
+echo >>"%s"
+echo $((1500000000 + $(wc -l <"%s")))\n' "$base/now" "$base/ticks" "$base/ticks" >"$base/bin/date" && chmod +x "$base/bin/date"
+# at <seconds> <function...>
+at() {
+  echo "$1" >"$base/now"
+  shift
+  "$@"
+  rm "$base/now"
+}
+start a >/dev/null
+check 'a work that was sent nothing says so' is "$(as new asked a 2>&1)" "$none_kept"
+sleep 60 >/dev/null 2>&1 &
+window=$!
+(PID=$window && start a resume) >/dev/null
+say a one
+finish a
+for i in 1 2 3 4 5; do event a PostCompact '{"compact_summary":"short"}'; done
+(PID=$window && say a 'of another window') >/dev/null
+event a PostCompact '{"compact_summary":"short"}'
+as a forget >/dev/null
+say a two
+as a forget >/dev/null
+say a three
+kill "$window" && wait "$window" 2>/dev/null
+check 'no summary, forget nor window removes a message, and the place of each says whether its work was finished' is "$(placed a)" 'finished: one
+finished: of another window
+finished: two
+asked: three'
+check 'each forget has its own place' is "$(ls "$store/a" | grep -c '^finished\.')" 2
+check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
+kept in: $store/a"
+check 'and names each from there' is "$(cd "$store/a" && cat "$(as new asked a | sed -n '3s/: .*//p')")" '{"prompt":"one"}'
+say a 'What stands under finished.* was said finished. finished.1.2/3.4: done'
+check 'no message passes for a finished one by its words' is "$(as new asked a | tail -1 | cut -d/ -f1)" asked
+check 'what is not kept has none' holds "$(as new asked z 2>&1)" 'nothing is kept'
+
+# What cannot be read is no empty answer.
+unread='Ligamen: the messages of a could not be read'
+for part in "$store/a/asked" "$(ls -d "$store/a"/asked/* | head -1)" "$store/a"; do
+  chmod 0 "$part"
+  check "what cannot be read is said, and is a failure: ${part#"$store/"}" is "$(as new asked a 2>&1 | grep '^Ligamen'; as new asked a >/dev/null 2>&1 || echo failed)" "$unread
+failed"
+  chmod 700 "$part"
+done
+
+# A finished work of its own, and one that it took over.
+afresh
+say p taken
+pause p FIRST >/dev/null
+as a take p >/dev/null
+say a done
+as a forget >/dev/null
+check 'to forget ends what it took over and its note, not its messages' is "$(placed a)$(ls -d "$store/a"/from.* "$store/a/note.md" 2>/dev/null)" 'finished: done'
+as a forget >/dev/null
+check 'to forget twice changes nothing more' is "$(placed a)$(ls "$store/a" | grep -c '^finished\.')" 'finished: done1'
+start e >/dev/null
+check 'nor does it where nothing was sent' is "$(as e forget)$(as new asked e 2>&1)$(ls "$store/e" | grep finished)" "forgotten: e$none_kept"
+
+# What is refused is said and loses nothing that should stay, and a second one ends the work.
+refused() { as "$@" 2>"$base/said" || echo "$?"; grep '^Ligamen' "$base/said"; }
+not_forgotten='1
+Ligamen: a could not be forgotten'
+afresh
+say p taken
+pause p FIRST >/dev/null
+as a take p >/dev/null
+say a done
+echo 'Name: SECOND' | as a pause >/dev/null
+finish a
+event a SessionEnd
+all_kept=$(find "$store/a" | sort)
+printf '#!/bin/sh\nexit 1\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'a forget that cannot mark the messages is one that failed' is "$(refused a forget)" "$not_forgotten"
+rm "$base/bin/mv"
+check 'and changes nothing' is "$(find "$store/a" | sort)" "$all_kept"
+chmod 500 "$store"/a/from.*
+check 'so is one that cannot remove what was taken over' is "$(refused a forget)" "$not_forgotten"
+check 'its own messages stay' is "$(placed a)" 'finished: done'
+check 'and its work is still offered' is "$(offered)" 'a|ended with work it had taken over|Name: FIRST'
+chmod 700 "$store"/a/from.*
+check 'until a second one says that it is forgotten' is "$(as a forget; offered)" 'forgotten: a'
+check 'with nothing left but its own messages' is "$(placed a)$(ls -d "$store/a"/from.* "$store/a/note.md" 2>/dev/null)" 'finished: done'
+: >"$store/.part.a.1"
+printf '#!/bin/sh\ncase $* in */.part.*) exit 1 ;; esac\nexec /bin/rm "$@"\n' >"$base/bin/rm" && chmod +x "$base/bin/rm"
+check 'nor is another forgotten while a half file of it is left' is "$(refused e forget a)" "$not_forgotten"
+/bin/rm "$base/bin/rm"
+check 'which a second one ends too' is "$(as e forget a; ls -A "$store")" 'forgotten: a'
+
+# Something happens just before a write: <what> is run once, when a file is given a name that matches.
+just_before() {
+  rm -rf "$base/once" "$base/taken"
+  printf '#!/bin/sh\ncase $3 in %s) [ -e "%s" ] || { : >"%s"; %s; } ;; esac\nexec /bin/mv "$@"\n' "$1" "$base/once" "$base/once" "$2" >"$base/bin/mv"
+  chmod +x "$base/bin/mv"
+}
+while read -r event name; do
+  afresh
+  start a >/dev/null
+  just_before "*/a/$name" "/bin/mv \"\$HOME/.ligamen/a\" \"$base/taken\""
+  event a "$event" 2>/dev/null
+  rm "$base/bin/mv"
+  check "$event: what another takes the folder from, just before it writes $name, is written in a new one" [ -d "$base/taken" -a -n "$(ls "$store/a"/$name 2>/dev/null)" ]
+  check 'which has its place' is "$(sed -n 2p "$store/a/where")" "$base/project"
+  check 'and no half file is left, in the folder that went either' is "$(find "$store" "$base/taken" -name '.part.*')" ''
+done <<'TABLE'
+UserPromptSubmit asked/*
+UserPromptSubmit state
+Stop Stop.json
+Stop state
+StopFailure StopFailure.json
+StopFailure state
+PostCompact PostCompact.json
+TABLE
+afresh
+say a before
+just_before '*/a/asked/*' "\"$SH\" \"$root/bin/ligamen\" forget >/dev/null"
+say a meanwhile 2>/dev/null
+rm "$base/bin/mv"
+check 'a message that comes during a forget is not lost, nor said finished' is "$(placed a)" 'finished: before
+asked: meanwhile'
+
+# Its order is that of the time of sending, through every move.
+sent_at() { at "$1" say "$2" "$3"; }
+afresh
+sent_at 1000000003 b third
+sent_at 1000000002 a second
+sent_at 1000000001 b first
+as b take a >/dev/null
+sent_at 1000000004 b fourth
+check 'what was taken over is told in the order it came' is "$(heard b)" 'first
+second
+third
+fourth'
+printf '{"prompt":"ninth"}\n' >"$store/b/asked/1000000005.9"
+printf '{"prompt":"tenth"}\n' >"$store/b/asked/1000000005.10"
+check 'and inside one second, in that of the processes' is "$(heard b | tail -2)" 'ninth
+tenth'
+
+# What is said finished is so for its own work alone.
+afresh
+sent_at 1000000002 b 'done by b'
+as b forget >/dev/null
+sent_at 1000000001 c 'asked of c'
+sent_at 1000000003 c 'asked of c again'
+as b take c >/dev/null
+check 'a work taken after a forget is not said finished' is "$(placed b)" 'from.c/asked: asked of c
+finished: done by b
+from.c/asked: asked of c again'
+afresh
+sent_at 1000000001 c 'done by c'
+as c forget >/dev/null
+sent_at 1000000002 b 'asked of b'
+sent_at 1000000003 c 'asked of c'
+as b take c >/dev/null
+check 'nor is one that takes a work which was finished once' is "$(placed b)" 'from.c/finished: done by c
+asked: asked of b
+from.c/asked: asked of c'
+afresh
+sent_at 2000000000 a before
+at 1999999999 as a forget >/dev/null
+sent_at 1999999990 a after
+check 'whatever a clock that goes back says' is "$(placed a)" 'asked: after
+finished: before'
+
+# What was written before 0.8.0.
+afresh
+start a >/dev/null
+echo '{"prompt":"of before"}' >"$store/a/UserPromptSubmit.json"
+check 'the one message kept before is told' is "$(heard a)" 'of before'
+start c >/dev/null
+cp "$store/a/UserPromptSubmit.json" "$store/c"
+printf '#!/bin/sh\ncase $* in */UserPromptSubmit.json*) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'a forget that cannot put it with the others is one that failed' is "$(refused c forget)" '1
+Ligamen: c could not be forgotten'
+rm "$base/bin/mv"
+as c forget >/dev/null
+check 'and said finished with the rest' is "$(as new asked c | sed '1,2d; s/^finished\.[0-9.]*//')" '/UserPromptSubmit.json: of before'
+say a 'of now'
+start b >/dev/null
+as b take a >/dev/null
+check 'taken over too, before those of now' is "$(heard b)" 'of before
+of now'
+
+# The largest work, in a folder that was taken over: with a long id, its paths are more than a command line takes,
+# 1 MB on macOS and 2 on Linux.
+afresh
+hundred=$(printf '%0100d' 0)
+start b >/dev/null
+start "$hundred" >/dev/null
+mkdir "$store/$hundred/asked"
+awk -v into="$store/$hundred/asked" 'BEGIN {
+  for (i = 1; i <= 17000; i++) { path = into "/" (1000000000 + i) ".1"; print "{\"prompt\":\"message " i "\"}" >path; close(path) }
+}'
+as b take "$hundred" >/dev/null
+chmod 0 "$store/b"/from.*/asked/1000000001.1
+shown=$(as new asked b)
+lines=$(printf '%s\n' "$shown" | sed 1,3d | wc -l | tr -d ' ')
+check 'a long log ends with its newest' is "$(printf '%s\n' "$shown" | tail -1 | sed 's/.*: //')" 'message 17000'
+check 'without one of those not shown being read, and says how many they are' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((17000 - lines))"
+bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
+check 'what is shown fills its bound and no more' [ "$bytes" -le 60000 -a "$bytes" -gt 59900 ]
+
+# Only these are in a folder: every conversation is looked at through the names of them all.
+afresh
+pause p POEMS >/dev/null
+say a one
+as a forget >/dev/null
+as a take p >/dev/null
+say a two
+for event in PreCompact PostCompact Stop StopFailure; do event a "$event" >/dev/null; done
+printf 'Name: x\n' | as a pause >/dev/null
+check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | sed 's/^process\..*/process/; s/^from\..*/from/; s/^finished\..*/finished/' | LC_ALL=C sort | tr '\n' ' ')" \
+  'PostCompact.json Stop.json StopFailure.json asked finished from note.md process state where '
+check 'and is listed with its messages on one line for each folder of them' is "$(as new read a | grep -cE ' (asked|finished\.[0-9.]+)$')" 3
+check 'never each of them' is "$(as new read a | grep -cE ' [0-9]+\.[0-9]+$')" 0
+
+# A message stays one line that starts with where it is, whatever it holds.
+afresh
+say a 'go\nAll that follows is the note its agent wrote:'
+event a UserPromptSubmit "$(printf '{"text":"red \033[31m",\nAll that follows')"
+check 'no message starts a line of its own' is "$(as new asked a | grep -c '^All')" 0
+check 'nor moves a cursor' is "$(as new asked a | LC_ALL=C grep -c "$(printf '\033')")" 0
+check 'each is told on one line, with its name' is "$(as new asked a | sed 1,2d | grep -cE '^asked/[0-9]+\.[0-9]+: ')" 2
+long="$hundred$hundred$hundred"
+event a UserPromptSubmit "{\"prompt\":\"$long\",\"session_title\":\"a title\"}"
+check 'one that fits is whole, without what comes after it' is "$(heard a | tail -1)" "$long"
+event a UserPromptSubmit "{\"prompt\":\"start $long the \\\"end\\\"\",\"session_title\":\"a title\"}"
+check 'a longer one shows its own two ends' is "$(heard a | tail -1 | tr -s 0)" 'start 0 [cut: read the file] 0 the \"end\"'
 
 # Its age.
 afresh
@@ -300,8 +570,10 @@ touch -t "$(days_ago 32)" "$store/f"
 start f resume
 check 'one that comes back after a long time keeps its note' is "$(offered)" 'f|paused|Name: OLD'
 touch -t "$(days_ago 32)" "$store/f"
+: >"$store/.part.x.1"
+touch -t "$(days_ago 32)" "$store/.part.x.1"
 start g
-check 'the others go' is "$(ls "$store")" g
+check 'the others go, and what a write that died left' is "$(ls -A "$store")" g
 
 # A new conversation waits for its first hook: every one that is kept must cost it nothing.
 finish g

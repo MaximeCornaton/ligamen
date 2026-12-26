@@ -20,7 +20,7 @@ compte, vérifie les fichiers et git, et reprend à partir de là.
   restée ouverte. Ligamen sert à continuer tout de suite, depuis un autre compte auquel vous vous êtes connecté, ou quand
   la fenêtre n’est plus là.
 - **Sans tout recharger.** `claude --resume` rouvre la même conversation avec tout ce qui s’y est dit. Avec Ligamen, la
-  nouvelle lit le dernier échange, et la note de la pause ou le dernier résumé s’il y en a un.
+  nouvelle lit ce que vous avez demandé et la dernière réponse, et la note de la pause ou le dernier résumé s’il y en a un.
 - **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
   pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
 
@@ -45,7 +45,7 @@ cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
 | `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
-Une conversation coupée n’a pas besoin de pause : ce qu’elle a dit en dernier est gardé à chaque tour.
+Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour.
 
 ## Où ça marche
 
@@ -69,6 +69,8 @@ encore pris en charge.
 ## En savoir plus
 
 - [docs/usage.fr.md](docs/usage.fr.md) : ce qui est gardé et combien de temps, les permissions, les limites.
+- [docs/recover.fr.md](docs/recover.fr.md) : retrouver son travail après une limite, une fenêtre fermée ou un plantage,
+  même sans Ligamen.
 - [docs/architecture.fr.md](docs/architecture.fr.md) : comment il est construit, et pourquoi.
 - [CLAUDE.md](CLAUDE.md) : les règles pour changer le code (en anglais).
 
@@ -81,4 +83,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 8ec86bbcb5ef -->
+<!-- From README.md, abe5b5dd58bb -->

@@ -19,7 +19,7 @@ git, and goes on from there.
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
   stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
 - **Without loading everything again.** `claude --resume` opens the same conversation with all that was said in it. With
-  Ligamen the new one reads the last exchange, and the note of the pause or the last summary if there was one.
+  Ligamen the new one reads what you asked and the last answer, and the note of the pause or the last summary if there was one.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
   pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
 
@@ -44,7 +44,7 @@ a new one and say "go on".
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
-A conversation that was cut needs no pause: what it last said is kept at each turn.
+A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn.
 
 ## Where it works
 
@@ -67,6 +67,7 @@ and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not suppo
 ## Read more
 
 - [docs/usage.md](docs/usage.md): what is kept and for how long, permissions, limits.
+- [docs/recover.md](docs/recover.md): get your work back after a limit, a closed window or a crash, even without Ligamen.
 - [docs/architecture.md](docs/architecture.md): how it is built and why.
 - [CLAUDE.md](CLAUDE.md): the rules for changing the code.
 

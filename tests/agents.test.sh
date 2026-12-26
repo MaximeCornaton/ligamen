@@ -114,7 +114,7 @@ pause a POEMS >/dev/null
 codex_start k >/dev/null
 in_codex k reopen app >/dev/null
 check 'paused in Claude Code, reopened in the Codex app' is "$(opened)" "codex://threads/new?prompt=\$ligamen:continue a&path=$base/project"
-check 'where no link opens one, each agent says what to paste' is "$(as d prompts) $(in_codex k prompts)" '/ligamen:continue a $ligamen:continue a'
+check 'where no link opens one, each agent says what to paste' is "$(as d prompts | tail -1) $(in_codex k prompts | tail -1)" '/ligamen:continue a $ligamen:continue a'
 check 'Codex has no tab of VS Code' not in_codex k reopen vscode 2>/dev/null
 check 'so nothing opens' [ ! -e "$base/links" ]
 

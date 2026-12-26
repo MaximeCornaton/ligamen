@@ -1,13 +1,15 @@
 # What each event of an agent does, told by its name, which the hook line gives. Nothing here may fail an agent: the facade sees to it.
-SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, and what was tried and rejected. If this conversation was paused or took work over with Ligamen, also that the command ligamen forget ends that once the work is finished."
+SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, what was tried and rejected, and, in their words, the orders and prohibitions of the person that still hold. If this conversation was paused or took work over with Ligamen, also that the command ligamen forget ends that once the work is finished."
 
 # keep <event> <input>
 keep() {
   if "${AGENT}_wakes" "$2"; then wakes=yes; else wakes=no; fi
   state=$(state_after "$1" "$wakes")
-  be_kept
-  put "$ME" "$1.json" "$2"
-  [ -z "$state" ] || put "$ME" state "$state"
+  case $1 in
+    UserPromptSubmit) write_kept add "$ME" "$2" ;;
+    *) write_kept put "$ME" "$1.json" "$2" ;;
+  esac
+  [ -z "$state" ] || write_kept put "$ME" state "$state"
 }
 
 one_left() { echo; }

@@ -59,6 +59,11 @@ test("a tab says it is the current one by the line that aiming at it draws, neve
   expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/);
 });
 
+test("a long name in the rail of a page of text takes a second line, and never runs over the text", async () => {
+  const css = await Bun.file(join(site, "reading.css")).text();
+  expect(css).toMatch(/#docs-rail a \{[^}]*white-space: normal;/);
+});
+
 test("each thing a part tells of has its colour, and no two the same", async () => {
   const css = await Bun.file(join(site, "page.css")).text();
   const hues = TONES.map(

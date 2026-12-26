@@ -20,6 +20,7 @@ export function showFooter(words: Words, speak: (language: Language) => void): v
     ),
     column(links.docs, [
       link(links.guide, LANGUAGE.linkTo("docs")),
+      link(links.recover, LANGUAGE.linkTo("recover")),
       link(links.made, LANGUAGE.linkTo("architecture")),
       link(links.releases, RELEASES, true),
     ]),

@@ -86,6 +86,12 @@ be_kept() {
   has "$ME" "process.$MY_PROCESS" || record_process
 }
 
+# write_kept <write...>: a write for this conversation, made once more when another took its folder just then.
+write_kept() {
+  be_kept
+  "$@" || { be_kept && "$@"; }
+}
+
 read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
@@ -198,6 +204,11 @@ left_here() {
   look_at "$ME"
   project=$PROJECT
   folder=$FOLDER
+  # This conversation may have sent no hook: it is where it stands.
+  [ -n "$folder" ] || {
+    folder=$MY_FOLDER
+    project=$(project_of "$folder")
+  }
   ids | while IFS= read -r id; do
     [ "$id" != "$ME" ] || continue
     look_at "$id"

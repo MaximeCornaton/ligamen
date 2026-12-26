@@ -18,5 +18,6 @@ the modules, the one rule of the states and the decisions. How a change is made,
 - What an agent reads costs it: messages are one line, skills say each thing once.
 - A text for people is in English and in French, each in its own file (`usage.md`, `usage.fr.md`): who changes one
   changes the other in the same commit. The build of the site refuses a French one that is behind.
+- The CHANGELOG is in English only.
 - A fixed bug has a test that fails without the fix. Nothing merges before an independent review.
 - Nothing here names a company, a private repository or a machine.

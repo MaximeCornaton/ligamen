@@ -83,6 +83,7 @@ export interface Words {
     | "docs"
     | "project"
     | "guide"
+    | "recover"
     | "made"
     | "releases"
     | "licence"
