@@ -7,9 +7,9 @@ Vérifié le 26 décembre 2026 dans la documentation, en anglais, donnée à la 
 ## Après une limite d’usage
 
 Laissez la conversation ouverte. Dans un terminal, avec un abonnement claude.ai, Claude Code (2.1.234 ou plus récent)
-attend que la limite soit levée, puis continue tout seul. `Esc` arrête cette attente, et fermer la conversation aussi :
-rouvrez-la comme expliqué plus bas, et envoyez un message une fois la limite levée. Si l’ordinateur était en veille à ce
-moment-là, appuyez sur `Enter` quand Claude Code annonce que la limite est levée.
+attend que la limite soit levée, puis continue tout seul. `Esc`, quand rien n’est saisi, arrête cette attente, et fermer
+la conversation aussi : rouvrez-la comme expliqué plus bas, et envoyez un message une fois la limite levée. Si la
+limite a été levée pendant que l’ordinateur était en veille, appuyez sur `Enter` quand Claude Code l’annonce.
 
 - `/usage` montre vos limites et l’heure où chacune sera levée.
 - `/rate-limit-options` montre comment continuer : attendre, acheter de l’usage en plus ou passer à un abonnement
@@ -78,4 +78,4 @@ conversation reprend le travail de celle qui s’est arrêtée, sans tout rechar
 autre compte auquel vous vous êtes connecté. Il ne connaît que les conversations qui ont tourné avec lui : il ne peut
 pas en retrouver une d’avant [son installation](../README.fr.md#installer).
 
-<!-- From docs/recover.md, 4494fb7dded5 -->
+<!-- From docs/recover.md, 5ee5b4fd517c -->

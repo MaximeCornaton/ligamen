@@ -7,9 +7,9 @@ documentation that each part links to.
 ## After a usage limit
 
 Keep the conversation open. In a terminal, with a claude.ai subscription, Claude Code (2.1.234 or later) waits for the
-reset, then goes on by itself. `Esc` ends that wait, and so does closing the conversation: open it again as below, and
-send a message after the reset. If your computer was asleep at the reset, press `Enter` when Claude Code says that the
-limit has reset.
+reset, then goes on by itself. `Esc` on an empty prompt ends that wait, and so does closing the conversation: open it
+again as below, and send a message after the reset. If your computer was asleep at the reset, press `Enter` when Claude
+Code says that the limit has reset.
 
 - `/usage` shows your limits and when each resets.
 - `/rate-limit-options` shows how to go on: wait, buy more usage, or take a larger plan. When the reset is more than 24
