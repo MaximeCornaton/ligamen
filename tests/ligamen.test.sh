@@ -153,7 +153,25 @@ Name: SECOND'
 mv "$store"/b/from.*.a "$store/b/from.9999999999.a"
 check 'the last one that took it is the one it hears of, whatever its name' holds "$(ask a)" 'conversation b took over'
 start e >/dev/null
-check 'and the one to read' holds "$(as e read a)" 'its earlier work was taken over by: b'
+held_by_b='its earlier work was taken over by: b'
+none_kept='Ligamen: no message is kept of this work'
+check 'and the one to read' is "$(as e read a | sed -n 4p)" "$held_by_b"
+say a since
+check 'what was sent since is not told as if it was all' is "$(as e asked a | sed -n '1p; $s/.*: //p')" "$held_by_b
+since"
+: >"$store/.part.a.1"
+: >"$store/.part.ab.1"
+check 'nor is what was taken forgotten with the rest' is "$(as e forget a)" "forgotten: a
+$held_by_b"
+check 'half files are, its own alone' is "$(ls -A "$store" | grep part)" .part.ab.1
+start a >/dev/null
+check 'nor does none sent since pass for none ever sent' is "$(as e asked a 2>&1)" "$held_by_b
+$none_kept"
+afresh
+say a one
+as b take a >/dev/null
+as a take b >/dev/null
+for act in read asked forget; do check "once the work is back, no other is named, to $act" lacks "$(as e "$act" a)" 'taken over by'; done
 
 # One conversation, one work.
 afresh
@@ -323,7 +341,6 @@ at() {
   "$@"
   rm "$base/now"
 }
-none_kept='Ligamen: no message is kept of this work'
 start a >/dev/null
 check 'a work that was sent nothing says so' is "$(as new asked a 2>&1)" "$none_kept"
 sleep 60 >/dev/null 2>&1 &
@@ -372,6 +389,36 @@ as a forget >/dev/null
 check 'to forget twice changes nothing more' is "$(placed a)$(ls "$store/a" | grep -c '^finished\.')" 'finished: done1'
 start e >/dev/null
 check 'nor does it where nothing was sent' is "$(as e forget)$(as new asked e 2>&1)$(ls "$store/e" | grep finished)" "forgotten: e$none_kept"
+
+# What is refused is said and loses nothing that should stay, and a second one ends the work.
+refused() { as "$@" 2>"$base/said" || echo "$?"; grep '^Ligamen' "$base/said"; }
+not_forgotten='1
+Ligamen: a could not be forgotten'
+afresh
+say p taken
+pause p FIRST >/dev/null
+as a take p >/dev/null
+say a done
+echo 'Name: SECOND' | as a pause >/dev/null
+finish a
+event a SessionEnd
+all_kept=$(find "$store/a" | sort)
+printf '#!/bin/sh\nexit 1\n' >"$base/bin/mv" && chmod +x "$base/bin/mv"
+check 'a forget that cannot mark the messages is one that failed' is "$(refused a forget)" "$not_forgotten"
+rm "$base/bin/mv"
+check 'and changes nothing' is "$(find "$store/a" | sort)" "$all_kept"
+chmod 500 "$store"/a/from.*
+check 'so is one that cannot remove what was taken over' is "$(refused a forget)" "$not_forgotten"
+check 'its own messages stay' is "$(placed a)" 'finished: done'
+check 'and its work is still offered' is "$(offered)" 'a|ended with work it had taken over|Name: FIRST'
+chmod 700 "$store"/a/from.*
+check 'until a second one says that it is forgotten' is "$(as a forget; offered)" 'forgotten: a'
+check 'with nothing left but its own messages' is "$(placed a)$(ls -d "$store/a"/from.* "$store/a/note.md" 2>/dev/null)" 'finished: done'
+: >"$store/.part.a.1"
+printf '#!/bin/sh\ncase $* in */.part.*) exit 1 ;; esac\nexec /bin/rm "$@"\n' >"$base/bin/rm" && chmod +x "$base/bin/rm"
+check 'nor is another forgotten while a half file of it is left' is "$(refused e forget a)" "$not_forgotten"
+/bin/rm "$base/bin/rm"
+check 'which a second one ends too' is "$(as e forget a; ls -A "$store")" 'forgotten: a'
 
 # Something happens just before a write: <what> is run once, when a file is given a name that matches.
 just_before() {

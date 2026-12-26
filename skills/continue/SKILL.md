@@ -17,6 +17,7 @@ ask the person first.
    that fits: ask which, and say of each its name, when it was last written, how it was left. A
    conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that the
    person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it.
+   If that says that its earlier work was taken over by another, that part stays there: tell the person.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each
    file was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A
    file named after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each
@@ -39,7 +40,8 @@ ask the person first.
    it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run
    `ligamen take <id>`. If it says that another conversation took the work, that is the one to go on with: say so, and
    start again at 2 with it if the person agrees. Once taken, its folder is in yours: from then on, run
-   `ligamen asked` with your own id, which it names when given the old one. Then say where the work stands.
+   `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and
+   shows only what was sent to the old one since. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
 7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it
    is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work

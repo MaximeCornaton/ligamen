@@ -7,7 +7,9 @@
 - Nothing sent to a conversation is removed before its folder, a password in it too: see
   [What is kept](docs/usage.md#what-is-kept). `ligamen forget` in a conversation marks its work finished: the note and
   the folders of the work it took over go, with their messages, and its own messages stay. `ligamen forget <id>` removes
-  all that is kept of another.
+  all that is kept of another, except the work that was taken over from it.
+- `ligamen asked` and `ligamen forget`, as `ligamen read` did, name the conversation that took over the earlier work of
+  the one you name.
 - A summary of Claude Code is asked to keep your orders and prohibitions, in your words.
 - The list of unfinished work says when each was last written, and `/ligamen:reopen` names each work before the prompt
   to paste.

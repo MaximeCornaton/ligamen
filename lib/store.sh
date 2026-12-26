@@ -70,19 +70,20 @@ drop() {
   rm -f "${STORE:?}/${1:?}/${2:?}"
 }
 
-# finish <id>: its work is over. Its note and what it took over go. Its own messages stay, and their place says
-# that they are of a finished work: one rename, so a message that comes meanwhile is before it or in a new asked/.
+# finish <id>: its work is over. Its own messages stay, and their place says that they are of a finished work: one
+# rename, so a message that comes meanwhile is before it or in a new asked/. Its note and what it took over go, last:
+# refused at any step, it is false and what is left is still offered, so that a second one ends the work.
 finish() {
   work=${STORE:?}/${1:?}
-  rm -rf "$work/note.md" "$work"/from.*
   # The one of before 0.8.0 goes with them.
   [ ! -f "$work/$ASKED_BEFORE" ] || { make_asked "$1" && mv "$work/$ASKED_BEFORE" "$work/$ASKED/"; } || return
-  [ ! -d "$work/$ASKED" ] || mv "$work/$ASKED" "$work/$FINISHED.$(date +%s).$$"
+  [ ! -d "$work/$ASKED" ] || mv "$work/$ASKED" "$work/$FINISHED.$(date +%s).$$" || return
+  rm -rf "$work/note.md" "$work"/from.*
 }
 
-# drop_all <id>
+# drop_all <id>: with the half files of its writes. Its folder goes last: while it is there, a second one can end this.
 drop_all() {
-  rm -rf "${STORE:?}/${1:?}"
+  rm -rf "${STORE:?}/.part.${1:?}".* && rm -rf "${STORE:?}/$1"
 }
 
 # hand_over <id> <taker>: false when the folder is no longer there. One rename: of two takers one wins,

@@ -75,15 +75,20 @@ each_left() {
 
 act_list() { each_left list_one; }
 
+# tell_holder <id>: says who took its earlier work over, when another holds it: what is shown of <id> is not all.
+tell_holder() {
+  holder_of "$1"
+  [ -z "$HOLDER" ] || printf 'its earlier work was taken over by: %s\n' "$HOLDER"
+}
+
 # The note is last, after a line that says so: whatever it holds, it cannot pass for the rest. The last
 # one written speaks for the whole line of conversations that did this work.
 act_read() {
   is_known "$1" || return
   look_at "$1"
   is_running "$1"
-  holder_of "$1"
   printf 'state: %s\nstill open: %s\nfolder: %s\n' "$STATE" "$RUNS" "$FOLDER"
-  [ -z "$HOLDER" ] || printf 'its earlier work was taken over by: %s\n' "$HOLDER"
+  tell_holder "$1"
   kept_in "$1"
   dated "$1"
   case $NOTED in
@@ -110,6 +115,7 @@ list_asked() {
 
 act_asked() {
   is_known "$1" || return
+  tell_holder "$1"
   say_or "$NONE_ASKED" list_asked "$1" || fail "the messages of $1 could not be read"
 }
 
@@ -133,13 +139,14 @@ act_take() {
 }
 
 # act_forget [id]: for work that is finished or no longer wanted, that of this conversation without an
-# id. Nothing else ends a promise. This conversation goes on, so its folder stays.
+# id. Nothing else ends a promise. This conversation goes on, so its folder stays. What another took over stays there.
 act_forget() {
   find_agent || return
   [ "$#" -gt 0 ] || set -- "$ME"
   is_known "$1" || return
   if [ "$1" = "$ME" ]; then finish "$1"; else drop_all "$1"; fi || fail "$1 could not be forgotten" || return
   printf 'forgotten: %s\n' "$1"
+  tell_holder "$1"
 }
 
 # prompt_one <id>: what a person types, in the agent that runs this, to go on with it.
