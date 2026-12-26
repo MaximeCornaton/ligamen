@@ -12,7 +12,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { SCRIPT_STATE, type ScriptState } from "menisk/site/kit/script.ts";
 import { build } from "../build.ts";
+import { STEP } from "../draw/piece.ts";
 import { STORE } from "../light.ts";
 import { PAGES, WRITTEN } from "../pages.ts";
 import { PLACE_IDS, PLACES } from "../places.ts";
@@ -39,30 +41,34 @@ beforeAll(async () => {
 afterAll(() => rmSync(folder, { recursive: true }));
 
 /** A browser in memory, in which nothing is laid out. */
-beforeEach(() => {
+function browse(prefersReducedMotion: "reduce" | "no-preference"): void {
   const settings = {
-    // Without a size, what moves has no way to go.
-    device: { prefersReducedMotion: "reduce" },
+    device: { prefersReducedMotion },
     // The styles and the program that the page asks for are not read from its address.
     handleDisabledFileLoadingAsSuccess: true,
   } as const;
   GlobalRegistrator.register({ url: HOME, settings });
-});
+}
+// Without a size, what moves has no way to go.
+beforeEach(() => browse("reduce"));
 afterEach(() => GlobalRegistrator.unregister());
 
 /** The runs so far: each has a name of its own, so that it is not taken for the last one. */
 let runs = 0;
-async function open(address = HOME): Promise<void> {
+/** Opens the page at an address, its script in `state` as it runs. */
+async function open(address = HOME, state: ScriptState = "coming"): Promise<void> {
   history.replaceState(null, "", address);
   const html = await Bun.file(
     join(site, location.pathname.slice("/ligamen/".length), "index.html"),
   ).text();
   const page = new DOMParser().parseFromString(html, "text/html");
   document.replaceChildren(page.documentElement);
+  document.documentElement.setAttribute(SCRIPT_STATE, state);
   runs += 1;
   await import(`${join(programs, document.body.dataset.page ? "reading" : "main")}.js?run=${runs}`);
 }
 
+const stateNow = () => document.documentElement.getAttribute(SCRIPT_STATE);
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 const pressed = (box: ParentNode) =>
   [...box.querySelectorAll('[aria-pressed="true"]')].map((button) => button.textContent);
@@ -114,6 +120,7 @@ describe("the page as it opens", () => {
     const parts = all("#nav, #promise h1, #scene, section, #footer, #footer-links");
     expect(parts).toHaveLength(9);
     for (const part of parts) expect(part.innerHTML).not.toBe("");
+    expect(stateNow()).toBe("ran");
   });
   test("it uses what was chosen on an earlier visit", async () => {
     STORE.keep("language", "fr");
@@ -162,6 +169,94 @@ test("a conversation has one hue: that of its piece, wherever the demo names it"
   expect(hues).not.toContain(undefined);
 });
 
+describe("what moves", () => {
+  /** What was animated since it was last asked, from what, and when. */
+  let started: { moved: Element; from: Keyframe | undefined; timing: KeyframeAnimationOptions }[] =
+    [];
+  const newlyStarted = () => started.splice(0);
+  beforeEach(async () => {
+    await GlobalRegistrator.unregister();
+    browse("no-preference");
+    started = [];
+    Object.defineProperty(Element.prototype, "animate", {
+      value(this: Element, [from]: Keyframe[], timing: KeyframeAnimationOptions) {
+        started.push({ moved: this, from, timing });
+        return { finished: new Promise(() => {}), pause() {}, play() {}, cancel() {} };
+      },
+    });
+  });
+
+  test("the parts come in with a page drawn before its reader, and the work goes over once", async () => {
+    await open();
+    const works = newlyStarted().filter(({ moved }) => moved.classList.contains("passes"));
+    expect(works.map(({ from }) => from)).toEqual([{ offset: 0, offsetDistance: "0%" }]);
+  });
+  // Its reader has the page as the build wrote it: what the script draws in its place does not come in again.
+  test("nothing comes in again when the script is late, then what is new does", async () => {
+    await open(HOME, "settled");
+    expect(stateNow()).toBe("ran");
+    expect(newlyStarted()).toHaveLength(0);
+
+    // The last act stops the conversation, then opens the next one: it grows, its edge with its face.
+    const act = () => all("#how .acts button").at(-1)?.click();
+    act();
+    expect(newlyStarted()).toHaveLength(0);
+    act();
+    const fitted = newlyStarted();
+    const last = all("#how .chain .piece:last-child > g");
+    expect(last).toHaveLength(2);
+    expect(fitted).toHaveLength(2);
+    expect(last.every((one, at) => one === fitted[at]?.moved)).toBe(true);
+    for (const { from } of fitted)
+      expect(from).toEqual({ offset: 0, scale: "0", translate: "40px -60px" });
+
+    press(all("#where .choice")[0], PLACES.jetbrains.name);
+    expect(newlyStarted().map(({ moved }) => moved.getAttribute("class"))).toEqual(["passes"]);
+  });
+  test("the work goes over once the windows are there, and rests on the second conversation", async () => {
+    await open();
+    newlyStarted();
+    document.documentElement.style.setProperty("--rise-time", "321ms");
+    press(all("#where .choice")[0], PLACES.jetbrains.name);
+    const [over] = newlyStarted();
+    // Until then it waits where it starts, not where it rests.
+    expect(over?.timing).toMatchObject({ delay: 321, fill: "backwards" });
+
+    const css = await Bun.file(join(import.meta.dir, "../page.css")).text();
+    const [, start, end, rest] =
+      css.match(/offset-path: path\("M(\S+) 0H(\S+)"\);[^}]*offset-distance: (\S+)%;/) ?? [];
+    const stands = Number(start) + ((Number(end) - Number(start)) * Number(rest)) / 100;
+    const radius = Number(over?.moved.querySelector("circle")?.getAttribute("r"));
+    expect(Math.abs(stands - STEP)).toBeLessThan(radius);
+  });
+  test("the work of the demo has one place once the page is laid out, and leaves it at a stop", async () => {
+    const laidOut: (() => void)[] = [];
+    Object.defineProperty(globalThis, "ResizeObserver", {
+      value: class {
+        constructor(tell: () => void) {
+          laidOut.push(tell);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    });
+    await open();
+    for (const tell of [...laidOut, ...laidOut]) tell();
+    const places = () => all("#how .play > .work").map(({ style }) => style.translate);
+    const [working] = places();
+    expect(working).toEndWith("px");
+    all("#how .acts button").at(-1)?.click();
+    expect(places()).toHaveLength(1);
+    expect(places()).not.toEqual([working]);
+  });
+  test("another language draws the page in place: nothing comes in again", async () => {
+    await open(at("en"));
+    newlyStarted();
+    pressLanguage("fr");
+    expect(newlyStarted()).toHaveLength(0);
+  });
+});
+
 describe("the language", () => {
   test("a link to a section keeps the one on the screen, whatever another tab chose", async () => {
     await open();
@@ -208,9 +303,12 @@ describe("a page of text", () => {
       expect(document.documentElement.lang).toBe("en");
       expect(pressed(all("#languages")[0] ?? document)).toEqual([LANGUAGES.en]);
       expect(drawn()).toHaveLength(5);
+      expect(stateNow()).toBe("ran");
       for (const part of drawn()) expect(part.innerHTML).not.toBe("");
       const rail = all("#docs-rail a").map((link) => link.getAttribute("href"));
       expect(rail).toEqual(all("#docs-text .part").map(({ id }) => `#${id}`));
+      // Where the reader is in the page is read at the next frame, once the page is on the screen.
+      await new Promise(requestAnimationFrame);
       expect(all("#docs-rail [aria-current]")).toHaveLength(1);
     },
   );
@@ -278,8 +376,11 @@ describe("a page of text", () => {
     STORE.keep("language", "fr");
     await open(`${HOME}docs/architecture/#decisions`);
     expect(sent.mock.calls).toEqual([["/ligamen/fr/docs/architecture/#decisions"]]);
+    expect(stateNow()).toBe("leaving");
     // It is on its way: nothing more is drawn of a page in another language.
-    expect(all("#footer-links a").length).toBe(0);
+    const file = Bun.file(join(site, "docs/architecture/index.html"));
+    const served = new DOMParser().parseFromString(await file.text(), "text/html");
+    expect(document.body.innerHTML === served.body.innerHTML).toBe(true);
   });
   test("at an address that says its language, or in that of the reader, none is sent away", async () => {
     const sent = sentTo();

@@ -1,36 +1,38 @@
-/** Builds the site into site/dist: each page, again under /en/ and /fr/ to be shared in one language. */
+/**
+ * Builds the site into site/dist: each page, again under /en/ and /fr/ to be shared in one language. The words of every
+ * page are written into its HTML.
+ */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
+import { scriptOf } from "menisk/site/kit/build/written.ts";
 import { licenceFiles } from "menisk/site/kit/fonts.ts";
+import { written } from "./build/drawn.ts";
 import frame from "./build/frame.ts";
-import { allPages, IMAGE, pageIn, sitemap, writtenIn } from "./build/head.ts";
-import { plainIn } from "./build/plain.ts";
-import { readingPage } from "./build/reading.ts";
-
-const HOME = "index.html";
-const READING = "reading.html";
-const PLAIN = "<noscript></noscript>";
+import { IMAGE, sitemap } from "./build/head.ts";
+import { PUBLISHED } from "./build/pages.ts";
 
 export async function build(out: string): Promise<void> {
+  const shells = [...new Set(PUBLISHED.map(({ shell }) => shell))];
   rmSync(out, { recursive: true, force: true });
   await Bun.build({
-    entrypoints: [HOME, READING].map((name) => join(import.meta.dir, name)),
+    entrypoints: shells.map((name) => join(import.meta.dir, name)),
     outdir: out,
     minify: true,
     plugins: [frame],
     throw: true,
   });
-  const home = await Bun.file(join(out, HOME)).text();
-  const reading = await Bun.file(join(out, READING)).text();
-  rmSync(join(out, READING));
-  if (!home.includes(PLAIN)) throw new Error(`${HOME} has no ${PLAIN}`);
-  for (const { kind, language } of allPages()) {
-    const text = writtenIn(kind, language);
-    const shell = text
-      ? readingPage(reading, kind, language, text)
-      : home.replace(PLAIN, () => `<noscript>${plainIn(language)}</noscript>`);
-    const { file, html } = pageIn(shell, kind, language);
-    await Bun.write(join(out, file), html);
+  for (const name of shells) {
+    // The bundled shell stands where its pages may go.
+    const bundled = Bun.file(join(out, name));
+    const shell = await bundled.text();
+    await bundled.delete();
+    const script = await scriptOf(join(import.meta.dir, name));
+    // No page waits for another: each is written in a process of its own.
+    await Promise.all(
+      PUBLISHED.filter((page) => page.shell === name).map(async ({ file, url, from }) =>
+        Bun.write(join(out, file), await written({ html: from(shell), url, script })),
+      ),
+    );
   }
   await Bun.write(join(out, IMAGE.file), Bun.file(join(import.meta.dir, IMAGE.file)));
   for (const { name, from } of licenceFiles()) await Bun.write(join(out, name), Bun.file(from));

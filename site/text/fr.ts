@@ -20,6 +20,7 @@ export const fr: Words = {
     where: "Où ça marche",
     install: "Installer",
   },
+  menu: "Rubriques",
   lights: { system: "Auto", day: "Clair", night: "Sombre" },
   copy: "Copier",
   copied: "Copié",
@@ -32,7 +33,8 @@ export const fr: Words = {
   },
   how: {
     title: "Allez-y, cassez-la.",
-    lead: "Un agent travaille. Vous l’arrêtez comme vous voulez\u00a0: une nouvelle conversation peut reprendre le travail.",
+    lead: "Un agent travaille\u00a0: quand il s’arrête, une nouvelle conversation peut reprendre le travail.",
+    act: "Arrêtez l’agent comme vous voulez.",
     ask: "Refais la page de paiement",
     steps: [
       "Lire l’ancienne page",
@@ -107,7 +109,8 @@ export const fr: Words = {
   },
   where: {
     title: "Une pause ici, la suite là-bas.",
-    lead: "Le dossier est le même partout sur votre machine. Choisissez où vous arrêtez, et où vous reprenez.",
+    lead: "Le dossier est le même partout sur votre machine.",
+    act: "Choisissez où vous arrêtez, et où vous reprenez.",
     from: "Je m’arrête dans",
     to: "Je reprends dans",
     reopen: {
@@ -144,5 +147,6 @@ export const fr: Words = {
     security: "Sécurité",
     legal: "Mentions légales",
   },
-  footer: "Gratuit et open source. Par les auteurs de Menisk, sans lien avec Anthropic.",
+  footer: "Gratuit et open source. Sans lien avec Anthropic.",
+  madeBy: "Fait par",
 };

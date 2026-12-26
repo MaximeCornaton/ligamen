@@ -47,11 +47,11 @@ describe("a line of pieces", () => {
     pieces[1]?.live(false);
     const both = [...drawing.children].map((layer) => layer.lastElementChild);
     expect(both).toHaveLength(2);
-    for (const one of both) {
+    for (const [at, one] of both.entries()) {
       expect(one?.getAttribute("transform")).toBe("translate(7 0)");
       expect(one?.getAttribute("class")).toBe("piece stopped");
       expect(one?.getAttribute("style")).toContain(`--piece-edge: ${ink(`${hueOf(1)}-edge`)}`);
-      expect(one?.firstElementChild?.getAttribute("class")).toBe("body");
+      expect(one?.firstElementChild === pieces[1]?.bodies[at]).toBe(true);
     }
   });
   test("a piece that stops is pale, its edge with it, and one that is gone leaves nothing", () => {

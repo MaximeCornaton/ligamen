@@ -27,7 +27,7 @@
 #docs-switch:empty {
   display: none;
 }
-#docs-plain p {
+#other-languages p {
   margin-bottom: var(--space-4);
 }
 #docs-switch a[aria-current] {

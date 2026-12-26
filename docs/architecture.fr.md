@@ -151,9 +151,25 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 - **`pages.ts` contient toutes les pages**, leur dossier et leurs langues ; `addresses.ts` contient ce qui est ailleurs.
 - **`build/head.ts` est ce qu’une recherche ou un lien partagé lit** de chaque page : la base écrit les balises, les
   mots sont dans `text/` ou dans le Markdown. `tests/build.test.ts` construit le site et suit ses liens.
-- **`tests/page.test.ts` ouvre chaque page comme un lecteur**, dans un navigateur en mémoire (happy-dom, pour les tests
-  seulement) : ce qui est dessiné avant tout choix, la langue qui est parlée, mise dans l’adresse et gardée. Il ne met
-  rien en page : ce qui dépend d’une largeur se regarde dans un vrai navigateur.
+- **`tests/page.test.ts` ouvre chaque page comme un lecteur**, dans un navigateur en mémoire (happy-dom) : ce qui est
+  dessiné avant tout choix, la langue qui est parlée, mise dans l’adresse et gardée. Il ne met rien en page : ce qui
+  dépend d’une largeur se regarde dans un vrai navigateur.
+- **Chaque page porte ses mots dès la construction.** La construction lance le script de chaque page dans un navigateur
+  en mémoire, et écrit dans le HTML chaque boîte marquée `data-written` ; le script redessine ensuite les mêmes boîtes.
+  Un robot d’indexation et un lecteur sans script les lisent. `menisk/site/kit/build/written.ts` prend le navigateur
+  comme un port, que `build/drawn.ts` remplit avec happy-dom (port et adaptateur) ; `build/pages.ts` liste toutes les
+  pages, avec le gabarit dont chacune est faite. Chaque page est écrite dans son propre processus : ses modules gardent
+  ce qu’ils ont fait du navigateur dans lequel ils ont été chargés. Ce navigateur ne met rien en page : une taille ou
+  une place n’est lue qu’une fois la page à l’écran.
+- **Une page dit où en est son script** (`data-script` sur `<html>`, `menisk/site/kit/script.ts`), et la feuille de
+  style le lit (machine à états). La page est cachée jusqu’à ce que son script l’ait dessinée, trois secondes au plus,
+  et ses boutons tant qu’aucun script ne l’a fait : un bouton qui ne répond à personne n’est pas montré. `main.ts` et
+  `reading.ts` finissent donc par `ran()`, ou par `leave()` vers la page dans une autre langue. Une boîte qui ne
+  contient que des boutons est `scripted`, comme la phrase qui invite à s’en servir (`sections/opening.ts`).
+- **Qu’une partie arrive ou non se décide à un seul endroit**, `arrival.ts` dans le kit : au premier dessin de la page,
+  sauf si son script est en retard et que le lecteur y est déjà. Ce qui est nouveau ensuite, comme une conversation qui
+  s’ouvre, arrive à chaque fois. Aucune feuille de style ne lance d’animation : elle rejouerait sous les yeux de ce
+  lecteur.
 - **Une seule idée visuelle** : le travail est une balle, une conversation est une pièce, et les pièces s’emboîtent
   (`draw/piece.ts`). Chaque conversation a sa teinte, plus pâle une fois arrêtée ; l’orange est réservé au travail.
   Quand une conversation s’arrête, la balle va dans le dossier, puis sur la pièce suivante. Là où des pièces
@@ -167,4 +183,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, cc26d97b154b -->
+<!-- From docs/architecture.md, 369860e4626c -->

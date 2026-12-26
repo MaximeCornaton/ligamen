@@ -42,6 +42,8 @@ export const layersIn = (parent: Element): Layers => ({
 
 /** The edge and the face of a conversation: what is asked of one is done to both. */
 export interface Piece {
+  /** What of each may move and grow around the middle of the piece, inside what has the place. */
+  bodies: readonly [edge: SVGGElement, face: SVGGElement];
   set: (attributes: Attributes) => void;
   /** Says whether the conversation still runs: one that stopped is pale. */
   live: (runs: boolean) => void;
@@ -55,20 +57,11 @@ export function wear(element: ElementCSSInlineStyle, hue: Hue): void {
 }
 
 /** The one factory of the pieces: a face with its reflection, and its edge in the layer under. */
-function drawBody(
-  d: string,
-  hue: Hue,
-  pose: Pose,
-  { edges, faces }: Layers,
-): Piece & { top: SVGGElement } {
+function drawBody(d: string, hue: Hue, pose: Pose, { edges, faces }: Layers): Piece {
   const placed = { transform: poseOf(pose), class: "piece" };
   const both = [draw("g", placed, edges), draw("g", placed, faces)] as const;
   for (const node of both) wear(node, hue);
-  // What a stylesheet moves is inside what has the place: it turns and grows around the middle of the piece.
-  const [under, top] = [
-    draw("g", { class: "body" }, both[0]),
-    draw("g", { class: "body" }, both[1]),
-  ];
+  const [under, top] = [draw("g", {}, both[0]), draw("g", {}, both[1])];
   for (let step = EDGE.steps; step > 0; step--) {
     const part = step / EDGE.steps;
     const moved = `translate(${EDGE.x * part} ${EDGE.y * part})`;
@@ -78,7 +71,7 @@ function drawBody(
   const shine = { fill: "none", "stroke-linecap": "round", class: "shine" };
   draw("path", { d: "M-38-20Q-38-38-20-38H-8", "stroke-width": 6.5, ...shine }, top);
   return {
-    top,
+    bodies: [under, top],
     set(attributes) {
       for (const node of both) set(node, attributes);
     },
@@ -100,7 +93,7 @@ export function drawPiece(
   const piece = drawBody(hollow ? NEXT : FIRST, hue, pose, layers);
   if (label === undefined) return piece;
   drawLabel(
-    piece.top,
+    piece.bodies[1],
     BLOCK_LABELS.cube,
     {
       x: hollow ? BESIDE_TAB.x : 0,

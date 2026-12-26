@@ -1,8 +1,8 @@
 import { find } from "menisk/site/kit/dom.ts";
-import { column, link, offerLanguages, offerLights } from "menisk/site/kit/footer.ts";
+import { column, link, offerLanguages, offerLights, showNote } from "menisk/site/kit/footer.ts";
 import { homeOf } from "menisk/site/kit/header.ts";
 import { menu } from "menisk/site/kit/menu.ts";
-import { LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
+import { AUTHOR, LICENCE, MENISK, RELEASES, SECURITY, SOURCE } from "../addresses.ts";
 import { LANGUAGE } from "../language.ts";
 import { LIGHT } from "../light.ts";
 import { LANGUAGES, type Language, type Words } from "../text/words.ts";
@@ -31,5 +31,5 @@ export function showFooter(words: Words, speak: (language: Language) => void): v
       link("Menisk", MENISK, true),
     ]),
   );
-  find("footer").textContent = words.footer;
+  showNote(words.footer, words.madeBy, AUTHOR);
 }

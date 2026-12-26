@@ -4,8 +4,8 @@ Qui publie ce site, qui l’héberge, et ce qu’il sait de vous : rien, sauf c
 
 ## Mentions légales
 
-- **Éditeur.** Les auteurs de Ligamen : un projet libre et gratuit, publié sans but commercial. L’éditeur est une
-  personne qui agit à titre non professionnel et ne donne pas son nom ici.
+- **Éditeur.** Maxime Cornaton, une personne qui agit à titre non professionnel. Ligamen est un projet libre et gratuit,
+  publié sans but commercial.
 - **Contact.** Ouvrez une issue dans le [dépôt](https://github.com/MaximeCornaton/ligamen/issues). Pour un problème de
   sécurité, voyez [SECURITY.md](../SECURITY.md) : le signalement reste privé.
 - **Hébergeur.** GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis, via GitHub Pages.
@@ -35,8 +35,9 @@ confidentialité](https://docs.github.com/en/site-policy/privacy-policies/github
 - **Il n’envoie rien.** Il écrit dans un seul dossier de votre machine : [Ce qui est
 gardé](../docs/usage.fr.md#ce-qui-est-gardé) dit quoi, combien de temps, et qui le lit.
 - **Pour tout retirer.** [Le retirer](../README.fr.md#le-retirer) dit comment, dossier compris.
-- **Vos données.** Le projet n’en détient aucune, sauf ce que vous écrivez dans une issue, qui est publique.
+- **Vos données.** Le projet n’en détient aucune, sauf ce que vous écrivez dans une issue, qui est publique, ou dans un
+  signalement de sécurité privé, qui ne l’est pas.
 
 Dernière mise à jour le 25 décembre 2026.
 
-<!-- From site/legal.md, e2e31eec8717 -->
+<!-- From site/legal.md, f6cf6115d868 -->
