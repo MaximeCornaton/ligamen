@@ -2,11 +2,6 @@
 .work-word {
   color: var(--accent);
 }
-/* Without JavaScript: the line to install is read whole on a phone too */
-noscript pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 /* The side of what a finger aims at */
 :root {
   --target: 44px;
@@ -52,6 +47,12 @@ noscript pre {
   position: absolute;
   right: 0;
   bottom: 0;
+}
+
+/* The way to the other language, for who runs no script (build/plain.ts): a row of its own under the first screen */
+.hero > noscript {
+  grid-column: 1 / -1;
+  justify-self: center;
 }
 
 /* What a part tells of has its tone, the same all along the page */
@@ -127,12 +128,6 @@ noscript pre {
   padding: 34px 0 0 var(--space-4);
   margin-bottom: -14px;
   overflow: hidden;
-}
-@keyframes fits {
-  from {
-    scale: 0;
-    translate: 40px -60px;
-  }
 }
 .talk {
   container-type: inline-size;
@@ -488,14 +483,7 @@ noscript pre {
 .passes {
   offset-path: path("M-20 0H124");
   offset-rotate: 0deg;
-}
-.seen .passes {
   offset-distance: 82%;
-}
-@keyframes passes {
-  from {
-    offset-distance: 0%;
-  }
 }
 
 /* Each line to remove it is one of its own: what does not fit in it goes on further in */
@@ -572,14 +560,6 @@ noscript pre {
   }
   .sheet {
     transition: translate 0.7s var(--rise-ease);
-  }
-  /* It grows, and never fades: its edge would show through its face */
-  .chain .piece:last-child > .body {
-    animation: fits 0.6s var(--rise-ease);
-  }
-  .seen .passes {
-    /* Once the two windows have come in */
-    animation: passes 2.2s cubic-bezier(0.6, 0, 0.3, 1) var(--rise-time) backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {

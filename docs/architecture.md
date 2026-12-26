@@ -134,9 +134,23 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 - **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
 - **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
   `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.
-- **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom, for the tests only):
+- **`tests/page.test.ts` opens each page as a reader does**, in a browser in memory (happy-dom):
   what is drawn before any choice, the language that is said, addressed and kept. It lays nothing out: what depends
   on a width is looked at in a real browser.
+- **Every page holds its words as built.** The build runs the script of each page in a browser in memory, and writes
+  each box marked `data-written` into the HTML; the script then draws the same boxes again. A crawler and a reader with
+  no script read them. `menisk/site/kit/build/written.ts` takes the browser as a port, which `build/drawn.ts` fills with
+  happy-dom (port and adapter); `build/pages.ts` lists every page, with the shell it is made from. Each page is written
+  in a process of its own: its modules keep what they made of the browser they were loaded in. That browser lays nothing
+  out: a size or a place is read only once the page is on a screen.
+- **A page says what has become of its script** (`data-script` on `<html>`, `menisk/site/kit/script.ts`), and the
+  stylesheet reads it (state machine). The page is hidden until its script has drawn it, for three seconds at most, and
+  its controls for as long as no script has: a button that answers nobody is not shown. So `main.ts` and `reading.ts`
+  end by `ran()`, or by `leave()` towards the page in another language. A box that holds only controls is `scripted`, as
+  is the sentence that asks to use them (`sections/opening.ts`).
+- **Whether a part comes in is decided in one place**, the kit's `arrival.ts`: with the first drawing of the page,
+  unless its script is late and the reader already in it. What is new afterwards, as a conversation that opens, comes in
+  each time. No stylesheet starts an animation: it would play again under that reader.
 - **One visual idea**: the work is a ball, a conversation is a piece, and pieces fit (`draw/piece.ts`). Each conversation
   has its hue, paler once it stopped; orange is that of the work alone. When a conversation stops, the ball goes into the
   folder, then on to the next piece. Where pieces fit, every edge is drawn under every face (`layersIn`);

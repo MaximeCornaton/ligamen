@@ -1,6 +1,7 @@
 import { find } from "menisk/site/kit/dom.ts";
 import { showHeader } from "menisk/site/kit/header.ts";
 import { newRendering } from "menisk/site/kit/lifetime.ts";
+import { ran } from "menisk/site/kit/script.ts";
 import { LANGUAGE } from "./language.ts";
 import { LIGHT } from "./light.ts";
 import { drawFit } from "./sections/fit.ts";
@@ -17,7 +18,7 @@ function speak(language: Language): void {
   const words = WORDS[language];
   document.documentElement.lang = language;
   document.title = words.meta.title;
-  showHeader(words.nav);
+  showHeader(words.nav, words.menu);
   for (const show of [showHero, showHow, showKept, showWhere, showInstall]) show(words, rendering);
   showFooter(words, speak);
 }
@@ -27,3 +28,4 @@ LIGHT.shine(LIGHT.lightNow());
 drawFit(find("fit"), [0.1, 0.72, 0.9]);
 speak(LANGUAGE.first());
 LANGUAGE.onReturn(speak);
+ran();

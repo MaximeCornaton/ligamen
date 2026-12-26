@@ -15,6 +15,7 @@ export const en: Words = {
       "Ligamen. Conversations stop. Work goes on. Three conversations fit together like pieces, and a ball, the work, stands on the last one.",
   },
   nav: { how: "How it works", kept: "What is kept", where: "Where it works", install: "Install" },
+  menu: "Sections",
   lights: { system: "Auto", day: "Light", night: "Dark" },
   copy: "Copy",
   copied: "Copied",
@@ -27,7 +28,8 @@ export const en: Words = {
   },
   how: {
     title: "Go on, break it.",
-    lead: "An agent is at work. Stop it however you like: a new conversation can take the work over.",
+    lead: "An agent is at work: when it stops, a new conversation can take the work over.",
+    act: "Stop the agent however you like.",
     ask: "Rebuild the checkout page",
     steps: [
       "Read the old page",
@@ -96,7 +98,8 @@ export const en: Words = {
   },
   where: {
     title: "Pause here, go on there.",
-    lead: "The folder is the same everywhere on your machine. Choose where you stop, and where you go on.",
+    lead: "The folder is the same everywhere on your machine.",
+    act: "Choose where you stop, and where you go on.",
     from: "I stop in",
     to: "I go on in",
     reopen: {
@@ -133,5 +136,6 @@ export const en: Words = {
     security: "Security",
     legal: "Legal and privacy",
   },
-  footer: "Free and open source. By the authors of Menisk, not affiliated with Anthropic.",
+  footer: "Free and open source. Not affiliated with Anthropic.",
+  madeBy: "Made by",
 };

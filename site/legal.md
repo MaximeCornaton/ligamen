@@ -4,8 +4,8 @@ Who publishes this site, who hosts it, and what it knows of you: nothing, apart 
 
 ## Legal notice
 
-- **Publisher.** The Ligamen authors: a free, open source project, published for no commercial purpose. The publisher is
-  a person who acts in no professional capacity and gives no name here.
+- **Publisher.** Maxime Cornaton, a person acting in a non-professional capacity. Ligamen is a free, open source project,
+  published for no commercial purpose.
 - **Contact.** Open an issue in the [repository](https://github.com/MaximeCornaton/ligamen/issues). For a security
   problem, see [SECURITY.md](../SECURITY.md): the report stays private.
 - **Host.** GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, United States, through GitHub Pages.
@@ -35,6 +35,7 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 - **It sends nothing.** It writes in one folder of your machine: [What is kept](../docs/usage.md#what-is-kept) says
   what, how long, and who reads it.
 - **To remove it all.** [Remove it](../README.md#remove-it) says how, the folder included.
-- **Your data.** The project holds none, apart from what you write in an issue, which is public.
+- **Your data.** The project holds none, apart from what you write in an issue, which is public, or in a private
+  security report, which is not.
 
 Last changed on 25 December 2026.

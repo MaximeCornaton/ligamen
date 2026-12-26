@@ -1,6 +1,8 @@
+import { animate, appear, finished } from "menisk/site/kit/arrival.ts";
 import { comeIn } from "menisk/site/kit/coming.ts";
-import { find, heading, make, whileSeen } from "menisk/site/kit/dom.ts";
+import { find, make, whileSeen } from "menisk/site/kit/dom.ts";
 import { onEnd, page, type Rendering } from "menisk/site/kit/lifetime.ts";
+import { easeOf } from "menisk/site/kit/motion.ts";
 import * as demo from "../demo.ts";
 import { drawLine, fitting, hueOf, topOf, wear, workAlone } from "../draw/piece.ts";
 import { drawSeam } from "../draw/seam.ts";
@@ -8,6 +10,7 @@ import { LEFT, OFFER, PAUSED, takenOver } from "../program.ts";
 import type { Words } from "../text/words.ts";
 import { english } from "./english.ts";
 import { drawFolder, type Folder } from "./folder.ts";
+import { opening } from "./opening.ts";
 import { newPlayer } from "./player.ts";
 import type { Tone } from "./tone.ts";
 
@@ -18,14 +21,17 @@ const PIECE = 80;
 const WORK = 46;
 /** Pixels from a hollow to the next, in the seam of the stage. */
 const SEAM_EVERY = 230;
+/** How a new conversation fits into the line, in milliseconds: it grows, and never fades, since its edge would show
+    through its face. */
+const FITS = [{ offset: 0, scale: "0", translate: "40px -60px" }];
+const FITS_TIME = 600;
 
 /** What stays on the page while the demo goes on. */
 interface Stage {
   words: Words;
+  life: AbortSignal;
   play: HTMLElement;
   chain: HTMLElement;
-  /** The width there is for the pieces, in pixels: the line shows the last ones that hold in it. */
-  room: number;
   line: ReturnType<typeof drawLine>;
   name: HTMLElement;
   lines: HTMLElement;
@@ -38,6 +44,8 @@ interface Stage {
 
 let talks = demo.begin();
 let stage: Stage;
+/** The width there is for the pieces, in pixels, as the screen last said it: the line shows the last ones that hold. */
+let room = 0;
 let since = 0;
 /** The demo plays by itself. Once the reader acts it is theirs, each step included, until they start it again. */
 const player = newPlayer();
@@ -45,9 +53,9 @@ const player = newPlayer();
 const aimedAt = (acts: HTMLElement) => acts.matches(":hover, :focus-within");
 
 export function showHow(words: Words, rendering: Rendering): void {
-  const { title, lead, way } = words.how;
+  const { way } = words.how;
   const chain = make("div.chain");
-  const [name, lines, acts] = [make("div"), make("div.lines"), make("div.acts")];
+  const [name, lines, acts] = [make("div"), make("div.lines"), make("div.acts.scripted")];
   const bar = make("div.bar", name, player.button);
   const folder = drawFolder(words);
   const work = workAlone(WORK);
@@ -55,7 +63,6 @@ export function showHow(words: Words, rendering: Rendering): void {
     "div.play",
     make("div.talk", chain, make("div.terminal", bar, lines, acts)),
     folder.box,
-    work,
   );
   player.say(words.player);
   const half = make("div.half");
@@ -70,11 +77,11 @@ export function showHow(words: Words, rendering: Rendering): void {
     moment("tells", tells),
     moment("works", goes),
   ];
-  const opening = heading(title, lead);
+  const opened = opening(words.how);
   const demonstration = make("div.stage", half, play);
   const list = make("ol.moments", ...moments);
-  find("how").replaceChildren(make("div.page", opening, demonstration, list, status));
-  comeIn(rendering, opening);
+  find("how").replaceChildren(make("div.page", opened, demonstration, list, status));
+  comeIn(rendering, opened);
   comeIn(rendering, demonstration);
   comeIn(
     rendering,
@@ -84,9 +91,9 @@ export function showHow(words: Words, rendering: Rendering): void {
   drawSeam(half, SEAM_EVERY, rendering.life);
   stage = {
     words,
+    life: rendering.life,
     play,
     chain,
-    room: 0,
     line: drawLine([], PIECE),
     name,
     lines,
@@ -97,8 +104,8 @@ export function showHow(words: Words, rendering: Rendering): void {
     status,
   };
   drawn.clear();
-  // Drawn at once: the rest of the page is measured right after.
-  fit();
+  // Drawn at once: the rest of the page is measured right after. The screen is read once it is laid out.
+  refresh();
   const sized = new ResizeObserver(fit);
   sized.observe(play);
   onEnd(rendering.life, () => sized.disconnect());
@@ -106,9 +113,12 @@ export function showHow(words: Words, rendering: Rendering): void {
 
 /** The line shows what the width of its window allows. */
 function fit(): void {
-  const { chain } = stage;
-  stage.room = chain.clientWidth - Number.parseFloat(getComputedStyle(chain).paddingLeft);
+  const { chain, play, work } = stage;
+  room = chain.clientWidth - Number.parseFloat(getComputedStyle(chain).paddingLeft);
   refresh();
+  placeWork();
+  // It has no place before the page is laid out: it is there once it has one, and goes on from it.
+  if (!work.isConnected) play.append(work);
 }
 
 whileSeen(
@@ -125,8 +135,20 @@ whileSeen(
 
 function become(next: demo.Talks): void {
   if (next === talks) return;
+  const opens = next.length !== talks.length;
   talks = next;
   refresh();
+  placeWork();
+  if (opens) fitIn();
+}
+
+/** The last conversation of the line, which has just opened, fits into the one before it. */
+function fitIn(): void {
+  const bodies = stage.line.pieces.at(-1)?.bodies ?? [];
+  const how = { duration: FITS_TIME, easing: easeOf("--rise-ease") };
+  const play = (signal: AbortSignal) =>
+    finished(bodies.map((body) => animate(body, FITS, how, signal)));
+  appear({ play, end() {} }, stage.life);
 }
 
 /** What each part was drawn for: it is drawn again only when that changes, so what is under the finger or
@@ -140,7 +162,7 @@ function show(part: HTMLElement, of: unknown, content: () => Node[]): void {
 }
 
 function refresh(): void {
-  const { words, chain, room, name, lines, acts, folder, way } = stage;
+  const { words, chain, name, lines, acts, folder, way } = stage;
   const last = demo.current(talks);
   const line = talks.slice(-fitting(room, PIECE));
   show(
@@ -168,7 +190,6 @@ function refresh(): void {
     if (index === moment) each.setAttribute("aria-current", "step");
     else each.removeAttribute("aria-current");
   });
-  placeWork();
 }
 
 /** The name of a conversation, in the hue it has in the line. */
