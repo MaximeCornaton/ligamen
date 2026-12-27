@@ -84,4 +84,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 7c548e4abcbf -->
+<!-- From README.md, 72fc875978f8 -->
