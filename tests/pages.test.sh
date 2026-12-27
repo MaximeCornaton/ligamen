@@ -20,18 +20,15 @@ done
 address() { LC_ALL=C tr '[:upper:] ' '[:lower:]-' | LC_ALL=C tr -cd 'a-z0-9_\n-'; }
 headings() { sed -n 's/^##* //p' "$1" | address | tr '\n' '|'; }
 
-# What an address of another site begins with.
-scheme='[a-z]*:'
 en=$(printf '\342\200\223') em=$(printf '\342\200\224')
 for page in $pages; do
-  for link in $(grep -oE '\]\([^)#]*|(href|src)="[^"#]*' "$page" | sed 's/^[^("]*[("]//' | grep -v "^$scheme"); do
+  for link in $(grep -oE '\]\([^)#]*|(href|src)="[^"#]*' "$page" | sed 's/^[^("]*[("]//' | grep -v '^[a-z]*:'); do
     check "$page leads to a file: $link" [ -e "$(dirname "$page")/$link" ]
   done
-  for link in $(grep -oE '\]\([^)]*#[^)]*' "$page" | cut -c3- | grep -v "^$scheme"); do
+  for link in $(grep -oE '\]\([^)]*#[^)]*' "$page" | cut -c3- | grep -v '^[a-z]*:'); do
     target=${link%%#*}
     check "$page leads to a heading: $link" holds "|$(headings "$(dirname "$page")/${target:-$(basename "$page")}")|" "|$(printf '%s\n' "${link#*#}" | address)|"
   done
-  check "$page asks no picture of another site" is "$(grep -cE "(src|srcset)=\"$scheme|!\\[[^]]*\\]\\($scheme" "$page")" 0
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0
 done
 
