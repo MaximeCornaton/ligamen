@@ -5,16 +5,6 @@ import type { Words } from "./words.ts";
 const GO = "go on";
 const quoted = (words: string) => `“${words}”`;
 
-/** What is read in the film at the top of the README (build/film.ts), which is in English alone. */
-export const FILM = {
-  /** What its window says of it. */
-  note: "made-up task, Ligamen's real words, sped up",
-  /** What the header of the second conversation says of it. */
-  opened: "new, same project",
-  /** What the agent does between what was kept and the takeover. */
-  check: "Check the files and git",
-} as const;
-
 export const en: Words = {
   language: "en",
   meta: {
@@ -75,7 +65,6 @@ export const en: Words = {
       ],
     ],
   },
-  film: `Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On ${quoted(GO)} it reads what was kept, checks the files and git, takes the work over and finishes it (${FILM.note}).`,
   kept: {
     title: "A note to read, not a novel.",
     lead: "Opening a long conversation again loads all that was said in it. With Ligamen, the next one reads what matters.",

@@ -4,8 +4,8 @@ import { DEMO, demoFilm } from "../build/film.ts";
 import { saidBy } from "../build/film-program.ts";
 import { idAt } from "../demo.ts";
 import { LEFT, OFFER, takenOver } from "../program.ts";
-import { en, FILM } from "../text/en.ts";
-import { fr } from "../text/fr.ts";
+import { en } from "../text/en.ts";
+import { ALT, FILM } from "../text/film.ts";
 
 // The film at the top of the README is committed: it is what would be made now, and it tells its story.
 
@@ -63,13 +63,13 @@ describe("the film of the README", () => {
     expect(wordsOf(film)).not.toContain("skill");
   });
 
-  // Each alt text is that of its words (text/), which the README must hold as written: that the French one says what
+  // Each alt text has its home in text/film.ts, which the README must hold as written: that the French one says what
   // the English one says is for whoever writes it, no program reads it.
   test.each([
-    ["README.md", en],
-    ["README.fr.md", fr],
-  ])("is shown by %s, with its text", async (readme, words) => {
-    const shown = `<img src="${DEMO}" width="600" alt="${words.film}">`;
+    ["README.md", ALT.en],
+    ["README.fr.md", ALT.fr],
+  ])("is shown by %s, with its text", async (readme, alt) => {
+    const shown = `<img src="${DEMO}" width="600" alt="${alt}">`;
     expect(await read(readme)).toContain(shown);
   });
 });

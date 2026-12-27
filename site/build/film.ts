@@ -13,7 +13,8 @@ import {
   typedFrames,
 } from "menisk/site/kit/build/film.ts";
 import * as demo from "../demo.ts";
-import { en, FILM } from "../text/en.ts";
+import { en } from "../text/en.ts";
+import { ALT, FILM } from "../text/film.ts";
 import { type Said, saidBy } from "./film-program.ts";
 
 /** The file, from the root of the repository: a file of it, not the address of a page. */
@@ -21,6 +22,10 @@ export const DEMO = join("docs", "demo.svg");
 const ROOT = join(import.meta.dir, "../..");
 /** The sheet that gives the site its colours. */
 const COLOURS = join(import.meta.dir, "../theme.css");
+
+/** The two conversations, named as in the demo. */
+const FIRST = demo.idAt(0);
+const NEXT = demo.idAt(1);
 
 /** The width of the window: narrow, so that its letters can still be read on a phone, and wide enough for what Ligamen
     says first to stand on two lines. */
@@ -108,8 +113,7 @@ function story(said: Said): Frame[] {
     demo.work,
   ];
   const talks = acts.reduce((now, act) => act(now), demo.begin());
-  const [first, next] = talks;
-  if (!first || !next || demo.current(talks).state !== "finished")
+  if (demo.current(talks).state !== "finished")
     throw new Error("the story of the film does not end its work");
   const by = demo.done(talks);
   const stepsOf = (place: number) => how.steps.filter((_, step) => by[step] === place);
@@ -117,11 +121,11 @@ function story(said: Said): Frame[] {
   const header = (rest: string) => painted(DIM, `${how.conversation} ${rest}`);
   const runs = (command: string) => window.say(MS.command, painted(DIM, `  ${command}`));
 
-  window.say(MS.opened, header(first.id));
+  window.say(MS.opened, header(FIRST));
   window.types(how.ask);
   for (const step of stepsOf(0)) window.does(step);
   window.say(MS.stopped, narrated(how.ends.close.text));
-  window.say(MS.opened, header(`${next.id}: ${FILM.opened}`));
+  window.say(MS.opened, header(`${NEXT}: ${FILM.opened}`));
   window.say(
     MS.offer,
     ...wrapped(said.offer, COLUMNS).map((line) => painted(`${BOLD};${WAITS}`, line)),
@@ -140,10 +144,10 @@ export async function demoFilm(): Promise<string> {
   return filmOf(
     {
       columns: COLUMNS,
-      frames: story(saidBy(demo.idAt(0), demo.idAt(1), en.how.ask, en.how.go)),
+      frames: story(saidBy(FIRST, NEXT, en.how.ask, en.how.go)),
       title: "Ligamen",
       note: FILM.note,
-      label: en.film,
+      label: ALT.en,
       theme: await filmTheme(await Bun.file(COLOURS).text()),
     },
     await filmSheet(),

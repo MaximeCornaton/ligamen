@@ -51,9 +51,6 @@ export interface Words {
     /** The four moments of the work on its way (`moment` in demo.ts). */
     way: readonly [Pair, Pair, Pair, Pair];
   };
-  /** The film at the top of the README (build/film.ts), for who cannot see it: its alt text in the README of this
-      language. */
-  film: string;
   kept: {
     title: string;
     lead: string;
