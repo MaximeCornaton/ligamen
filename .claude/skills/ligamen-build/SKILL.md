@@ -5,8 +5,8 @@ description: How a change to Ligamen is designed, written, checked and reviewed.
 
 # Change Ligamen
 
-The rules are in `CLAUDE.md` and the reasons in `docs/architecture.md`, at the root of this repository: read both
-first. This is the way to work with them.
+The rules are in `.claude/CLAUDE.md` and the reasons in `docs/architecture.md`, from the root of this repository: read
+both first. This is the way to work with them.
 
 ## The bar, for every line
 

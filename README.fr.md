@@ -74,7 +74,9 @@ encore pris en charge.
 - [docs/recover.fr.md](docs/recover.fr.md) : retrouver son travail après une limite, une fenêtre fermée ou un plantage,
   même sans Ligamen.
 - [docs/architecture.fr.md](docs/architecture.fr.md) : comment il est construit, et pourquoi.
-- [CLAUDE.md](CLAUDE.md) : les règles pour changer le code (en anglais).
+- [.claude/CLAUDE.md](.claude/CLAUDE.md) : les règles pour changer le code (en anglais).
+- [Mentions légales et confidentialité](site/legal.fr.md) : le plugin n’envoie rien, et comment retirer tout ce qu’il
+  garde.
 
 ## Contribuer
 
@@ -85,4 +87,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 91e0880ffcd5 -->
+<!-- From README.md, 9c895a2f1225 -->
