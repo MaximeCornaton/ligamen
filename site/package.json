@@ -7,13 +7,14 @@
     "check": "biome check . && tsc && tsc -p tsconfig.tools.json && bun test",
     "fix": "biome check --write .",
     "dev": "bun index.html",
-    "build": "bun build.ts"
+    "build": "bun build.ts",
+    "film": "bun build/film.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@happy-dom/global-registrator": "21.0.4",
     "@types/bun": "^1.4.5",
-    "menisk": "github:MaximeCornaton/menisk#5d7f3e6f6874edcb8c5af20d1a1140f8ece0198c",
+    "menisk": "github:MaximeCornaton/menisk#678c88d1499dcf70f203684ab9f4d53d976ad68e",
     "typescript": "^7.0.2"
   }
 }

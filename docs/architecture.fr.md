@@ -139,6 +139,13 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 - **`demo.ts` contient les règles de la démo**, des fonctions pures sans page dedans. Elle joue toute seule, attend
   quand quelqu’un vise un de ses boutons, et appartient au lecteur dès son premier geste. `sections/how.ts` dessine la
   conversation, `sections/folder.ts` ce qui en est gardé.
+- **Le film en tête du README est fabriqué et enregistré dans le dépôt.** `bun run film` écrit `docs/demo.svg`, et
+  `tests/film.test.ts` refuse un fichier qui n’est pas, octet pour octet, ce qui serait fabriqué maintenant.
+  `build/film.ts` est le scénario, une fonction pure : la tâche de la démo, selon les règles de `demo.ts`.
+  `build/film-program.ts` est l’adaptateur vers le programme : il lance `bin/ligamen` dans un dossier personnel jetable,
+  donc ce que Ligamen y dit est ce qu’il affiche. Le film montre ce que la personne lit, pas ce qui n’est dit qu’à
+  l’agent. Il est dessiné par l’outil de film de la base de Menisk (`menisk/site/kit/build/film.ts`), aux couleurs de
+  `theme.css` : un SVG qui boucle par le seul CSS, et reste sur sa dernière image pour qui demande moins de mouvement.
 - **Un texte n’est écrit qu’à un endroit.** Les pages de texte, celle-ci comprise, sont faites à partir du Markdown du
   dépôt à chaque construction. Le seul chemin du Markdown à une page est le moteur de texte de la base de Menisk
   (`menisk/site/kit/build/text-folders.ts`), qui sait comment chaque langue écrit ses nombres, et `build/texts.ts` lui
@@ -189,4 +196,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, b1af721fb53a -->
+<!-- From docs/architecture.md, eb919e28cf39 -->
