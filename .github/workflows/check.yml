@@ -1,9 +1,10 @@
 name: check
-# A pull request is checked on Linux. Both systems are checked before it is merged, when somebody asks for it, and for a
-# tag. Not again on main: what is merged is what was checked.
+# A pull request, and main after it, are checked on Linux. Both systems are checked for a tag, and when somebody asks for
+# it, as before a merge: GitHub often has no Mac for a while, and calls that a failure.
 on:
   pull_request:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 permissions:
@@ -13,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]'
-          || '["ubuntu-latest", "macos-latest"]') }}
+        machine: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+          && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 10
     steps:
