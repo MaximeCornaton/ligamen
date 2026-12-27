@@ -6,8 +6,8 @@ on:
   pull_request:
     # lib/, skills/ and README.md: the page shows what they say, word for word (site/tests/program.test.ts). docs/ and
     # README.md: pages are made from them (site/build/texts.ts). bin/ and lib/: the film of the README is what the
-    # program prints (site/tests/film.test.ts).
-    paths: &paths ["site/**", "bin/**", "lib/**", "skills/**", "docs/**", "README*.md", ".github/workflows/site.yml"]
+    # program prints (site/tests/film.test.ts). Every page: its pictures are files (site/tests/build.test.ts).
+    paths: &paths ["site/**", "bin/**", "lib/**", "skills/**", "docs/**", "**.md", ".github/workflows/site.yml"]
   push:
     branches: [main]
     paths: *paths

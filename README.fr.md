@@ -6,9 +6,7 @@
 Une nouvelle conversation reprend le travail.</p>
 
 <p align="center">
-  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/MaximeCornaton/ligamen?color=c9421f"></a>
-  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-14213d"></a>
-  <img alt="macOS et Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-POSIX%20shell-fb6a45">
+  <a href="https://github.com/MaximeCornaton/ligamen/releases/latest">Dernière version</a> · <a href="LICENSE">Apache 2.0</a> · macOS et Linux
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
 </p>
 
@@ -86,4 +84,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 7c548e4abcbf -->
+<!-- From README.md, 72fc875978f8 -->

@@ -2,8 +2,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { Glob } from "bun";
+import { $, Glob } from "bun";
 import { controlsOf } from "menisk/site/kit/build/controls.ts";
+import { picturesIn, shownOnGitHub } from "menisk/site/kit/build/markdown.ts";
 import { scriptOf } from "menisk/site/kit/build/written.ts";
 import { rulesOf, selectorsOf } from "menisk/site/kit/css.ts";
 import { FONT_LICENCES } from "menisk/site/kit/fonts.ts";
@@ -295,6 +296,18 @@ describe("what is published", () => {
 
 test("the README leads to the address where the page is served", async () => {
   expect(await Bun.file(join(repository, "README.md")).text()).toContain(`"${addresses.SITE}"`);
+});
+
+// A picture asked of another site is a broken one each time that site does not answer.
+test("every picture of a page of the repository is a file of it", async () => {
+  const listed = await $`git ls-files -co --exclude-standard "*.md"`.cwd(repository).text();
+  const shown: string[] = [];
+  for (const page of listed.trim().split("\n")) {
+    const text = await Bun.file(join(repository, page)).text();
+    for (const address of picturesIn(shownOnGitHub(text))) shown.push(join(dirname(page), address));
+  }
+  expect(shown).toContain("docs/demo.svg");
+  expect(shown.filter((path) => !existsSync(join(repository, path)))).toEqual([]);
 });
 
 test("each file of the repository that the page leads to is there", () => {
