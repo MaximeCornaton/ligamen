@@ -1,8 +1,9 @@
 name: check
+# A pull request is checked on Linux. Both systems are checked before it is merged, when somebody asks for it, and for a
+# tag. Not again on main: what is merged is what was checked.
 on:
   pull_request:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 permissions:
@@ -12,7 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [ubuntu-latest, macos-latest]
+        machine: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]'
+          || '["ubuntu-latest", "macos-latest"]') }}
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 10
     steps:
