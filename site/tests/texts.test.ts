@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fileAt } from "../addresses.ts";
+import { fileAt, SITE } from "../addresses.ts";
 import { textPageOf } from "../build/texts.ts";
 import { fromShell, TEXT_KINDS } from "../pages.ts";
 import { LANGUAGE_CODES } from "../text/words.ts";
@@ -36,6 +36,18 @@ describe("the pages of text", () => {
       for (const link of folders ?? []) expect(toPages).toContain(link);
     },
   );
+  test("a link is marked as leaving when it leads out of the site, and only then", () => {
+    const { parts } = textPageOf("legal", "") ?? { parts: [] };
+    const links = parts
+      .flatMap(({ html }) => [...html.matchAll(/<a [^>]*href="(https:[^"]*)"[^>]*>/g)])
+      .map(([link, to = ""]) => ({
+        inside: to.startsWith(SITE),
+        marked: link.includes("external"),
+      }));
+    expect(links).toContainEqual({ inside: true, marked: false });
+    expect(links).toContainEqual({ inside: false, marked: true });
+    expect(links.filter(({ inside, marked }) => inside === marked)).toEqual([]);
+  });
   test("the guide says all that its own file says", async () => {
     const headings = await headingsOf("docs/usage.md");
     expect(headings.length).toBeGreaterThan(3);

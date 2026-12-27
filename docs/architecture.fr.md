@@ -141,9 +141,9 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
   conversation, `sections/folder.ts` ce qui en est gardé.
 - **Un texte n’est écrit qu’à un endroit.** Les pages de texte, celle-ci comprise, sont faites à partir du Markdown du
   dépôt à chaque construction. Le seul chemin du Markdown à une page est le moteur de texte de la base de Menisk
-  (`menisk/site/kit/build/text-pages.ts`), et `build/texts.ts` lui donne ce qui est à Ligamen (port et adaptateur) : un
-  manifeste, qui dit pour chaque page les parties dont elle est faite et ce qui les dessine, la façon dont chaque langue
-  écrit ses nombres, et où sont les fichiers et les pages. Un lien vers un fichier qui est une page mène à la page, et
+  (`menisk/site/kit/build/text-folders.ts`), qui sait comment chaque langue écrit ses nombres, et `build/texts.ts` lui
+  donne ce qui est à Ligamen (port et adaptateur) : un manifeste, qui dit pour chaque page les parties dont elle est faite
+  et ce qui les dessine, et où sont les fichiers et les pages. Un lien vers un fichier qui est une page mène à la page, et
   un lien qui quitte le site le montre. Un titre qu’une page nomme ne peut donc être ni renommé ni doublé sans que la
   construction le dise. Une liste où chaque chose commence par son nom, en gras et suivi d’un point, est dessinée en
   fiches : la page légale. Une page ainsi dessinée refuse une liste qui garde un nom en gras, donc celle-ci, dont les
@@ -189,4 +189,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ac2a582b66ef -->
+<!-- From docs/architecture.md, b1af721fb53a -->
