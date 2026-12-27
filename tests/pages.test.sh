@@ -29,6 +29,7 @@ for page in $pages; do
     target=${link%%#*}
     check "$page leads to a heading: $link" holds "|$(headings "$(dirname "$page")/${target:-$(basename "$page")}")|" "|$(printf '%s\n' "${link#*#}" | address)|"
   done
+  check "$page asks no picture of another site" is "$(grep -cE '<img [^>]*src="[a-z]*:|!\[[^]]*\]\([a-z]*:' "$page")" 0
   check "$page holds no long dash" is "$(LC_ALL=C grep -cF -e "$en" -e "$em" "$page")" 0
 done
 
