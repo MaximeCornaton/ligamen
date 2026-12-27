@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { IMAGE, textOf, writtenIn } from "../build/head.ts";
+import { IMAGE, textOf } from "../build/head.ts";
+import { textPageOf } from "../build/texts.ts";
 import { PAGES } from "../pages.ts";
 
 /** What a page of results shows before it cuts, in letters. */
@@ -30,7 +31,7 @@ test("no two pages have the same words", () => {
 
 test("each page of text is there in each language, and the home page is none of them", () => {
   for (const [kind, language] of written)
-    expect([kind, language, writtenIn(kind, language) === undefined]).toEqual([
+    expect([kind, language, textPageOf(kind, language) === undefined]).toEqual([
       kind,
       language,
       kind === "home",
