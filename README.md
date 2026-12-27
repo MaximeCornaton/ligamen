@@ -72,7 +72,7 @@ and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not suppo
 - [docs/recover.md](docs/recover.md): get your work back after a limit, a closed window or a crash, even without Ligamen.
 - [docs/architecture.md](docs/architecture.md): how it is built and why.
 - [.claude/CLAUDE.md](.claude/CLAUDE.md): the rules for changing the code.
-- [Legal and privacy](site/legal.md): the plugin sends nothing, and how to remove all it keeps.
+- [Legal and privacy](site/legal.md): the publisher, the licence, and what is kept or sent.
 
 ## Contributing
 
