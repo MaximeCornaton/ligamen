@@ -35,10 +35,11 @@ confidentialité](https://docs.github.com/en/site-policy/privacy-policies/github
 
 - **Il n’envoie rien.** Il écrit dans un seul dossier de votre machine : [Ce qui est
 gardé](../docs/usage.fr.md#ce-qui-est-gardé) dit quoi, combien de temps, et qui le lit.
-- **Pour tout retirer.** [Le retirer](../README.fr.md#le-retirer) dit comment, dossier compris.
+- **Pour tout retirer.** [Le retirer](../README.fr.md#le-retirer) dit comment, dossier compris, et
+  [Avec Codex](../docs/usage.fr.md#avec-codex) comment faire dans Codex.
 - **Vos données.** Le projet n’en détient aucune, sauf ce que vous écrivez dans une issue, qui est publique, ou dans un
   signalement de sécurité privé, qui ne l’est pas.
 
-Dernière mise à jour le 26 décembre 2026.
+Dernière mise à jour le 27 décembre 2026.
 
-<!-- From site/legal.md, 6dbd3b9b7f10 -->
+<!-- From site/legal.md, 9a98990e8b67 -->

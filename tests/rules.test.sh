@@ -161,6 +161,8 @@ check 'Codex is asked for its events, each in one line of shell' is "$(codex_hoo
     echo "$event \"\$PLUGIN_ROOT\"/bin/ligamen hook codex ${event% *} ['command', 'timeout', 'type']"
   done
 )"
+# Claude Code loads none from the root of a plugin, and `claude plugin validate --strict` refuses one there.
+check 'the rules for changing the code are no part of the plugin' [ ! -e "$root/CLAUDE.md" ]
 for skill in "$root"/skills/*/; do
   skill=${skill%/}
   check "${skill##*/} is named, as Codex asks" grep -qx "name: ${skill##*/}" "$skill/SKILL.md"
