@@ -1,6 +1,6 @@
 // The pages of text of Ligamen's site, made from the Markdown of the repository (menisk/site/kit/build/text-pages.ts):
-// which parts each is made of and what draws it, how each language writes its numbers, and where the files and the pages are. That engine
-// is the only way from Markdown to a page; here is what is Ligamen's.
+// which parts each is made of and what draws it, how each language writes its numbers, and where the files and the pages
+// are. That engine is the only way from Markdown to a page; here is what is Ligamen's.
 import { join } from "node:path";
 import { callout } from "menisk/site/kit/build/passes/callout.ts";
 import { facts } from "menisk/site/kit/build/passes/facts.ts";
@@ -73,11 +73,9 @@ const BUILT = new Map(
   ),
 );
 
-const isText = (kind: Kind): kind is TextKind => Object.hasOwn(MANIFEST, kind);
-
 /** What a page of text says in a language folder; nothing for the home page, which is not one. */
 export function textPageOf(kind: Kind, folder: Folder): TextPage | undefined {
-  if (!isText(kind)) return undefined;
+  if (kind === "home") return undefined;
   const page = BUILT.get(folder)?.get(kind);
   if (!page) throw new Error(`no page of text is built for "${kind}"`);
   return page;
