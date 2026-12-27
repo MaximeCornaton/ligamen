@@ -59,3 +59,5 @@ Program, tests, skills and pages alike. A small change is no exception.
    Never on the real `~/.ligamen`: the tests make a home of their own. A hook that got slower is a fault: measure it.
 7. **Have it reviewed** by an agent with a fresh context, told to break it and to answer GO or NO GO for one commit.
    What it finds is fixed at its root, then checked again. The pages say what is true now.
+8. **Merge** a branch that holds all of main (main moved: merge it in and check again), green on its pull request and on
+   both systems (`gh workflow run check.yml --ref <branch>`): `gh pr merge <n> --merge --match-head-commit <sha>`.

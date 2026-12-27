@@ -1,4 +1,6 @@
 name: check
+# A pull request, and main after it, are checked on Linux. Both systems are checked for a tag, and when somebody asks for
+# it, as before a merge: GitHub often has no Mac for a while, and calls that a failure.
 on:
   pull_request:
   push:
@@ -12,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [ubuntu-latest, macos-latest]
+        machine: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+          && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 10
     steps:
