@@ -135,6 +135,7 @@ export const fr: Words = {
     remove: "Pour l’enlever\u00a0:",
     guide: "Lire le guide",
   },
+  tones: { note: "Note", tip: "Astuce", important: "Important", warning: "Attention" },
   links: {
     here: "Sur cette page",
     home: "Accueil",

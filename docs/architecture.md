@@ -133,14 +133,19 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation,
   `sections/folder.ts` what is kept of it.
 - **A text has one home.** The pages of text, this one among them, are made from the Markdown of the repository at each
-  build. `build/written.ts` is the one way from Markdown to a page: its manifest says which parts a page is made of, and
-  a link to a file that is a page leads to the page. So a heading that a page names cannot be renamed or doubled without
-  the build saying so. A list where each thing begins with its name, in bold and with its own full stop, is drawn as
-  short facts: the legal page.
+  build. The one way from Markdown to a page is the text engine of Menisk's kit
+  (`menisk/site/kit/build/text-pages.ts`), and `build/texts.ts` gives it what is Ligamen's (port and adapter): a
+  manifest, which says for each page the parts it is made of and what draws them, how each language writes its numbers,
+  and where the files and the pages are. A link to a file that is a page leads to the page, and one that leaves the site
+  is marked so. So a heading that a page names cannot be renamed or doubled without the build saying so. A list where
+  each thing begins with its name, in bold and with its own full stop, is drawn as short facts: the legal page. A page
+  drawn so refuses a list left with a name in bold, so this one, whose decisions go on after their bold start, is not.
+  A page holds no picture and no HTML of its own but a part that folds; the head of the README, which no page shows, is
+  not read.
 - **A translation is the same file beside the first** (`usage.fr.md`), for GitHub and the site both. Its last line says
   which state of the first it was made from: when that one changes, the build stops until the translation is looked at
-  again. Block by block it has the same code, links and numbers, or the build says where it differs. What the words
-  mean, no program checks: that is for whoever writes it.
+  again. Block by block it has the same code, links, numbers and count of bold words, or the build says where it
+  differs. What the words mean, no program checks: that is for whoever writes it.
 - **`pages.ts` holds every page**, its folder and its languages; `addresses.ts` holds what is elsewhere.
 - **`build/head.ts` is what a search or a shared link reads** of each page: the kit writes the tags, the words are in
   `text/` or in the Markdown. `tests/build.test.ts` builds the site and follows its links.

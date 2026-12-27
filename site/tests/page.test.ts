@@ -16,7 +16,7 @@ import { keep, kept } from "menisk/site/kit/kept.ts";
 import { SCRIPT_STATE, type ScriptState } from "menisk/site/kit/script.ts";
 import { build } from "../build.ts";
 import { STEP } from "../draw/piece.ts";
-import { PAGES, WRITTEN } from "../pages.ts";
+import { PAGES, TEXT_KINDS } from "../pages.ts";
 import { PLACE_IDS, PLACES } from "../places.ts";
 import { LANGUAGE_CODES, LANGUAGES, type Language, WORDS } from "../text/words.ts";
 
@@ -304,7 +304,7 @@ describe("the language", () => {
 
 describe("a page of text", () => {
   const drawn = () => all("#nav, #lights, #footer, #footer-links, .seam");
-  test.each([...WRITTEN])(
+  test.each([...TEXT_KINDS])(
     "%s is its HTML, and its program draws what stands around",
     async (kind) => {
       const address = `${HOME}${PAGES.folderOf(kind, "")}`;
@@ -331,11 +331,11 @@ describe("a page of text", () => {
     ] as const) {
       await open(`${HOME}${from}`);
       const links = all("#footer-links a").map((link) => link.getAttribute("href"));
-      for (const kind of WRITTEN)
+      for (const kind of TEXT_KINDS)
         expect(links).toContain(`/ligamen/${PAGES.folderOf(kind, folder)}`);
     }
   });
-  test.each([...WRITTEN])(
+  test.each([...TEXT_KINDS])(
     "%s is in the light that was chosen, and keeps nothing by itself",
     async (kind) => {
       const address = `${HOME}${PAGES.folderOf(kind, "")}`;

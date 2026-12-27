@@ -140,14 +140,20 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
   quand quelqu’un vise un de ses boutons, et appartient au lecteur dès son premier geste. `sections/how.ts` dessine la
   conversation, `sections/folder.ts` ce qui en est gardé.
 - **Un texte n’est écrit qu’à un endroit.** Les pages de texte, celle-ci comprise, sont faites à partir du Markdown du
-  dépôt à chaque construction. `build/written.ts` est le seul chemin du Markdown à une page : son manifeste dit de
-  quelles parties une page est faite, et un lien vers un fichier qui est une page mène à la page. Un titre qu’une page
-  nomme ne peut donc être ni renommé ni doublé sans que la construction le dise. Une liste où chaque chose commence par
-  son nom, en gras et suivi d’un point, est dessinée en fiches : la page légale.
+  dépôt à chaque construction. Le seul chemin du Markdown à une page est le moteur de texte de la base de Menisk
+  (`menisk/site/kit/build/text-pages.ts`), et `build/texts.ts` lui donne ce qui est à Ligamen (port et adaptateur) : un
+  manifeste, qui dit pour chaque page les parties dont elle est faite et ce qui les dessine, la façon dont chaque langue
+  écrit ses nombres, et où sont les fichiers et les pages. Un lien vers un fichier qui est une page mène à la page, et
+  un lien qui quitte le site le montre. Un titre qu’une page nomme ne peut donc être ni renommé ni doublé sans que la
+  construction le dise. Une liste où chaque chose commence par son nom, en gras et suivi d’un point, est dessinée en
+  fiches : la page légale. Une page ainsi dessinée refuse une liste qui garde un nom en gras, donc celle-ci, dont les
+  décisions continuent après leur début en gras, ne l’est pas. Une page ne contient aucune image ni aucun HTML à elle,
+  sauf une partie qui se replie ; la tête du README, qu’aucune page ne montre, n’est pas lue.
 - **Une traduction est le même fichier à côté du premier** (`usage.fr.md`), pour GitHub et pour le site. Sa dernière
-  ligne dit de quel état du premier elle vient : quand celui-ci change, la construction s’arrête jusqu’à ce que la
-  traduction soit revue. Bloc par bloc, elle a les mêmes codes, liens et nombres, sinon la construction dit où elle
-  diffère. Le sens des mots, aucun programme ne le vérifie : c’est à qui l’écrit de le tenir.
+  ligne dit de quel état du premier elle vient : quand celui-ci change, la construction s’arrête jusqu’à ce que la
+  traduction soit revue. Bloc par bloc, elle a les mêmes codes, liens, nombres et le même compte de mots en gras, sinon
+  la construction dit où elle diffère. Le sens des mots, aucun programme ne le vérifie : c’est à qui l’écrit de le
+  tenir.
 - **`pages.ts` contient toutes les pages**, leur dossier et leurs langues ; `addresses.ts` contient ce qui est ailleurs.
 - **`build/head.ts` est ce qu’une recherche ou un lien partagé lit** de chaque page : la base écrit les balises, les
   mots sont dans `text/` ou dans le Markdown. `tests/build.test.ts` construit le site et suit ses liens.
@@ -183,4 +189,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 369860e4626c -->
+<!-- From docs/architecture.md, ac2a582b66ef -->

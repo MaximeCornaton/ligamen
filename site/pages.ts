@@ -1,9 +1,9 @@
 import { pagesOf } from "menisk/site/kit/pages.ts";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from "./text/words.ts";
 
-/** The pages of text, made from the Markdown of the repository (build/written.ts). */
-export type WrittenKind = "docs" | "recover" | "architecture" | "legal";
-export type Kind = "home" | WrittenKind;
+/** The pages of text, made from the Markdown of the repository (build/texts.ts). */
+export type TextKind = "docs" | "recover" | "architecture" | "legal";
+export type Kind = "home" | TextKind;
 
 /** Every page of the site: its folder, and the languages it is written in. */
 export const PAGES = pagesOf<Kind, Language>({
@@ -16,7 +16,7 @@ export const PAGES = pagesOf<Kind, Language>({
     legal: { folder: "legal", languages: LANGUAGE_CODES },
   },
 });
-export const WRITTEN: readonly WrittenKind[] = PAGES.names.filter((kind) => kind !== "home");
+export const TEXT_KINDS: readonly TextKind[] = PAGES.names.filter((kind) => kind !== "home");
 /** The language that the folder of a page asks for, or none. */
 export type Folder = Language | "";
 export const spokenIn = (folder: Folder): Language => folder || DEFAULT_LANGUAGE;
