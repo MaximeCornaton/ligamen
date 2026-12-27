@@ -124,7 +124,6 @@ export const en: Words = {
     remove: "To remove it:",
     guide: "Read the guide",
   },
-  tones: { note: "Note", tip: "Tip", important: "Important", warning: "Warning" },
   links: {
     here: "On this page",
     home: "Home page",

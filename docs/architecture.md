@@ -134,9 +134,9 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
   `sections/folder.ts` what is kept of it.
 - **A text has one home.** The pages of text, this one among them, are made from the Markdown of the repository at each
   build. The one way from Markdown to a page is the text engine of Menisk's kit
-  (`menisk/site/kit/build/text-pages.ts`), and `build/texts.ts` gives it what is Ligamen's (port and adapter): a
-  manifest, which says for each page the parts it is made of and what draws them, how each language writes its numbers,
-  and where the files and the pages are. A link to a file that is a page leads to the page, and one that leaves the site
+  (`menisk/site/kit/build/text-folders.ts`), which knows how each language writes its numbers, and `build/texts.ts` gives
+  it what is Ligamen's (port and adapter): a manifest, which says for each page the parts it is made of and what draws
+  them, and where the files and the pages are. A link to a file that is a page leads to the page, and one that leaves the site
   is marked so. So a heading that a page names cannot be renamed or doubled without the build saying so. A list where
   each thing begins with its name, in bold and with its own full stop, is drawn as short facts: the legal page. A page
   drawn so refuses a list left with a name in bold, so this one, whose decisions go on after their bold start, is not.

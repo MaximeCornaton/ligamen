@@ -1,4 +1,3 @@
-import type { Tone } from "menisk/site/kit/tones.ts";
 import type { Stop } from "../demo.ts";
 import type { Place } from "../places.ts";
 import type { NotePart } from "../program.ts";
@@ -78,8 +77,6 @@ export interface Words {
     remove: string;
     guide: string;
   };
-  /** What a remark of a page of text is headed, by its kind (`> [!NOTE]`). */
-  tones: Record<Tone, string>;
   links: Record<
     | "here"
     | "home"
