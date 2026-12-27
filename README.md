@@ -12,6 +12,8 @@ A new conversation takes the work over.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a> · <a href="README.fr.md">Français</a>
 </p>
 
+<p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On “go on” it reads what was kept, checks the files and git, takes the work over and finishes it (made-up task, Ligamen's real words, sped up)."></p>
+
 Ligamen is a plugin of Claude Code. It keeps, in a folder on your machine, where each conversation is. Open a new one in
 the same project: it tells you that work is unfinished. Say "go on", and it reads what matters, checks the files and
 git, and goes on from there.

@@ -12,6 +12,8 @@ Une nouvelle conversation reprend le travail.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
 </p>
 
+<p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle lit ce qui a été gardé, vérifie les fichiers et git, reprend le travail et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
+
 Ligamen est un plugin de Claude Code. Il garde, dans un dossier de votre machine, où en est chaque conversation. Ouvrez-en
 une nouvelle dans le même projet : elle vous dit qu’un travail n’est pas fini. Dites « continue » : elle lit ce qui
 compte, vérifie les fichiers et git, et reprend à partir de là.
@@ -83,4 +85,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, abe5b5dd58bb -->
+<!-- From README.md, 91e0880ffcd5 -->

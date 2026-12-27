@@ -132,6 +132,13 @@ its tools are in its own `package.json`: the plugin keeps no dependency.
 - **`demo.ts` is the rules of the demo**, pure functions with no page in them. It plays by itself, waits while somebody
   aims at one of its buttons, and is the reader's from their first act on. `sections/how.ts` draws the conversation,
   `sections/folder.ts` what is kept of it.
+- **The film at the top of the README is made and committed.** `bun run film` writes `docs/demo.svg`, and
+  `tests/film.test.ts` refuses a file that is not, byte for byte, what would be made now. `build/film.ts` is the
+  scenario, a pure function: the task of the demo, by the rules of `demo.ts`. `build/film-program.ts` is the adapter to
+  the program: it runs `bin/ligamen` in a throwaway home, so what Ligamen says there is what it prints. It shows what
+  the person reads, not what only the agent is told. The film is drawn by the maker of Menisk's kit
+  (`menisk/site/kit/build/film.ts`), in the colours of `theme.css`: an SVG that loops by CSS alone, and stands still on
+  its last picture for who asks for less movement.
 - **A text has one home.** The pages of text, this one among them, are made from the Markdown of the repository at each
   build. The one way from Markdown to a page is the text engine of Menisk's kit
   (`menisk/site/kit/build/text-folders.ts`), which knows how each language writes its numbers, and `build/texts.ts` gives

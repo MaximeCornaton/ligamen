@@ -76,6 +76,7 @@ export const fr: Words = {
       ],
     ],
   },
+  film: "Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle lit ce qui a été gardé, vérifie les fichiers et git, reprend le travail et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré).",
   kept: {
     title: "Une note à lire, pas un roman.",
     lead: "Rouvrir une longue conversation recharge tout ce qui s’y est dit. Avec Ligamen, la suivante lit l’essentiel.",
