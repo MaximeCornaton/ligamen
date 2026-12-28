@@ -72,12 +72,12 @@ La liste peut aussi montrer ce qui n’a pas été laissé :
 
 ## Les dossiers temporaires
 
-Claude Code donne à chaque conversation un dossier temporaire, et ce que les agents y copient ou y construisent peut
+Claude Code peut donner à une conversation un dossier temporaire, et ce que les agents y copient ou y construisent peut
 peser plusieurs Go. Il reste [aussi longtemps que la transcription](https://code.claude.com/docs/en/claude-directory),
 30 jours par défaut, ou jusqu’à ce que le système le vide. Donc `/ligamen:pause` fait retirer à l’agent, dans le sien,
-ce dont la conversation suivante n’a pas besoin, et une fois le travail fini, l’agent qui l’avait repris vous donne le
-chemin et le poids de ceux qui restent, et retire ceux que vous acceptez. La commande `ligamen` elle-même n’en retire
-aucun.
+ce dont la conversation suivante n’a pas besoin, et une fois le travail fini, l’agent qui l’avait repris vous dit où
+sont ceux qui restent, ce qu’ils pèsent et contiennent, et retire ce que vous acceptez de perdre. La commande `ligamen`
+elle-même n’en retire aucun.
 
 ## Permissions
 
@@ -151,4 +151,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 825f42039a88 -->
+<!-- From docs/usage.md, f0e00548d3ef -->

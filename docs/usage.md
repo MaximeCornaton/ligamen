@@ -66,11 +66,11 @@ It can also list what is no leftover:
 
 ## Temporary folders
 
-Claude Code gives each conversation a temporary folder, and what agents copy or build there can weigh several GB. It
+Claude Code can give a conversation a temporary folder, and what agents copy or build there can weigh several GB. It
 stays [as long as the transcript](https://code.claude.com/docs/en/claude-directory), 30 days by default, or until the
 system clears it. So `/ligamen:pause` has the agent remove from its own what the next conversation does not need, and
-once the work is finished, the agent that took it over tells you the path and the weight of those left, and removes
-the ones you agree to. The command `ligamen` itself removes none.
+once the work is finished, the agent that took it over tells you where those left are, what they weigh and hold, and
+removes what you agree to. The command `ligamen` itself removes none.
 
 ## Permissions
 
