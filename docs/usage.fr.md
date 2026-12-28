@@ -20,13 +20,13 @@ dossiers du travail qu’elle a repris.
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
   repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
   `~/.ligamen`.
-- Un agent qui reprend un travail voit jusqu’à 60 Ko de messages, les deux bouts d’un long message. La place va
-  d’abord à ceux qui n’ont pas la forme d’un relais : un texte qui commence par une balise que Claude Code écrit pour un
-  agent, une autre session ou une tâche finie. Les autres ont ce qui reste, les plus récents d’abord dans les deux cas.
-  C’est une supposition : un message que vous collez avec une telle balise au début est classé avec eux. Ceux qui ne
-  sont pas montrés restent sur le disque, et chacune des deux sortes est comptée. Ce qui est montré va du plus ancien au
-  plus récent, et celui que Ligamen 0.7.0 avait gardé vient avant les autres. Deux messages de la même seconde peuvent
-  changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
+- Un agent qui reprend un travail voit jusqu’à 60 Ko de messages, les deux bouts d’un long message. La place va d’abord
+  à ceux qui n’ont pas la forme d’un relais : un texte qui commence par une balise que Claude Code écrit pour un agent,
+  une autre session ou une tâche finie. Les autres ne sont montrés qu’une fois ceux-là tous montrés, les plus récents
+  d’abord dans les deux cas. C’est une supposition : un message que vous collez avec une telle balise au début est
+  classé avec eux. Ceux qui ne sont pas montrés restent sur le disque, et leur nombre est donné. Ce qui est montré va du
+  plus ancien au plus récent, et celui que Ligamen 0.7.0 avait gardé vient avant les autres. Deux messages de la même
+  seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -155,4 +155,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, a4d06e4e9128 -->
+<!-- From docs/usage.md, aa906fa1bdb4 -->

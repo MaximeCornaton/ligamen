@@ -361,7 +361,7 @@ finished: of another window
 finished: two
 asked: three'
 check 'each forget has its own place' is "$(ls "$store/a" | grep -c '^finished\.')" 2
-check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does only take the room that the others leave, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
+check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does are shown only once all the others are, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
 kept in: $store/a"
 check 'and names each from there' is "$(cd "$store/a" && cat "$(as new asked a | sed -n '3s/: .*//p')")" '{"prompt":"one"}'
 say a 'What stands under finished.* was said finished. finished.1.2/3.4: done'
@@ -370,12 +370,21 @@ check 'what is not kept has none' holds "$(as new asked z 2>&1)" 'nothing is kep
 
 # What cannot be read is no empty answer.
 unread='Ligamen: the messages of a could not be read'
-for part in "$store/a/asked" "$(ls -d "$store/a"/asked/* | head -1)" "$store/a"; do
+for part in "$store/a/asked" "$store/a"; do
   chmod 0 "$part"
   check "what cannot be read is said, and is a failure: ${part#"$store/"}" is "$(as new asked a 2>&1 | grep '^Ligamen'; as new asked a >/dev/null 2>&1 || echo failed)" "$unread
 failed"
   chmod 700 "$part"
 done
+one=$(ls -d "$store/a"/asked/* | head -1)
+name=${one#"$store/a/"}
+others=$(as new asked a | grep -vF "$name: ")
+chmod 0 "$one"
+check 'one that cannot be read is said to be so' is "$(as new asked a | grep -F "$name: ")" "$name: [cannot be read]"
+check 'and hides no other' is "$(as new asked a | grep -vF "$name: ")" "$others"
+chmod 700 "$one"
+: >"$one"
+check 'nor does an empty one' is "$(as new asked a | grep -F "$name: ")" "$name: [cannot be read]"
 
 # A finished work of its own, and one that it took over.
 afresh
@@ -528,7 +537,7 @@ as b take "$hundred" >/dev/null
 shown=$(as new asked b)
 lines=$(printf '%s\n' "$shown" | sed 1,3d | wc -l | tr -d ' ')
 check 'a long log ends with its newest' is "$(printf '%s\n' "$shown" | tail -1 | sed 's/.*: //')" 'message 17000'
-check 'and says how many it does not show' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: 0 shaped as relays, $((17000 - lines)) others"
+check 'and says how many it does not show' is "$(printf '%s\n' "$shown" | sed -n 3p)" "kept there too and not shown: $((17000 - lines))"
 bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
 check 'what is shown fills its bound and no more' [ "$bytes" -le 60000 -a "$bytes" -gt 59900 ]
 
@@ -554,7 +563,10 @@ check 'the newest relays fill the room left' is "$(printf '%s\n' "$relays" | sed
 400"
 bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
 check 'to its bound' [ "$count" -gt 0 -a "$bytes" -le 60000 -a "$bytes" -gt 59500 ]
-check 'and each kind that is not shown is counted' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((400 - count)) shaped as relays, 0 others"
+check 'and those that are not shown are counted' is "$(printf '%s\n' "$shown" | sed -n 3p)" "kept there too and not shown: $((400 - count))"
+printf '#!/bin/sh\nexit 2\n' >"$base/bin/tr" && chmod +x "$base/bin/tr"
+check 'as is what a filter that dies does not show' is "$(as new asked a | sed -n 3p)" 'kept there too and not shown: 403'
+rm "$base/bin/tr"
 
 # Only these are in a folder: every conversation is looked at through the names of them all.
 afresh

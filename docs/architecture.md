@@ -71,12 +71,13 @@ holds its table.
 - **Nothing said to a work is removed before its folder; what is shown is bounded.** Each message is kept as sent, in
   its own file. No event says that the model was given a message, nor that a summary holds it: UserPromptSubmit runs when
   a message is typed, a summary can be that of an agent or of a part only. So a summary removes none.
-  `ligamen asked` shows what fits, both ends of a long one, and says how many older ones are kept, and where.
+  `ligamen asked` shows what fits, both ends of a long one, and says how many more are kept, and where.
   What cannot be read is said to be so, never to be empty.
 - **A shape ranks a message, and names nobody.** No field of a hook input says who sent one. Those that do not begin as
-  a relay does take the room first, the others what is left, so that the orders of a person are not crowded out by
-  reports. The adapters say the beginnings, and those of all are used: a message does not say which agent it was sent
-  to. One of an unknown shape ranks as words of a person, so a tag that changes gives back the newest first, no worse.
+  a relay does take the room first, and the others are shown only once all of them are, so that the orders of a person
+  are not crowded out by reports. The adapters say the beginnings, and those of all are used: a message does not say
+  which agent it was sent to. One of an unknown shape ranks as words of a person, so a tag that changes gives back the
+  newest first, no worse.
 - **The place of a message says that its work is finished.** `ligamen forget` in a conversation renames the folder of
   its own messages, which stay; the note and the folders of the work it took over go, with their messages.
   `ligamen forget <id>` removes all that is kept of another, except the work that was taken over from it. A line among

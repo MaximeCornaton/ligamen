@@ -18,12 +18,12 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
   remove a message now, delete the folder, or `~/.ligamen`.
-- An agent that takes work over is shown up to 60 KB of messages, both ends of a long one. Room goes first to those
-  that do not have the shape of a relay: a text that begins with a tag that Claude Code writes for an agent, another
-  session or a finished task. The others have what is left, the newest first in both. It is a guess: a message that you
-  paste with such a tag at its start ranks with them. Those not shown stay on the disk, and both kinds are counted. What
-  is shown comes oldest first, and one that Ligamen 0.7.0 kept comes before the others. Two messages of one second may
-  change places, and so may any once the clock of the machine was set back.
+- An agent that takes work over is shown up to 60 KB of messages, both ends of a long one. Room goes first to those that
+  do not have the shape of a relay: a text that begins with a tag that Claude Code writes for an agent, another session
+  or a finished task. The others are shown only once all of those are, the newest first in both. It is a guess: a
+  message that you paste with such a tag at its start ranks with them. Those not shown stay on the disk, and their
+  number is given. What is shown comes oldest first, and one that Ligamen 0.7.0 kept comes before the others. Two
+  messages of one second may change places, and so may any once the clock of the machine was set back.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders

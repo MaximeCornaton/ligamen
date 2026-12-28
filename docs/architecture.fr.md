@@ -74,15 +74,16 @@ repris. `tests/rules.test.sh` en contient le tableau.
 ## Les décisions
 
 - **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
-  est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un résumé
-  le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une partie
-  seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre ce qui tient, les deux bouts d’un
-  long message, et dit combien de plus anciens sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
-- **Une forme classe un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé.
-  Ceux qui ne commencent pas comme un relais prennent la place d’abord, les autres ce qui reste, pour que les consignes
-  d’une personne ne soient pas chassées par des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous
-  servent : un message ne dit pas à quel agent il a été envoyé. Un message de forme inconnue est classé comme les mots
-  d’une personne : une balise qui change redonne les plus récents d’abord, rien de pire.
+  est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un
+  résumé le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une
+  partie seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre ce qui tient, les deux bouts d’un long
+  message, et dit combien d’autres sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
+- **Une forme classe un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé. Ceux
+  qui ne commencent pas comme un relais prennent la place d’abord, et les autres ne sont montrés qu’une fois ceux-là
+  tous montrés, pour que les consignes d’une personne ne soient pas chassées par des comptes rendus. Les adaptateurs
+  disent ces débuts, et ceux de tous servent : un message ne dit pas à quel agent il a été envoyé. Un message de forme
+  inconnue est classé comme les mots d’une personne : une balise qui change redonne les plus récents d’abord, rien de
+  pire.
 - **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier
   de ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs
   messages. `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation, sauf le travail qui lui a été
@@ -202,4 +203,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, f28e082285e3 -->
+<!-- From docs/architecture.md, 4bab97b94330 -->
