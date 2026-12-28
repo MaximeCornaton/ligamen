@@ -47,7 +47,13 @@ ask the person first.
    is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work
    was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and
    say which.
-8. End it once nothing of its goal is left to do, by you or by anyone: run `ligamen forget`, without an id, and say
-   so. It removes the note and the folders of the work you took over, and no other conversation is told of the work
-   again. So never while a part is left for later, for another conversation or for the person: then it stays offered,
-   as it must. In doubt, do not.
+8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
+   conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
+   `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the
+   work you took over, and no other conversation is told of the work again. So never while a part is left for later, for
+   another conversation or for the person: then it stays offered, as it must. In doubt, do not.
+9. Of each of those temporary folders that is still on the disk, tell the person the path, what it weighs at most
+   (`du -sh`), and what it holds besides copies and builds, as reports or pictures. They say what to keep, which you move
+   out first, and what goes. Just before you remove anything, make sure that its conversation is not open again, by
+   `claude agents --json` and `ligamen read <its id>`, where "nothing is kept" is a no, and follow for all the rest
+   what the last line of `ligamen running` says of data.

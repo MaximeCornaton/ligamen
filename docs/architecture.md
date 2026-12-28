@@ -103,7 +103,7 @@ holds its table.
   conversation detaches have it too. A tree that holds a live agent is in use, and one with a terminal is the
   person's: neither is listed. A work that is held counts only once its conversation is known to be closed. A list of
   programs that lacks the asking agent is that of another space of processes: it cannot be told. The rule for
-  stopping is the line that ends every answer, and the skills only say to follow it.
+  stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.

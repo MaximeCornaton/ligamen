@@ -64,6 +64,14 @@ It can also list what is no leftover:
   that stays open after its work was taken, one that the conversation which took it has come to use;
 - on macOS, a program whose environment only holds the text ` CLAUDE_CODE_SESSION_ID=<id>` inside another value.
 
+## Temporary folders
+
+Claude Code can give a conversation a temporary folder, and what agents copy or build there can weigh several GB. It
+stays [as long as the transcript](https://code.claude.com/docs/en/claude-directory), 30 days by default, or until the
+system clears it. So `/ligamen:pause` has the agent remove from its own what the next conversation does not need, and
+once the work is finished, the agent that took it over tells you where those left are, what they weigh and hold, and
+removes what you agree to. The command `ligamen` itself removes none.
+
 ## Permissions
 
 In Claude Code, the skills allow their own commands, but only until your next message, so Claude Code can ask you for
