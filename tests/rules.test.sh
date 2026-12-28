@@ -185,7 +185,7 @@ check 'where nothing can tell, the word of the person is enough' holds "$(step 5
 check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'If it still says `yes` once they have closed it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run `ligamen take <id>`.'
 check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'Once taken, its folder is in yours: from then on, run `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and shows only what was sent to the old one since.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
-check 'of the summaries the newest is read, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
+check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
 for skill in continue reopen; do
   check "$skill says of each work what tells it apart" holds "$(tr '\n' ' ' <"$root/skills/$skill/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
 done
@@ -224,7 +224,7 @@ check 'and all when they do' is "$(printf 'one\ntwo\n' | newest 8)" 'one
 two'
 # kinds <bytes>: of four lines, the first and the third of the kind that comes later.
 kinds() { printf 'a: <x 1\nb: not <x\nc: <y 3\nd: four\n' | newest "$1" '<x <y'; }
-check 'a line that starts so only takes the room that the others leave, the newest of its kind first' is "$(kinds 26)" 'b: not <x
+check 'a line that starts so is taken only once all the others are, the newest of its kind first' is "$(kinds 26)" 'b: not <x
 c: <y 3
 d: four'
 check 'none where the others take it all' is "$(kinds 8)" 'd: four'
@@ -241,7 +241,7 @@ for skill in continue pause; do
 done
 
 check 'what pause says of what runs, and no rule of its own' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So copy first: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Then delete the jobs and stop the agents and commands you started, unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them, such as a test database, and follow the last line it prints. It can miss some: that line holds for those you know you started too. '
-check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks` and `session_crons`: name them. Of each, look for its end in `asked/` and whether it still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask. '
+check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask. '
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.

@@ -47,8 +47,9 @@ ask the person first.
    the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and
    start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which.
    Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran,
-   in `background_tasks` and `session_crons`: name them. Of each, look for its end in `asked/` and whether it still
-   runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask.
+   in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its
+   end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor
+   runs; in doubt, ask.
 8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
    conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
    `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the
