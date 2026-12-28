@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- `/ligamen:pause` has the agent remove, from its own temporary folder, the copies and builds that the next conversation
+  does not need. Once a work is finished, the agent that took it over offers to remove what the earlier conversations
+  left in theirs: see [Temporary folders](docs/usage.md#temporary-folders).
+
 ## 0.8.0
 
 - A conversation that takes work over reads what was sent to it, by you, agents and jobs, no longer the last message

@@ -51,3 +51,8 @@ ask the person first.
    so. It removes the note and the folders of the work you took over, and no other conversation is told of the work
    again. So never while a part is left for later, for another conversation or for the person: then it stays offered,
    as it must. In doubt, do not.
+   Just before, look for the temporary folders of the conversations whose work you took over: in the last inputs that
+   `ligamen read <your id>` lists under `from.*`, `scratchpad_dir` is the path of each. Leave out that of a
+   conversation that `claude agents --json` or `ligamen list` shows, and one where a program works or that holds a change
+   or a commit that is nowhere else. Give the person the path of each other one and what it weighs at most, by `du -sh`,
+   and remove those they agree to, only those. Do not wait for their answer to run `ligamen forget`.

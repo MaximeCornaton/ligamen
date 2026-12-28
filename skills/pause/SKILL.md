@@ -17,7 +17,11 @@ What the person said with it, here or in their message, to put in the note: "$AR
    unless the person wants one left running. Then run `ligamen running`, for the programs that outlive them,
    such as a test database, and follow the last line it prints. It can miss some: that line holds for those you
    know you started too.
-3. Run this command yourself, with the note in it. The note replaces every earlier one of this work,
+3. Your temporary folder can stay on the disk for weeks. Of the copies of repositories, packages and builds that you
+   or your agents made in it, remove those that the next conversation does not need. First look, in each: nothing
+   works there, and it holds no change nor commit that is nowhere else. A worktree goes by `git worktree remove`. In
+   doubt, keep it. The note names what you keep, and why.
+4. Run this command yourself, with the note in it. The note replaces every earlier one of this work,
    those it took over included: copy what still holds. It is for an agent that knows nothing of this conversation: "none" where there is nothing, and no secret, password or key. No line of it may be
    `END_OF_LIGAMEN_NOTE` alone.
 
@@ -25,7 +29,7 @@ What the person said with it, here or in their message, to put in the note: "$AR
        Name: <the name of this conversation, else a few words that name the work>
        Goal: <what the person asked, in their terms, with what they added since>
        Plan and tasks: <each with its state>
-       Records: <the files that record the work>
+       Records: <the files that record the work, those of your temporary folder too>
        Git: <branches, worktrees, what is not committed>
        Agents: <the brief of each, and where it stands>
        Commands: <what still runs; what you stopped, programs too, and how to start each again>
@@ -34,7 +38,7 @@ What the person said with it, here or in their message, to put in the note: "$AR
        Next step: <the first thing to do>
        END_OF_LIGAMEN_NOTE
 
-4. The conversation is paused only once this command has printed `paused, safe to close`: say that line. If it
+5. The conversation is paused only once this command has printed `paused, safe to close`: say that line. If it
    printed anything else, say what, and that the conversation is not saved.
-5. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
+6. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
    id. Until then it is offered to every new conversation of this project.
