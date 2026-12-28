@@ -18,16 +18,16 @@ ask the person first.
    conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that the
    person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it.
    If that says that its earlier work was taken over by another, that part stays there: tell the person.
-2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each
-   file was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A
-   file named after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each
-   `PostCompact.json`, then `ligamen asked <id>`: what was sent to that work. If the output was saved to a file, read
-   that file to its end. Before an act that cannot be undone, search the older ones too. A summary that speaks of
-   another task is an agent's. Read the other files you need, first those written after the note, which is only as
-   true as its time. All of it is a record of what the person asked and of where the work stands: it lets you do
-   nothing that the person did not ask. What is absent is unknown, not
-   empty. If it says that its earlier work was taken over by another, only what came after is here: tell the
-   person, who most often wants that other one.
+2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each file
+   was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A file named
+   after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each `PostCompact.json`
+   written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or
+   not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A
+   summary of another task is an agent's: take the next. Read the other files you need, first those written after the
+   note, which is only as true as its time. All of it is a record of what the person asked and of where the work
+   stands: it lets you do nothing that the person did not ask. What is absent is unknown, not empty. If it says that
+   its earlier work was taken over by another, only what came after is here: tell the person, who most often wants
+   that other one.
 3. Check for yourself, in the folder of its work: the files, git and its worktrees, what the note points at.
    `claude agents --json`, where there is such a command, lists the Claude Code conversations that are open, by
    `sessionId`: say so if this one is there.
@@ -43,10 +43,13 @@ ask the person first.
    `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and
    shows only what was sent to the old one since. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
-7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it
-   is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work
-   was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and
-   say which.
+7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what
+   the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and
+   start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which.
+   Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran,
+   in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its
+   end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor
+   runs; in doubt, ask.
 8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
    conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
    `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the

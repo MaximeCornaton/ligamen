@@ -5,6 +5,8 @@
 #   <name>_marks <id>        the entry of the environment that the programs of that conversation inherit.
 #                            False when that cannot be told.
 #   <name>_wakes <input>     whether something will wake the conversation
+#   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
+#                            finished task: words, each followed by a space. A guess by shape, none when none is known.
 #   <name>_call <skill> <arg>  what a person types to call a skill
 #   <name>_link <surface> <prompt> <folder>  the link that opens a new conversation there, its prompt
 #                            written and not sent. False for a surface that no documented link opens.
@@ -20,6 +22,11 @@ is_agent() {
     *" $1 "*) return 0 ;;
   esac
   return 1
+}
+
+# Of every agent: a message does not say which one it was sent to, and what is kept is read from any shell.
+relayed() {
+  for one in $AGENTS; do "${one}_relayed"; done
 }
 
 # encoded <text>: every byte percent-encoded, which any part of a link accepts.

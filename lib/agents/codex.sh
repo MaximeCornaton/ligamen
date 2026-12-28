@@ -29,6 +29,11 @@ codex_wakes() {
   return 1
 }
 
+# Nothing is known of how Codex begins such a message.
+codex_relayed() {
+  :
+}
+
 codex_call() {
   printf "\$ligamen:%s %s\n" "$1" "$2"
 }

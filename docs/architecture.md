@@ -18,12 +18,12 @@ happened, skills read it back. The core names no agent and no software: both are
 
 ## The port
 
-An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own,
-who runs, what the programs it starts inherit, whether something will wake the conversation, what a person types to call
-a skill, and the link that opens a new conversation in each software that documents one: no such link, and the person
-pastes a prompt. So the core names no agent and no software. What an agent is packaged with stays in its own files:
-`.claude-plugin/` and `hooks/hooks.json` for Claude Code, `.codex-plugin/` and `hooks/codex.json` for Codex. Both read
-the same `skills/`.
+An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
+runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
+and nobody typed begins, what a person types to call a skill, and the link that opens a new conversation in each
+software that documents one: no such link, and the person pastes a prompt. So the core names no agent and no software.
+What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
+`.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
 A hook line names its agent, and gives the event in Ligamen's words, which are the names both agents use: one with other
 names maps them on those lines. A line that names none is of before an update, and only says to type `/reload-plugins`.
@@ -71,8 +71,13 @@ holds its table.
 - **Nothing said to a work is removed before its folder; what is shown is bounded.** Each message is kept as sent, in
   its own file. No event says that the model was given a message, nor that a summary holds it: UserPromptSubmit runs when
   a message is typed, a summary can be that of an agent or of a part only. So a summary removes none.
-  `ligamen asked` shows the newest that fit, both ends of a long one, and says how many older ones are kept, and where.
+  `ligamen asked` shows what fits, both ends of a long one, and says how many more are kept, and where.
   What cannot be read is said to be so, never to be empty.
+- **A shape ranks a message, and names nobody.** No field of a hook input says who sent one. Those that do not begin as
+  a relay does take the room first, and the others are shown only once all of them are, so that the orders of a person
+  are not crowded out by reports. The adapters say the beginnings, and those of all are used: a message does not say
+  which agent it was sent to. One of an unknown shape ranks as words of a person, so a tag that changes gives back the
+  newest first, no worse.
 - **The place of a message says that its work is finished.** `ligamen forget` in a conversation renames the folder of
   its own messages, which stay; the note and the folders of the work it took over go, with their messages.
   `ligamen forget <id>` removes all that is kept of another, except the work that was taken over from it. A line among

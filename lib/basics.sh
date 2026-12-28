@@ -55,13 +55,22 @@ ends() {
     }'
 }
 
-# newest <bytes>: the last lines of a text that fit.
+# newest <bytes> [starts]: of lines, each a name, ": " and a text, the last ones that fit, in their order. Those whose
+# text begins with one of <starts>, words parted by spaces, are taken only once all the others are.
 newest() {
-  LC_ALL=C awk -v most="$1" '
-    { line[NR] = $0 }
+  LC_ALL=C awk -v room="$1" -v starts="${2:-}" '
+    BEGIN { split(starts, start, " ") }
+    {
+      line[NR] = $0
+      text = substr($0, index($0, ": ") + 2)
+      for (one in start) if (index(text, start[one]) == 1) later[NR] = 1
+    }
     END {
-      for (at = NR; at && (most -= length(line[at]) + 1) >= 0; at--);
-      while (at < NR) print line[++at]
+      # The first that does not fit leaves no room for another.
+      for (kind = 0; kind <= 1; kind++)
+        for (at = NR; at && room >= 0; at--)
+          if ((at in later) == kind && (room -= length(line[at]) + 1) >= 0) taken[at] = 1
+      for (at = 1; at <= NR; at++) if (at in taken) print line[at]
     }'
 }
 

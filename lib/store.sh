@@ -16,6 +16,7 @@ KEPT_DAYS=30
 ASKED=asked
 FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
+UNREAD='[cannot be read]'
 
 # make <id>: its folder. Nothing else makes one, see record.
 make() {
@@ -55,14 +56,19 @@ asked() (
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
-# told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message. xargs, since a
-# command refuses a long list. False when one cannot be read.
+# told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message, or that it cannot be
+# read. xargs, since a command refuses a long list. getline, since an awk that is given a file it cannot open may stop.
 told() (
   # shellcheck disable=SC2016 # awk reads it, not the shell
-  cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v ORS= '
-    FNR == 1 { if (NR > 1) print "\n"; print FILENAME ":" }
-    { print " " $0 }
-    END { if (NR) print "\n" }'
+  cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v unread="$UNREAD" -v ORS= '
+    BEGIN {
+      for (at = 1; at < ARGC; at++) {
+        print ARGV[at] ":"
+        for (lines = 0; (getline text <ARGV[at]) > 0; lines++) print " " text
+        print (lines ? "" : " " unread) "\n"
+        close(ARGV[at])
+      }
+    }'
 )
 
 # drop <id> <name>

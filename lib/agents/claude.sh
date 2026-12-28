@@ -19,6 +19,13 @@ claude_wakes() {
   has_key "$1" '"background_tasks":[{' || has_key "$1" '"session_crons":[{'
 }
 
+# No field of a hook input says who sent a message, and it was only seen that these tags begin the prompt of one that
+# Claude Code writes itself. So they rank what is shown and prove nothing: a person can paste one, a tag can change,
+# and a message of an unknown shape ranks as the words of a person.
+claude_relayed() {
+  printf '%s ' '<agent-message' '<cross-session-message' '<task-notification'
+}
+
 claude_call() {
   printf '/ligamen:%s %s\n' "$1" "$2"
 }
