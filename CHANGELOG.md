@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+- When not all the messages of a work fit in what an agent that takes it over is shown, those that do not begin as a
+  message of an agent, of another session or of a finished task does come first, so that your orders are not crowded out
+  by reports. It is a guess by the shape of a message, and both kinds that are not shown are counted: see
+  [What is kept](docs/usage.md#what-is-kept). Every message is read for it, so one that cannot be read now fails
+  `ligamen asked`, however old it is.
+- `/ligamen:continue` reads the newest summary only, where a note was written, and searches the older ones when it needs
+  to. Without a note, it names the background tasks and scheduled jobs that ran, and starts again those still needed.
+
 ## 0.8.1
 
 - `/ligamen:pause` has the agent remove, from its own temporary folder, the copies and builds that the next conversation

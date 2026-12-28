@@ -361,7 +361,7 @@ finished: of another window
 finished: two
 asked: three'
 check 'each forget has its own place' is "$(ls "$store/a" | grep -c '^finished\.')" 2
-check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
+check 'what is shown says what it is, and where it is kept' is "$(as new asked a | head -2)" "What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does only take the room that the others leave, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under finished.* was said finished with its own work; the last ones there may have come just before that and not been read.
 kept in: $store/a"
 check 'and names each from there' is "$(cd "$store/a" && cat "$(as new asked a | sed -n '3s/: .*//p')")" '{"prompt":"one"}'
 say a 'What stands under finished.* was said finished. finished.1.2/3.4: done'
@@ -525,13 +525,36 @@ awk -v into="$store/$hundred/asked" 'BEGIN {
   for (i = 1; i <= 17000; i++) { path = into "/" (1000000000 + i) ".1"; print "{\"prompt\":\"message " i "\"}" >path; close(path) }
 }'
 as b take "$hundred" >/dev/null
-chmod 0 "$store/b"/from.*/asked/1000000001.1
 shown=$(as new asked b)
 lines=$(printf '%s\n' "$shown" | sed 1,3d | wc -l | tr -d ' ')
 check 'a long log ends with its newest' is "$(printf '%s\n' "$shown" | tail -1 | sed 's/.*: //')" 'message 17000'
-check 'without one of those not shown being read, and says how many they are' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((17000 - lines))"
+check 'and says how many it does not show' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: 0 shaped as relays, $((17000 - lines)) others"
 bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
 check 'what is shown fills its bound and no more' [ "$bytes" -le 60000 -a "$bytes" -gt 59900 ]
+
+# What is shaped as a relay only takes the room that the rest leaves, whoever wrote it.
+afresh
+start a >/dev/null
+sent_at 1000000001 a 'an old order'
+sent_at 1000000002 a '<pasted> of a shape that is not known'
+awk -v into="$store/a/asked" 'BEGIN {
+  split("agent-message cross-session-message task-notification", tag)
+  padding = sprintf("%0300d", 0)
+  for (i = 1; i <= 400; i++) { path = into "/" (1000000100 + i) ".1"; printf "{\"prompt\":\"<%s>%d %s\"}\n", tag[i % 3 + 1], i, padding >path; close(path) }
+}'
+sent_at 1000001000 a 'a new order'
+shown=$(as new asked a)
+told=$(printf '%s\n' "$shown" | sed '1,3d; s/^[^:]*: //')
+relays=$(printf '%s\n' "$told" | sed -n 's/^<[a-z-]*>\([0-9][0-9]*\) .*/\1/p')
+count=$(($(printf '%s\n' "$relays" | wc -l)))
+check 'what is not shaped so is all shown, however old, in the order of time' is "$(printf '%s\n' "$told" | sed -n '1p;2p;$p')" 'an old order
+<pasted> of a shape that is not known
+a new order'
+check 'the newest relays fill the room left' is "$(printf '%s\n' "$relays" | sed -n '1p;$p')" "$((401 - count))
+400"
+bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
+check 'to its bound' [ "$count" -gt 0 -a "$bytes" -le 60000 -a "$bytes" -gt 59500 ]
+check 'and each kind that is not shown is counted' is "$(printf '%s\n' "$shown" | sed -n 3p)" "older ones, kept there too and not shown: $((400 - count)) shaped as relays, 0 others"
 
 # Only these are in a folder: every conversation is looked at through the names of them all.
 afresh

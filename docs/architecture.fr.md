@@ -20,11 +20,12 @@ deux sont derrière un seul port.
 ## Le port
 
 Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
-sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, ce qu’une
-personne tape pour appeler un skill, et le lien qui ouvre une nouvelle conversation dans chaque logiciel qui en
-documente un : sans ce lien, la personne colle un message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de
-chaque agent reste dans ses propres fichiers : `.claude-plugin/` et `hooks/hooks.json` pour Claude Code,
-`.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux lisent les mêmes `skills/`.
+sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, comment
+commence un message qu’on lui envoie sans que personne le tape, ce qu’une personne tape pour appeler un skill, et le
+lien qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
+message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
+`.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
+lisent les mêmes `skills/`.
 
 Une ligne de hook nomme son agent et donne l’événement dans les mots de Ligamen, qui sont les noms que les deux agents
 emploient : un agent qui en a d’autres les traduit sur ces lignes. Une ligne qui n’en nomme aucun date d’avant une mise
@@ -75,8 +76,13 @@ repris. `tests/rules.test.sh` en contient le tableau.
 - **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
   est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un résumé
   le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une partie
-  seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre les plus récents qui tiennent, les deux bouts d’un
+  seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre ce qui tient, les deux bouts d’un
   long message, et dit combien de plus anciens sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
+- **Une forme classe un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé.
+  Ceux qui ne commencent pas comme un relais prennent la place d’abord, les autres ce qui reste, pour que les consignes
+  d’une personne ne soient pas chassées par des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous
+  servent : un message ne dit pas à quel agent il a été envoyé. Un message de forme inconnue est classé comme les mots
+  d’une personne : une balise qui change redonne les plus récents d’abord, rien de pire.
 - **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier
   de ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs
   messages. `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation, sauf le travail qui lui a été
@@ -196,4 +202,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, a20233630fe8 -->
+<!-- From docs/architecture.md, f28e082285e3 -->
