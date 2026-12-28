@@ -109,8 +109,8 @@ repris. `tests/rules.test.sh` en contient le tableau.
   plupart des programmes qu’une conversation ouverte détache l’ont aussi. Un arbre qui contient un agent vivant sert
   encore, et celui qui a un terminal est à la personne : ni l’un ni l’autre n’est listé. Un travail repris ne compte
   qu’une fois que l’on sait sa conversation fermée. Une liste de programmes où manque l’agent qui la demande est celle
-  d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter est la ligne qui finit chaque
-  réponse, et les skills disent seulement de la suivre.
+  d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter, et pour ce qui peut être
+  supprimé, est la ligne qui finit chaque réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
@@ -196,4 +196,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, eb919e28cf39 -->
+<!-- From docs/architecture.md, a20233630fe8 -->
