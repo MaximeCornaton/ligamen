@@ -104,6 +104,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   note vaut donc pour toute la lignée de conversations, et oublier ne peut désigner qu’un travail.
 - **Un dossier n’existe jamais sans le lieu de son travail**, sinon il ne serait proposé à personne : seul `record` en
   crée un, et écrire dans un dossier qui vient d’être repris échoue. Un projet connu n’est jamais remplacé par rien.
+- **Une pause écrit sa note avant d’arrêter quoi que ce soit**, seule dans sa réponse : les appels d’une même réponse
+  peuvent continuer quand l’un échoue, ou être lancés ensemble. Si elle est coupée, ou si sa note ne peut pas être
+  gardée, elle n’a donc rien arrêté qui ne soit écrit.
 - **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
 - **Un seul signe que ça marche, dit une fois.** Ce qui crée le dossier de tout le dit, dans `systemMessage`, que la
   personne lit et pas le modèle. Ce dossier est la marque : aucun fichier ne dit que c’est fait.
@@ -208,4 +211,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ab1c614a2485 -->
+<!-- From docs/architecture.md, 9d44590d9d41 -->

@@ -97,6 +97,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   whole line of conversations, and to forget can only mean one work.
 - **A folder never exists without the place of its work**, or nobody would be offered it: only `record` makes one, and
   a write into a folder that was just taken fails. A project that is known is never replaced by nothing.
+- **A pause writes its note before it ends anything**, alone in its reply: calls of one reply can run on when one fails,
+  or run together. So one that is cut, or whose note cannot be kept, has ended nothing that is not written down.
 - **"Safe to close" is said last**, once the place and the note are written.
 - **One sign that it works, said once.** Whatever makes the store says so, in `systemMessage`, which the person reads
   and the model does not. The store is the mark: no file says that it was said.
