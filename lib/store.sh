@@ -12,14 +12,16 @@
 umask 077
 STORE=${HOME:?}/.ligamen
 unset TAKEN
+STORE_MADE=
 KEPT_DAYS=30
 ASKED=asked
 FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
 UNREAD='[cannot be read]'
 
-# make <id>: its folder. Nothing else makes one, see record.
+# make <id>: its folder. Nothing else makes one, see record. Of those that find no store at once, one makes it.
 make() {
+  [ -d "$STORE" ] || ! mkdir "$STORE" 2>/dev/null || STORE_MADE=yes
   [ -d "$STORE/$1" ] || mkdir -p "$STORE/$1"
 }
 
@@ -158,9 +160,9 @@ shown_store() {
   printf '%s/%s\n' '~' "${STORE##*/}"
 }
 
-# Whether anything was ever kept on this machine, or since it was removed.
-has_store() {
-  [ -d "$STORE" ]
+# Whether this process made the store: nothing was kept on this machine, or it was removed since.
+made_store() {
+  [ -n "$STORE_MADE" ]
 }
 
 is_kept() {

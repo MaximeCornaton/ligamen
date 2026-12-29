@@ -29,7 +29,7 @@ tell_who_took_over() {
   [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue %s, which takes it back.\n' "$HOLDER" "$HOLDER"
 }
 
-# The one sign that it works, said when the store is made: to the person only, so the model reads nothing.
+# The one sign that it works, said by the one that makes the store: to the person only, so the model reads nothing.
 greet() {
   printf '{"systemMessage":"Ligamen is on: this conversation is kept in %s, on this machine. Said once."}\n' "$(shown_store)"
 }
@@ -45,7 +45,6 @@ act_hook() {
   use_agent "$1" hook "$input"
   # A subagent sends the same events, with its id.
   [ -n "$ME" ] && ! has_key "$input" '"agent_id":' || return
-  if has_store; then first=no; else first=yes; fi
   case $2 in
     SessionStart)
       # Recorded before the sweep, which must not take one that comes back after a long time.
@@ -64,5 +63,5 @@ act_hook() {
     PreCompact) printf '%s\n' "$SUMMARY_RULE" ;;
     Stop | StopFailure | PostCompact) keep "$2" "$input" ;;
   esac
-  [ "$first" = no ] || ! is_kept "$ME" || greet
+  ! made_store || ! has "$ME" where || greet
 }

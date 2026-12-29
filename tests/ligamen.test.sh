@@ -747,6 +747,17 @@ event b StopFailure
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
+# Said once, by one of those that start together, and only of what was written.
+afresh
+told_of=$(for one in 1 2 3 4 5 6 7 8; do start "w$one" & done; wait)
+check 'windows that open together are told once' is "$(printf '%s\n' "$told_of" | grep -c 'Ligamen is on')" 1
+afresh
+printf '#!/bin/sh\nexit 1\n' >"$base/bin/mv"
+chmod +x "$base/bin/mv"
+silent=$(start a 2>/dev/null)
+rm "$base/bin/mv"
+check 'nothing is said of what was not written' is "$silent" ''
+
 # The finished ones are bounded.
 afresh
 for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
