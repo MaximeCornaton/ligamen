@@ -761,6 +761,14 @@ silent=$(start a 2>/dev/null)
 rm "$base/bin/mv"
 check 'nothing is said of what was not written' is "$silent" ''
 
+# Before 0.8.0 the one message kept was beside the others.
+afresh
+say a 'old'
+finish a
+event a SessionEnd
+mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
+check 'a finished conversation of before 0.8.0 is listed too' is "$(as b list finished 2>/dev/null | cut -f1,5)" 'a	first words: old'
+
 # The finished ones are bounded.
 afresh
 for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do

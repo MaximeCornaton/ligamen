@@ -171,7 +171,7 @@ is_kept() {
 
 # Whether it holds messages of its own that no `finish` set aside.
 has_messages() {
-  [ -d "$STORE/$1/$ASKED" ]
+  [ -d "$STORE/$1/$ASKED" ] || has "$1" "$ASKED_BEFORE"
 }
 
 has() {
