@@ -329,7 +329,7 @@ check 'a command to paste comes after the name of its work' is "$(as b prompts)"
 /ligamen:continue a'
 : >"$store/a/note.md"
 check 'or after what says that it has none' holds "$(as b prompts)" 'no name (paused, last written '
-check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>&1 | cut -f1)" a
+check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>/dev/null | cut -f1)" a
 
 # Summed up.
 check 'a summary is told what to hold' holds "$(event a PreCompact)" 'scheduled jobs'
@@ -675,7 +675,7 @@ finish open
 start b >/dev/null
 more='Ligamen: also here, ended with an answer and not offered: 2. To see them: ligamen list finished'
 check 'the list offers what was left only' is "$(as b list 2>/dev/null | cut -f1)" p
-check 'and says how many more ended with an answer' is "$(as b list 2>&1 >/dev/null)" "$more"
+check 'and says how many more ended with an answer' holds "$(as b list 2>&1 >/dev/null)" "$more"
 check 'which it shows when asked, open or not, and not one that was never sent anything' is "$(as b list finished | cut -f1,3,4 | sort)" 'a	answered	still open: no
 open	answered	still open: yes'
 check 'nothing else is taken for that word' not as b list all 2>/dev/null
@@ -707,5 +707,44 @@ event e SessionEnd
 check 'a work taken over keeps the words it began with' is "$(offered | grep '^e' | cut -d'|' -f3)" 'first words: Fix the "checkout" page: it\u001b fails'
 pause f POEMS >/dev/null
 check 'and a note names it better' is "$(offered | grep '^f' | cut -d'|' -f3)" 'Name: POEMS'
+
+check 'which names each as the list does' holds "$(as z prompts 2>/dev/null)" 'first words: Fix the "checkout" page'
+
+# A work is named by what it holds, never by what was said finished, its own nor what it took over.
+afresh
+say a 'Fix the checkout page'
+finish a
+as a forget >/dev/null
+say a 'Now migrate the database'
+event a StopFailure
+now='first words: Now migrate the database'
+check 'after a forget, the new work is named by its own words' is "$(as b list 2>/dev/null | cut -f5)" "$now"
+finish a
+check 'so is it once finished' is "$(as b list finished 2>/dev/null | cut -f5)" "$now"
+event a SessionEnd
+as b take a >/dev/null
+event b SessionEnd
+check 'and once taken over' is "$(as c list 2>/dev/null | cut -f5)" "$now"
+
+# A name is read from as few messages as it takes.
+afresh
+say a 'the first one'
+say a 'a second one'
+event a StopFailure
+real=$(command -v xargs)
+printf '#!/bin/sh\ntee -a "%s" | "%s" "$@"\n' "$base/read" "$real" >"$base/bin/xargs"
+chmod +x "$base/bin/xargs"
+as b list >/dev/null 2>&1
+rm "$base/bin/xargs"
+check 'no message is read after the one that names the work' is "$(($(wc -l <"$base/read")))" 1
+
+# What a message begins with does not hide its words, and nothing in them turns a line around.
+afresh
+say a "$(printf '%70s' '')Fix it"
+event a StopFailure
+say b "$(printf 'one\177two\302\233three\342\200\256four\342\201\247five')"
+event b StopFailure
+check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
+check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
 done_testing

@@ -11,8 +11,10 @@ NONE_ASKED='Ligamen: no message is kept of this work'
 ASKED_HEAD_BYTES=100
 ASKED_TAIL_BYTES=200
 ASKED_SHOWN_BYTES=60000
-# The most of a first message that names its work, in bytes.
+# The most of a first message that names its work, in bytes, and the most messages read to find one: each costs
+# processes.
 NAME_BYTES=60
+NAME_TRIES=20
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
 ASKED_RULE="What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does are shown only once all the others are, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under $FINISHED.* was said finished with its own work; the last ones there may have come just before that and not been read."
@@ -49,16 +51,24 @@ act_pause() {
   echo 'paused, safe to close'
 }
 
-# first_words <id>: of the first message of that work that no relay sent, cut to a name. Only a message that holds its
-# field is read. Nothing when none can be read.
+# first_words <id>: of the first message of that work that no relay sent, cut to a name. What was said finished names
+# nothing. One message is read at a time, and none after the one that names; only one that holds its field counts.
+# Nothing when none can be read.
 first_words() {
-  names=$(asked "$1" 2>/dev/null) || return 0
+  names=$(asked_now "$1" 2>/dev/null) || return 0
   [ -n "$names" ] || return 0
-  printf '%s\n' "$names" | told "$1" | LC_ALL=C grep -F "$PROMPT_FIELD" |
-    ends "$NAME_BYTES" 0 "$PROMPT_FIELD" ... | opening "$(relayed)"
+  starts=$(relayed)
+  printf '%s\n' "$names" | head -n "$NAME_TRIES" | while IFS= read -r name; do
+    words=$(printf '%s\n' "$name" | told "$1" | LC_ALL=C grep -F "$PROMPT_FIELD" |
+      ends "$NAME_BYTES" 0 "$PROMPT_FIELD" ... unblank | opening "$starts")
+    [ -z "$words" ] || {
+      printf '%s\n' "$words"
+      break
+    }
+  done
 }
 
-# work_name <id>: that of the work looked at, the first line of its note, else the first words that were typed to it,
+# work_name <id>: that of the work looked at, the first line of its note, else the first words of a message of it,
 # said to be so. What moves a cursor or makes a column stays out of it.
 work_name() {
   if [ -n "$NOTED" ]; then

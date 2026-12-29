@@ -56,6 +56,12 @@ asked() (
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
+# asked_now <id>: of `asked`, those that no `finish` set aside, in that work or in one it took over.
+asked_now() {
+  names=$(asked "$1") || return
+  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." || :
+}
+
 # told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message, or that it cannot be
 # read. xargs, since a command refuses a long list. getline, since an awk that is given a file it cannot open may stop.
 told() (
