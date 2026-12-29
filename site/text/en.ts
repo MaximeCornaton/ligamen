@@ -53,7 +53,10 @@ export const en: Words = {
     folder: "What is kept",
     sheets: { request: "Your request", answer: "Its last answer" },
     way: [
-      ["It keeps", "At each exchange, your request and the agent’s answer go in a folder."],
+      [
+        "It keeps",
+        "At each exchange, your request and the agent’s answer go in a folder, in clear, a password in them too.",
+      ],
       [
         "It stops",
         "A window closed mid-task, a crash, a limit: all your requests and the last answer are already in the folder.",

@@ -34,9 +34,10 @@ Nunito](https://maximecornaton.github.io/ligamen/nunito-OFL.txt).
 
 - **It sends nothing.** It writes in one folder of your machine: [What is kept](../docs/usage.md#what-is-kept) says
   what, how long, and who reads it.
+- **It keeps your messages in clear.** A password typed in a message is kept in that folder too.
 - **To remove it all.** [Remove it](../README.md#remove-it) says how, the folder included, and
   [With Codex](../docs/usage.md#with-codex) how in Codex.
 - **Your data.** The project holds none, apart from what you write in an issue, which is public, or in a private
   security report, which is not.
 
-Last changed on 27 December 2026.
+Last changed on 29 December 2026.

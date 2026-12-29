@@ -60,7 +60,7 @@ export const fr: Words = {
     way: [
       [
         "Il garde",
-        "À chaque échange, votre demande et la réponse de l’agent vont dans un dossier.",
+        "À chaque échange, votre demande et la réponse de l’agent vont dans un dossier, en clair, mot de passe compris.",
       ],
       [
         "Ça s’arrête",
