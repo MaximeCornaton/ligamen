@@ -1,4 +1,4 @@
-import { KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
+import { CHECK, KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
 
 /** What one says for a new conversation to go on. */
@@ -60,7 +60,7 @@ export const fr: Words = {
     way: [
       [
         "Il garde",
-        "À chaque échange, votre demande et la réponse de l’agent vont dans un dossier.",
+        "À chaque échange, votre demande et la réponse de l’agent vont dans un dossier, en clair, mot de passe compris.",
       ],
       [
         "Ça s’arrête",
@@ -68,7 +68,7 @@ export const fr: Words = {
       ],
       [
         "Il vous prévient",
-        "Une conversation ouverte dans le même projet dit qu’un travail n’est pas fini.",
+        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Une conversation fermée après sa réponse n’est pas proposée, mais peut être demandée.",
       ],
       [
         "Ça repart",
@@ -105,7 +105,7 @@ export const fr: Words = {
       Rejected: "Garder les deux pages\u00a0: deux fois plus de tests.",
       "Next step": "Lancer les tests du panier.",
     },
-    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit vos demandes, la dernière réponse et le résumé, s’il y en a un.`,
+    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit vos demandes, la dernière réponse et le résumé, s’il y en a un. Les titres d’une note sont en anglais, comme les messages du programme.`,
   },
   where: {
     title: "Une pause ici, la suite là-bas.",
@@ -122,7 +122,7 @@ export const fr: Words = {
   },
   install: {
     title: "Deux lignes, et c’est prêt.",
-    lead: `Collez-les dans un terminal, puis tapez ${RELOAD} dans une conversation déjà ouverte. Il faut Claude Code ${NEEDS} ou plus récent, et rien d’autre.`,
+    lead: `Collez-les dans un terminal, puis tapez ${RELOAD} dans une conversation déjà ouverte. Il faut Claude Code ${NEEDS} ou plus récent, et rien d’autre. La première conversation dit que Ligamen est en marche\u00a0; ensuite, ${CHECK} liste ce qu’il garde.`,
     facts: [
       ["+1", "Une extension de Claude Code.", "Une ligne la met à jour."],
       ["0", "Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],

@@ -15,6 +15,11 @@ dossiers du travail qu’elle a repris.
   dernière écriture. Dans une conversation utilisée tous les jours, un mot de passe reste donc aussi longtemps que la
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque. Un message qui ne peut
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
+- La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
+  qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
+  écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
+  premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
+  autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
   repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
@@ -36,6 +41,17 @@ dossiers du travail qu’elle a repris.
   branches et vos consignes et interdictions qui tiennent toujours, car il peut être tout ce qui reste.
 - Pour ne rien garder d’une conversation, lancez-la avec `CLAUDE_CODE_SKIP_PROMPT_HISTORY` défini. Ligamen ne voit pas
   `--no-session-persistence`. Il n’a pas de réglage de ce genre pour Codex.
+
+## Ce qui est proposé
+
+Une nouvelle conversation du même projet entend parler du travail qui a été laissé : coupé avant sa réponse, arrêté par
+une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé.
+
+Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
+fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
+`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et
+dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
+n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
 ## Un travail, une conversation
 
@@ -137,7 +153,7 @@ Pour l’y retirer :
   avec 2.1.355.
 - Un fork n’a pas les messages de la conversation dont il vient.
 - Une fenêtre qui meurt pendant le tour d’un message en attente laisse son travail passer pour répondu : il n’est donc
-  pas proposé. `ligamen asked <id>` montre ses messages.
+  pas proposé. `ligamen list finished` le montre.
 - Une conversation fermée après un tour que vous avez interrompu passe pour coupée.
 - Il ne peut pas savoir qu’un travail est fini : une fois mis en pause ou repris, il est proposé jusqu’à ce qu’un agent
   ou vous le disiez, ou que son dossier soit supprimé.
@@ -155,4 +171,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, aa906fa1bdb4 -->
+<!-- From docs/usage.md, 2442cdb17147 -->

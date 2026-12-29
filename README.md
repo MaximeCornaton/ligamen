@@ -12,9 +12,9 @@ A new conversation takes the work over.</p>
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On “go on” it reads what was kept, checks the files and git, takes the work over and finishes it (made-up task, Ligamen's real words, sped up)."></p>
 
-Ligamen is a plugin of Claude Code. It keeps, in a folder on your machine, where each conversation is. Open a new one in
-the same project: it tells you that work is unfinished. Say "go on", and it reads what matters, checks the files and
-git, and goes on from there.
+Ligamen is a plugin of Claude Code. It keeps, in a folder on your machine, where each conversation is, your messages in
+clear, a password in them too. Open a new one in the same project: it tells you that work is unfinished. Say "go on",
+and it reads what matters, checks the files and git, and goes on from there.
 
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
   stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
@@ -22,6 +22,8 @@ git, and goes on from there.
   Ligamen the new one reads what you asked and the last answer, and the note of the pause or the last summary if there was one.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
   pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
+
+Ligamen speaks English: its messages and the headings of a note are in English.
 
 Codex comes second, not yet tried on a real one: see [With Codex](docs/usage.md#with-codex).
 
@@ -33,8 +35,9 @@ In Claude Code, it needs version 2.1.214 or later, and nothing else.
     claude plugin install ligamen@ligamen
 
 After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation
-already open. Only what ran with Ligamen is known to it. To try it: `/ligamen:pause`, close that conversation, then open
-a new one and say "go on".
+already open. Only what ran with Ligamen is known to it. While it has kept nothing yet, a conversation that starts
+says that Ligamen is on, to you only. To check later, `ls ~/.ligamen` in a terminal lists a folder for each
+conversation that it keeps. To try it: `/ligamen:pause`, close that conversation, then open a new one and say "go on".
 
 ## Use
 
@@ -44,7 +47,9 @@ a new one and say "go on".
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
-A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn.
+A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close
+after its answer is read as finished and not offered: pause it first, or ask a new one to continue it, which can list
+those. See [What is offered](docs/usage.md#what-is-offered).
 
 ## Where it works
 
@@ -63,6 +68,9 @@ and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not suppo
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
     rm -rf ~/.ligamen
+    rm -rf ~/.claude/plugins/cache/ligamen
+
+Claude Code keeps a copy of a plugin for a while after it is uninstalled: the last line removes that of Ligamen.
 
 ## Read more
 

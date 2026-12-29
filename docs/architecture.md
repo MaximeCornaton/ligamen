@@ -64,7 +64,8 @@ last inputs, and what that conversation had itself taken. Everything else follow
 scheduled job is to wake it) or `failed`. "Paused" is not one: the note is the pause. "Cut" is never written, since a
 process that dies writes nothing. `left_as` derives how the work was left from the state, whether a process still
 has it open (yes, no or unknown), and the promise that was made: a note, or work taken over. `tests/rules.test.sh`
-holds its table.
+holds its table. What ended with an answer and promised nothing is what the same rule leaves empty even once closed:
+`ligamen list finished` shows it, and nothing offers it.
 
 ## Decisions
 
@@ -87,7 +88,8 @@ holds its table.
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
   left.
-- **A promise lasts until someone ends it.** Without one, an answer is an end. A note says that the work is safe, and
+- **A promise lasts until someone ends it.** Without one, an answer is an end: to offer every closed conversation
+  would drown the list. So it is only counted by `ligamen list`, shown when asked, and taken like any other. A note says that the work is safe, and
   Claude Code runs UserPromptSubmit for the message of an agent, of a scheduled job or of another conversation too,
   without saying which: so nothing that follows a pause hides its work. Work that was taken over keeps the promise. It
   ends with `ligamen forget`, or after 30 days without a word.
@@ -95,7 +97,16 @@ holds its table.
   whole line of conversations, and to forget can only mean one work.
 - **A folder never exists without the place of its work**, or nobody would be offered it: only `record` makes one, and
   a write into a folder that was just taken fails. A project that is known is never replaced by nothing.
+- **A pause writes its note before it ends anything**, alone in its reply: calls of one reply can run on when one fails,
+  or run together. So one that is cut, or whose note cannot be kept, has ended nothing that is not written down.
 - **"Safe to close" is said last**, once the place and the note are written.
+- **One sign that it works.** While no conversation is kept with its place, the one that starts says that Ligamen is on,
+  in `systemMessage`, which the person reads and the model does not. No file says that it was said, and no lock
+  decides who says it: the `mkdir` of some systems succeeds for two that make one folder at once. So conversations
+  started at the same instant may each say it, and one whose first write failed leaves it to the next.
+- **A name is what a person knows a work by, not what it holds.** Without a note, it is the first words of a message:
+  of what was taken over before the taker's own, which may only be a question it had answered. No order can tell all
+  that a conversation holds, so whoever deletes another's work says first what it was last asked.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
   project and in the folder of each conversation that did a part of it.

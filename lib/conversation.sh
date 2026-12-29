@@ -32,7 +32,7 @@ left_as() {
   case $1:$2:$3 in
     failed:*) HOW='stopped by an error' ;;
     asked:no:*) HOW='cut in the middle of a turn' ;;
-    waiting:no:*) HOW='cut while a task or a scheduled job was to wake it' ;;
+    waiting:no:*) HOW='cut while it waited for a task or a scheduled job' ;;
     *:note) HOW='paused' ;;
     asked:unknown:* | waiting:unknown:*) HOW='cut, or still at work' ;;
     *:no:taken) HOW='ended with work it had taken over' ;;
@@ -197,10 +197,10 @@ $1
   return 1
 }
 
-# left_here <act>: runs the act on every other conversation whose work was left, all or a part of it in
-# this project or in this folder, once it is looked at and HOW and RUNS are set. The act is given its id
-# and this folder, as recorded: the agent can stand in another one.
-left_here() {
+# here <filter> <act>: looks at every other conversation whose work, all or a part of it, was done in this project or
+# in this folder. For each that the filter keeps, told its id, the act is given its id and this folder, as recorded:
+# the agent can stand in another one.
+here() {
   look_at "$ME"
   project=$PROJECT
   folder=$FOLDER
@@ -213,7 +213,36 @@ left_here() {
     [ "$id" != "$ME" ] || continue
     look_at "$id"
     is_place "$project" || is_place "$folder" || continue
-    how_left "$id"
-    [ -z "$HOW" ] || "$1" "$id" "$folder" </dev/null || return
+    "$1" "$id" || continue
+    "$2" "$id" "$folder" </dev/null || return
   done
+}
+
+was_left() {
+  how_left "$1"
+  [ -n "$HOW" ]
+}
+
+# Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds
+# cannot be taken, so it is not one of them. It starts no process: whether it is still open is asked by who shows it.
+was_finished() {
+  left_as "$STATE" no "$PROMISE"
+  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
+  holder_of "$1"
+  [ -z "$HOLDER" ] && HOW=answered
+}
+
+# left_here <act>: on each whose work was left. finished_here <act>: on each that ended with an answer. Once it is
+# looked at, HOW is set, and RUNS for one that was left.
+left_here() {
+  here was_left "$1"
+}
+
+finished_here() {
+  here was_finished "$1"
+}
+
+# For counting: a line for each.
+mark() {
+  echo
 }

@@ -12,15 +12,13 @@ keep() {
   [ -z "$state" ] || write_kept put "$ME" state "$state"
 }
 
-one_left() { echo; }
-
 drop_process() {
   drop "$1" "process.$MY_PROCESS"
 }
 
 # Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
 tell_what_was_left() {
-  left=$(($(left_here one_left | wc -l)))
+  left=$(($(left_here mark | wc -l)))
   [ "$left" -ne 0 ] || return 0
   said="Ligamen: unfinished work of earlier conversations in this project: $left."
   printf '{"systemMessage":"%s Say: go on, or say that it is finished.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$said"
@@ -29,6 +27,16 @@ tell_what_was_left() {
 tell_who_took_over() {
   holder_of "$ME"
   [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue %s, which takes it back.\n' "$HOLDER" "$HOLDER"
+}
+
+# One that was resumed or compacted has its work.
+is_new() {
+  has_key "$1" '"source":"startup"' || has_key "$1" '"source":"clear"'
+}
+
+# The one sign that it works, said while nothing was kept before: to the person only, so the model reads nothing.
+greet() {
+  printf '{"systemMessage":"Ligamen is on: this conversation is kept in %s, on this machine."}\n' "$(shown_store)"
 }
 
 # act_hook <agent> <event>
@@ -49,7 +57,8 @@ act_hook() {
       record "$MY_FOLDER" "$PROJECT"
       record_process
       sweep
-      if has_key "$input" '"source":"startup"' || has_key "$input" '"source":"clear"'; then tell_what_was_left; fi
+      # Where nothing was kept, nothing was left: a hook gives one object, the greeting then.
+      was_first || ! is_new "$input" || tell_what_was_left
       ;;
     UserPromptSubmit)
       tell_who_took_over
@@ -60,4 +69,5 @@ act_hook() {
     PreCompact) printf '%s\n' "$SUMMARY_RULE" ;;
     Stop | StopFailure | PostCompact) keep "$2" "$input" ;;
   esac
+  ! was_first || ! has "$ME" where || greet
 }

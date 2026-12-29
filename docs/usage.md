@@ -14,6 +14,10 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   conversation used every day, a password stays as long as the conversation is used. The transcript of Claude Code holds
   the same text on the same disk. A message that cannot be written, on a full disk for example, is not kept, and the
   conversation goes on.
+- The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
+  relay sent, among its first twenty, as sent, on one line of 60 bytes: a password written there shows in the list
+  too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
+  the last message: before you forget another work, the agent tells you what it was last asked.
 - `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
@@ -33,6 +37,17 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   orders and prohibitions that still hold, since it can be all that is kept.
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
   `--no-session-persistence`. Ligamen has no such switch for Codex.
+
+## What is offered
+
+A new conversation of the same project is told of the work that was left: cut before its answer, stopped by an error,
+waiting for a task or a scheduled job, paused, or taken over and not ended.
+
+A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
+Pause it before you close it. If you did not, ask the new one to continue it: `ligamen list` says how many ended with
+an answer, `ligamen list finished` shows the twenty last written and says how many more there are, and
+`/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
+work another conversation took is not among the finished.
 
 ## One work, one conversation
 
@@ -127,7 +142,7 @@ To remove it there:
   2.1.355.
 - A fork does not have the messages of the conversation it comes from.
 - A window that dies during the turn of a queued message leaves its work reading as answered, so it is not offered.
-  `ligamen asked <id>` shows its messages.
+  `ligamen list finished` shows it.
 - A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.

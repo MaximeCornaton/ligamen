@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.1
+
+- A conversation that you closed after its answer is still not offered, and `ligamen list` now says how many there are.
+  `ligamen list finished` shows the twenty last written, and `/ligamen:continue` takes one like any other: see
+  [What is offered](docs/usage.md#what-is-offered).
+- A work without a note is listed by the first words of the first of its messages that no relay sent. A job's prompt can
+  be that message. A work that took another over is named by what it took.
+- While Ligamen has kept nothing on a machine, a conversation that starts says that it is on, to you only: the model reads
+  nothing of it. Windows opened at the same instant may each say it.
+- The pages say that messages are kept in clear, a password in them too, and how to remove the copy of the plugin that
+  Claude Code keeps after an uninstall.
+- A cut work that was to be woken now reads `cut while it waited for a task or a scheduled job`.
+- `/ligamen:continue` says what another work was last asked before you forget it.
+- `/ligamen:pause` writes the note before it ends anything, and ends nothing if the note could not be kept. It waits for a
+  command that would do harm cut halfway, as a migration.
+- `/ligamen:continue` has one rule for the agents, commands and scheduled jobs it starts again, those that ended with
+  their window as those that a pause stopped, and asks before one that would do harm done twice, as a deploy.
+
 ## 0.9.0
 
 - When not all the messages of a work fit in what an agent that takes it over is shown, those that do not begin as a

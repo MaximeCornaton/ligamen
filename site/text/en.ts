@@ -1,4 +1,4 @@
-import { KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
+import { CHECK, KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
 
 /** What one says for a new conversation to go on. */
@@ -53,12 +53,18 @@ export const en: Words = {
     folder: "What is kept",
     sheets: { request: "Your request", answer: "Its last answer" },
     way: [
-      ["It keeps", "At each exchange, your request and the agent’s answer go in a folder."],
+      [
+        "It keeps",
+        "At each exchange, your request and the agent’s answer go in a folder, in clear, a password in them too.",
+      ],
       [
         "It stops",
         "A window closed mid-task, a crash, a limit: all your requests and the last answer are already in the folder.",
       ],
-      ["It tells you", "A conversation opened in the same project says that work is unfinished."],
+      [
+        "It tells you",
+        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One closed after its answer is not offered, but can be asked for.",
+      ],
       [
         "It goes on",
         `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over once the old one is closed.`,
@@ -111,7 +117,7 @@ export const en: Words = {
   },
   install: {
     title: "Two lines, and it is ready.",
-    lead: `Paste them in a terminal, then type ${RELOAD} in a conversation already open. It needs Claude Code ${NEEDS} or later, and nothing else.`,
+    lead: `Paste them in a terminal, then type ${RELOAD} in a conversation already open. It needs Claude Code ${NEEDS} or later, and nothing else. The first conversation says that Ligamen is on; later, ${CHECK} lists what it keeps.`,
     facts: [
       ["+1", "A plugin of Claude Code.", "One line updates it."],
       ["0", "Nothing runs in the background.", "Ligamen writes at each exchange, then stops."],

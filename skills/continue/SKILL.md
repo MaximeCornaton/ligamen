@@ -2,7 +2,7 @@
 name: continue
 description: Go on with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
 argument-hint: "[id]"
-allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen asked *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
+allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen read *), Bash(ligamen asked *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
 ---
 
 # Go on with an earlier conversation
@@ -12,12 +12,15 @@ Conversation given by the person, here or in their message: "$ARGUMENTS"
 Run each `ligamen` command alone and as written here, from the folder you are in: in another form, you may have to
 ask the person first.
 
-1. Choose. Without one given above, run `ligamen list`: one line for each conversation of this project whose
-   work is not finished, with when it was last written, how it was left and the name in its note. More than one
-   that fits: ask which, and say of each its name, when it was last written, how it was left. A
-   conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that the
-   person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it.
-   If that says that its earlier work was taken over by another, that part stays there: tell the person.
+1. Choose. Without one given above, run `ligamen list`: one line for each conversation of this project whose work is
+   not finished, with when it was last written, how it was left and the name in its note, or without a note first
+   words. More than one that fits: ask which, and say of each its name, when it was last written, how it was left. A
+   conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One
+   that the person says is finished or no longer wanted: tell them what it was last asked, by `ligamen asked <id>`,
+   since its name can be older, and with their yes run `ligamen forget <id>`, which removes all that is kept of it.
+   If that says that its earlier work was taken over by another, that part stays there: tell the person. A
+   conversation closed after an answer is not in that list, which says when there are some: if the one wanted is not
+   listed, run `ligamen list finished`.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each file
    was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A file named
    after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each `PostCompact.json`
@@ -44,12 +47,13 @@ ask the person first.
    shows only what was sent to the old one since. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
 7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what
-   the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and
-   start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which.
-   Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran,
-   in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its
-   end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor
-   runs; in doubt, ask.
+   the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The
+   agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it
+   differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. A pause stops them
+   before that file is written: what its note says it stopped still counts. Most ended with their window. Name them,
+   start again and say which, each that is still needed, that the person did not end, and that neither runs now nor
+   had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do harm,
+   as a deploy or a message sent, ask.
 8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
    conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
    `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the
