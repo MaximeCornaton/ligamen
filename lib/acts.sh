@@ -2,6 +2,8 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
+# Seconds between two looks of one that waits for the others to pause.
+WAIT_STEP=3
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
@@ -54,7 +56,20 @@ act_pause() {
   record "$FOLDER" "$PROJECT" || fail 'where this conversation is could not be written' || return
   [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
   put "$ME" note.md "$note" || fail 'the note could not be written' || return
+  # The note answers whoever asked.
+  drop "$ME" "$REQUEST"
   echo 'paused, safe to close'
+}
+
+# Whether another still asks this one to pause: asked by what was woken, which can come late.
+act_request() {
+  in_a_conversation || return
+  look_at_request "$ME"
+  if [ "$ASKING" = stands ]; then
+    echo 'Ligamen: the request still stands'
+  else
+    echo 'Ligamen: no request stands'
+  fi
 }
 
 # first_words <id>: of the first message of that work that no relay sent, cut to a name. What was said finished names
@@ -238,6 +253,81 @@ prompt_named() {
 
 # For where no link opens a conversation: the person pastes each.
 act_prompts() { each_left prompt_named; }
+
+# Those to say something of: each that a pause of all is about and that is open or not known to be closed, and
+# each that was asked and closed since.
+is_to_answer() {
+  to_pause "$1" || return
+  [ "$RUNS" = no ] || return 0
+  look_at_request "$1"
+  [ "$ASKING" = stands ]
+}
+
+answer_line() {
+  look_at_request "$1"
+  answer_of "$ASKING" "$PROMISE" "$STATE" "$RUNS"
+  printf '%s %s %s\n' "$1" "$ANSWER" "$RUNS"
+}
+
+# Whether this system shows that other programs run: where it does not, every conversation reads as closed.
+sees_others() {
+  [ "$MY_PROCESS" != "$NO_PROCESS" ] && kill -0 "$MY_PROCESS" 2>/dev/null && [ -n "$(start_of "$MY_PROCESS")" ]
+}
+
+# await_answers: sets ANSWERS, a line for each of the others, once none may still change, or once the longest
+# that a request stands has passed.
+await_answers() {
+  end=$(($(date +%s) + REQUEST_LASTS))
+  while :; do
+    ANSWERS=$(here is_to_answer answer_line)
+    case $ANSWERS in *' asked '* | *' busy '*) ;; *) return 0 ;; esac
+    [ "$(date +%s)" -lt "$end" ] || return 0
+    sleep "$WAIT_STEP"
+  done
+}
+
+# said_of <answer> <runs>
+said_of() {
+  case $1 in
+    paused) echo 'paused, safe to close' ;;
+    busy | went) echo 'went on after its pause' ;;
+    unaskable) echo 'cannot be asked' ;;
+    unasked) echo 'not asked' ;;
+    *) if [ "$2" = no ]; then echo 'did not answer, and is closed'; else echo 'did not answer'; fi ;;
+  esac
+}
+
+# A line for each, then whether all can be closed: only when this one has its note and every other is paused.
+# What did not answer is asked no longer, so that it cannot pause once it was said not to have.
+report_answers() {
+  all=yes
+  has "$ME" note.md || { all=no && echo 'Ligamen: this conversation is not paused'; }
+  while read -r id answer runs; do
+    [ -n "$id" ] || continue
+    [ "$answer" = paused ] || all=no
+    [ "$answer" != silent ] || drop "$id" "$REQUEST"
+    look_at "$id"
+    name=$(work_name "$id")
+    printf '%s: %s (%s)\n' "$(said_of "$answer" "$runs")" "${name:-no name}" "$id"
+  done <<EOF_ANSWERS
+$ANSWERS
+EOF_ANSWERS
+  if [ "$all" = yes ]; then
+    echo 'Ligamen: all can be closed'
+  else
+    echo 'Ligamen: not all can be closed: pause in its own window each that is not said to be paused'
+  fi
+}
+
+# act_wait: for who asked all to pause, once it has paused itself. It waits for the others and says each.
+act_wait() {
+  in_a_conversation || return
+  be_kept
+  sees_others || fail 'which conversations are open cannot be told from here: look at your other windows' || return
+  await_answers
+  report_answers
+  printf '%s\n' "$NAME_RULE" >&2
+}
 
 # A work that is held gives a mark only when its conversation is known to be closed: what an open one starts
 # is its own.

@@ -53,6 +53,37 @@ work another conversation took is not among the finished.
 
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
+## Pause all
+
+Type `/ligamen:pause all` in one conversation. Every other open conversation of the project that was sent a message is
+woken, and each writes its note and pauses, at the same time. Only the command that you type asks: ask in words, or let
+a script that an agent runs type it, and none is woken.
+
+The one you typed it in pauses first, then waits for the others, 10 minutes at most: keep it open. It then gives a line
+for each of the others, with its name and id:
+
+| Line | What it means |
+| :- | :- |
+| `paused, safe to close` | Its note is written, and nothing was sent to it since. |
+| `went on after its pause` | It has its note, and something happened since: a turn, an error, or a task or job that will wake it. |
+| `did not answer` | It was asked and wrote no note in time: busy, waiting on your answer, or not woken. It is asked no longer. |
+| `did not answer, and is closed` | It was closed before it could pause. |
+| `not asked` | Nobody asked it: it opened after you typed, or you asked in words. |
+| `cannot be asked` | A Codex conversation: Codex names no process, and wakes none. |
+
+The last line is `Ligamen: all can be closed` when the conversation you typed it in has its note and every line says
+`paused, safe to close`. Else it is `Ligamen: not all can be closed`: go to each of the others and pause it there.
+`Ligamen: this conversation is not paused` is about the one you typed it in. Where the system does not show which
+programs run, as in some sandboxes, it says that it cannot tell.
+
+- A conversation that Ligamen keeps nothing of has no line: look at your other windows once.
+- A window that was open before you installed or updated Ligamen is not woken until Claude Code is started again in it,
+  and reads `did not answer`.
+- In the default permission mode, a conversation that is woken can ask you before it goes on, and does not pause until
+  you answer. `Bash(ligamen *)` and `Skill(ligamen:pause)` in `permissions.allow` of your settings allow its own steps.
+- If you type it in two conversations, each can read the other as `went on after its pause`, while that one still waits.
+- One conversation that is open in two windows is woken in both.
+
 ## What still runs
 
 A program such as a test database can outlive the conversation that started it. `ligamen running` lists, for the
@@ -86,9 +117,10 @@ It can also list what is no leftover:
 
 Claude Code can give a conversation a temporary folder, and what agents copy or build there can weigh several GB. It
 stays [as long as the transcript](https://code.claude.com/docs/en/claude-directory), 30 days by default, or until the
-system clears it. So `/ligamen:pause` has the agent remove from its own what the next conversation does not need, and
-once the work is finished, the agent that took it over tells you where those left are, what they weigh and hold, and
-removes what you agree to. The command `ligamen` itself removes none.
+system clears it. A pause removes none of it. Once the work is finished, the agent that took it over tells you where
+those left are, what they weigh and hold, and removes what you agree to. What a conversation leaves when it finishes its
+own work, or when you run `ligamen forget <id>`, stays until Claude Code or the system clears it. The command `ligamen`
+itself removes none.
 
 ## Permissions
 

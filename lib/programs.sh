@@ -68,6 +68,23 @@ left_roots() {
     }' | sort -n
 }
 
+# no_agent_above <pid> <agents>: the pure rule. Reads a line for each program: pid, parent. True when that
+# program is listed and none of the agents is among its ancestors.
+no_agent_above() {
+  LC_ALL=C awk -v from="$1" -v agents="$(printf %s "$2" | tr '\n' ' ')" '
+    BEGIN { n = split(agents, one, " "); for (i = 1; i <= n; i++) agent[one[i]] = 1 }
+    { parent[$1] = $2 }
+    END {
+      if (!(from in parent)) exit 1
+      for (p = parent[from]; p != "" && steps++ < NR; p = parent[p]) if (p in agent) exit 1
+    }'
+}
+
+# on_its_own <pid> <agents>: whether that program was started by no other agent. False too when that cannot be told.
+on_its_own() {
+  ps -A -o pid=,ppid= 2>/dev/null | no_agent_above "$1" "$2"
+}
+
 # name_of <pid>: the short name of that program, asked alone.
 name_of() {
   name=$(ps -o ucomm= -p "$1" 2>/dev/null | one_line)

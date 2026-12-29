@@ -8,6 +8,9 @@
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
 #   <name>_call <skill> <arg>  what a person types to call a skill
+#   <name>_typed_all <input>  whether that input is of the person typing the pause with all
+#   <name>_watch <path>      the member of what SessionStart prints that has the file watched. False when the
+#                            agent watches none, and its conversations cannot be woken.
 #   <name>_link <surface> <prompt> <folder>  the link that opens a new conversation there, its prompt
 #                            written and not sent. False for a surface that no documented link opens.
 AGENTS=

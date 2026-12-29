@@ -26,6 +26,15 @@ claude_relayed() {
   printf '%s ' '<agent-message' '<cross-session-message' '<task-notification'
 }
 
+# The matcher of the hook has kept the command of the pause only.
+claude_typed_all() {
+  has_key "$1" '"command_args":"all"'
+}
+
+claude_watch() {
+  printf '"watchPaths":["%s"]' "$(json_text "$1")"
+}
+
 claude_call() {
   printf '/ligamen:%s %s\n' "$1" "$2"
 }

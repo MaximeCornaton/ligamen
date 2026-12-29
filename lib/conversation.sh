@@ -2,6 +2,8 @@
 
 # The process of an agent that names none.
 NO_PROCESS=none
+# The seconds a request to pause stands: past them it asks nothing.
+REQUEST_LASTS=600
 
 # An id becomes a path: nothing but letters, digits and dashes.
 is_id() {
@@ -39,6 +41,49 @@ left_as() {
     *:unknown:taken) HOW='holds work it had taken over, and may still be at it' ;;
     *) HOW= ;;
   esac
+}
+
+# request_worth <when it was written> <now>, in seconds: stands, or old. One that is no number, or of a time
+# to come, as after a clock was set back, is old: nobody is paused by what cannot be dated.
+request_worth() {
+  case $1 in
+    '' | *[!0-9]*) echo old ;;
+    *) if [ $(($2 - $1)) -ge 0 ] && [ $(($2 - $1)) -lt "$REQUEST_LASTS" ]; then echo stands; else echo old; fi ;;
+  esac
+}
+
+# answer_of <request: none, stands or old> <promise> <state> <runs>: sets ANSWER, what a conversation says to who
+# asked all to pause. asked and busy may still change: a request stands, or a turn runs after its note. Then silent,
+# paused, went (on after its pause), unaskable (its agent names no process, so it was never asked) or unasked. That
+# no request is there proves nothing: only its own note and its state say that it is paused.
+answer_of() {
+  case $1:$2:$3:$4 in
+    stands:*:yes) ANSWER=asked ;;
+    stands:* | old:*) ANSWER=silent ;;
+    none:note:asked:yes) ANSWER=busy ;;
+    none:note:answered:* | none:note::*) ANSWER=paused ;;
+    none:note:*) ANSWER=went ;;
+    *:unknown) ANSWER=unaskable ;;
+    *) ANSWER=unasked ;;
+  esac
+}
+
+# to_pause <id>: whether a pause of all is about it: one that was sent nothing has nothing to keep. Sets RUNS.
+to_pause() {
+  has_messages "$1" && is_running "$1"
+}
+
+read_asked_at() {
+  IFS= read -r ASKED_AT
+}
+
+# look_at_request <id>: sets ASKING: none, stands or old. It starts a process only when there is a request.
+look_at_request() {
+  ASKING=none
+  has "$1" "$REQUEST" || return 0
+  ASKED_AT=
+  from "$1" "$REQUEST" read_asked_at
+  ASKING=$(request_worth "$ASKED_AT" "$(date +%s)")
 }
 
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the

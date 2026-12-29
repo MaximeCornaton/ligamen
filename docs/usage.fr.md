@@ -58,6 +58,39 @@ n’est dans aucune des deux listes, et celle dont une autre a repris le travail
 Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
 conversation.
 
+## Tout mettre en pause
+
+Tapez `/ligamen:pause all` dans une conversation. Chaque autre conversation ouverte du projet à qui un message a été
+envoyé est réveillée, et chacune écrit sa note et se met en pause, en même temps. Seule la commande que vous tapez le
+demande : demandez-le avec des mots, ou laissez un script lancé par un agent la taper, et aucune n’est réveillée.
+
+Celle où vous l’avez tapée se met en pause d’abord, puis attend les autres, 10 minutes au plus : gardez-la ouverte.
+Elle donne ensuite une ligne pour chacune des autres, avec son nom et son identifiant :
+
+| Ligne | Ce qu’elle veut dire |
+| :- | :- |
+| `paused, safe to close` | Sa note est écrite, et rien ne lui a été envoyé depuis. |
+| `went on after its pause` | Elle a sa note, et quelque chose s’est passé depuis : un tour, une erreur, ou une tâche, planifiée ou non, qui la réveillera. |
+| `did not answer` | On le lui a demandé et elle n’a pas écrit de note à temps : occupée, en attente de votre réponse, ou pas réveillée. On ne le lui demande plus. |
+| `did not answer, and is closed` | Elle a été fermée avant de pouvoir se mettre en pause. |
+| `not asked` | Personne ne le lui a demandé : elle s’est ouverte après que vous l’avez tapée, ou vous l’avez demandé avec des mots. |
+| `cannot be asked` | Une conversation de Codex : Codex ne nomme aucun processus, et n’en réveille aucune. |
+
+La dernière ligne est `Ligamen: all can be closed` quand la conversation où vous l’avez tapée a sa note et que chaque
+ligne dit `paused, safe to close`. Sinon, c’est `Ligamen: not all can be closed` : allez dans chacune des autres et
+mettez-la en pause là. `Ligamen: this conversation is not paused` parle de celle où vous l’avez tapée. Là où le système
+ne montre pas quels programmes tournent, comme dans certains bacs à sable, Ligamen dit qu’il ne peut pas le savoir.
+
+- Une conversation dont Ligamen ne garde rien n’a pas de ligne : regardez une fois vos autres fenêtres.
+- Une fenêtre ouverte avant que vous installiez ou mettiez à jour Ligamen n’est pas réveillée tant que Claude Code n’y
+  est pas relancé, et affiche `did not answer`.
+- Dans le mode de permission par défaut, une conversation réveillée peut vous demander avant de continuer, et ne se met
+  pas en pause tant que vous n’avez pas répondu. `Bash(ligamen *)` et `Skill(ligamen:pause)` dans `permissions.allow`
+  de vos réglages autorisent ses propres étapes.
+- Si vous la tapez dans deux conversations, chacune peut lire l’autre comme `went on after its pause`, tant que
+  celle-ci attend encore.
+- Une conversation ouverte dans deux fenêtres est réveillée dans les deux.
+
 ## Ce qui tourne encore
 
 Un programme comme une base de test peut survivre à la conversation qui l’a lancé. `ligamen running` liste, pour l’agent
@@ -93,10 +126,11 @@ La liste peut aussi montrer ce qui n’a pas été laissé :
 
 Claude Code peut donner à une conversation un dossier temporaire, et ce que les agents y copient ou y construisent peut
 peser plusieurs Go. Il reste [aussi longtemps que la transcription](https://code.claude.com/docs/en/claude-directory),
-30 jours par défaut, ou jusqu’à ce que le système le vide. Donc `/ligamen:pause` fait retirer à l’agent, dans le sien,
-ce dont la conversation suivante n’a pas besoin, et une fois le travail fini, l’agent qui l’avait repris vous dit où
-sont ceux qui restent, ce qu’ils pèsent et contiennent, et retire ce que vous acceptez de perdre. La commande `ligamen`
-elle-même n’en retire aucun.
+30 jours par défaut, ou jusqu’à ce que le système le vide. Une pause n’en retire rien. Une fois le travail fini,
+l’agent qui l’avait repris vous dit où sont ceux qui restent, ce qu’ils pèsent et contiennent, et retire ce que vous
+acceptez de perdre. Ce qu’une conversation laisse quand elle finit son propre travail, ou quand vous lancez
+`ligamen forget <id>`, reste jusqu’à ce que Claude Code ou le système le vide. La commande `ligamen` elle-même n’en
+retire aucun.
 
 ## Permissions
 
@@ -171,4 +205,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 2442cdb17147 -->
+<!-- From docs/usage.md, 7945c56c3683 -->

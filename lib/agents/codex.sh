@@ -34,6 +34,15 @@ codex_relayed() {
   :
 }
 
+# It tells no hook what was typed, and watches no file.
+codex_typed_all() {
+  return 1
+}
+
+codex_watch() {
+  return 1
+}
+
 codex_call() {
   printf "\$ligamen:%s %s\n" "$1" "$2"
 }

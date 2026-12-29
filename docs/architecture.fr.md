@@ -21,7 +21,8 @@ deux sont derrière un seul port.
 
 Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
 sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, comment
-commence un message qu’on lui envoie sans que personne le tape, ce qu’une personne tape pour appeler un skill, et le
+commence un message qu’on lui envoie sans que personne le tape, ce qu’une personne tape pour appeler un skill, si une
+personne a tapé une commande avec `all`, comment on lui dit de surveiller un fichier, et le
 lien qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
 message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
 `.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
@@ -44,6 +45,7 @@ ancienne, seule, n’est pas une conversation.
 | une tâche, planifiée ou non, qui la réveillera | oui | non |
 | de quoi savoir quels programmes elle a laissés en marche | oui | non : pas essayé |
 | un tour qui a échoué | oui | non |
+| une commande tapée par une personne, vue par un hook, et un fichier qu’il surveille | oui | non : on ne peut pas lui demander de se mettre en pause |
 | un résumé à qui l’on dit quoi garder | oui | non : il ignore ce que PreCompact affiche |
 | le temps laissé à un hook par défaut | 600 s, UserPromptSubmit 30, SessionEnd 1,5 | 600 s, SessionEnd 1 et au plus 3 |
 
@@ -91,8 +93,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   repris. Une ligne au milieu des messages vaudrait aussi pour ceux d’un autre travail, un message pourrait la citer, et
   une horloge qui recule la mettrait au mauvais endroit.
 - **Un hook ne bloque jamais.** Il sort avec 0 quoi qu’il arrive, même mal installé, et l’agent l’annule quand son temps
-  est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
-  arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
+  est écoulé. La seule exception est le réveil : un hook que Claude Code lance à part (`asyncRewake`) sort avec 2 pour
+  démarrer un tour, par une variable que la façade met d’abord elle-même à 0. Rien d’autre ne sort avec 2, ce qui
+  bloque un agent : Codex ignore `args`, il lancerait donc sans ses arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
   regard ne lance donc aucun processus, sauf si le travail a pu être laissé.
 - **Une promesse dure jusqu’à ce que quelqu’un y mette fin.** Sans promesse, une réponse est une fin : proposer toute
   conversation fermée noierait la liste. `ligamen list` les compte seulement, les montre si on le demande, et l’une
@@ -133,7 +136,18 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   qu’une fois que l’on sait sa conversation fermée. Une liste de programmes où manque l’agent qui la demande est celle
   d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter, et pour ce qui peut être
   supprimé, est la ligne qui finit chaque réponse, et les skills disent seulement de la suivre.
-- **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
+- **Une demande de pause est un seul fichier daté**, `request`, dans le dossier de la conversation à qui elle est faite,
+  et elle vaut 10 minutes. Rien d’autre ne la note, son absence ne prouve donc rien : seules sa note et son état font
+  dire qu’une conversation est en pause. `ligamen pause` écrit la note, puis la retire ; `ligamen wait` retire celles
+  qui restent, avant de dire qu’elles n’ont pas répondu. Un réveil tardif ne met donc personne en pause.
+- **Seule une personne demande.** La demande est écrite par le hook de la commande tapée (`UserPromptExpansion`), pas
+  par un skill, qu’un modèle appelle aussi, et pas depuis une conversation qu’un autre agent fait tourner.
+- **Un seul objet au démarrage.** `SessionStart` affiche ensemble le message d’accueil, le travail inachevé et le
+  fichier à surveiller : deux objets sont lus comme aucun, et la surveillance est perdue sans un mot.
+- **Ce qui réveille est dit avec les mots de Ligamen**, sans aucun nom tiré du dépôt : qui a tapé quoi, et qu’il faut
+  d’abord vérifier la demande.
+- **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul, sauf la pause
+  qu’elle a tapée pour toutes.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
 
@@ -142,7 +156,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
     for test in tests/*.test.sh; do sh "$test"; done
 
 `SH=dash` lance le programme dans un autre shell. `rules.test.sh` tient les règles pures et la forme du code,
-`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `running.test.sh`
+`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `pause.test.sh`
+la pause de toutes, `running.test.sh`
 ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
 l’autre, et `pages.test.sh` ce que les pages disent du code.
 
@@ -218,4 +233,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 9cdb4572e2a8 -->
+<!-- From docs/architecture.md, 174a17105434 -->

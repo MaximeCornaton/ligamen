@@ -4,6 +4,7 @@
 #   process.<pid>        the start of a process that has it open, process.none when the agent names none
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
+#   request              when another conversation asked it to pause, in seconds, until it has
 #   asked/<seconds>.<pid>  a message as the agent sent it
 #   finished.<seconds>.<pid>/  what was asked/, once its work was said finished
 #   <event>.json         the last input of that hook, as the agent sent it. Before 0.8.0, that of
@@ -15,6 +16,7 @@ unset TAKEN
 FIRST_KEPT=
 KEPT_DAYS=30
 ASKED=asked
+REQUEST=request
 FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
 UNREAD='[cannot be read]'
@@ -210,6 +212,11 @@ has_messages() {
 
 has() {
   [ -f "$STORE/$1/$2" ]
+}
+
+# request_file <id>: the path of its request, for an agent to watch.
+request_file() {
+  printf '%s\n' "$STORE/$1/$REQUEST"
 }
 
 # from <id> <name> <reader...>: runs the reader on that file, not at all without it. A reader that

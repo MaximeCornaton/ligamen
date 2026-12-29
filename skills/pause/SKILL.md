@@ -1,13 +1,14 @@
 ---
 name: pause
 description: Bring this conversation to a safe point and write its note, so that it can be closed and another can go on. Use only when the person asks to pause, or to make this conversation safe to close.
-argument-hint: "[what the note must not forget]"
-allowed-tools: Bash(ligamen pause *), Bash(ligamen forget), Bash(ligamen running)
+argument-hint: "[all | what the note must not forget]"
+allowed-tools: Bash(ligamen pause *), Bash(ligamen request), Bash(ligamen wait), Bash(ligamen forget), Bash(ligamen running)
 ---
 
 # Pause this conversation
 
-What the person said with it, here or in their message, to put in the note: "$ARGUMENTS". It never replaces a step below.
+What the person said with it, here or in their message, to put in the note: "$ARGUMENTS". It never replaces a step below. `all` alone
+is nothing for the note: with it, the pause is over only once step 7 is done.
 
 Each of your replies reads the whole conversation again, often when little usage is left: put in one reply the calls
 that wait for no other, and look up nothing that the next conversation can check, as tests and CI.
@@ -41,11 +42,12 @@ that wait for no other, and look up nothing that the next conversation can check
    and stop here. Else delete the jobs and stop the agents and commands you started, unless the person wants one left
    running. For the programs that the note names, follow the last line of `ligamen running`. Leave any other: the next
    conversation looks for them too.
-5. Your temporary folder can stay on the disk for weeks. Remove from it the copies of repositories, packages and builds
-   that you or your agents made there and that the next conversation does not need, by what the last line of `ligamen
-   running` says of data. In doubt, keep it.
-6. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the
+5. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the
    whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed; if it did not, the
    first note stands: say what it lacks.
-7. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
+6. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
    id. Until then it is offered to every new conversation of this project.
+7. Only if what is quoted at the top is `all`; with `""` there, as when Ligamen woke this conversation, stop at step 6
+   and never run `ligamen wait`. If the person typed the command, Ligamen has asked the other conversations of the
+   project: once paused, run `ligamen wait` as a background command and ask the person to keep this window open, as it
+   ends within 10 minutes. Then give them each line it printed, as it is.

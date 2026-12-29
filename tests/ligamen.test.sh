@@ -781,9 +781,11 @@ check 'and it is said by the next one that is kept' is "$(start b)" "$hello"
 afresh
 offers=$(
   . "$root/lib/store.sh"
+  . "$root/lib/conversation.sh"
   . "$root/lib/hooks.sh"
   is_agent() { :; }
-  use_agent() { ME=w MY_FOLDER=/x MY_PROCESS=none; }
+  claude_watch() { return 1; }
+  use_agent() { AGENT=claude ME=w MY_FOLDER=/x MY_PROCESS=none; }
   has_key() { [ "$2" = '"source":"startup"' ]; }
   look_at() { PROJECT=/x; }
   record() { make w && put w where /x; }

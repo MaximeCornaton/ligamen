@@ -16,6 +16,8 @@ Stop no answered
 Stop yes waiting
 StopFailure no failed
 StopFailure yes failed
+UserPromptExpansion no
+FileChanged no
 PostCompact no
 TABLE
 
@@ -142,12 +144,25 @@ check 'two processes have two starts' [ "$(start_of 1)" != "$(start_of $$)" ]
 
 hooks() { python3 -c 'import json, sys
 for event, groups in json.load(open(sys.argv[1]))["hooks"].items():
-    for hook in groups[0]["hooks"]: print(event, *hook["args"], hook.get("timeout"), hook["command"], sorted(hook))' "$root/hooks/hooks.json"; }
+    assert len(groups) == 1
+    for hook in groups[0]["hooks"]: print(event, groups[0].get("matcher"), *hook["args"], hook.get("timeout"), hook.get("asyncRewake"), hook["command"], sorted(hook))' "$root/hooks/hooks.json"; }
 check 'every event is asked for, and none can hold a conversation' is "$(hooks)" "$(
-  for event in 'SessionStart 10' 'SessionEnd None' 'UserPromptSubmit 10' 'Stop 10' 'StopFailure 10' 'PreCompact 10' 'PostCompact 10'; do
-    case $event in (*None) keys="'args', 'command', 'type'" ;; (*) keys="'args', 'command', 'timeout', 'type'" ;; esac
-    echo "${event% *} hook claude $event \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
-  done
+  while read -r event matcher timeout wakes; do
+    keys="'args', 'command', 'timeout', 'type'"
+    [ "$timeout" != None ] || keys="'args', 'command', 'type'"
+    [ "$wakes" = None ] || keys="'args', 'asyncRewake', 'command', 'timeout', 'type'"
+    echo "$event $matcher hook claude $event $timeout $wakes \${CLAUDE_PLUGIN_ROOT}/bin/ligamen [$keys]"
+  done <<'EVENTS'
+SessionStart None 10 None
+SessionEnd None None None
+UserPromptSubmit None 10 None
+UserPromptExpansion ^ligamen:pause$ 10 None
+FileChanged None 10 True
+Stop None 10 None
+StopFailure None 10 None
+PreCompact None 10 None
+PostCompact None 10 None
+EVENTS
 )"
 codex_hooks() { python3 -c 'import json, sys
 manifest = json.load(open(sys.argv[1] + "/.codex-plugin/plugin.json"))
@@ -255,8 +270,62 @@ check 'a pause ends nothing before its note' is "$(printf '%s' "$before_the_note
 check 'it reaches a safe point' is "$(step 1 pause)" '1. Reach a safe point. Finish the current step if it is short, else undo it. Wait for the end of a command that would do harm cut halfway, as a migration: closing this window would cut it. Start nothing new. Commit only what you were already allowed to commit. '
 check 'it gets what the note needs' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So get what you do not hold of them: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Run `ligamen running` too, for the programs that outlive them, such as a test database. It can miss some that you know you started: name those in the note too. End none of them yet. '
 check 'it ends what the note holds, once it is kept' is "$(step 4 pause)" '4. If it printed anything but `paused, safe to close`, end nothing: say what, and that the conversation is not saved, and stop here. Else delete the jobs and stop the agents and commands you started, unless the person wants one left running. For the programs that the note names, follow the last line of `ligamen running`. Leave any other: the next conversation looks for them too. '
-check 'it corrects its note, and says it last' is "$(step 6 pause)" '6. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed; if it did not, the first note stands: say what it lacks. '
-check 'it removes only its own copies' is "$(step 5 pause)" '5. Your temporary folder can stay on the disk for weeks. Remove from it the copies of repositories, packages and builds that you or your agents made there and that the next conversation does not need, by what the last line of `ligamen running` says of data. In doubt, keep it. '
+check 'it corrects its note, and says it last' is "$(step 5 pause)" '5. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed; if it did not, the first note stands: say what it lacks. '
+check 'it removes no file: that is for who finishes the work' is "$(sed '1,/^# Pause/d' "$root/skills/pause/SKILL.md" | grep -ciwE 'remove|temporary folder can stay')" 0
+check 'it waits for the others only when all was given' holds "$(sed -n '/^7\. /,$p' "$root/skills/pause/SKILL.md" | tr '\n' ' ' | tr -s ' ')" 'Only if what is quoted at the top is `all`; with `""` there, as when Ligamen woke this conversation, stop at step 6 and never run `ligamen wait`.'
+for act in 'request' 'wait'; do
+  check "pause may run: $act" grep -qF "Bash(ligamen $act)" "$root/skills/pause/SKILL.md"
+done
+check 'what wakes names the act that answers, and the skill' is "$(grep -c 'Run ligamen request: .*the skill ligamen:pause now, giving it nothing; else do nothing' "$root/lib/hooks.sh")" 1
+
+# What a request is worth at an age.
+while read -r written now worth; do
+  [ "$written" != - ] || written=
+  check "a request written at $written, at $now" is "$(request_worth "$written" "$now")" "$worth"
+done <<'TABLE'
+1000 1000 stands
+1000 1599 stands
+1000 1600 old
+1000 999 old
+- 1000 old
+10x 1000 old
+TABLE
+
+# What each says to who asked all to pause.
+while IFS='|' read -r asking promise state runs answer; do
+  answer_of "$asking" "$promise" "$state" "$runs"
+  check "answer, request $asking, promise $promise, $state, running $runs" is "$ANSWER" "$answer"
+done <<'TABLE'
+stands|none|answered|yes|asked
+stands|note|answered|yes|asked
+stands|none|asked|no|silent
+old|note|answered|yes|silent
+none|note|answered|yes|paused
+none|note|answered|unknown|paused
+none|note|answered|no|paused
+none|note||yes|paused
+none|note|asked|yes|busy
+none|note|asked|unknown|went
+none|note|asked|no|went
+none|note|waiting|yes|went
+none|note|failed|yes|went
+none|none|answered|unknown|unaskable
+none|taken|asked|unknown|unaskable
+none|none|answered|yes|unasked
+none|taken|answered|yes|unasked
+TABLE
+
+# Who may ask: one that no agent started. Lines: pid, parent.
+tree='1 0
+10 1
+11 10
+20 11
+30 1'
+may() { printf '%s\n' "$tree" | no_agent_above "$1" "$(printf '%s\n' "$2" "$3")"; }
+check 'one that the person started may ask' may 30 30 10
+check 'one under a live agent may not, however far' not may 20 10 20
+check 'nor one that is not listed, which cannot be told' not may 99 10 ''
+check 'a list that goes round ends' eval 'printf "5 6\n6 5\n" | (ulimit -t 5; no_agent_above 5 7)'
 check 'its note names the programs' holds "$(step 3 pause)" 'what a pause stops, programs too, and how to start each again'
 check 'the note is alone in its reply' holds "$(step 3 pause)" 'nothing else in the same reply'
 check 'one rule says what is started again' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. A pause stops them before that file is written: what its note says it stopped still counts. Most ended with their window. Name them, start again and say which, each that is still needed, that the person did not end, and that neither runs now nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do harm, as a deploy or a message sent, ask. '

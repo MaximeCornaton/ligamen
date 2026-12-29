@@ -44,6 +44,7 @@ conversation that it keeps. To try it: `/ligamen:pause`, close that conversation
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
+| `/ligamen:pause all` | Every other open conversation of the project is woken and pauses too, at the same time. The one you typed it in then says which can be closed: see [Pause all](docs/usage.md#pause-all). |
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 

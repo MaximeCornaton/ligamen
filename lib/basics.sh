@@ -112,6 +112,14 @@ opening() {
     }'
 }
 
+# json_text <text>: as the inside of a JSON string, for one that holds no control character, as a path.
+json_text() {
+  case $1 in
+    *[\\\"]*) printf %s "$1" | sed 's/[\\"]/\\&/g' ;;
+    *) printf %s "$1" ;;
+  esac
+}
+
 one_line() {
   tr -d '\n' | plain
 }

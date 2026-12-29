@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+- `/ligamen:pause all`, typed once, wakes every other open conversation of the project: each writes its note and pauses,
+  at the same time. The one you typed it in then says of each whether it can be closed: see
+  [Pause all](docs/usage.md#pause-all). It works with Claude Code; a Codex conversation reads `cannot be asked`.
+- Claude Code has to be started again in a window that was open before the update, or it is not woken.
+- A pause no longer removes files from the temporary folder of the conversation. Once the work is finished, the agent
+  that took it over still offers to remove them: see [Temporary folders](docs/usage.md#temporary-folders).
+
 ## 0.9.1
 
 - A conversation that you closed after its answer is still not offered, and `ligamen list` now says how many there are.

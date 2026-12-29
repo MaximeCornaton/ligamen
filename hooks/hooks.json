@@ -3,6 +3,8 @@
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "SessionStart"], "timeout": 10 }] }],
     "SessionEnd": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "SessionEnd"] }] }],
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "UserPromptSubmit"], "timeout": 10 }] }],
+    "UserPromptExpansion": [{ "matcher": "^ligamen:pause$", "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "UserPromptExpansion"], "timeout": 10 }] }],
+    "FileChanged": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "FileChanged"], "timeout": 10, "asyncRewake": true }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "Stop"], "timeout": 10 }] }],
     "StopFailure": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "StopFailure"], "timeout": 10 }] }],
     "PreCompact": [{ "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/ligamen", "args": ["hook", "claude", "PreCompact"], "timeout": 10 }] }],

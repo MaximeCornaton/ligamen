@@ -1,19 +1,21 @@
 #!/bin/sh
 # The facade: every hook and every skill comes through here.
-# A hook that exits otherwise than 0 can block the agent: in a hook, every exit is 0.
-[ "${1:-}" != hook ] || trap 'exit 0' EXIT
+# A hook that exits otherwise than 0 can block the agent: in a hook, every exit is 0, save that of a wake,
+# which is 2 and is set here to 0 first, whatever the environment holds.
+HOOK_STATUS=0
+[ "${1:-}" != hook ] || trap 'exit "$HOOK_STATUS"' EXIT
 
 LIB=${0%/*}/../lib
 for part in basics store conversation programs agents hooks acts; do . "$LIB/$part.sh"; done
 
 case ${1:-} in
-  hook | pause | list | read | asked | take | forget | prompts | reopen | running)
+  hook | pause | request | wait | list | read | asked | take | forget | prompts | reopen | running)
     act=$1
     shift
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list [finished] | read <id> | asked <id> | take <id> | forget [id] | prompts | reopen <surface> | running\n' >&2
+    printf 'usage: ligamen pause <note | request | wait | list [finished] | read <id> | asked <id> | take <id> | forget [id] | prompts | reopen <surface> | running\n' >&2
     # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
     exit 1
     ;;

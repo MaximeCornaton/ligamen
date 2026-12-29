@@ -48,8 +48,12 @@ as() (
 # event <id> <event> [input]
 event() { printf '%s' "${3:-{\}}" | as "$1" hook claude "$2"; }
 
-# start <id> [source]: what a conversation is told when it starts.
-start() { event "$1" SessionStart "{\"source\":\"${2:-startup}\"}"; }
+# start_raw <id> [source]: what a conversation is told when it starts. start: the same without the file that it is
+# told to watch, which every one is told.
+start_raw() { event "$1" SessionStart "{\"source\":\"${2:-startup}\"}"; }
+start() {
+  start_raw "$@" | sed 's/,\{0,1\}"watchPaths":\["[^"]*request"\]//; s/,\{0,1\}"hookSpecificOutput":{"hookEventName":"SessionStart"}//; /^{}$/d'
+}
 
 # within <folder> <function...>: runs it as if Claude Code was opened there. A variable written before a
 # function can outlive it, so it is set in a subshell.

@@ -20,8 +20,9 @@ happened, skills read it back. The core names no agent and no software: both are
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
 runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
-and nobody typed begins, what a person types to call a skill, and the link that opens a new conversation in each
-software that documents one: no such link, and the person pastes a prompt. So the core names no agent and no software.
+and nobody typed begins, what a person types to call a skill, whether a person typed a command with `all`, how it is told
+to watch a file, and the link that opens a new conversation in each software that documents one: no such link, and the
+person pastes a prompt. So the core names no agent and no software.
 What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
 `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
@@ -41,6 +42,7 @@ no conversation.
 | a task or a job that will wake it | yes | no |
 | programs that it left running can be told | yes | no: not tried |
 | a turn that failed | yes | no |
+| a command that a person typed, seen by a hook, and a file that it watches | yes | no: it cannot be asked to pause |
 | a summary told what to hold | yes | no: it ignores what PreCompact prints |
 | the time a hook has by default | 600 s, UserPromptSubmit 30, SessionEnd 1.5 | 600 s, SessionEnd 1 and at most 3 |
 
@@ -85,8 +87,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   the messages would speak for those of another work too, a message could quote it, and a clock that goes back would
   misplace it.
 - **A hook never blocks.** It exits 0 whatever happens, a broken install included, and the agent cancels it when its
-  time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
-  bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
+  time is over. The one exception is the wake: a hook that Claude Code runs apart (`asyncRewake`) exits 2 to start a
+  turn, by a variable that the facade first sets to 0 itself. Nothing else exits 2, which blocks an agent: Codex ignores
+  `args`, so it would run a hook line of Claude Code bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
   left.
 - **A promise lasts until someone ends it.** Without one, an answer is an end: to offer every closed conversation
   would drown the list. So it is only counted by `ligamen list`, shown when asked, and taken like any other. A note says that the work is safe, and
@@ -120,7 +123,17 @@ holds its table. What ended with an answer and promised nothing is what the same
   person's: neither is listed. A work that is held counts only once its conversation is known to be closed. A list of
   programs that lacks the asking agent is that of another space of processes: it cannot be told. The rule for
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
-- **The person says go.** Nothing is opened, taken over or sent by itself.
+- **A request to pause is one dated file**, `request`, in the folder of the conversation that it asks, and it stands for
+  10 minutes. Nothing else records it, so its absence proves nothing: a conversation is said to be paused by its note and
+  its state alone. `ligamen pause` writes the note, then drops it; `ligamen wait` drops those left, before it says that
+  they did not answer. So a late wake pauses nobody.
+- **Only a person asks.** The request is written by the hook of the typed command (`UserPromptExpansion`), not by a
+  skill, which a model calls too, and not from a conversation that another agent runs.
+- **One object at the start.** `SessionStart` prints the greeting, the unfinished work and the file to watch together:
+  two objects are read as none, and the watch is lost without a word.
+- **What wakes is in Ligamen's own words**, with no name from the store: who typed what, and that the request is to be
+  checked first.
+- **The person says go.** Nothing is opened, taken over or sent by itself, save the pause that they typed for all.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.
 
@@ -129,7 +142,7 @@ holds its table. What ended with an answer and promised nothing is what the same
     for test in tests/*.test.sh; do sh "$test"; done
 
 `SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
-`ligamen.test.sh` whole conversations through the facade, in a throwaway home, `running.test.sh` what they
+`ligamen.test.sh` whole conversations through the facade, in a throwaway home, `pause.test.sh` a pause of all, `running.test.sh` what they
 leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents, and
 `pages.test.sh` what the pages say of the code.
 

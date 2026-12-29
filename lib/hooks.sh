@@ -16,14 +16,6 @@ drop_process() {
   drop "$1" "process.$MY_PROCESS"
 }
 
-# Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
-tell_what_was_left() {
-  left=$(($(left_here mark | wc -l)))
-  [ "$left" -ne 0 ] || return 0
-  said="Ligamen: unfinished work of earlier conversations in this project: $left."
-  printf '{"systemMessage":"%s Say: go on, or say that it is finished.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$said"
-}
-
 tell_who_took_over() {
   holder_of "$ME"
   [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue %s, which takes it back.\n' "$HOLDER" "$HOLDER"
@@ -35,8 +27,82 @@ is_new() {
 }
 
 # The one sign that it works, said while nothing was kept before: to the person only, so the model reads nothing.
+greeting() {
+  printf 'Ligamen is on: this conversation is kept in %s, on this machine.\n' "$(shown_store)"
+}
+
 greet() {
-  printf '{"systemMessage":"Ligamen is on: this conversation is kept in %s, on this machine."}\n' "$(shown_store)"
+  printf '{"systemMessage":"%s"}\n' "$(greeting)"
+}
+
+# What wakes a conversation that was asked, in words of Ligamen alone: nothing of the store is in it. It can come
+# late, when the request no longer stands.
+wake_line() {
+  printf 'Ligamen: the person typed %s in another conversation of this project. Run ligamen request: if it says that the request still stands, run the skill ligamen:pause now, giving it nothing; else do nothing.\n' "$("${AGENT}_call" pause all)"
+}
+
+# wake <input>: of a change to a watched file. Only that of its own request wakes, while it stands.
+wake() {
+  has_key "$1" "/$ME/$REQUEST\"" || return 0
+  look_at_request "$ME"
+  [ "$ASKING" = stands ] || return 0
+  wake_line >&2
+  HOOK_STATUS=2
+}
+
+# One with no process to show that it is open is not asked: its agent wakes none.
+is_to_ask() {
+  to_pause "$1" && [ "$RUNS" = yes ]
+}
+
+# One that cannot be written is not asked, and says so to who waits.
+ask_one() {
+  put "$1" "$REQUEST" "$(date +%s)" || :
+}
+
+# Said to the agent with the typed command: a small one stops at the pause, short of the step that waits.
+after_asking() {
+  printf '{"hookSpecificOutput":{"hookEventName":"UserPromptExpansion","additionalContext":"Ligamen: the other conversations of this project were asked to pause. Once this one is paused, step 7 of the skill is still to do: run ligamen wait as a background command."}}\n'
+}
+
+# Asks every other open conversation of the project to pause. Not from one that another agent runs: a script or an
+# agent can type the command, and only a person may ask.
+ask_others() {
+  on_its_own "$MY_PROCESS" "$(live_agents)" || return 0
+  here is_to_ask ask_one
+  after_asking
+}
+
+# start_of_session <input>: the one object that a SessionStart hook may print. Two are read as none, and the
+# watch is lost in silence.
+start_of_session() {
+  said='' told=''
+  if was_first; then
+    ! has "$ME" where || said=$(greeting)
+  elif is_new "$1"; then
+    # Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
+    left=$(($(left_here mark | wc -l)))
+    if [ "$left" -ne 0 ]; then
+      said="Ligamen: unfinished work of earlier conversations in this project: $left."
+      told="$said When the person says to go on, or that it is finished: skill ligamen:continue."
+      said="$said Say: go on, or say that it is finished."
+    fi
+  fi
+  # A request written before the watch gives no event: it is said here, or it is over.
+  look_at_request "$ME"
+  case $ASKING in
+    stands) told="$told${told:+ }$(wake_line)" ;;
+    old) drop "$ME" "$REQUEST" ;;
+  esac
+  members=
+  [ -z "$told" ] || members="\"additionalContext\":\"$told\""
+  if has "$ME" where && watch=$("${AGENT}_watch" "$(request_file "$ME")"); then
+    members="$members${members:+,}$watch"
+  fi
+  object=
+  [ -z "$said" ] || object="\"systemMessage\":\"$said\""
+  [ -z "$members" ] || object="$object${object:+,}\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",$members}"
+  [ -z "$object" ] || printf '{%s}\n' "$object"
 }
 
 # act_hook <agent> <event>
@@ -57,9 +123,12 @@ act_hook() {
       record "$MY_FOLDER" "$PROJECT"
       record_process
       sweep
-      # Where nothing was kept, nothing was left: a hook gives one object, the greeting then.
-      was_first || ! is_new "$input" || tell_what_was_left
+      # It says the greeting itself, in its one object.
+      start_of_session "$input"
+      return
       ;;
+    UserPromptExpansion) ! "${AGENT}_typed_all" "$input" || ask_others ;;
+    FileChanged) wake "$input" ;;
     UserPromptSubmit)
       tell_who_took_over
       keep "$2" "$input"

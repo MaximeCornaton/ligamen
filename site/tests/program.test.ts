@@ -39,7 +39,7 @@ describe("the page shows what the program says, word for word", () => {
   test("an unfinished work", async () => {
     const hooks = await read("lib/hooks.sh");
     expect(hooks).toContain(`said="${LEFT.replace("1.", "$left.")}"`);
-    expect(hooks).toContain(`"systemMessage":"%s ${OFFER}"`);
+    expect(hooks).toContain(`said="$said ${OFFER}"`);
   });
   test("its install", async () => {
     const readme = await read("README.md");
