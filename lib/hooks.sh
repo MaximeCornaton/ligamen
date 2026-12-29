@@ -29,9 +29,9 @@ tell_who_took_over() {
   [ -z "$HOLDER" ] || printf 'Ligamen: conversation %s took over the earlier work of this one. Delete the scheduled jobs that moved there. When the person says to go on with that work here: skill ligamen:continue %s, which takes it back.\n' "$HOLDER" "$HOLDER"
 }
 
-# The one sign that it works, said by the one that makes the store: to the person only, so the model reads nothing.
+# The one sign that it works, said while nothing was kept before: to the person only, so the model reads nothing.
 greet() {
-  printf '{"systemMessage":"Ligamen is on: this conversation is kept in %s, on this machine. Said once."}\n' "$(shown_store)"
+  printf '{"systemMessage":"Ligamen is on: this conversation is kept in %s, on this machine."}\n' "$(shown_store)"
 }
 
 # act_hook <agent> <event>
@@ -63,5 +63,5 @@ act_hook() {
     PreCompact) printf '%s\n' "$SUMMARY_RULE" ;;
     Stop | StopFailure | PostCompact) keep "$2" "$input" ;;
   esac
-  ! made_store || ! has "$ME" where || greet
+  ! was_first || ! has "$ME" where || greet
 }

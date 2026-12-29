@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib.sh"
 
 # The first conversation that is kept is told that Ligamen is on: the person only, so that the model reads nothing.
-hello='{"systemMessage":"Ligamen is on: this conversation is kept in ~/.ligamen, on this machine. Said once."}'
+hello='{"systemMessage":"Ligamen is on: this conversation is kept in ~/.ligamen, on this machine."}'
 check 'the first one is told that it works' is "$(start a)" "$hello"
 check 'and nobody is after that' is "$(start b)$(ask b)$(start a resume)" ''
 afresh
@@ -750,16 +750,18 @@ event b StopFailure
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
-# Said once, by one of those that start together, and only of what was written.
+# Said until something was kept, by those that start before that, and only of what was written.
 afresh
 told_of=$(for one in 1 2 3 4 5 6 7 8; do start "w$one" & done; wait)
-check 'windows that open together are told once' is "$(printf '%s\n' "$told_of" | grep -c 'Ligamen is on')" 1
+check 'of the windows that open together, one at least is told' holds "$told_of" 'Ligamen is on'
+check 'and none that comes after' is "$(start w9)" ''
 afresh
 printf '#!/bin/sh\nexit 1\n' >"$base/bin/mv"
 chmod +x "$base/bin/mv"
 silent=$(start a 2>/dev/null)
 rm "$base/bin/mv"
 check 'nothing is said of what was not written' is "$silent" ''
+check 'and it is said by the next one that is kept' is "$(start b)" "$hello"
 
 # Before 0.8.0 the one message kept was beside the others.
 afresh

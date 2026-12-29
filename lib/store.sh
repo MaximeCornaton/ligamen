@@ -12,16 +12,16 @@
 umask 077
 STORE=${HOME:?}/.ligamen
 unset TAKEN
-STORE_MADE=
+FIRST_KEPT=
 KEPT_DAYS=30
 ASKED=asked
 FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
 UNREAD='[cannot be read]'
 
-# make <id>: its folder. Nothing else makes one, see record. Of those that find no store at once, one makes it.
+# make <id>: its folder. Nothing else makes one, see record. Before, it sees whether anything is kept yet.
 make() {
-  [ -d "$STORE" ] || ! mkdir "$STORE" 2>/dev/null || STORE_MADE=yes
+  holds_work || FIRST_KEPT=yes
   [ -d "$STORE/$1" ] || mkdir -p "$STORE/$1"
 }
 
@@ -160,9 +160,17 @@ shown_store() {
   printf '%s/%s\n' '~' "${STORE##*/}"
 }
 
-# Whether this process made the store: nothing was kept on this machine, or it was removed since.
-made_store() {
-  [ -n "$STORE_MADE" ]
+# Whether any conversation is kept with the place of its work. It starts no process.
+holds_work() {
+  for one in "$STORE"/*/where; do
+    [ ! -f "$one" ] || return 0
+  done
+  return 1
+}
+
+# Whether nothing was kept when this process first had to make a folder. Those that start at once can all find it so.
+was_first() {
+  [ -n "$FIRST_KEPT" ]
 }
 
 is_kept() {
