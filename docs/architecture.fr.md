@@ -101,6 +101,11 @@ repris. `tests/rules.test.sh` en contient le tableau.
   note vaut donc pour toute la lignée de conversations, et oublier ne peut désigner qu’un travail.
 - **Un dossier n’existe jamais sans le lieu de son travail**, sinon il ne serait proposé à personne : seul `record` en
   crée un, et écrire dans un dossier qui vient d’être repris échoue. Un projet connu n’est jamais remplacé par rien.
+- **Une pause se fait en peu de réponses.** Chacune relit toute la conversation, et une pause arrive souvent quand la
+  limite d’usage est proche. Le skill demande donc une réponse pour regarder et une pour terminer, et la note est le
+  premier appel de celle-ci : quoi qui coupe la pause, rien n’a été arrêté sans avoir été écrit. Aucune commande ne
+  rassemble à la place de l’agent : les appels d’une même réponse n’en coûtent déjà qu’une, et le programme ignore
+  quels worktrees sont ceux du travail.
 - **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
@@ -203,4 +208,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 4bab97b94330 -->
+<!-- From docs/architecture.md, 549db60c0fe0 -->
