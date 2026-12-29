@@ -223,11 +223,13 @@ was_left() {
   [ -n "$HOW" ]
 }
 
-# Ended with an answer: not left even once closed, by the same rule, so never offered. It starts no process: whether
-# it is still open is asked by who shows it.
+# Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds
+# cannot be taken, so it is not one of them. It starts no process: whether it is still open is asked by who shows it.
 was_finished() {
   left_as "$STATE" no "$PROMISE"
-  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" && HOW=$STATE
+  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
+  holder_of "$1"
+  [ -z "$HOLDER" ] && HOW=answered
 }
 
 # left_here <act>: on each whose work was left. finished_here <act>: on each that ended with an answer. Once it is

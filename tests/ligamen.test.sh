@@ -830,4 +830,13 @@ cut_first a 'Now migrate the database'
 printf '{"prompt":"Fix the checkout page"}\n' >"$store/a/UserPromptSubmit.json"
 check 'the message of before 0.8.0 comes after the others' is "$(named a)" 'first words: Now migrate the database'
 
+# What was taken and answers again is not listed as finished: it cannot be taken.
+afresh
+cut_first a 'a work'
+as b take a >/dev/null
+asked_first a 'one more word'
+event a SessionEnd
+check 'a finished one whose work another holds is not listed' is "$(as c list finished 2>/dev/null)" ''
+check 'nor counted' lacks "$(as c list 2>&1)" 'ended with an answer'
+
 done_testing
