@@ -100,8 +100,13 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **A pause writes its note before it ends anything**, alone in its reply: calls of one reply can run on when one fails,
   or run together. So one that is cut, or whose note cannot be kept, has ended nothing that is not written down.
 - **"Safe to close" is said last**, once the place and the note are written.
-- **One sign that it works, said once.** Whatever makes the store says so, in `systemMessage`, which the person reads
-  and the model does not. The store is the mark: no file says that it was said.
+- **One sign that it works.** While no conversation is kept with its place, the one that starts says that Ligamen is on,
+  in `systemMessage`, which the person reads and the model does not. No file says that it was said, and no lock
+  decides who says it: the `mkdir` of some systems succeeds for two that make one folder at once. So conversations
+  started at the same instant may each say it, and one whose first write failed leaves it to the next.
+- **A name is what a person knows a work by, not what it holds.** Without a note, it is the first words of a message:
+  of what was taken over before the taker's own, which may only be a question it had answered. No order can tell all
+  that a conversation holds, so whoever deletes another's work says first what it was last asked.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
   project and in the folder of each conversation that did a part of it.

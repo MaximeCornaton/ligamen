@@ -122,7 +122,7 @@ export const fr: Words = {
   },
   install: {
     title: "Deux lignes, et c’est prêt.",
-    lead: `Collez-les dans un terminal, puis tapez ${RELOAD} dans une conversation déjà ouverte. Il faut Claude Code ${NEEDS} ou plus récent, et rien d’autre. La première conversation dit une fois que Ligamen est en marche\u00a0; ensuite, ${CHECK} liste ce qu’il garde.`,
+    lead: `Collez-les dans un terminal, puis tapez ${RELOAD} dans une conversation déjà ouverte. Il faut Claude Code ${NEEDS} ou plus récent, et rien d’autre. La première conversation dit que Ligamen est en marche\u00a0; ensuite, ${CHECK} liste ce qu’il garde.`,
     facts: [
       ["+1", "Une extension de Claude Code.", "Une ligne la met à jour."],
       ["0", "Rien ne tourne en arrière-plan.", "Ligamen écrit à chaque échange, puis s’arrête."],

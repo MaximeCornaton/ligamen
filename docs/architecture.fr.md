@@ -108,8 +108,15 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   peuvent continuer quand l’un échoue, ou être lancés ensemble. Si elle est coupée, ou si sa note ne peut pas être
   gardée, elle n’a donc rien arrêté qui ne soit écrit.
 - **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
-- **Un seul signe que ça marche, dit une fois.** Ce qui crée le dossier de tout le dit, dans `systemMessage`, que la
-  personne lit et pas le modèle. Ce dossier est la marque : aucun fichier ne dit que c’est fait.
+- **Un seul signe que ça marche.** Tant qu’aucune conversation n’est gardée avec son lieu, celle qui démarre dit que
+  Ligamen est en marche, dans `systemMessage`, que la personne lit et pas le modèle. Aucun fichier ne dit que c’est
+  fait, et aucun verrou ne décide qui le dit : le `mkdir` de certains systèmes réussit pour deux qui créent un même
+  dossier à la fois. Des conversations démarrées au même instant peuvent donc le dire chacune, et celle dont la
+  première écriture a échoué le laisse à la suivante.
+- **Un nom est ce à quoi une personne reconnaît un travail, pas ce qu’il contient.** Sans note, ce sont les premiers
+  mots d’un message : de ce qui a été repris avant ceux de qui reprend, qui peuvent n’être qu’une question à laquelle
+  elle avait répondu. Aucun ordre ne peut dire tout ce qu’une conversation contient : qui supprime le travail d’une
+  autre dit donc d’abord ce qui lui a été demandé en dernier.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -211,4 +218,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 9d44590d9d41 -->
+<!-- From docs/architecture.md, 9cdb4572e2a8 -->

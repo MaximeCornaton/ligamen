@@ -17,7 +17,9 @@ dossiers du travail qu’elle a repris.
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
   qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
-  écrit là apparaît aussi dans la liste.
+  écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
+  premier repris d’abord. Les premiers mots disent comment un travail a commencé : avant que vous en oubliiez un
+  qu’eux seuls nomment, l’agent vous dit ce qui lui a été demandé en dernier.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
   repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
@@ -46,10 +48,10 @@ Une nouvelle conversation du même projet entend parler du travail qui a été l
 une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé.
 
 Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
-fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : `ligamen list`
-dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et dit combien il y en
-a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé n’est dans aucune des
-deux listes.
+fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
+`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et
+dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
+n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
 ## Un travail, une conversation
 
@@ -169,4 +171,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, bcc49f569e8c -->
+<!-- From docs/usage.md, 6258314c76cc -->

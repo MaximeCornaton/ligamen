@@ -35,9 +35,9 @@ In Claude Code, it needs version 2.1.214 or later, and nothing else.
     claude plugin install ligamen@ligamen
 
 After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation
-already open. Only what ran with Ligamen is known to it. Where it has kept nothing yet, the first conversation says once
-that Ligamen is on, to you only. To check later, `ls ~/.ligamen` in a terminal lists a folder for each conversation that
-it keeps. To try it: `/ligamen:pause`, close that conversation, then open a new one and say "go on".
+already open. Only what ran with Ligamen is known to it. While it has kept nothing yet, a conversation that starts
+says that Ligamen is on, to you only. To check later, `ls ~/.ligamen` in a terminal lists a folder for each
+conversation that it keeps. To try it: `/ligamen:pause`, close that conversation, then open a new one and say "go on".
 
 ## Use
 

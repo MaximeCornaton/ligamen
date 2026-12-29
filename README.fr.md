@@ -35,11 +35,11 @@ Dans Claude Code, il lui faut la version 2.1.214 ou une plus récente, et rien d
     claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
 
-Après une installation, ou une mise à jour par `claude plugin update ligamen@ligamen`, tapez `/reload-plugins` dans une
-conversation déjà ouverte. Ligamen ne connaît que ce qui a tourné avec lui. Là où il n’a encore rien gardé, la première
-conversation dit une fois, à vous seul, que Ligamen est en marche. Pour le vérifier plus tard, `ls ~/.ligamen` dans un
-terminal liste un dossier par conversation gardée. Pour l’essayer : `/ligamen:pause`, fermez cette conversation, puis
-ouvrez-en une nouvelle et dites « continue ».
+Après une installation, ou une mise à jour par `claude plugin update ligamen@ligamen`, tapez `/reload-plugins` dans
+une conversation déjà ouverte. Ligamen ne connaît que ce qui a tourné avec lui. Tant qu’il n’a encore rien gardé, une
+conversation qui démarre dit, à vous seul, que Ligamen est en marche. Pour le vérifier plus tard, `ls ~/.ligamen` dans
+un terminal liste un dossier par conversation gardée. Pour l’essayer : `/ligamen:pause`, fermez cette conversation,
+puis ouvrez-en une nouvelle et dites « continue ».
 
 ## Utiliser
 
@@ -93,4 +93,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, c2ff4d4e6687 -->
+<!-- From README.md, 1f9eb613ddc9 -->
