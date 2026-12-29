@@ -240,17 +240,15 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-# A pause ends only what its note holds, and only once that note is kept.
-before_the_note="$(step 1 pause) $(step 2 pause) $(step 3 pause | sed '/ligamen pause <</,$d')"
-check 'a pause ends nothing before its note' is "$(printf '%s' "$before_the_note" | grep -oiwE 'stop|delete|cancel|kill|last line|end none of them yet')" 'End none of them yet'
+# A pause ends only what its note holds, and only once that note is kept: the words of each act that ends or starts.
+before_the_note=$(sed '1,/^# Pause/d;/^4\. /,$d' "$root/skills/pause/SKILL.md" | sed '/^       /d')
+check 'a pause ends nothing before its note' is "$(printf '%s' "$before_the_note" | tr '\n' ' ' | grep -oiwE 'stop|stopping|delete|cancel|kill|last line|end (none|them|it|your|the)')" 'End none'
+check 'it reaches a safe point' is "$(step 1 pause)" '1. Reach a safe point. Finish the current step if it is short, else undo it. Wait for the end of a command that would do harm cut halfway, as a migration: closing this window would cut it. Start nothing new. Commit only what you were already allowed to commit. '
+check 'it gets what the note needs' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So get what you do not hold of them: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Run `ligamen running` too, for the programs that outlive them, such as a test database. It can miss some that you know you started. End none of them yet. '
+check 'it ends what the note holds, once it is kept' is "$(step 4 pause)" '4. If it printed anything but `paused, safe to close`, end nothing: say what, and that the conversation is not saved, and stop here. Else delete the jobs and stop the agents and commands you started, unless the person wants one left running. For the programs that the note names, follow the last line of `ligamen running`. Leave any other: the next conversation looks for them too. '
+check 'it corrects its note, and says it last' is "$(step 6 pause)" '6. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed. '
 check 'the note is alone in its reply' holds "$(step 3 pause)" 'nothing else in the same reply'
-check 'a note that is not kept ends nothing' holds "$(step 4 pause)" 'If it printed anything but `paused, safe to close`, end nothing:'
-check 'programs are left to the program' holds "$(step 4 pause)" 'and follow the last line it prints'
-check 'a note that is no longer true is written again' holds "$(step 6 pause)" 'do step 3 again with the whole note, corrected'
-check 'one that takes over starts nothing twice' holds "$(step 7 continue)" 'neither runs now nor had finished'
-check 'nor what the person ended' holds "$(step 7 continue)" 'that the person did not end'
-check 'and asks where twice would do harm' holds "$(step 7 continue)" 'where doing it twice would do harm, as a deploy or a message sent, ask'
-check 'and leaves programs to the program too' holds "$(step 7 continue)" 'and follow the last line it prints'
+check 'one rule says what is started again' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. Most ended with their window. Name them, and start again each that is still needed, that the person did not end, and that neither runs now nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do harm, as a deploy or a message sent, ask. '
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.

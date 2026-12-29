@@ -4,8 +4,8 @@
 
 - `/ligamen:pause` writes the note before it ends anything, and ends nothing if the note could not be kept. It waits for a
   command that would do harm cut halfway, as a migration.
-- `/ligamen:continue` starts again the agents, commands and scheduled jobs that ended with their window too, not only
-  those that a pause stopped. It asks before one that would do harm done twice, as a deploy.
+- `/ligamen:continue` has one rule for the agents, commands and scheduled jobs it starts again, those that ended with
+  their window as those that a pause stopped, and asks before one that would do harm done twice, as a deploy.
 
 ## 0.9.0
 
