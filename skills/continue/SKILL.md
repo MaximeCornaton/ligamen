@@ -13,15 +13,14 @@ Run each `ligamen` command alone and as written here, from the folder you are in
 ask the person first.
 
 1. Choose. Without one given above, run `ligamen list`: one line for each conversation of this project whose work is
-   not finished, with when it was last written, how it was left and the name in its note, or without a note the first
-   words of its first message. More than one that fits: ask which, and say of each its name, when it was last written,
-   how it was left. A conversation goes on with one work only: each other needs its own, which the skill
-   `ligamen:reopen` opens. One that the person says is finished or no longer wanted: `ligamen forget <id>`, which
-   removes all that is kept of it. First words say how a work began, not what it holds: before you forget one that
-   only they name, tell the person what it was last asked, by `ligamen asked <id>`, and have their yes. If that says
-   that its earlier work was taken over by another, that part stays there: tell the person. A conversation closed
-   after an answer is not in that list, which says when there are some: if the one wanted is not listed, run
-   `ligamen list finished`.
+   not finished, with when it was last written, how it was left and the name in its note, or without a note first
+   words. More than one that fits: ask which, and say of each its name, when it was last written, how it was left. A
+   conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that
+   the person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it. If
+   that says that its earlier work was taken over by another, that part stays there: tell the person. Before you
+   forget one that only first words name, tell the person what it was last asked, by `ligamen asked <id>`, and have
+   their yes. A conversation closed after an answer is not in that list, which says when there are some: if the one
+   wanted is not listed, run `ligamen list finished`.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each file
    was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A file named
    after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each `PostCompact.json`

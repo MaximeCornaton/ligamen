@@ -98,10 +98,16 @@ say_or() {
   if [ -n "$lines" ]; then printf '%s\n' "$lines"; else printf '%s\n' "$none" >&2; fi
 }
 
+# say_names <line for none> <command...>: as say_or, for lines that name works: what a name is comes after them.
+say_names() {
+  say_or "$@" || return
+  [ -z "$lines" ] || printf '%s\n' "$NAME_RULE" >&2
+}
+
 # each_left <act>: runs it on each conversation with unfinished work.
 each_left() {
   in_a_conversation || return
-  say_or "$NONE_LEFT" left_here "$1"
+  say_names "$NONE_LEFT" left_here "$1"
 }
 
 # Said after the list, to who reads it: there is more than what is offered.
@@ -132,16 +138,11 @@ list_newest_finished() {
   [ "$older" -le 0 ] || printf 'ended with an answer before these and not shown: %s\n' "$older"
 }
 
-# Said after names, to who reads them.
-tell_names() {
-  [ -z "$lines" ] || printf '%s\n' "$NAME_RULE" >&2
-}
-
 # act_list [finished]
 act_list() {
   case $#:${1:-} in
-    0:) each_left list_one && tell_names && tell_finished ;;
-    1:finished) in_a_conversation && say_or "$NONE_FINISHED" list_newest_finished && tell_names ;;
+    0:) each_left list_one && tell_finished ;;
+    1:finished) in_a_conversation && say_names "$NONE_FINISHED" list_newest_finished ;;
     *) fail 'ligamen list takes nothing, or finished' ;;
   esac
 }
@@ -233,7 +234,7 @@ prompt_named() {
 }
 
 # For where no link opens a conversation: the person pastes each.
-act_prompts() { each_left prompt_named && tell_names; }
+act_prompts() { each_left prompt_named; }
 
 # A work that is held gives a mark only when its conversation is known to be closed: what an open one starts
 # is its own.

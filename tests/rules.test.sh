@@ -238,7 +238,7 @@ check 'a message is known as a relay by how Claude Code begins it' is "$(relayed
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
 done
-check 'a work known by first words only is not forgotten before what was asked of it last' holds "$(step 1 continue)" 'First words say how a work began, not what it holds: before you forget one that only they name, tell the person what it was last asked, by `ligamen asked <id>`, and have their yes.'
+check 'a work known by first words only is not forgotten before what was asked of it last' holds "$(step 1 continue)" 'Before you forget one that only first words name, tell the person what it was last asked, by `ligamen asked <id>`, and have their yes.'
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
