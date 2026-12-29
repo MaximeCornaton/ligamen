@@ -229,6 +229,10 @@ c: <y 3
 d: four'
 check 'none where the others take it all' is "$(kinds 8)" 'd: four'
 check 'nor one that would fit where another did not' is "$(printf 'a: 1\nb: <x\nc: 22222222\nd: 3\n' | newest 12 '<x')" 'd: 3'
+# first <line...>: of those, the text that names the work.
+first() { printf '%s\n' "$@" | opening '<x <y'; }
+check 'the first line of the first message that no relay sent' is "$(first 'a: <x 1' 'b: \n <y 2' 'c: \t\n  ' 'd: a\\nb \"c\"\td\nrest' 'e: later')" 'a\nb "c" d'
+check 'none when every one is a relay' is "$(first 'a: <x 1')" ''
 check 'a message is known as a relay by how Claude Code begins it' is "$(relayed)" '<agent-message <cross-session-message <task-notification '
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''

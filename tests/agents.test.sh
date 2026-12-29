@@ -51,12 +51,12 @@ y'
 # Codex, then Claude.
 afresh
 codex_ask x
-check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|'
+check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|first words: say "session_id":"other"'
 check 'and that is said' is "$(running x)" unknown
 check 'it is not said to be left' holds "$(start c)" 'unfinished work of earlier conversations in this project: 1.'
 rm -r "$store/c"
 codex_end x
-check 'once Codex has ended it, it was cut' is "$(offered)$(running x)" 'x|cut in the middle of a turn|no'
+check 'once Codex has ended it, it was cut' is "$(offered)$(running x)" 'x|cut in the middle of a turn|first words: say "session_id":"other"no'
 codex_start x resume
 codex_finish x
 codex_pause x VERSES >/dev/null

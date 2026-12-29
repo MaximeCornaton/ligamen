@@ -14,6 +14,8 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   conversation used every day, a password stays as long as the conversation is used. The transcript of Claude Code holds
   the same text on the same disk. A message that cannot be written, on a full disk for example, is not kept, and the
   conversation goes on.
+- The list of unfinished work names a work by its note, else by the first words of its first message, as sent, on one
+  line of 60 bytes: a password written there shows in the list too.
 - `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To

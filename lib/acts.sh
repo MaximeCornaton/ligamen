@@ -11,6 +11,8 @@ NONE_ASKED='Ligamen: no message is kept of this work'
 ASKED_HEAD_BYTES=100
 ASKED_TAIL_BYTES=200
 ASKED_SHOWN_BYTES=60000
+# The most of a first message that names its work, in bytes.
+NAME_BYTES=60
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
 ASKED_RULE="What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does are shown only once all the others are, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under $FINISHED.* was said finished with its own work; the last ones there may have come just before that and not been read."
@@ -47,10 +49,24 @@ act_pause() {
   echo 'paused, safe to close'
 }
 
-# The name of the work looked at is the first line of its note. What moves a cursor or makes a column
-# stays out of it.
+# first_words <id>: of the first message of that work that no relay sent, cut to a name. Only a message that holds its
+# field is read. Nothing when none can be read.
+first_words() {
+  names=$(asked "$1" 2>/dev/null) || return 0
+  [ -n "$names" ] || return 0
+  printf '%s\n' "$names" | told "$1" | LC_ALL=C grep -F "$PROMPT_FIELD" |
+    ends "$NAME_BYTES" 0 "$PROMPT_FIELD" ... | opening "$(relayed)"
+}
+
+# work_name <id>: that of the work looked at, the first line of its note, else the first words that were typed to it,
+# said to be so. What moves a cursor or makes a column stays out of it.
 work_name() {
-  from "$NOTED" note.md head -n 1 | plain
+  if [ -n "$NOTED" ]; then
+    from "$NOTED" note.md head -n 1
+  else
+    words=$(first_words "$1")
+    [ -z "$words" ] || printf 'first words: %s\n' "$words"
+  fi | plain
 }
 
 last_written() {
@@ -58,7 +74,7 @@ last_written() {
 }
 
 list_one() {
-  printf '%s\t%s\t%s\tstill open: %s\t%s\n' "$1" "$(last_written "$1")" "$HOW" "$RUNS" "$(work_name)"
+  printf '%s\t%s\t%s\tstill open: %s\t%s\n' "$1" "$(last_written "$1")" "$HOW" "$RUNS" "$(work_name "$1")"
 }
 
 # say_or <line for none> <command...>: what the command prints, or that line to the person when it prints nothing.
@@ -177,7 +193,7 @@ prompt_one() {
 
 # A command says nothing of its work: its name comes first.
 prompt_named() {
-  name=$(work_name)
+  name=$(work_name "$1")
   printf '%s (%s, %s)\n' "${name:-no name}" "$HOW" "$(last_written "$1")"
   prompt_one "$1"
 }

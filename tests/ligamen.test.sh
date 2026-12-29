@@ -22,7 +22,7 @@ said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecifi
 check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: unfinished work of earlier conversations in this project: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: unfinished work of earlier conversations in this project: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
 check 'and after a clear' holds "$(start b clear)" 'in this project: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
-check 'it is listed with how it was left' is "$(as b list | cut -f1,3-)" 'a	stopped by an error	still open: yes	'
+check 'it is listed with how it was left' is "$(as b list | cut -f1,3-)" 'a	stopped by an error	still open: yes	first words: three poems'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
 finish a
 check 'an answer after a limit ends the failure' is "$(offered)" ''
@@ -674,5 +674,25 @@ finish b
 check 'nor is one that holds taken work, whatever it answered' lacks "$(as c list finished 2>/dev/null)" answered
 check 'and there are no more' is "$(as c list finished 2>&1)" 'Ligamen: no conversation of this project ended with an answer'
 check 'nor a line that says so' lacks "$(as c list 2>&1)" 'ended with an answer'
+
+# Without a note, a work is named by the first words of what was first typed to it.
+afresh
+say a '<task-notification>a report</task-notification>'
+say a '\n\n  Fix the \"checkout\" page: it\u001b fails\nand then the cart'
+say a 'go on'
+event a StopFailure '{"error":"rate_limit"}'
+check 'the first words of the first message that no relay sent, on one line' is "$(offered)" 'a|stopped by an error|first words: Fix the "checkout" page: it\u001b fails'
+say b 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen'
+event b StopFailure
+check 'cut to a length' is "$(offered | grep '^b' | cut -d'|' -f3)" 'first words: one two three four five six seven eight nine ten eleven twel...'
+say c '<agent-message from=x>a report</agent-message>'
+event c StopFailure
+event d StopFailure '{"error":"rate_limit"}'
+check 'none without a message of that kind' is "$(offered | grep '^[cd]' | cut -d'|' -f3)" ''
+as e take a >/dev/null
+event e SessionEnd
+check 'a work taken over keeps the words it began with' is "$(offered | grep '^e' | cut -d'|' -f3)" 'first words: Fix the "checkout" page: it\u001b fails'
+pause f POEMS >/dev/null
+check 'and a note names it better' is "$(offered | grep '^f' | cut -d'|' -f3)" 'Name: POEMS'
 
 done_testing

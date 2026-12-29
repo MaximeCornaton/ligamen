@@ -21,12 +21,12 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
-# ends <head> <tail> <after>: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
+# ends <head> <tail> <after> [mark]: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
 # that follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes,
 # give or take eleven: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON, of
-# which a character can take two.
+# which a character can take two. The mark stands where it was cut.
 ends() {
-  LC_ALL=C awk -v head="$1" -v tail="$2" -v after="$3" '
+  LC_ALL=C awk -v head="$1" -v tail="$2" -v after="$3" -v mark="${4:- [cut: read the file] }" '
     # The bytes up to that place, short of a character or an escape that it would cut.
     function whole(place,   cut) {
       cut = substr(text, 1, place)
@@ -50,7 +50,7 @@ ends() {
         text = substr(text, 1, RLENGTH)
       }
       if (length(text) > head + tail)
-        text = substr(text, 1, whole(head)) " [cut: read the file] " substr(text, whole(length(text) - tail) + 1)
+        text = substr(text, 1, whole(head)) mark substr(text, whole(length(text) - tail) + 1)
       print name text
     }'
 }
@@ -72,6 +72,30 @@ newest() {
           if ((at in later) == kind && (room -= length(line[at]) + 1) >= 0) taken[at] = 1
       for (at = 1; at <= NR; at++) if (at in taken) print line[at]
     }'
+}
+
+# opening <starts>: of lines, each a name, ": " and the inside of a JSON string, the first line of the first text that
+# begins with none of <starts>, words parted by spaces, its blank start apart. What JSON escapes is written back, but a
+# character written by its number stays so: it cannot move a cursor.
+opening() {
+  LC_ALL=C awk -v starts="$1" '
+    BEGIN { split(starts, start, " ") }
+    named != "" { next }
+    {
+      text = substr($0, index($0, ": ") + 2)
+      sub(/^( |\\[nrt])+/, "", text)
+      for (one in start) if (index(text, start[one]) == 1) next
+      while (match(text, /\\./)) {
+        escaped = substr(text, RSTART + 1, 1)
+        named = named substr(text, 1, RSTART - 1)
+        text = escaped ~ /[nr]/ ? "" : substr(text, RSTART + 2)
+        if (escaped == "t") named = named " "
+        else if (escaped == "u") named = named "\\u"
+        else if (escaped !~ /[nr]/) named = named escaped
+      }
+      named = named text
+    }
+    END { if (named != "") print named }'
 }
 
 one_line() {
