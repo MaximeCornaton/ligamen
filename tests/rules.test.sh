@@ -175,8 +175,8 @@ for surface in $(surfaces); do
 done
 check 'and may ask what to paste' grep -qF 'Bash(ligamen prompts)' "$root/skills/reopen/SKILL.md"
 
-for act in 'read *' 'asked *' 'take *'; do
-  check "continue may run: $act" grep -qF ", Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
+for act in list 'list finished' 'read *' 'asked *' 'take *'; do
+  check "continue may run: $act" grep -qF "Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
 done
 # step <number> <skill>: that step, in one line.
 step() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" "$root/skills/$2/SKILL.md" | sed '$d' | tr '\n' ' ' | tr -s ' '; }

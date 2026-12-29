@@ -3,6 +3,8 @@
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
+NONE_FINISHED='Ligamen: no conversation of this project ended with an answer'
+FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
 NONE_RUNNING='Ligamen: no program that this work left is running'
 NONE_ASKED='Ligamen: no message is kept of this work'
 # What `asked` shows, in bytes: of a long message its two ends, and of all what fits.
@@ -73,7 +75,26 @@ each_left() {
   say_or "$NONE_LEFT" left_here "$1"
 }
 
-act_list() { each_left list_one; }
+# Said after the list, to who reads it: there is more than what is offered.
+tell_finished() {
+  finished=$(($(finished_here mark | wc -l)))
+  # shellcheck disable=SC2059 # the format is that sentence
+  [ "$finished" -eq 0 ] || printf "$FINISHED_TOO" "$finished" >&2
+}
+
+list_finished_one() {
+  is_running "$1"
+  list_one "$1"
+}
+
+# act_list [finished]
+act_list() {
+  case $#:${1:-} in
+    0:) each_left list_one && tell_finished ;;
+    1:finished) in_a_conversation && say_or "$NONE_FINISHED" finished_here list_finished_one ;;
+    *) fail 'ligamen list takes nothing, or finished' ;;
+  esac
+}
 
 # tell_holder <id>: says who took its earlier work over, when another holds it: what is shown of <id> is not all.
 tell_holder() {

@@ -64,7 +64,8 @@ last inputs, and what that conversation had itself taken. Everything else follow
 scheduled job is to wake it) or `failed`. "Paused" is not one: the note is the pause. "Cut" is never written, since a
 process that dies writes nothing. `left_as` derives how the work was left from the state, whether a process still
 has it open (yes, no or unknown), and the promise that was made: a note, or work taken over. `tests/rules.test.sh`
-holds its table.
+holds its table. What ended with an answer and promised nothing is what the same rule leaves empty even once closed:
+`ligamen list finished` shows it, and nothing offers it.
 
 ## Decisions
 
@@ -87,7 +88,8 @@ holds its table.
   time is over. No call exits 2, which blocks an agent: Codex ignores `args`, so it would run a hook line of Claude Code
   bare. A new conversation looks at every one that is kept, so a look starts no process, unless the work may have been
   left.
-- **A promise lasts until someone ends it.** Without one, an answer is an end. A note says that the work is safe, and
+- **A promise lasts until someone ends it.** Without one, an answer is an end: to offer every closed conversation
+  would drown the list. So it is only counted by `ligamen list`, shown when asked, and taken like any other. A note says that the work is safe, and
   Claude Code runs UserPromptSubmit for the message of an agent, of a scheduled job or of another conversation too,
   without saying which: so nothing that follows a pause hides its work. Work that was taken over keeps the promise. It
   ends with `ligamen forget`, or after 30 days without a word.

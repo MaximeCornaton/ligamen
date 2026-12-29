@@ -45,7 +45,9 @@ cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
 | `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
-Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour.
+Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Une
+conversation que vous fermez après sa réponse passe pour finie et n’est pas proposée : mettez-la en pause d’abord, ou
+demandez à une nouvelle de la continuer, qui peut les lister. Voir [Ce qui est proposé](docs/usage.fr.md#ce-qui-est-proposé).
 
 ## Où ça marche
 
@@ -84,4 +86,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 72fc875978f8 -->
+<!-- From README.md, ba75fbc15fa1 -->

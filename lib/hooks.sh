@@ -12,15 +12,13 @@ keep() {
   [ -z "$state" ] || write_kept put "$ME" state "$state"
 }
 
-one_left() { echo; }
-
 drop_process() {
   drop "$1" "process.$MY_PROCESS"
 }
 
 # Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
 tell_what_was_left() {
-  left=$(($(left_here one_left | wc -l)))
+  left=$(($(left_here mark | wc -l)))
   [ "$left" -ne 0 ] || return 0
   said="Ligamen: unfinished work of earlier conversations in this project: $left."
   printf '{"systemMessage":"%s Say: go on, or say that it is finished.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$said"

@@ -69,7 +69,8 @@ découle :
 planifiée ou non, doit la réveiller) ou `failed`. « En pause » n’en est pas un : la note est la pause. « Coupée » n’est
 jamais écrit, car un processus qui meurt n’écrit rien. `left_as` déduit comment le travail a été laissé de cet état, de
 ce qu’un processus la garde ouverte ou non (oui, non ou inconnu), et de la promesse faite : une note, ou un travail
-repris. `tests/rules.test.sh` en contient le tableau.
+repris. `tests/rules.test.sh` en contient le tableau. Ce qui a fini sur une réponse sans rien promettre est ce que la même
+règle laisse vide même une fois fermé : `ligamen list finished` le montre, et rien ne le propose.
 
 ## Les décisions
 
@@ -93,7 +94,9 @@ repris. `tests/rules.test.sh` en contient le tableau.
   est écoulé. Aucun appel ne sort avec 2, ce qui bloque un agent : Codex ignore `args`, il lancerait donc sans ses
   arguments une ligne de hook de Claude Code. Une nouvelle conversation regarde toutes celles qui sont gardées : un
   regard ne lance donc aucun processus, sauf si le travail a pu être laissé.
-- **Une promesse dure jusqu’à ce que quelqu’un y mette fin.** Sans promesse, une réponse est une fin. Une note dit que
+- **Une promesse dure jusqu’à ce que quelqu’un y mette fin.** Sans promesse, une réponse est une fin : proposer toute
+  conversation fermée noierait la liste. `ligamen list` les compte seulement, les montre si on le demande, et l’une
+  d’elles se reprend comme une autre. Une note dit que
   le travail est à l’abri, et Claude Code lance UserPromptSubmit aussi pour le message d’un agent, d’une tâche planifiée
   ou d’une autre conversation, sans dire lequel : rien de ce qui suit une pause ne cache donc son travail. Un travail
   repris garde la promesse. Elle prend fin avec `ligamen forget`, ou après 30 jours sans un mot.
@@ -203,4 +206,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 4bab97b94330 -->
+<!-- From docs/architecture.md, 78ea4a61708e -->

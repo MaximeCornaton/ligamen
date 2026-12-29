@@ -58,7 +58,10 @@ export const en: Words = {
         "It stops",
         "A window closed mid-task, a crash, a limit: all your requests and the last answer are already in the folder.",
       ],
-      ["It tells you", "A conversation opened in the same project says that work is unfinished."],
+      [
+        "It tells you",
+        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One closed after its answer is not offered, but can be asked for.",
+      ],
       [
         "It goes on",
         `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over once the old one is closed.`,

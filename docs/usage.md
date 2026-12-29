@@ -34,6 +34,16 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 - To keep nothing of a conversation, start it with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set. Ligamen does not see
   `--no-session-persistence`. Ligamen has no such switch for Codex.
 
+## What is offered
+
+A new conversation of the same project is told of the work that was left: cut before its answer, stopped by an error,
+waiting for a task or a scheduled job, paused, or taken over and not ended.
+
+A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
+Pause it before you close it. If you did not, ask the new one to continue it: `ligamen list` says how many ended with an
+answer, `ligamen list finished` shows them, and `/ligamen:continue <id>` takes one. A conversation that was never sent a
+message is in neither list.
+
 ## One work, one conversation
 
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
@@ -127,7 +137,7 @@ To remove it there:
   2.1.355.
 - A fork does not have the messages of the conversation it comes from.
 - A window that dies during the turn of a queued message leaves its work reading as answered, so it is not offered.
-  `ligamen asked <id>` shows its messages.
+  `ligamen list finished` shows it.
 - A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.

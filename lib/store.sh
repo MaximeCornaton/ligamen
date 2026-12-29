@@ -151,6 +151,11 @@ is_kept() {
   [ -d "$STORE/$1" ]
 }
 
+# Whether it holds messages of its own that no `finish` set aside.
+has_messages() {
+  [ -d "$STORE/$1/$ASKED" ]
+}
+
 has() {
   [ -f "$STORE/$1/$2" ]
 }

@@ -44,7 +44,9 @@ a new one and say "go on".
 | `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
 | `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
 
-A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn.
+A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close
+after its answer is read as finished and not offered: pause it first, or ask a new one to continue it, which can list
+those. See [What is offered](docs/usage.md#what-is-offered).
 
 ## Where it works
 

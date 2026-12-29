@@ -68,7 +68,7 @@ export const fr: Words = {
       ],
       [
         "Il vous prévient",
-        "Une conversation ouverte dans le même projet dit qu’un travail n’est pas fini.",
+        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Une conversation fermée après sa réponse n’est pas proposée, mais peut être demandée.",
       ],
       [
         "Ça repart",

@@ -649,4 +649,30 @@ done
 check 'nor is a part of a name an agent' holds "$(echo '{}' | as a hook claud SessionStart 2>&1)" 'Ligamen was updated'
 check 'nor is a pattern that would match one' holds "$(echo '{}' | as a hook '*' SessionStart 2>&1)" 'Ligamen was updated'
 check 'and keeps nothing' [ ! -e "$store" ]
+
+# A conversation closed after its answer is not offered, and can still be found and taken.
+afresh
+say a 'three poems'
+finish a
+event a SessionEnd
+pause p POEMS >/dev/null
+start silent >/dev/null
+say open 'still here'
+finish open
+start b >/dev/null
+more='Ligamen: also here, ended with an answer and not offered: 2. To see them: ligamen list finished'
+check 'the list offers what was left only' is "$(as b list 2>/dev/null | cut -f1)" p
+check 'and says how many more ended with an answer' is "$(as b list 2>&1 >/dev/null)" "$more"
+check 'which it shows when asked, open or not, and not one that was never sent anything' is "$(as b list finished | cut -f1,3,4 | sort)" 'a	answered	still open: no
+open	answered	still open: yes'
+check 'nothing else is taken for that word' not as b list all 2>/dev/null
+as open forget >/dev/null
+finish open
+check 'one that was forgotten is in neither' is "$(as b list finished | cut -f1)" a
+check 'one of them is taken like any other' is "$(as b take a)" 'taken over: a'
+finish b
+check 'nor is one that holds taken work, whatever it answered' lacks "$(as c list finished 2>/dev/null)" answered
+check 'and there are no more' is "$(as c list finished 2>&1)" 'Ligamen: no conversation of this project ended with an answer'
+check 'nor a line that says so' lacks "$(as c list 2>&1)" 'ended with an answer'
+
 done_testing

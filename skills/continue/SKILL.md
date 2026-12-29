@@ -2,7 +2,7 @@
 name: continue
 description: Go on with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
 argument-hint: "[id]"
-allowed-tools: Bash(ligamen list), Bash(ligamen read *), Bash(ligamen asked *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
+allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen read *), Bash(ligamen asked *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Bash(claude agents --json), Read(~/.ligamen/**)
 ---
 
 # Go on with an earlier conversation
@@ -17,7 +17,9 @@ ask the person first.
    that fits: ask which, and say of each its name, when it was last written, how it was left. A
    conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen` opens. One that the
    person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is kept of it.
-   If that says that its earlier work was taken over by another, that part stays there: tell the person.
+   If that says that its earlier work was taken over by another, that part stays there: tell the person. A
+   conversation closed after an answer is not in that list, which says when there are some: if the one wanted is not
+   listed, run `ligamen list finished`.
 2. Read it: `ligamen read <id>`. It prints its state, the folder of its work, what is kept with the time each file
    was written, the folders `from.*` of what it had itself taken over, then the last note of that work. A file named
    after a hook holds its last input, a file in `asked/` or `finished.*/` one message. Read each `PostCompact.json`

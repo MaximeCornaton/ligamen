@@ -37,6 +37,16 @@ dossiers du travail qu’elle a repris.
 - Pour ne rien garder d’une conversation, lancez-la avec `CLAUDE_CODE_SKIP_PROMPT_HISTORY` défini. Ligamen ne voit pas
   `--no-session-persistence`. Il n’a pas de réglage de ce genre pour Codex.
 
+## Ce qui est proposé
+
+Une nouvelle conversation du même projet entend parler du travail qui a été laissé : coupé avant sa réponse, arrêté par
+une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé.
+
+Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
+fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : `ligamen list`
+dit combien ont fini sur une réponse, `ligamen list finished` les montre, et `/ligamen:continue <id>` en reprend une.
+Une conversation à qui rien n’a été envoyé n’est dans aucune des deux listes.
+
 ## Un travail, une conversation
 
 Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
@@ -137,7 +147,7 @@ Pour l’y retirer :
   avec 2.1.355.
 - Un fork n’a pas les messages de la conversation dont il vient.
 - Une fenêtre qui meurt pendant le tour d’un message en attente laisse son travail passer pour répondu : il n’est donc
-  pas proposé. `ligamen asked <id>` montre ses messages.
+  pas proposé. `ligamen list finished` le montre.
 - Une conversation fermée après un tour que vous avez interrompu passe pour coupée.
 - Il ne peut pas savoir qu’un travail est fini : une fois mis en pause ou repris, il est proposé jusqu’à ce qu’un agent
   ou vous le disiez, ou que son dossier soit supprimé.
@@ -155,4 +165,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, aa906fa1bdb4 -->
+<!-- From docs/usage.md, df1afe06a7c9 -->
