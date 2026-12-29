@@ -45,6 +45,7 @@ that wait for no other, and look up nothing that the next conversation can check
    that you or your agents made there and that the next conversation does not need, by what the last line of `ligamen
    running` says of data. In doubt, keep it.
 6. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the
-   whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed.
+   whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed; if it did not, the
+   first note stands: say what it lacks.
 7. If the person goes on here instead, and nothing of the goal is left to do, by anyone: `ligamen forget`, without an
    id. Until then it is offered to every new conversation of this project.
