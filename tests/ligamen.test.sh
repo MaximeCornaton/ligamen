@@ -35,14 +35,14 @@ said = json.load(sys.stdin); print(said["systemMessage"], "|", said["hookSpecifi
 check 'a stopped one is told to the person and to the agent' is "$(start b | told)" 'Ligamen: unfinished work of earlier conversations in this project: 1. Say: go on, or say that it is finished. | SessionStart Ligamen: unfinished work of earlier conversations in this project: 1. When the person says to go on, or that it is finished: skill ligamen:continue.'
 check 'and after a clear' holds "$(start b clear)" 'in this project: 1.'
 for source in resume compact fork; do check "not on $source" is "$(start b "$source")" ''; done
-check 'it is listed with how it was left' is "$(as b list | cut -f1,3-)" 'a	stopped by an error	still open: yes	first words: three poems'
+check 'it is listed with how it was left' is "$(as b list 2>/dev/null | cut -f1,3-)" 'a	stopped by an error	still open: yes	first words: three poems'
 check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop.json"
 finish a
 check 'an answer after a limit ends the failure' is "$(offered)" ''
 
 # Cut.
 afresh
-ended ask c
+ended ask c >/dev/null
 check 'a turn whose process ended was cut' is "$(offered)" 'c|cut in the middle of a turn|'
 for waits in background_tasks session_crons; do
   ended event c Stop "{\"$waits\":[{\"id\":\"1\"}]}"
@@ -70,7 +70,7 @@ fi
 
 # One conversation open in two windows.
 afresh
-ended start d
+ended start d >/dev/null
 ask d
 open_and_close() { start d resume && event d SessionEnd; }
 ended open_and_close
@@ -196,7 +196,7 @@ check 'nor one that is paused' not as b take c 2>/dev/null
 check 'so each stays where it was' is "$(offered)$(ls "$store/c" | grep -c '^from\.')" 'b|paused|Name: TWO1'
 check 'its work once finished, it is no longer offered' is "$(as c forget && event c SessionEnd && offered)" 'forgotten: c
 b|paused|Name: TWO'
-ended ask c
+ended ask c >/dev/null
 as c forget >/dev/null
 check 'what it does after that is work like any other' is "$(offered)" 'b|paused|Name: TWO
 c|cut in the middle of a turn|'
@@ -209,7 +209,7 @@ check 'which is offered in turn, wherever that began' is "$(offered)" 'c|stopped
 as new forget c >/dev/null
 check 'until the person says to forget it' is "$(offered)$(ls "$store")" ''
 check 'which needs one that is kept' not as d forget ../project 2>/dev/null
-ask a
+ask a >/dev/null
 as b take a >/dev/null
 event a StopFailure
 check 'one taken in the middle of its turn is still found if it fails after' is "$(offered)" 'a|stopped by an error|'
@@ -217,7 +217,7 @@ check 'one taken in the middle of its turn is still found if it fails after' is 
 # Refused, or won by one.
 afresh
 mkdir -p "$HOME/up" "$store"
-start d
+start d >/dev/null
 check 'it cannot take itself' holds "$(as d take d 2>&1)" 'does not take itself over'
 check 'nor a folder that is not a conversation' holds "$(as d take ../up 2>&1)" 'nothing is kept'
 check 'nor what is not kept' holds "$(as d take z 2>&1)" 'nothing is kept'
@@ -293,7 +293,7 @@ printf '#!/bin/sh\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
 chmod +x "$base/bin/"*
 opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
 touch -t 202612010000 "$store/a"
-check 'the last one written is the first of the list' is "$(as d list | cut -f1)" 'p
+check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
 check 'reopen says what it opened' is "$(as d reopen vscode | sort)" 'opened: a
 opened: p'
@@ -321,14 +321,14 @@ afresh
 pause a POEMS >/dev/null
 touch -t 202603050607 "$store/a/state"
 start b >/dev/null
-check 'a work says when it was last written' is "$(as b list | cut -f2)" 'last written 05 Mar 06:07'
+check 'a work says when it was last written' is "$(as b list 2>/dev/null | cut -f2)" 'last written 05 Mar 06:07'
 rm "$store/a/state"
 touch -t 202604080910 "$store/a"
-check 'that of its folder when it has no state' is "$(as b list | cut -f2)" 'last written 08 Apr 09:10'
-check 'a command to paste comes after the name of its work' is "$(as b prompts)" 'Name: POEMS (paused, last written 08 Apr 09:10)
+check 'that of its folder when it has no state' is "$(as b list 2>/dev/null | cut -f2)" 'last written 08 Apr 09:10'
+check 'a command to paste comes after the name of its work' is "$(as b prompts 2>/dev/null)" 'Name: POEMS (paused, last written 08 Apr 09:10)
 /ligamen:continue a'
 : >"$store/a/note.md"
-check 'or after what says that it has none' holds "$(as b prompts)" 'no name (paused, last written '
+check 'or after what says that it has none' holds "$(as b prompts 2>/dev/null)" 'no name (paused, last written '
 check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>/dev/null | cut -f1)" a
 
 # Summed up.
@@ -452,7 +452,7 @@ while read -r event name; do
   afresh
   start a >/dev/null
   just_before "*/a/$name" "/bin/mv \"\$HOME/.ligamen/a\" \"$base/taken\""
-  event a "$event" 2>/dev/null
+  event a "$event" >/dev/null 2>&1
   rm "$base/bin/mv"
   check "$event: what another takes the folder from, just before it writes $name, is written in a new one" [ -d "$base/taken" -a -n "$(ls "$store/a"/$name 2>/dev/null)" ]
   check 'which has its place' is "$(sed -n 2p "$store/a/where")" "$base/project"
@@ -676,12 +676,12 @@ start b >/dev/null
 more='Ligamen: also here, ended with an answer and not offered: 2. To see them: ligamen list finished'
 check 'the list offers what was left only' is "$(as b list 2>/dev/null | cut -f1)" p
 check 'and says how many more ended with an answer' holds "$(as b list 2>&1 >/dev/null)" "$more"
-check 'which it shows when asked, open or not, and not one that was never sent anything' is "$(as b list finished | cut -f1,3,4 | sort)" 'a	answered	still open: no
+check 'which it shows when asked, open or not, and not one that was never sent anything' is "$(as b list finished 2>/dev/null | cut -f1,3,4 | sort)" 'a	answered	still open: no
 open	answered	still open: yes'
 check 'nothing else is taken for that word' not as b list all 2>/dev/null
 as open forget >/dev/null
 finish open
-check 'one that was forgotten is in neither' is "$(as b list finished | cut -f1)" a
+check 'one that was forgotten is in neither' is "$(as b list finished 2>/dev/null | cut -f1)" a
 check 'one of them is taken like any other' is "$(as b take a)" 'taken over: a'
 finish b
 check 'nor is one that holds taken work, whatever it answered' lacks "$(as c list finished 2>/dev/null)" answered
