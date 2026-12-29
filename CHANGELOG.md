@@ -7,7 +7,8 @@
   pause that is cut has ended nothing that its note does not hold.
 - The agent finishes the current step only when one short call ends it, and leaves running a command that would do harm
   cut halfway, as a migration, and tells you.
-- `/ligamen:continue` starts again what a pause stopped only if it does not run already and has not ended.
+- `/ligamen:continue` starts again every agent, command and scheduled job that the note names, whether a pause stopped it
+  or it ended with its window, unless it already runs or has ended.
 
 ## 0.9.0
 
