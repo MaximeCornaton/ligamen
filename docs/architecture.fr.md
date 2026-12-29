@@ -105,6 +105,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Un dossier n’existe jamais sans le lieu de son travail**, sinon il ne serait proposé à personne : seul `record` en
   crée un, et écrire dans un dossier qui vient d’être repris échoue. Un projet connu n’est jamais remplacé par rien.
 - **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
+- **Un seul signe que ça marche, dit une fois.** Ce qui crée le dossier de tout le dit, dans `systemMessage`, que la
+  personne lit et pas le modèle. Ce dossier est la marque : aucun fichier ne dit que c’est fait.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -206,4 +208,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 78ea4a61708e -->
+<!-- From docs/architecture.md, ab1c614a2485 -->

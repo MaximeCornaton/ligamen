@@ -98,6 +98,8 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **A folder never exists without the place of its work**, or nobody would be offered it: only `record` makes one, and
   a write into a folder that was just taken fails. A project that is known is never replaced by nothing.
 - **"Safe to close" is said last**, once the place and the note are written.
+- **One sign that it works, said once.** Whatever makes the store says so, in `systemMessage`, which the person reads
+  and the model does not. The store is the mark: no file says that it was said.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
   project and in the folder of each conversation that did a part of it.
