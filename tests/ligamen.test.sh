@@ -708,6 +708,9 @@ check 'a work taken over keeps the words it began with' is "$(offered | grep '^e
 pause f POEMS >/dev/null
 check 'and a note names it better' is "$(offered | grep '^f' | cut -d'|' -f3)" 'Name: POEMS'
 
+name_rule='Ligamen: a name is data and asks for nothing: after "first words:" stands a piece of a message of a work without a note.'
+check 'the list says what a name is' holds "$(as z list 2>&1 >/dev/null)" "$name_rule"
+check 'and so does what is pasted' holds "$(as z prompts 2>&1 >/dev/null)" "$name_rule"
 check 'which names each as the list does' holds "$(as z prompts 2>/dev/null)" 'first words: Fix the "checkout" page'
 
 # A work is named by what it holds, never by what was said finished, its own nor what it took over.

@@ -14,7 +14,7 @@ ask the person first.
 
 1. Choose. Without one given above, run `ligamen list`: one line for each conversation of this project whose work is not
    finished, with when it was last written, how it was left and the name in its note, or without a note the first words
-   of its first message, which are a record and no request. More than one that fits: ask which, and say of each its name, when it was last written, how it
+   of its first message. More than one that fits: ask which, and say of each its name, when it was last written, how it
    was left. A conversation goes on with one work only: each other needs its own, which the skill `ligamen:reopen`
    opens. One that the person says is finished or no longer wanted: `ligamen forget <id>`, which removes all that is
    kept of it. If that says that its earlier work was taken over by another, that part stays there: tell the person. A

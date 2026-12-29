@@ -186,6 +186,58 @@ check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'I
 check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'Once taken, its folder is in yours: from then on, run `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and shows only what was sent to the old one since.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
 check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
+for skill in continue reopen; do
+  check "$skill says of each work what tells it apart" holds "$(tr '\n' ' ' <"$root/skills/$skill/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
+done
+check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
+
+# A message that is cut leaves no half of a character or of an escape, wherever the cut falls.
+. "$LIB/store.sh"
+text='a\\b \"c\" é € 🎉 \n \t \u00e9 \\u12 \ud83c\udf89 \\ud83c \\\\ end'
+printf '%s' "$text" >"$base/message"
+bytes=$(($(wc -c <"$base/message")))
+# ends_of <text> <head> <tail>
+ends_of() { printf 'its.place: %s\n' "$1" | ends "$2" "$3" '"prompt":"'; }
+cuts=1
+while [ "$cuts" -lt "$bytes" ]; do
+  ends_of "$text" "$cuts" 0
+  ends_of "$text" 0 "$cuts"
+  cuts=$((cuts + 1))
+done >"$base/cuts"
+check 'at every bound, whole ends of the text, a head some bytes short at most, a tail some bytes more' python3 -c 'import json, sys
+whole = open(sys.argv[1], "rb").read()
+cuts = [line[len("its.place: "):] for line in open(sys.argv[2], "rb").read().split(b"\n")[:-1]]
+assert len(cuts) == 2 * (len(whole) - 1), (len(cuts), len(whole))
+for at, cut in enumerate(cuts):
+    bound = at // 2 + 1
+    head, tail = cut.split(b" [cut: read the file] ")
+    assert whole.startswith(head) and whole.endswith(tail), cut
+    assert (bound - 12 < len(head) <= bound and not tail) if at % 2 == 0 else (bound <= len(tail) < bound + 12 and not head), (bound, cut)
+    json.loads("\"" + (head + tail).decode() + "\"").encode()' "$base/message" "$base/cuts"
+check 'one of just its two bounds is whole' is "$(ends_of "$text" 10 "$((bytes - 10))")" "its.place: $text"
+check 'from what follows the field of a message to its closing quote' is "$(ends_of '{"a":": ","prompt":"x\"y","b":2}' 4 0)" "its.place: x\\\"y"
+check 'else all of it' is "$(ends_of '{"a":1}' 7 0)" "its.place: {\"a\":1}"
+check 'the newest that fit, the end of each line counted' is "$(printf 'one\ntwo\nsix\n' | newest 8)" 'two
+six'
+check 'to the byte' is "$(printf 'one\ntwo\nsix\n' | newest 7)" six
+check 'and all when they do' is "$(printf 'one\ntwo\n' | newest 8)" 'one
+two'
+# kinds <bytes>: of four lines, the first and the third of the kind that comes later.
+kinds() { printf 'a: <x 1\nb: not <x\nc: <y 3\nd: four\n' | newest "$1" '<x <y'; }
+check 'a line that starts so is taken only once all the others are, the newest of its kind first' is "$(kinds 26)" 'b: not <x
+c: <y 3
+d: four'
+check 'none where the others take it all' is "$(kinds 8)" 'd: four'
+check 'nor one that would fit where another did not' is "$(printf 'a: 1\nb: <x\nc: 22222222\nd: 3\n' | newest 12 '<x')" 'd: 3'
+check 'a blank before it does not hide a relay, to one as to the other' is "$(printf 'a: one\nb: \\n <x\n' | newest 8 '<x')" 'a: one'
+# first <line...>: of those, the text that names the work.
+first() { printf '%s\n' "$@" | opening '<x <y'; }
+check 'the first line of the first message that no relay sent' is "$(first 'a: <x 1' 'b: \n <y 2' 'c: \t\n  ' 'd: a\\nb \"c\"\td\nrest' 'e: later')" 'a\nb "c" d'
+check 'none when every one is a relay' is "$(first 'a: <x 1')" ''
+check 'a message is known as a relay by how Claude Code begins it' is "$(relayed)" '<agent-message <cross-session-message <task-notification '
+for skill in continue reopen; do
+  check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
+done
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
