@@ -95,10 +95,11 @@ holds its table.
   whole line of conversations, and to forget can only mean one work.
 - **A folder never exists without the place of its work**, or nobody would be offered it: only `record` makes one, and
   a write into a folder that was just taken fails. A project that is known is never replaced by nothing.
-- **A pause is made in few replies.** Each one reads the whole conversation again, and a pause often comes when the usage
-  limit is near. So the skill asks for one reply to look and one to end, and the note is the first call of that one:
-  whatever cuts the pause, nothing was ended that was not written down. No command gathers for the agent: calls of one
-  reply already cost one, and the program does not know which worktrees are those of the work.
+- **A pause is made in four replies**: look, write the note, end, say. Each reply reads the whole conversation again, and a
+  pause often comes when the usage limit is near. The note is alone in its reply, since calls of one reply can run on
+  when one fails or is refused, and an agent can run them together: so whatever cuts a pause that follows these steps,
+  it has ended nothing that was not written down. No command gathers for the agent: calls of one reply already cost
+  one, and the program does not know which worktrees are those of the work.
 - **"Safe to close" is said last**, once the place and the note are written.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
