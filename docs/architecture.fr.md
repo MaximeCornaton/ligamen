@@ -101,12 +101,9 @@ repris. `tests/rules.test.sh` en contient le tableau.
   note vaut donc pour toute la lignée de conversations, et oublier ne peut désigner qu’un travail.
 - **Un dossier n’existe jamais sans le lieu de son travail**, sinon il ne serait proposé à personne : seul `record` en
   crée un, et écrire dans un dossier qui vient d’être repris échoue. Un projet connu n’est jamais remplacé par rien.
-- **Une pause se fait en quatre réponses** : regarder, écrire la note, terminer, dire. Chacune relit toute la
-  conversation, et une pause arrive souvent quand la limite d’usage est proche. La note est seule dans sa réponse, car
-  les appels d’une même réponse peuvent continuer quand l’un échoue ou est refusé, et un agent peut les lancer
-  ensemble : quoi qui coupe une pause qui suit ces étapes, rien n’a donc été arrêté sans avoir été écrit. Aucune
-  commande ne rassemble à la place de l’agent : les appels d’une même réponse n’en coûtent déjà qu’une, et le programme
-  ignore quels worktrees sont ceux du travail.
+- **Une pause écrit sa note avant d’arrêter quoi que ce soit**, seule dans sa réponse : les appels d’une même réponse
+  peuvent continuer quand l’un échoue, ou être lancés ensemble. Si elle est coupée, ou si sa note ne peut pas être
+  gardée, elle n’a donc rien arrêté qui ne soit écrit.
 - **« Vous pouvez fermer » est dit en dernier**, une fois le lieu et la note écrits.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
@@ -209,4 +206,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 77b5c217bf4b -->
+<!-- From docs/architecture.md, 7629ca3c7284 -->

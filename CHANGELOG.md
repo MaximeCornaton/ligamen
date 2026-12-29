@@ -2,13 +2,10 @@
 
 ## 0.9.1
 
-- `/ligamen:pause` asks the agent for four replies, each of which reads the whole conversation again: it looks, writes
-  the note, ends what runs, and says that you can close. The note is written alone, before anything is ended, so that a
-  pause that is cut has ended nothing that its note does not hold.
-- The agent finishes the current step only when one short call ends it, and leaves running a command that would do harm
-  cut halfway, as a migration, and tells you.
-- `/ligamen:continue` starts again every agent, command and scheduled job that the note names, whether a pause stopped it
-  or it ended with its window, unless it already runs or has ended.
+- `/ligamen:pause` writes the note before it ends anything, and ends nothing if the note could not be kept. It waits for a
+  command that would do harm cut halfway, as a migration.
+- `/ligamen:continue` starts again the agents, commands and scheduled jobs that ended with their window too, not only
+  those that a pause stopped. It asks before one that would do harm done twice, as a deploy.
 
 ## 0.9.0
 

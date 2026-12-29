@@ -44,12 +44,12 @@ ask the person first.
    shows only what was sent to the old one since. Then say where the work stands.
 6. Take the name in its note: rename this conversation if a tool lets you, else give the person `/rename <name>`.
 7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what
-   the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start
-   again the agents, commands and scheduled jobs that the note names, stopped by a pause or not, as they end with their
-   window, save those that already run, as a job still in your list, or have ended, and say which. Without a note, or
-   where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks`
-   and `session_crons`: name them. Of each, search the messages kept under `from.*` for its end, and look whether it
-   still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask.
+   the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The
+   agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it
+   differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. Most ended with their
+   window. Start again, and say which, each that is still needed, that the person did not end, and that neither runs now
+   nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do
+   harm, as a deploy or a message sent, ask.
 8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
    conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
    `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the

@@ -240,17 +240,17 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-# A pause ends only what its note holds: the note is alone in its reply, and nothing tells to end before it.
-pause_skill=$root/skills/pause/SKILL.md
-# What the skill says outside step 3, the two sentences of the look aside: that must end nothing.
-outside() {
-  sed '/^3\. /,/^4\. /{/^4\. /!d;}' "$pause_skill" | tr '\n' ' ' | tr -s ' ' |
-    sed -e 's/Load the tools that stop and delete\.//' -e 's/Stop and delete nothing before step 3\.//'
-}
-check 'the note of a pause is alone in its reply' holds "$(step 2 pause)" 'alone in its reply'
-check 'only step 3 of a pause ends anything' is "$(outside | grep -ciwE 'stop|delete|kill|last line')" 0
-check 'and it leaves programs to the program' holds "$(step 3 pause)" 'Programs go by the last line of `ligamen running` alone'
-check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note names, stopped by a pause or not, as they end with their window, save those that already run, as a job still in your list, or have ended, and say which. Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask. '
+# A pause ends only what its note holds, and only once that note is kept.
+before_the_note="$(step 1 pause) $(step 2 pause) $(step 3 pause | sed '/ligamen pause <</,$d')"
+check 'a pause ends nothing before its note' is "$(printf '%s' "$before_the_note" | grep -oiwE 'stop|delete|cancel|kill|last line|end none of them yet')" 'End none of them yet'
+check 'the note is alone in its reply' holds "$(step 3 pause)" 'nothing else in the same reply'
+check 'a note that is not kept ends nothing' holds "$(step 4 pause)" 'If it printed anything but `paused, safe to close`, end nothing:'
+check 'programs are left to the program' holds "$(step 4 pause)" 'and follow the last line it prints'
+check 'a note that is no longer true is written again' holds "$(step 6 pause)" 'do step 3 again with the whole note, corrected'
+check 'one that takes over starts nothing twice' holds "$(step 7 continue)" 'neither runs now nor had finished'
+check 'nor what the person ended' holds "$(step 7 continue)" 'that the person did not end'
+check 'and asks where twice would do harm' holds "$(step 7 continue)" 'where doing it twice would do harm, as a deploy or a message sent, ask'
+check 'and leaves programs to the program too' holds "$(step 7 continue)" 'and follow the last line it prints'
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.
