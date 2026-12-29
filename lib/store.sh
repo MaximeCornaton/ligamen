@@ -147,6 +147,16 @@ each_folder() {
   done
 }
 
+# Where it all is, as a person writes it.
+shown_store() {
+  printf '~/%s\n' "${STORE##*/}"
+}
+
+# Whether anything was ever kept on this machine, or since it was removed.
+has_store() {
+  [ -d "$STORE" ]
+}
+
 is_kept() {
   [ -d "$STORE/$1" ]
 }

@@ -71,7 +71,8 @@ export function saidBy(first: string, next: string, ask: string, go: string): Sa
       output: run(next, args, read),
     });
 
-    hook(first, "SessionStart", silence, { source: "startup" });
+    // The first of a home that is new: told that Ligamen is on, which the film does not show.
+    hook(first, "SessionStart", messageOf, { source: "startup" });
     hook(first, "UserPromptSubmit", silence, { prompt: ask });
     hook(first, "SessionEnd", silence);
     const offer = hook(next, "SessionStart", messageOf, { source: "startup" });

@@ -2,8 +2,21 @@
 # Conversations that start, stop, pause and go on, through the facade as Claude Code calls it.
 . "$(dirname "$0")/lib.sh"
 
+# The first conversation that is kept is told that Ligamen is on: the person only, so that the model reads nothing.
+hello='{"systemMessage":"Ligamen is on: this conversation is kept in ~/.ligamen, on this machine. Said once."}'
+check 'the first one is told that it works' is "$(start a)" "$hello"
+check 'and nobody is after that' is "$(start b)$(ask b)$(start a resume)" ''
+afresh
+check 'a first event that is a message says it too, as after a reload' is "$(ask a)" "$hello"
+afresh
+: >"$store"
+check 'nothing is said when nothing can be kept' is "$(start a 2>/dev/null)" ''
+rm "$store"
+check 'nor for one that keeps no history' is "$(export CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 && start a)$(ls "$store" 2>/dev/null)" ''
+
 # What is kept.
-check 'the first one is told nothing' is "$(start a)" ''
+afresh
+start a >/dev/null
 event a UserPromptSubmit '{"prompt":"three poems"}'
 event a Stop '{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
 check 'the inputs are kept as sent' is "$(cat "$store/a"/asked/* "$store/a/Stop.json")" '{"prompt":"three poems"}

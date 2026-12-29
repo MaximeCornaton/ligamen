@@ -31,7 +31,7 @@ codex_pause() { codex_ask "$1" >/dev/null && printf 'Name: %s\n' "$2" | in_codex
 running() { as new read "$1" | sed -n 's/^still open: //p'; }
 
 # What Codex tells is kept.
-check 'the first one is told nothing' is "$(codex_start x)" ''
+check 'the first one is told that it works, in Codex too' holds "$(codex_start x)" 'Ligamen is on'
 check 'a message and an answer say nothing' is "$(codex_ask x)$(codex_finish x)" ''
 check 'the id is that of the input, not one that a prompt quotes' is "$(ls "$store")" x
 check 'with the last answer and the state' is "$(cat "$store/x/state") $(grep -c 'done in Codex' "$store/x/Stop.json")" 'answered 1'

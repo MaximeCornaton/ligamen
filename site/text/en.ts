@@ -1,4 +1,4 @@
-import { KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
+import { CHECK, KEPT_DAYS, NEEDS, PAUSE, RELOAD, REOPEN } from "../program.ts";
 import type { Words } from "./words.ts";
 
 /** What one says for a new conversation to go on. */
@@ -114,7 +114,7 @@ export const en: Words = {
   },
   install: {
     title: "Two lines, and it is ready.",
-    lead: `Paste them in a terminal, then type ${RELOAD} in a conversation already open. It needs Claude Code ${NEEDS} or later, and nothing else.`,
+    lead: `Paste them in a terminal, then type ${RELOAD} in a conversation already open. It needs Claude Code ${NEEDS} or later, and nothing else. The first conversation says once that Ligamen is on; later, ${CHECK} lists what it keeps.`,
     facts: [
       ["+1", "A plugin of Claude Code.", "One line updates it."],
       ["0", "Nothing runs in the background.", "Ligamen writes at each exchange, then stops."],

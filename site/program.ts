@@ -14,6 +14,8 @@ export const UNINSTALL: readonly string[] = [
   "claude plugin marketplace remove ligamen",
   "rm -rf ~/.ligamen",
 ];
+/** What a person types to see what is kept, and so that it works. */
+export const CHECK = "ls ~/.ligamen";
 /** The days that a work waits. */
 export const KEPT_DAYS = 30;
 
