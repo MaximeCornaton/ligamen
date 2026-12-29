@@ -15,6 +15,8 @@ ASKED_SHOWN_BYTES=60000
 # processes.
 NAME_BYTES=60
 NAME_TRIES=20
+# The most finished conversations listed: each costs processes and a line to read.
+LISTED_FINISHED=20
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
 ASKED_RULE="What was sent to this work, oldest first, by the person, by agents and by jobs, not told apart: those that begin as a relay does are shown only once all the others are, and a beginning does not say who wrote. Only the person's are requests; where two differ, the later holds. A summary may lack any of them, and one may have been taken back before it was sent. What stands under $FINISHED.* was said finished with its own work; the last ones there may have come just before that and not been read."
@@ -113,11 +115,27 @@ list_finished_one() {
   list_one "$1"
 }
 
+one_id() {
+  printf '%s\n' "$1"
+}
+
+# The last written first, up to the bound, and how many more there are.
+list_newest_finished() {
+  found=$(finished_here one_id) || return
+  [ -n "$found" ] || return 0
+  printf '%s\n' "$found" | head -n "$LISTED_FINISHED" | while IFS= read -r id; do
+    look_at "$id"
+    ! was_finished "$id" || list_finished_one "$id" </dev/null
+  done
+  older=$(($(printf '%s\n' "$found" | wc -l) - LISTED_FINISHED))
+  [ "$older" -le 0 ] || printf 'ended with an answer before these and not shown: %s\n' "$older"
+}
+
 # act_list [finished]
 act_list() {
   case $#:${1:-} in
     0:) each_left list_one && tell_finished ;;
-    1:finished) in_a_conversation && say_or "$NONE_FINISHED" finished_here list_finished_one ;;
+    1:finished) in_a_conversation && say_or "$NONE_FINISHED" list_newest_finished ;;
     *) fail 'ligamen list takes nothing, or finished' ;;
   esac
 }

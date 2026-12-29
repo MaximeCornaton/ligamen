@@ -747,4 +747,14 @@ event b StopFailure
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
+# The finished ones are bounded.
+afresh
+for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
+  say "f$one" "work $one"
+  finish "f$one"
+done
+many=$(as b list finished 2>/dev/null)
+check 'the twenty last written are shown' is "$(printf '%s\n' "$many" | grep -c '^f')" 20
+check 'and how many are not is said' holds "$many" 'ended with an answer before these and not shown: 2'
+
 done_testing
