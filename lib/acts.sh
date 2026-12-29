@@ -2,6 +2,8 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
+# What a conversation that is opened again is given to send.
+GO_ON='go on'
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
@@ -224,21 +226,6 @@ act_forget() {
   tell_holder "$1"
 }
 
-# prompt_one <id>: what a person types, in the agent that runs this, to go on with it.
-prompt_one() {
-  "${AGENT}_call" continue "$1"
-}
-
-# A command says nothing of its work: its name comes first.
-prompt_named() {
-  name=$(work_name "$1")
-  printf '%s (%s, %s)\n' "${name:-no name}" "$HOW" "$(last_written "$1")"
-  prompt_one "$1"
-}
-
-# For where no link opens a conversation: the person pastes each.
-act_prompts() { each_left prompt_named; }
-
 # A work that is held gives a mark only when its conversation is known to be closed: what an open one starts
 # is its own.
 held_marks() {
@@ -279,18 +266,38 @@ open_link() {
   esac
 }
 
-reopen_one() {
-  [ -d "$FOLDER" ] || FOLDER=$2
-  open_link "$("${AGENT}_link" "$surface" "$(prompt_one "$1")" "$FOLDER")" || fail "$1 could not be opened" || return
-  printf 'opened: %s\n' "$1"
+# open_again <id> <folder of this window>: opens here that same conversation when it can, and says what was done. A
+# link starts a fresh one for a conversation of another folder, and two windows on one can lose messages: what is not
+# sure to be closed is left to the person.
+open_again() {
+  holder_of "$1"
+  [ -z "$HOLDER" ] || { echo "not opened: its earlier work was taken over by $HOLDER" && return; }
+  case $RUNS in
+    yes) echo 'still open' && return ;;
+    unknown) echo 'not opened: it may still be open' && return ;;
+  esac
+  [ "$FOLDER" = "$2" ] || { echo 'not opened: not of the folder of this window' && return; }
+  link=$("${owner}_link" "$surface" "$1" "$GO_ON") || { echo 'not opened: no link opens it here' && return; }
+  open_link "$link" >/dev/null || { echo 'could not be opened' && return; }
+  echo opened
   sleep "$OPEN_GAP"
 }
 
-# act_reopen <surface>: opens there each conversation of this project with unfinished work, in the folder of its
-# work, or in this one when that folder is gone. Twice does no harm: only one can take over.
+# A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
+# Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it.
+reopen_one() {
+  owner=$OWNER
+  is_agent "$owner" || owner=$AGENT
+  fate=$(open_again "$1" "$2")
+  name=$(work_name "$1")
+  printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$fate"
+  if [ -d "$FOLDER" ]; then place="in $FOLDER"; else place='its folder is gone, from any'; fi
+  printf '  %s: %s\n' "$place" "$("${owner}_resume" "$1" "$GO_ON")"
+}
+
+# act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same
+# one again, and opens it on that surface where it can.
 act_reopen() {
-  in_a_conversation || return
-  surface=$1
-  "${AGENT}_link" "$surface" '' '' >/dev/null || fail "no link opens a conversation on \"$surface\"" || return
-  left_here reopen_one
+  surface=${1:-}
+  each_left reopen_one
 }

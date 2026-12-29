@@ -25,6 +25,7 @@ const MANIFEST: Record<TextKind, Source> = {
       [USAGE, "with-codex"],
       [USAGE, "what-is-kept"],
       [USAGE, "what-is-offered"],
+      [USAGE, "opening-them-again"],
       [USAGE, "one-work-one-conversation"],
       [USAGE, "what-still-runs"],
       [USAGE, "temporary-folders"],

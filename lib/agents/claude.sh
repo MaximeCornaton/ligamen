@@ -26,16 +26,16 @@ claude_relayed() {
   printf '%s ' '<agent-message' '<cross-session-message' '<task-notification'
 }
 
-claude_call() {
-  printf '/ligamen:%s %s\n' "$1" "$2"
+# https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name: from any folder.
+claude_resume() {
+  printf 'claude --resume %s "%s"\n' "$1" "$2"
 }
 
 claude_link() {
   case $1 in
-    # https://code.claude.com/docs/en/vs-code-settings
-    vscode) printf 'vscode://anthropic.claude-code/open?prompt=%s\n' "$(encoded "$2")" ;;
-    # https://code.claude.com/docs/en/deep-links
-    terminal) printf 'claude-cli://open?cwd=%s&q=%s\n' "$(encoded "$3")" "$(encoded "$2")" ;;
+    # https://code.claude.com/docs/en/vs-code-settings: a conversation of the folder open in that window, else a
+    # fresh one starts.
+    vscode) printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%s\n' "$2" "$(encoded "$3")" ;;
     *) return 1 ;;
   esac
 }

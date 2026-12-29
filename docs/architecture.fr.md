@@ -21,9 +21,9 @@ deux sont derrière un seul port.
 
 Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
 sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, comment
-commence un message qu’on lui envoie sans que personne le tape, ce qu’une personne tape pour appeler un skill, et le
-lien qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
-message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
+commence un message qu’on lui envoie sans que personne le tape, la ligne qui rouvre une de ses conversations, et le
+lien qui le fait dans chaque logiciel qui en documente un : sans ce lien, la personne tape la ligne. Le cœur ne nomme
+donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
 `.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
 lisent les mêmes `skills/`.
 
@@ -134,6 +134,10 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   d’un autre espace de processus : on ne peut donc rien en dire. La règle pour arrêter, et pour ce qui peut être
   supprimé, est la ligne qui finit chaque réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
+- **C’est la même conversation qui est rouverte**, par son identifiant et par son propre agent, que `where` garde. Elle
+  a son historique : rien n’est repris. Sa ligne est toujours dite : un lien qui manque sa cible en démarre une neuve.
+  Celle qu’on ne sait pas fermée, ou dont une autre tient le travail, n’est pas rouverte. Aucune réservation n’est
+  écrite pendant qu’une fenêtre démarre : VS Code montre l’onglet qui est là, et SessionStart note le processus.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
 
@@ -218,4 +222,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 9cdb4572e2a8 -->
+<!-- From docs/architecture.md, dfbb301e3b50 -->

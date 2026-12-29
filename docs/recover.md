@@ -68,7 +68,7 @@ Documentation: [status](https://git-scm.com/docs/git-status), [worktree](https:/
 
 ## Next time, with Ligamen
 
-This page is written by the author of Ligamen, a free plugin of Claude Code. It adds one thing: a new conversation takes
-over the work of the one that stopped, without loading all of it again. At a limit, that helps only from another account
-that you signed in to. It knows only the conversations that ran with it, so it cannot bring back one from before you
-[installed it](../README.md#install).
+This page is written by the author of Ligamen, a free plugin of Claude Code. It opens again the conversations left
+unfinished, or lets a new one take the work over without loading all of it again. At a limit, that helps only from
+another account that you signed in to. It knows only the conversations that ran with it, so it cannot bring back one
+from before you [installed it](../README.md#install).

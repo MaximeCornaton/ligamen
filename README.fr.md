@@ -19,8 +19,8 @@ pas fini. Dites « continue » : elle lit ce qui compte, vérifie les fichier
 - **Sans attendre.** À une limite d’usage, Claude Code continue tout seul quand elle est levée, dans une conversation
   restée ouverte. Ligamen sert à continuer tout de suite, depuis un autre compte auquel vous vous êtes connecté, ou quand
   la fenêtre n’est plus là.
-- **Sans tout recharger.** `claude --resume` rouvre la même conversation avec tout ce qui s’y est dit. Avec Ligamen, la
-  nouvelle lit ce que vous avez demandé et la dernière réponse, et la note de la pause ou le dernier résumé s’il y en a un.
+- **Sans tout recharger.** Une nouvelle conversation lit ce que vous avez demandé, la dernière réponse, et la note de la
+  pause ou le dernier résumé.
 - **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
   pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
 
@@ -46,8 +46,8 @@ puis ouvrez-en une nouvelle et dites « continue ».
 | Vous tapez | Ce qui se passe |
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
-| `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
-| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
+| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « continue » dans chacune. |
+| `/ligamen:continue` | Pour celle qui est trop grosse pour être rouverte, ou refusée : une nouvelle conversation lit ce qui a été gardé, le vérifie, et reprend le travail. Fermez d’abord la précédente : deux conversations ne doivent pas faire le même travail. |
 
 Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Une
 conversation que vous fermez après sa réponse passe pour finie et n’est pas proposée : mettez-la en pause d’abord, ou
@@ -57,9 +57,9 @@ demandez à une nouvelle de la continuer, qui peut les lister. Voir [Ce qui est 
 
 | Claude Code dans | Garder, mettre en pause, continuer | Tout rouvrir |
 | :- | :- | :- |
-| VS Code | oui | un onglet par conversation |
-| un terminal, celui d’un IDE JetBrains compris | oui | une fenêtre par conversation, sur macOS et Linux, une fois que vous y avez envoyé un message |
-| l’application de bureau, sur votre machine | oui selon la documentation de Claude Code, pas encore essayé | aucun lien n’en ouvre une : l’agent vous donne les messages à coller |
+| VS Code | oui | un onglet pour chacune de celles du dossier ouvert |
+| un terminal, celui d’un IDE JetBrains compris | oui | la ligne à taper pour chacune |
+| l’application de bureau, sur votre machine | oui selon la documentation de Claude Code, pas encore essayé | la ligne à taper dans un terminal |
 | le web, dans une session cloud | non : elle ne voit pas ce qui est gardé sur votre machine | non |
 
 Ce qui est gardé est le même partout sur une machine : mettez en pause à un endroit, continuez à un autre. Dans
@@ -93,4 +93,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 1f9eb613ddc9 -->
+<!-- From README.md, c4182984bdb4 -->

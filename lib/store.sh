@@ -1,6 +1,6 @@
 # The repository: the only code that knows where things are kept, and that writes, moves or removes there.
 # One folder for each conversation. The folder is its work, and to take the work over is to move it:
-#   where                its project, then its folder, a line each
+#   where                its project, its folder, then its agent, a line each
 #   process.<pid>        the start of a process that has it open, process.none when the agent names none
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused

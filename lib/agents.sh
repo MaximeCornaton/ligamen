@@ -7,9 +7,10 @@
 #   <name>_wakes <input>     whether something will wake the conversation
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
-#   <name>_call <skill> <arg>  what a person types to call a skill
-#   <name>_link <surface> <prompt> <folder>  the link that opens a new conversation there, its prompt
-#                            written and not sent. False for a surface that no documented link opens.
+#   <name>_resume <id> <prompt>  the line typed in a terminal to open that same conversation, the prompt in it
+#                            where the agent documents that
+#   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
+#                            not sent where the link can. False for a surface that no documented link opens.
 AGENTS=
 for file in "$LIB"/agents/*.sh; do
   . "$file"

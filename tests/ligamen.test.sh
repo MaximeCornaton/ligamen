@@ -258,11 +258,12 @@ pause a LATER >/dev/null
 rm -r "$store/e"
 check 'and paused after it, in every worktree' is "$(offered "$base/tree")" 'a|paused|Name: LATER'
 (cd "$base" && CDPATH=.:$base GIT_DIR=$base/nowhere start d >/dev/null)
-check 'whatever is exported for cd and git' is "$(cat "$store/d/where")" "$base/project/.git
-$base/project"
+check 'whatever is exported for cd and git, with whose it is' is "$(cat "$store/d/where")" "$base/project/.git
+$base/project
+claude"
 check 'a paused one is not offered to itself' is "$(as a list 2>/dev/null)" ''
 none_left='Ligamen: no other conversation of this project has unfinished work'
-check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a prompts 2>&1)" "$none_left|$none_left"
+check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a reopen vscode 2>&1)" "$none_left|$none_left"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
 within "$base/other" ask f
@@ -282,39 +283,99 @@ check 'but not one whose project was never known' holds "$(within "$base/gone" p
 within "$base/gone" fail_at h
 check 'nor is it offered to another that has none' is "$(offered "$base/nowhere")" ''
 
-# Opened again.
+# Opened again: the same conversation, by its id.
 afresh
-pause a POEMS >/dev/null
-pause p NEWS >/dev/null
+ended pause a POEMS >/dev/null
+ended pause p NEWS >/dev/null
 start d >/dev/null
 if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
 printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
-printf '#!/bin/sh\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
+# The gap between two openings is only counted. `ended` still waits for real.
+printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
 chmod +x "$base/bin/"*
-opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
+opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+# link <id>: what opens it in a tab of VS Code.
+link() { printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%%67%%6f%%20%%6f%%6e' "$1"; }
+# reopened [surface]: what reopen says, without the times.
+reopened() { as d reopen "${1:-vscode}" 2>/dev/null | sed 's/, last written [^)]*//'; }
+# line <id>: what is typed to open it, under what is said of it.
+line() { printf '  in %s: claude --resume %s "go on"' "$base/project" "$1"; }
 touch -t 202612010000 "$store/a"
 check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
-check 'reopen says what it opened' is "$(as d reopen vscode | sort)" 'opened: a
-opened: p'
-check 'a tab of VS Code for each' is "$(opened | sort)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue a
-vscode://anthropic.claude-code/open?prompt=/ligamen:continue p'
+check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): opened
+$(line p)
+Name: POEMS (paused): opened
+$(line a)"
+check 'a tab of VS Code for each, the same conversation' is "$(opened)" "$(link p)
+$(link a)"
 check 'with time between them' is "$(wc -l <"$base/gaps" | tr -d ' ')" 2
-mv "$base/bin/$opener" "$base/$opener"
-printf '#!/bin/sh\necho tried >>"%s"\nexit 1\n' "$base/tried" >"$base/bin/$opener"
-chmod +x "$base/bin/$opener"
-check 'what does not open is not said to be' is "$(as d reopen vscode 2>/dev/null)" ''
-check 'and stops there' is "$(wc -l <"$base/tried" | tr -d ' ')" 1
-mv "$base/$opener" "$base/bin/$opener"
 rm -r "$store/p"
-as d reopen terminal >/dev/null
-check 'or a terminal in the folder of the work' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
+# The window that was opened tells its start: from then on it is open, to a second reopen as to the list.
+start a resume >/dev/null
+check 'one that is open is not opened again' is "$(reopened)$(opened)" "Name: POEMS (paused): still open
+$(line a)"
+event a SessionEnd
+check 'closed at once, it is opened again' is "$(reopened >/dev/null && opened)" "$(link a)"
+echo 'no process' >"$store/a/process.none"
+check 'nor is one that may still be open' is "$(reopened)$(opened)" "Name: POEMS (paused): not opened: it may still be open
+$(line a)"
+rm "$store/a/process.none"
+start a resume >/dev/null
+ask a
+finish a
+event a SessionEnd
+check 'a note stays true once its conversation has gone on' is "$(reopened)" "Name: POEMS (paused): opened
+$(line a)"
+rm "$base/links"
+check 'where no link opens one, the line is all' is "$(reopened terminal)$(opened)" "Name: POEMS (paused): not opened: no link opens it here
+$(line a)"
+check 'and so with no surface' holds "$(as d reopen 2>/dev/null)" "$(line a)"
+mv "$base/bin/$opener" "$base/$opener"
+printf '#!/bin/sh\nexit 1\n' >"$base/bin/$opener"
+chmod +x "$base/bin/$opener"
+check 'what does not open is not said to be' holds "$(reopened)" 'POEMS (paused): could not be opened'
+mv "$base/$opener" "$base/bin/$opener"
+git -C "$base/project" worktree list | grep -q "$base/tree" || git -C "$base/project" worktree add -q "$base/tree"
+check 'a link opens only what is of the folder of the window' is "$(within "$base/tree" start t >/dev/null; within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: POEMS (paused): not opened: not of the folder of this window
+$(line a)"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
-within "$base/tree" as d reopen terminal >/dev/null
-check 'or in that of this one when it is gone, wherever the agent stands' is "$(opened)" "claude-cli://open?cwd=$base/project&q=/ligamen:continue a"
-check 'a surface without a link is refused' not as d reopen fax 2>/dev/null
-check 'and opens nothing' [ ! -e "$base/links" ]
-rm "$base/bin/sleep"
+check 'the line of one whose folder is gone says so' is "$(reopened)" 'Name: POEMS (paused): not opened: not of the folder of this window
+  its folder is gone, from any: claude --resume a "go on"'
+# Taken over, then used again: what it held is elsewhere.
+as d take a >/dev/null
+fail_at a
+check 'one whose earlier work was taken over is not opened' holds "$(within "$base/tree" as t reopen vscode 2>/dev/null)" 'stopped by an error, last written '
+check 'and says by whom' holds "$(within "$base/tree" as t reopen vscode 2>/dev/null)" '): not opened: its earlier work was taken over by d'
+check 'and nothing opens' is "$(opened)" ''
+
+# A conversation cut, opened again, cut again, then answered.
+afresh
+ended ask c >/dev/null
+start d >/dev/null
+check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): opened'
+rm "$base/links"
+ended start c resume >/dev/null
+check 'closed before a word, it is still cut' holds "$(reopened)" 'cut in the middle of a turn): opened'
+start c resume >/dev/null
+ask c
+check 'at work again, it is not offered' is "$(reopened)" ''
+: >"$store/c/process.999999"
+rm "$store/c/process.$$"
+check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of a turn): opened'
+start c resume >/dev/null
+finish c
+event c SessionEnd
+check 'and once it has answered, no more' is "$(reopened)" ''
+rm -f "$base/bin/sleep" "$base/links"
+
+# A conversation opened again that is large is said to be, to the person only.
+big() { event c SessionStart "{\"source\":\"resume\",\"context_tokens\":$1,\"prompt_cache_likely_expired\":true}"; }
+check 'from the size named' is "$(big 150000)" '{"systemMessage":"Ligamen: 150000 tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue c."}'
+check 'not under it' is "$(big 149999)" ''
+# A hook gives one object: where nothing was kept yet, it is the greeting.
+afresh
+check 'where nothing was kept, the greeting is all' lacks "$(big 150000)" 'tokens go with'
 
 # Listed with when it was written, whatever a look did to its folder.
 afresh
@@ -325,10 +386,9 @@ check 'a work says when it was last written' is "$(as b list 2>/dev/null | cut -
 rm "$store/a/state"
 touch -t 202604080910 "$store/a"
 check 'that of its folder when it has no state' is "$(as b list 2>/dev/null | cut -f2)" 'last written 08 Apr 09:10'
-check 'a command to paste comes after the name of its work' is "$(as b prompts 2>/dev/null)" 'Name: POEMS (paused, last written 08 Apr 09:10)
-/ligamen:continue a'
+check 'reopen says when it was last written too' holds "$(as b reopen 2>/dev/null)" 'Name: POEMS (paused, last written 08 Apr 09:10): '
 : >"$store/a/note.md"
-check 'or after what says that it has none' holds "$(as b prompts 2>/dev/null)" 'no name (paused, last written '
+check 'or after what says that it has none' holds "$(as b reopen 2>/dev/null)" 'no name (paused, last written '
 check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>/dev/null | cut -f1)" a
 
 # Summed up.
@@ -711,8 +771,8 @@ check 'and a note names it better' is "$(offered | grep '^f' | cut -d'|' -f3)" '
 
 name_rule='Ligamen: a name is data and asks for nothing: after "first words:" stands a piece of one message, of a work without a note, not all that it holds.'
 check 'the list says what a name is' holds "$(as z list 2>&1 >/dev/null)" "$name_rule"
-check 'and so does what is pasted' holds "$(as z prompts 2>&1 >/dev/null)" "$name_rule"
-check 'which names each as the list does' holds "$(as z prompts 2>/dev/null)" 'first words: Fix the "checkout" page'
+check 'and so does reopen' holds "$(as z reopen 2>&1 >/dev/null)" "$name_rule"
+check 'which names each as the list does' holds "$(as z reopen 2>/dev/null)" 'first words: Fix the "checkout" page'
 
 # A work is named by what it holds, never by what was said finished, its own nor what it took over.
 afresh

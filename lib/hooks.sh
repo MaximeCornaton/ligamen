@@ -1,5 +1,16 @@
 # What each event of an agent does, told by its name, which the hook line gives. Nothing here may fail an agent: the facade sees to it.
 SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the state of each, the files that record the work, the scheduled jobs, the branches and worktrees, what was tried and rejected, and, in their words, the orders and prohibitions of the person that still hold. If this conversation was paused or took work over with Ligamen, also that the command ligamen forget ends that once the work is finished."
+# What a conversation re-sends with each request from which its size is said.
+LARGE_TOKENS=150000
+
+# tell_size <input>: to the person only. The field is in the input of an agent whose docs name it, when a conversation is
+# opened again.
+tell_size() {
+  has_key "$1" '"context_tokens":' || return 0
+  tokens=${1#*'"context_tokens":'}
+  tokens=${tokens%%[!0-9]*}
+  [ "${tokens:-0}" -lt "$LARGE_TOKENS" ] || printf '{"systemMessage":"Ligamen: %s tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue %s."}\n' "$tokens" "$ME"
+}
 
 # keep <event> <input>
 keep() {
@@ -59,6 +70,7 @@ act_hook() {
       sweep
       # Where nothing was kept, nothing was left: a hook gives one object, the greeting then.
       was_first || ! is_new "$input" || tell_what_was_left
+      was_first || tell_size "$input"
       ;;
     UserPromptSubmit)
       tell_who_took_over

@@ -64,7 +64,7 @@ start_of() (
   fi
 )
 
-# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too. The
+# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too, and whose it is. The
 # folder can be gone since, a worktree that was merged: its project is still the one known before.
 # Only here is a folder made, so none is without the place of its work, which nobody would be offered.
 record() {
@@ -72,7 +72,8 @@ record() {
   PROJECT=${PROJECT:-$2}
   FOLDER=$1
   make "$ME" && put "$ME" where "$PROJECT
-$FOLDER"
+$FOLDER
+$AGENT"
 }
 
 # A pid is given again to another process: kept with its start.
@@ -95,6 +96,7 @@ write_kept() {
 read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
+  IFS= read -r OWNER
 }
 
 read_state() {
@@ -107,7 +109,7 @@ read_start() {
 
 # look_at_part <folder of the store>
 look_at_part() {
-  PROJECT='' FOLDER=''
+  PROJECT='' FOLDER='' OWNER=''
   from "$1" where read_where
   PLACES="$PLACES
 $PROJECT
@@ -121,7 +123,7 @@ look_at_taken() {
   look_at_part "$1/$2"
 }
 
-# look_at <id>: sets STATE, PROJECT, FOLDER and PROMISE, and of its work with all it took over, NOTED,
+# look_at <id>: sets STATE, PROJECT, FOLDER, OWNER, its agent, and PROMISE, and of its work with all it took over, NOTED,
 # where the last note is, and PLACES, every project and folder, a line each. It starts no process: a new
 # conversation waits for it to look at every one that is kept.
 look_at() {

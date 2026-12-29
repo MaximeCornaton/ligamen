@@ -20,8 +20,8 @@ happened, skills read it back. The core names no agent and no software: both are
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
 runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
-and nobody typed begins, what a person types to call a skill, and the link that opens a new conversation in each
-software that documents one: no such link, and the person pastes a prompt. So the core names no agent and no software.
+and nobody typed begins, the line that opens one of its conversations again, and the link that does so in each software
+that documents one: no such link, and the person types the line. So the core names no agent and no software.
 What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
 `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
@@ -121,6 +121,10 @@ holds its table. What ended with an answer and promised nothing is what the same
   programs that lacks the asking agent is that of another space of processes: it cannot be told. The rule for
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
+- **The same conversation is opened again**, by its id and its own agent, which `where` holds. It keeps its history, so
+  nothing is taken over. Its line is always said: a link that misses starts a fresh one. One not known to be closed, or
+  whose work another holds, is not opened. No claim is written while a window starts: VS Code shows the tab that is
+  there, and SessionStart records the process.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.
 

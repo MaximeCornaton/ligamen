@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- `/ligamen:reopen` opens again the same conversations, by their id, no longer new ones that take their work over. It
+  says of each the line that opens it in a terminal, `claude --resume <id>`, and opens a VS Code tab only for one that
+  is closed and of the folder of the window. A terminal gets the lines only: no documented link opens a conversation
+  there. See [Opening them again](docs/usage.md#opening-them-again).
+- A conversation opened again that sends 150,000 tokens or more with each request is said to you to be large, with the
+  way to go on in a new one.
+- The command that gave prompts to paste is gone.
+
 ## 0.9.1
 
 - A conversation that you closed after its answer is still not offered, and `ligamen list` now says how many there are.
