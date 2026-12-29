@@ -50,7 +50,7 @@ y'
 
 # Codex, then Claude.
 afresh
-codex_ask x
+codex_ask x >/dev/null
 check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|first words: say "session_id":"other"'
 check 'and that is said' is "$(running x)" unknown
 check 'it is not said to be left' holds "$(start c)" 'unfinished work of earlier conversations in this project: 1.'
@@ -71,7 +71,7 @@ pause a POEMS >/dev/null
 codex_start x >/dev/null
 check 'Codex takes what was paused in Claude Code' is "$(in_codex x take a)" 'taken over: a'
 check 'it may still be at it' is "$(offered)" 'x|holds work it had taken over, and may still be at it|Name: POEMS'
-codex_ask x
+codex_ask x >/dev/null
 check 'and in a turn it may have been cut' is "$(offered)" 'x|cut, or still at work|Name: POEMS'
 codex_finish x
 codex_end x
@@ -84,7 +84,7 @@ check 'and finished in Codex, it is offered no more' is "$(codex_end x && offere
 
 # A process that runs says more than the absence of one.
 afresh
-ask a
+ask a >/dev/null
 : >"$store/a/process.none"
 check 'a living process wins over none to ask about' is "$(running a)" yes
 
@@ -107,14 +107,14 @@ chmod +x "$base/bin/"*
 opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
 codex_pause x VERSES >/dev/null
 start d >/dev/null
-as d reopen vscode >/dev/null
+as d reopen vscode >/dev/null 2>&1
 check 'paused in Codex, reopened in Claude Code' is "$(opened)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue x'
 rm -r "$store/x"
 pause a POEMS >/dev/null
 codex_start k >/dev/null
-in_codex k reopen app >/dev/null
+in_codex k reopen app >/dev/null 2>&1
 check 'paused in Claude Code, reopened in the Codex app' is "$(opened)" "codex://threads/new?prompt=\$ligamen:continue a&path=$base/project"
-check 'where no link opens one, each agent says what to paste' is "$(as d prompts | tail -1) $(in_codex k prompts | tail -1)" '/ligamen:continue a $ligamen:continue a'
+check 'where no link opens one, each agent says what to paste' is "$(as d prompts 2>/dev/null | tail -1) $(in_codex k prompts 2>/dev/null | tail -1)" '/ligamen:continue a $ligamen:continue a'
 check 'Codex has no tab of VS Code' not in_codex k reopen vscode 2>/dev/null
 check 'so nothing opens' [ ! -e "$base/links" ]
 

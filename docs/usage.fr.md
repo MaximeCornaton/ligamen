@@ -18,8 +18,8 @@ dossiers du travail qu’elle a repris.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
   qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
   écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
-  premier repris d’abord. Les premiers mots disent comment un travail a commencé : avant que vous en oubliiez un
-  qu’eux seuls nomment, l’agent vous dit ce qui lui a été demandé en dernier.
+  premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
+  autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
   repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
@@ -171,4 +171,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 6258314c76cc -->
+<!-- From docs/usage.md, 2442cdb17147 -->

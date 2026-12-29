@@ -16,8 +16,8 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   conversation goes on.
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
   relay sent, among its first twenty, as sent, on one line of 60 bytes: a password written there shows in the list
-  too. Of a work that took others over, what it took names it, the first taken first. First words say how a work
-  began: the agent tells you what it was last asked before you forget one that only they name.
+  too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
+  the last message: before you forget another work, the agent tells you what it was last asked.
 - `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To

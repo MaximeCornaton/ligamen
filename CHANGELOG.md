@@ -12,7 +12,7 @@
 - The pages say that messages are kept in clear, a password in them too, and how to remove the copy of the plugin that
   Claude Code keeps after an uninstall.
 - A cut work that was to be woken now reads `cut while it waited for a task or a scheduled job`.
-- `/ligamen:continue` says what a work without a note was last asked before you forget it.
+- `/ligamen:continue` says what another work was last asked before you forget it.
 - `/ligamen:pause` writes the note before it ends anything, and ends nothing if the note could not be kept. It waits for a
   command that would do harm cut halfway, as a migration.
 - `/ligamen:continue` has one rule for the agents, commands and scheduled jobs it starts again, those that ended with

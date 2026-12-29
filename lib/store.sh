@@ -100,6 +100,7 @@ drop() {
 # rename, so a message that comes meanwhile is before it or in a new asked/. Its note and what it took over go, last:
 # refused at any step, it is false and what is left is still offered, so that a second one ends the work.
 finish() {
+  unset TAKEN
   work=${STORE:?}/${1:?}
   # The one of before 0.8.0 goes with them.
   [ ! -f "$work/$ASKED_BEFORE" ] || { make_asked "$1" && mv "$work/$ASKED_BEFORE" "$work/$ASKED/"; } || return
@@ -109,6 +110,7 @@ finish() {
 
 # drop_all <id>: with the half files of its writes. Its folder goes last: while it is there, a second one can end this.
 drop_all() {
+  unset TAKEN
   rm -rf "${STORE:?}/.part.${1:?}".* && rm -rf "${STORE:?}/$1"
 }
 
@@ -116,29 +118,15 @@ drop_all() {
 # and a full disk changes nothing. What that conversation had taken goes up beside it, or a long line
 # of them would make a path that no system accepts.
 hand_over() {
+  unset TAKEN
   moved=$STORE/$2/from.$(date +%s).$1
   mv "$STORE/$1" "$moved" 2>/dev/null || return
   mv "$moved"/from.* "$STORE/$2/" 2>/dev/null || :
 }
 
-# holder_of <id>: sets HOLDER, the last conversation that took its work over, empty when none did or
-# when the work came back. It starts no process.
-holder_of() {
-  HOLDER='' last=0
-  for one in "$STORE"/*/from.*."$1"; do
-    [ -d "$one" ] || continue
-    when=${one##*/from.}
-    when=${when%%.*}
-    [ "$when" -ge "$last" ] || continue
-    last=$when
-    HOLDER=${one%/*}
-    HOLDER=${HOLDER##*/}
-  done
-  [ "$HOLDER" != "$1" ] || HOLDER=
-}
-
 # Sets TAKEN, the folder of every work that was taken, a path in the store on each line. Listed once by a
-# process: a look at every conversation asks for them for each one, and each listing reads the whole store.
+# process: a look at every conversation asks for them for each one, and each listing reads the whole store. What
+# moves or removes such a folder unsets it, also when another conversation was first.
 list_taken() {
   [ -z "${TAKEN+listed}" ] || return 0
   TAKEN='
@@ -154,6 +142,12 @@ list_taken() {
 each_folder() {
   "$2" "$1"
   list_taken
+  # Most were never taken: they do not go through the whole list.
+  case $TAKEN in
+    *".$1
+"*) ;;
+    *) return 0 ;;
+  esac
   set -f
   IFS='
 '
@@ -165,6 +159,26 @@ each_folder() {
   for place; do
     case $place in *".$1") "$2" "$place" ;; esac
   done
+}
+
+# The later of two that hold it: the place <holder>/from.<seconds>.<id>. Its own folder is not one.
+look_at_holder() {
+  case $1 in
+    */from.*) when=${1#*/from.} ;;
+    *) return 0 ;;
+  esac
+  when=${when%%.*}
+  [ "$when" -ge "$last" ] || return 0
+  last=$when
+  HOLDER=${1%%/*}
+}
+
+# holder_of <id>: sets HOLDER, the last conversation that took its work over, empty when none did or
+# when the work came back. It starts no process.
+holder_of() {
+  HOLDER='' last=0
+  each_folder "$1" look_at_holder
+  [ "$HOLDER" != "$1" ] || HOLDER=
 }
 
 # Where it all is, as a person writes it.
@@ -242,6 +256,7 @@ ids() {
 }
 
 # What nothing wrote to for KEPT_DAYS goes: a folder, or the half file of a write that died.
-sweep() (
-  cd "$STORE" 2>/dev/null && find . ! -name . -prune -mtime +"$KEPT_DAYS" -exec rm -rf {} +
-)
+sweep() {
+  unset TAKEN
+  (cd "$STORE" 2>/dev/null && find . ! -name . -prune -mtime +"$KEPT_DAYS" -exec rm -rf {} +)
+}

@@ -685,7 +685,7 @@ check 'one that was forgotten is in neither' is "$(as b list finished 2>/dev/nul
 check 'one of them is taken like any other' is "$(as b take a)" 'taken over: a'
 finish b
 check 'nor is one that holds taken work, whatever it answered' lacks "$(as c list finished 2>/dev/null)" answered
-check 'and there are no more' is "$(as c list finished 2>&1)" 'Ligamen: no conversation of this project ended with an answer'
+check 'and there are no more' is "$(as c list finished 2>&1)" 'Ligamen: no conversation of this project that ended with an answer is free to take'
 check 'nor a line that says so' lacks "$(as c list 2>&1)" 'ended with an answer'
 
 # Without a note, a work is named by the first words of what was first typed to it.
@@ -741,6 +741,19 @@ as b list >/dev/null 2>&1
 rm "$base/bin/xargs"
 check 'no message is read after the one that names the work' is "$(($(wc -l <"$base/read")))" 1
 
+# As many messages are read for a name as the pages say, and no more.
+afresh
+say a 'Fix the checkout page'
+event a StopFailure
+mv "$store/a/asked"/* "$store/a/asked/20.1"
+relays() {
+  for one in $1; do printf '{"prompt":"<task-notification>a report</task-notification>"}\n' >"$store/a/asked/$one.1"; done
+}
+relays '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19'
+check 'the twentieth message can name a work' is "$(offered | cut -d'|' -f3)" 'first words: Fix the checkout page'
+relays 0
+check 'the one after it does not' is "$(offered | cut -d'|' -f3)" ''
+
 # What a message begins with does not hide its words, and nothing in them turns a line around.
 afresh
 say a "$(printf '%70s' '')Fix it"
@@ -762,6 +775,22 @@ silent=$(start a 2>/dev/null)
 rm "$base/bin/mv"
 check 'nothing is said of what was not written' is "$silent" ''
 check 'and it is said by the next one that is kept' is "$(start b)" "$hello"
+
+# A hook gives one object. Another window can be kept between the first look of this one and its last.
+afresh
+offers=$(
+  . "$root/lib/store.sh"
+  . "$root/lib/hooks.sh"
+  is_agent() { :; }
+  use_agent() { ME=w MY_FOLDER=/x MY_PROCESS=none; }
+  has_key() { [ "$2" = '"source":"startup"' ]; }
+  look_at() { PROJECT=/x; }
+  record() { make w && put w where /x; }
+  record_process() { :; }
+  left_here() { echo; }
+  echo '{}' | act_hook claude SessionStart
+)
+check 'the first one says one thing, even with work left just then' is "$offers" "$hello"
 
 # Before 0.8.0 the one message kept was beside the others.
 afresh

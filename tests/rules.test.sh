@@ -238,7 +238,7 @@ check 'a message is known as a relay by how Claude Code begins it' is "$(relayed
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
 done
-check 'a work known by first words only is not forgotten before what was asked of it last' holds "$(step 1 continue)" 'Before you forget one that only first words name, tell the person what it was last asked, by `ligamen asked <id>`, and have their yes.'
+check 'no other work is forgotten before the person knows what was asked of it last' holds "$(step 1 continue)" 'tell them what it was last asked, by `ligamen asked <id>`, since its name can be older, and with their yes run `ligamen forget <id>`'
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
@@ -269,6 +269,11 @@ check 'a conversation has its folder and each that was taken of it' is "$(each_f
 each_folder a true
 mkdir -p "$store/d/from.4.a"
 check 'listed once by a process, however many ask' is "$(each_folder a shown)" 'a b/from.1.a c/from.2.a '
+holder_of a
+check 'who holds a work is read from that listing' is "$HOLDER" c
+finish e
+holder_of a
+check 'which is made again once a folder may have moved' is "$HOLDER" d
 check 'the core names no agent and no software' is "$(cd "$root" && grep -il 'claude\|codex\|vscode' bin/ligamen lib/*.sh)" ''
 check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing

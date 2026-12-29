@@ -3,7 +3,7 @@
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
-NONE_FINISHED='Ligamen: no conversation of this project ended with an answer'
+NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
 NONE_RUNNING='Ligamen: no program that this work left is running'
 NONE_ASKED='Ligamen: no message is kept of this work'
