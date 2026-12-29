@@ -21,7 +21,7 @@ const read = (path: string) => Bun.file(join(import.meta.dir, "../..", path)).te
 
 describe("the page shows what the program says, word for word", () => {
   test("a pause", async () => {
-    expect(await read("lib/acts.sh")).toContain(`echo '${PAUSED}'`);
+    expect(await read("lib/conversation.sh")).toContain(`SAFE='${PAUSED}'`);
   });
   test.each([PAUSE, REOPEN])("the skill %s", async (skill) => {
     expect(await read(`skills/${skill.split(":")[1]}/SKILL.md`)).toContain("description:");

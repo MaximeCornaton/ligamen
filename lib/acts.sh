@@ -2,8 +2,10 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
-# Seconds between two looks of one that waits for the others to pause.
+# Seconds between two looks of one that waits for the others to pause, and the most looks of one wait: they are
+# counted, so that no clock can make it last longer.
 WAIT_STEP=3
+WAIT_LOOKS=$((REQUEST_LASTS / WAIT_STEP))
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
@@ -56,9 +58,19 @@ act_pause() {
   record "$FOLDER" "$PROJECT" || fail 'where this conversation is could not be written' || return
   [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
   put "$ME" note.md "$note" || fail 'the note could not be written' || return
+  is_running "$ME"
+  case $PIDS in
+    ' ' | " $MY_PROCESS ") others=no ;;
+    *) others=yes ;;
+  esac
+  set_state Pause "$others" || fail 'the note is written, but not the state of this conversation: not safe to close' || return
   # The note answers whoever asked.
   drop "$ME" "$REQUEST"
-  echo 'paused, safe to close'
+  if [ "$others" = no ]; then
+    echo "$SAFE"
+  else
+    echo 'not safe to close: the note is written, but this conversation is open in another window too: close all but one, then pause there'
+  fi
 }
 
 # Whether another still asks this one to pause: asked by what was woken, which can come late.
@@ -254,19 +266,20 @@ prompt_named() {
 # For where no link opens a conversation: the person pastes each.
 act_prompts() { each_left prompt_named; }
 
-# Those to say something of: each that a pause of all is about and that is open or not known to be closed, and
-# each that was asked and closed since.
+# Those to say something of: each that a pause of all is about and that is open, was asked and has not paused, or was
+# said by an earlier look of this wait, so that one that closes meanwhile is not dropped without a word.
 is_to_answer() {
   to_pause "$1" || return
   [ "$RUNS" = no ] || return 0
+  case $ANSWERS in *"$1 "*) return 0 ;; esac
   look_at_request "$1"
   [ "$ASKING" = stands ]
 }
 
 answer_line() {
   look_at_request "$1"
-  answer_of "$ASKING" "$PROMISE" "$STATE" "$RUNS"
-  printf '%s %s %s\n' "$1" "$ANSWER" "$RUNS"
+  said_of "$STATE" "$RUNS" "$(several_windows)" "$ASKING"
+  printf '%s %s %s\n' "$1" "$MAY" "$SAID"
 }
 
 # Whether this system shows that other programs run: where it does not, every conversation reads as closed.
@@ -274,48 +287,43 @@ sees_others() {
   [ "$MY_PROCESS" != "$NO_PROCESS" ] && kill -0 "$MY_PROCESS" 2>/dev/null && [ -n "$(start_of "$MY_PROCESS")" ]
 }
 
-# await_answers: sets ANSWERS, a line for each of the others, once none may still change, or once the longest
-# that a request stands has passed.
+# await_answers: sets ANSWERS, a line for each of the others, once none may still change, or after the last look.
 await_answers() {
-  end=$(($(date +%s) + REQUEST_LASTS))
+  ANSWERS='' looks=0
   while :; do
     ANSWERS=$(here is_to_answer answer_line)
-    case $ANSWERS in *' asked '* | *' busy '*) ;; *) return 0 ;; esac
-    [ "$(date +%s)" -lt "$end" ] || return 0
+    case $ANSWERS in *' yes '*) ;; *) return 0 ;; esac
+    [ "$looks" -lt "$WAIT_LOOKS" ] || return 0
+    looks=$((looks + 1))
     sleep "$WAIT_STEP"
   done
 }
 
-# said_of <answer> <runs>
-said_of() {
-  case $1 in
-    paused) echo 'paused, safe to close' ;;
-    busy | went) echo 'went on after its pause' ;;
-    unaskable) echo 'cannot be asked' ;;
-    unasked) echo 'not asked' ;;
-    *) if [ "$2" = no ]; then echo 'did not answer, and is closed'; else echo 'did not answer'; fi ;;
-  esac
-}
-
-# A line for each, then whether all can be closed: only when this one has its note and every other is paused.
-# What did not answer is asked no longer, so that it cannot pause once it was said not to have.
+# A line for each, then whether all can be closed: only when this one wrote its note, in one window, and nothing
+# happened since but its own wait, and every other is safe. A request left is withdrawn, so that none pauses once it
+# was said not to have.
 report_answers() {
   all=yes
-  has "$ME" note.md || { all=no && echo 'Ligamen: this conversation is not paused'; }
-  while read -r id answer runs; do
+  look_at "$ME"
+  is_running "$ME"
+  case $STATE:$(several_windows) in
+    noted:no | paused:no) ;;
+    *) all=no && echo 'Ligamen: this conversation is not paused' ;;
+  esac
+  while read -r id _ said; do
     [ -n "$id" ] || continue
-    [ "$answer" = paused ] || all=no
-    [ "$answer" != silent ] || drop "$id" "$REQUEST"
+    [ "$said" = "$SAFE" ] || all=no
+    drop "$id" "$REQUEST"
     look_at "$id"
     name=$(work_name "$id")
-    printf '%s: %s (%s)\n' "$(said_of "$answer" "$runs")" "${name:-no name}" "$id"
+    printf '%s (%s): %s\n' "${name:-no name}" "$id" "$said"
   done <<EOF_ANSWERS
 $ANSWERS
 EOF_ANSWERS
   if [ "$all" = yes ]; then
     echo 'Ligamen: all can be closed'
   else
-    echo 'Ligamen: not all can be closed: pause in its own window each that is not said to be paused'
+    echo 'Ligamen: not all can be closed: pause in its own window each that is not said to be safe to close'
   fi
 }
 

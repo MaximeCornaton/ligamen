@@ -10,7 +10,7 @@ mkdir -p "$HOME" "$base/bin" "$base/project"
 store=$HOME/.ligamen
 export PATH="$base/bin:$PATH"
 # The tests may run inside an agent.
-unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CODEX_THREAD_ID CODEX_SESSION_ID PLUGIN_ROOT
+unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT CODEX_THREAD_ID CODEX_SESSION_ID PLUGIN_ROOT
 failures=0
 checks=0
 
@@ -95,4 +95,27 @@ afresh() { rm -rf "${store:?}"; }
 done_testing() {
   printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"
   [ "$failures" -eq 0 ]
+}
+
+# A window is a process that was given no mark of an agent. macOS shows the environment of no program of its own, and a
+# copy of one never runs there, so for `ps -E` a ps of ours says what a window was given. Linux reads it from /proc.
+windows=
+given_to_windows() {
+  mkdir "$base/given" && real_ps=$(command -v ps) || exit 1
+  cat >"$base/bin/ps" <<SHIM
+#!/bin/sh
+for pid; do :; done
+[ "\$1" = -E ] && [ -f "$base/given/\$pid" ] || exec "$real_ps" "\$@"
+alone=\$("$real_ps" -ww -o command= -p "\$pid") && printf '%s %s\\n' "\$alone" "\$(cat "$base/given/\$pid")"
+SHIM
+  chmod +x "$base/bin/ps"
+}
+# open_window <name> [var=value]: sets <name> to the process of a window that was given that.
+open_window() {
+  name=$1
+  shift
+  env "$@" sleep 900 >/dev/null 2>&1 &
+  echo "TERM=dumb $*" >"$base/given/$!"
+  eval "$name=\$!"
+  windows="$windows $!"
 }

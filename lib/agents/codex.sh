@@ -39,6 +39,14 @@ codex_typed_all() {
   return 1
 }
 
+codex_typed_by_a_person() {
+  return 1
+}
+
+codex_child_mark() {
+  echo CODEX_THREAD_ID
+}
+
 codex_watch() {
   return 1
 }

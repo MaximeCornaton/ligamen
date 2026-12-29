@@ -60,36 +60,40 @@ conversation.
 
 ## Tout mettre en pause
 
-Tapez `/ligamen:pause all` dans une conversation. Chaque autre conversation ouverte du projet à qui un message a été
-envoyé est réveillée, et chacune écrit sa note et se met en pause, en même temps. Seule la commande que vous tapez le
-demande : demandez-le avec des mots, ou laissez un script lancé par un agent la taper, et aucune n’est réveillée.
+Tapez `/ligamen:pause all` dans une fenêtre de Claude Code : un terminal, l’extension VS Code ou l’application de bureau.
+Chaque autre conversation ouverte du projet à qui un message a été envoyé est réveillée, et chacune écrit sa note et se
+met en pause, en même temps. Seul ce que vous tapez le demande : demandée avec des mots, sous `-p`, ou tapée par un
+script qu’un agent lance, elle met en pause cette seule conversation et dit que personne n’a été sollicité. De même là où
+une autre fenêtre le demande déjà.
 
-Celle où vous l’avez tapée se met en pause d’abord, puis attend les autres, 10 minutes au plus : gardez-la ouverte.
-Elle donne ensuite une ligne pour chacune des autres, avec son nom et son identifiant :
+Celle où vous l’avez tapée se met en pause d’abord, puis attend les autres, quelque 10 minutes au plus : gardez-la
+ouverte. Elle donne ensuite une ligne pour chacune des autres, avec son nom et son identifiant :
 
 | Ligne | Ce qu’elle veut dire |
 | :- | :- |
-| `paused, safe to close` | Sa note est écrite, et rien ne lui a été envoyé depuis. |
-| `went on after its pause` | Elle a sa note, et quelque chose s’est passé depuis : un tour, une erreur, ou une tâche, planifiée ou non, qui la réveillera. |
-| `did not answer` | On le lui a demandé et elle n’a pas écrit de note à temps : occupée, en attente de votre réponse, ou pas réveillée. On ne le lui demande plus. |
-| `did not answer, and is closed` | Elle a été fermée avant de pouvoir se mettre en pause. |
-| `not asked` | Personne ne le lui a demandé : elle s’est ouverte après que vous l’avez tapée, ou vous l’avez demandé avec des mots. |
-| `cannot be asked` | Une conversation de Codex : Codex ne nomme aucun processus, et n’en réveille aucune. |
+| `paused, safe to close` | Le tour qui a écrit sa note est fini, et rien ne s’est passé depuis. |
+| `not paused` | Elle n’en est pas là : occupée, en attente de votre réponse, relancée après sa pause, à réveiller par une tâche, planifiée ou non, ou jamais sollicitée, comme celle ouverte après que vous avez tapé. |
+| `closed before it paused` | Elle a été fermée avant. |
+| `open in several windows, not asked: close all but one, then pause it there` | Deux notes se remplaceraient. Une pause tapée là dit qu’il n’est pas sûr de la fermer. |
+| `cannot be asked: pause it in its own window, if it is still open` | Une conversation de Codex qui ne s’est pas mise en pause : Codex ne nomme aucun processus, et n’en réveille aucune. |
 
-La dernière ligne est `Ligamen: all can be closed` quand la conversation où vous l’avez tapée a sa note et que chaque
-ligne dit `paused, safe to close`. Sinon, c’est `Ligamen: not all can be closed` : allez dans chacune des autres et
-mettez-la en pause là. `Ligamen: this conversation is not paused` parle de celle où vous l’avez tapée. Là où le système
-ne montre pas quels programmes tournent, comme dans certains bacs à sable, Ligamen dit qu’il ne peut pas le savoir.
+La dernière ligne est `Ligamen: all can be closed` quand la conversation où vous l’avez tapée a sa note, n’est ouverte
+que dans une fenêtre et n’a rien reçu depuis, et que chaque ligne dit `paused, safe to close`. Sinon, c’est
+`Ligamen: not all can be closed` : allez dans chacune des autres et mettez-la en pause là.
+`Ligamen: this conversation is not paused` parle de celle où vous l’avez tapée. Là où le système ne montre pas quels
+programmes tournent, comme dans certains bacs à sable, Ligamen dit qu’il ne peut pas le savoir.
 
 - Une conversation dont Ligamen ne garde rien n’a pas de ligne : regardez une fois vos autres fenêtres.
 - Une fenêtre ouverte avant que vous installiez ou mettiez à jour Ligamen n’est pas réveillée tant que Claude Code n’y
-  est pas relancé, et affiche `did not answer`.
+  est pas relancé. Un autre plugin qui surveille des fichiers peut remplacer la surveillance de Ligamen, avec le même
+  effet.
 - Dans le mode de permission par défaut, une conversation réveillée peut vous demander avant de continuer, et ne se met
   pas en pause tant que vous n’avez pas répondu. `Bash(ligamen *)` et `Skill(ligamen:pause)` dans `permissions.allow`
   de vos réglages autorisent ses propres étapes.
-- Si vous la tapez dans deux conversations, chacune peut lire l’autre comme `went on after its pause`, tant que
-  celle-ci attend encore.
-- Une conversation ouverte dans deux fenêtres est réveillée dans les deux.
+- Un hook Stop d’un autre plugin peut relancer une conversation après son tour, comme le fait une boucle : jusqu’à la fin
+  de ce tour suivant, elle passe pour en pause.
+- Codex ne nomme aucun processus : une conversation de Codex ouverte dans deux fenêtres ne peut donc pas être reconnue.
+  Fermez-en une d’abord.
 
 ## Ce qui tourne encore
 
@@ -205,4 +209,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 7945c56c3683 -->
+<!-- From docs/usage.md, e3b2e0f5c3a4 -->

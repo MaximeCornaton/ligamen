@@ -12,15 +12,39 @@ is_id() {
   esac
 }
 
-# state_after <event> <something will wake it: yes or no>: what happened last, in one word. Empty for
-# an event that changes nothing.
+# state_after <event> <yes or no> <state before>: what happened last, in one word, empty for an event that changes
+# nothing. Pause is the note written. yes: at a Stop, something will wake it; at a Pause, another window has it open.
+# paused is said of one thing only: the turn that wrote the note has ended and nothing happened since.
 state_after() {
-  case $1:$2 in
-    UserPromptSubmit:*) echo asked ;;
-    Stop:yes) echo waiting ;;
-    Stop:no) echo answered ;;
+  case $1:$2:$3 in
+    UserPromptSubmit:* | Pause:yes:*) echo asked ;;
+    Pause:*) echo noted ;;
+    Stop:yes:noted) echo noted ;;
+    Stop:no:noted) echo paused ;;
+    Stop:yes:*) echo waiting ;;
+    Stop:no:*) echo answered ;;
     StopFailure:*) echo failed ;;
   esac
+}
+
+# in_a_turn <state>: a message is being answered, or something will wake the one that wrote its note.
+in_a_turn() {
+  case $1 in
+    asked | noted) ;;
+    *) return 1 ;;
+  esac
+}
+
+# set_state <event> <yes or no>: the only place that sets it. What cannot be written is removed: an old word could
+# say paused of what went on since, and no state never does. False when it is not written.
+set_state() {
+  STATE=
+  from "$ME" state read_state
+  state=$(state_after "$1" "$2" "$STATE")
+  [ -n "$state" ] || return 0
+  write_kept put "$ME" state "$state" && return
+  drop "$ME" state
+  return 1
 }
 
 # left_as <state> <runs: yes, no or unknown> <promise: note, taken or none>: sets HOW the work was left
@@ -52,25 +76,28 @@ request_worth() {
   esac
 }
 
-# answer_of <request: none, stands or old> <promise> <state> <runs>: sets ANSWER, what a conversation says to who
-# asked all to pause. asked and busy may still change: a request stands, or a turn runs after its note. Then silent,
-# paused, went (on after its pause), unaskable (its agent names no process, so it was never asked) or unasked. That
-# no request is there proves nothing: only its own note and its state say that it is paused.
-answer_of() {
-  case $1:$2:$3:$4 in
-    stands:*:yes) ANSWER=asked ;;
-    stands:* | old:*) ANSWER=silent ;;
-    none:note:asked:yes) ANSWER=busy ;;
-    none:note:answered:* | none:note::*) ANSWER=paused ;;
-    none:note:*) ANSWER=went ;;
-    *:unknown) ANSWER=unaskable ;;
-    *) ANSWER=unasked ;;
+SAFE='paused, safe to close'
+
+# said_of <state> <runs> <several windows: yes or no> <request: none, stands or old>: sets SAID, what who asked all to
+# pause is told of a conversation, and MAY, yes while that can still change. That no request is there proves nothing.
+said_of() {
+  case $3:$1:$2 in
+    yes:*) SAID='open in several windows, not asked: close all but one, then pause it there' ;;
+    *:paused:*) SAID=$SAFE ;;
+    *:unknown) SAID='cannot be asked: pause it in its own window, if it is still open' ;;
+    *:no) SAID='closed before it paused' ;;
+    *) SAID='not paused' ;;
   esac
+  MAY=no
+  [ "$2:$3" = yes:no ] || return 0
+  if in_a_turn "$1" || [ "$4" = stands ]; then MAY=yes; fi
 }
 
-# to_pause <id>: whether a pause of all is about it: one that was sent nothing has nothing to keep. Sets RUNS.
+# to_pause <id>: whether a pause of all is about the conversation looked at: one that was sent nothing has nothing to
+# keep, save in a turn that still runs, as after a forget. Sets RUNS.
 to_pause() {
-  has_messages "$1" && is_running "$1"
+  is_running "$1"
+  has_messages "$1" || { [ "$RUNS" != no ] && in_a_turn "$STATE"; }
 }
 
 read_asked_at() {
@@ -190,7 +217,13 @@ look_at_process() {
     [ "$RUNS" = yes ] || RUNS=unknown
     return
   fi
-  if process_runs "$1" "$2"; then RUNS=yes; fi
+  process_runs "$1" "$2" || return 0
+  RUNS=yes
+  # Folders that were taken hold the same process again.
+  case $PIDS in
+    *" ${2#*.} "*) ;;
+    *) PIDS="$PIDS${2#*.} " ;;
+  esac
 }
 
 look_at_processes() {
@@ -198,10 +231,18 @@ look_at_processes() {
 }
 
 # is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
-# with none to ask about, else no. Its work can have been taken while it stayed open.
+# with none to ask about, else no. Its work can have been taken while it stayed open. PIDS holds those processes.
 is_running() {
-  RUNS=no
+  RUNS=no PIDS=' '
   each_folder "$1" look_at_processes
+}
+
+# several_windows: whether more than one process has open the conversation that is_running looked at.
+several_windows() {
+  case $PIDS in
+    ' '?*' '?*' ') echo yes ;;
+    *) echo no ;;
+  esac
 }
 
 agent_of() {

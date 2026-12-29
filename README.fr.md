@@ -46,7 +46,7 @@ puis ouvrez-en une nouvelle et dites « continue ».
 | Vous tapez | Ce qui se passe |
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
-| `/ligamen:pause all` | Chaque autre conversation ouverte du projet est réveillée et se met aussi en pause, en même temps. Celle où vous l’avez tapé dit ensuite lesquelles peuvent être fermées : voir [Tout mettre en pause](docs/usage.fr.md#tout-mettre-en-pause). |
+| `/ligamen:pause all` | Chaque autre conversation de Claude Code ouverte dans le projet est priée de se mettre aussi en pause, en même temps. Celle où vous l’avez tapé dit ensuite lesquelles peuvent être fermées : voir [Tout mettre en pause](docs/usage.fr.md#tout-mettre-en-pause). |
 | `/ligamen:continue` | Une nouvelle conversation lit ce qui a été gardé d’une précédente, le vérifie, et reprend le travail. Fermez la précédente si elle attend encore la fin de sa limite : deux conversations ne doivent pas faire le même travail. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, son message déjà écrit. Vous appuyez sur Entrée dans chacune. |
 
@@ -94,4 +94,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 80e46fe69b36 -->
+<!-- From README.md, 7abc8c740146 -->

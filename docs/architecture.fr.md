@@ -22,7 +22,8 @@ deux sont derrière un seul port.
 Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
 sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, comment
 commence un message qu’on lui envoie sans que personne le tape, ce qu’une personne tape pour appeler un skill, si une
-personne a tapé une commande avec `all`, comment on lui dit de surveiller un fichier, et le
+personne a tapé une commande avec `all` dans une fenêtre, la variable qui marque ses programmes,
+comment on lui dit de surveiller un fichier, et le
 lien qui ouvre une nouvelle conversation dans chaque logiciel qui en documente un : sans ce lien, la personne colle un
 message. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
 `.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
@@ -67,9 +68,10 @@ découle :
 - qui a repris le travail n’est écrit nulle part : c’est le dossier qui le contient, et c’est donc encore juste quand le
   travail revient.
 
-`state` contient un mot, la dernière chose arrivée : `asked`, `answered`, `waiting` (elle a répondu, et une tâche,
-planifiée ou non, doit la réveiller) ou `failed`. « En pause » n’en est pas un : la note est la pause. « Coupée » n’est
-jamais écrit, car un processus qui meurt n’écrit rien. `left_as` déduit comment le travail a été laissé de cet état, de
+`state` contient un mot, la dernière chose arrivée : `asked`, `answered`, `waiting` (elle a répondu, et une tâche,
+planifiée ou non, doit la réveiller), `failed`, `noted` (la note est écrite, et ce tour n’est pas fini) ou `paused` (il
+l’est, et rien ne s’est passé depuis). Un état qui ne peut pas être écrit est retiré : sans état, jamais `paused`.
+« Coupée » n’est jamais écrit, car un processus qui meurt n’écrit rien. `left_as` déduit comment le travail a été laissé de cet état, de
 ce qu’un processus la garde ouverte ou non (oui, non ou inconnu), et de la promesse faite : une note, ou un travail
 repris. `tests/rules.test.sh` en contient le tableau. Ce qui a fini sur une réponse sans rien promettre est ce que la même
 règle laisse vide même une fois fermé : `ligamen list finished` le montre, et rien ne le propose.
@@ -139,9 +141,12 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Une demande de pause est un seul fichier daté**, `request`, dans le dossier de la conversation à qui elle est faite,
   et elle vaut 10 minutes. Rien d’autre ne la note, son absence ne prouve donc rien : seules sa note et son état font
   dire qu’une conversation est en pause. `ligamen pause` écrit la note, puis la retire ; `ligamen wait` retire celles
-  qui restent, avant de dire qu’elles n’ont pas répondu. Un réveil tardif ne met donc personne en pause.
+  qui restent, au moment de dire qu’elles ne sont pas en pause. Une conversation ouverte dans deux processus n’est ni
+  sollicitée ni dite en pause.
 - **Seule une personne demande.** La demande est écrite par le hook de la commande tapée (`UserPromptExpansion`), pas
-  par un skill, qu’un modèle appelle aussi, et pas depuis une conversation qu’un autre agent fait tourner.
+  par un skill, qu’un modèle appelle aussi. Le processus de l’agent ne doit avoir reçu aucune marque d’enfant, et le mot de
+  ce qui l’a lancé doit être celui d’une fenêtre : `CLAUDE_CODE_ENTRYPOINT`, qu’aucune page ne donne, lu dans Claude
+  Code 2.1.290. Dans le doute, personne n’est sollicité.
 - **Un seul objet au démarrage.** `SessionStart` affiche ensemble le message d’accueil, le travail inachevé et le
   fichier à surveiller : deux objets sont lus comme aucun, et la surveillance est perdue sans un mot.
 - **Ce qui réveille est dit avec les mots de Ligamen**, sans aucun nom tiré du dépôt : qui a tapé quoi, et qu’il faut
@@ -233,4 +238,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 174a17105434 -->
+<!-- From docs/architecture.md, ecef93c6c15d -->

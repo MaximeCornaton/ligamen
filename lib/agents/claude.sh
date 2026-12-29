@@ -15,8 +15,13 @@ claude_marks() {
   printf 'CLAUDE_CODE_SESSION_ID=%s\n' "$1"
 }
 
+# A task that only waits for the others to pause does not count: it reads and says, and the note stands. One task
+# more than it has such waits, told by what parts two of them, and it will wake.
 claude_wakes() {
-  has_key "$1" '"background_tasks":[{' || has_key "$1" '"session_crons":[{'
+  ! has_key "$1" '"session_crons":[{' || return 0
+  has_key "$1" '"background_tasks":[{' || return 1
+  tasks=${1#*'"background_tasks":['}
+  [ "$(($(times_in "$tasks" '},{"') + 1))" -gt "$(times_in "$tasks" '"command":"ligamen wait"')" ]
 }
 
 # No field of a hook input says who sent a message, and it was only seen that these tags begin the prompt of one that
@@ -29,6 +34,21 @@ claude_relayed() {
 # The matcher of the hook has kept the command of the pause only.
 claude_typed_all() {
   has_key "$1" '"command_args":"all"'
+}
+
+claude_child_mark() {
+  echo CLAUDE_CODE_CHILD_SESSION
+}
+
+# The word of who started it: the window's client gives it, or Claude Code sets it for its hooks, `cli` in a
+# terminal and `sdk-cli` under -p. No page names it: an unknown word asks nobody. One started by an agent can hold
+# the word of its parent, so the mark of a child is looked for, in what the process was given: its hooks always
+# have it. Read in 2.1.290.
+claude_typed_by_a_person() {
+  case ${CLAUDE_CODE_ENTRYPOINT:-} in
+    cli | claude-vscode | claude-desktop | claude-desktop-3p) started_by_no_agent "$MY_PROCESS" ;;
+    *) return 1 ;;
+  esac
 }
 
 claude_watch() {

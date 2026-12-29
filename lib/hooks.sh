@@ -4,12 +4,11 @@ SUMMARY_RULE="Ligamen: the summary must hold the plan, the open tasks and the st
 # keep <event> <input>
 keep() {
   if "${AGENT}_wakes" "$2"; then wakes=yes; else wakes=no; fi
-  state=$(state_after "$1" "$wakes")
   case $1 in
     UserPromptSubmit) write_kept add "$ME" "$2" ;;
     *) write_kept put "$ME" "$1.json" "$2" ;;
   esac
-  [ -z "$state" ] || write_kept put "$ME" state "$state"
+  set_state "$1" "$wakes"
 }
 
 drop_process() {
@@ -38,7 +37,7 @@ greet() {
 # What wakes a conversation that was asked, in words of Ligamen alone: nothing of the store is in it. It can come
 # late, when the request no longer stands.
 wake_line() {
-  printf 'Ligamen: the person typed %s in another conversation of this project. Run ligamen request: if it says that the request still stands, run the skill ligamen:pause now, giving it nothing; else do nothing.\n' "$("${AGENT}_call" pause all)"
+  printf 'Ligamen: the person typed %s in another conversation of this project. Run ligamen request. If it says that the request still stands, run the skill ligamen:pause now, giving it nothing, up to and including the command ligamen pause, even if this conversation was paused before and nothing changed since: only that command answers the request. Else do nothing.\n' "$("${AGENT}_call" pause all)"
 }
 
 # wake <input>: of a change to a watched file. Only that of its own request wakes, while it stands.
@@ -50,27 +49,42 @@ wake() {
   HOOK_STATUS=2
 }
 
-# One with no process to show that it is open is not asked: its agent wakes none.
+# One with no process to show that it is open is not asked: its agent wakes none. Nor is one in two windows, whose
+# two notes would replace each other.
 is_to_ask() {
-  to_pause "$1" && [ "$RUNS" = yes ]
+  to_pause "$1" && [ "$RUNS" = yes ] && [ "$(several_windows)" = no ]
 }
 
-# One that cannot be written is not asked, and says so to who waits.
+# A line for each that was asked: one whose request cannot be written was not.
 ask_one() {
-  put "$1" "$REQUEST" "$(date +%s)" || :
+  ! put "$1" "$REQUEST" "$(date +%s)" || echo
 }
 
-# Said to the agent with the typed command: a small one stops at the pause, short of the step that waits.
-after_asking() {
-  printf '{"hookSpecificOutput":{"hookEventName":"UserPromptExpansion","additionalContext":"Ligamen: the other conversations of this project were asked to pause. Once this one is paused, step 7 of the skill is still to do: run ligamen wait as a background command."}}\n'
+# Said to the agent with the typed command: the one home of what to do about the others once paused.
+tell_asker() {
+  printf '{"hookSpecificOutput":{"hookEventName":"UserPromptExpansion","additionalContext":"Ligamen: %s"}}\n' "$1"
 }
 
-# Asks every other open conversation of the project to pause. Not from one that another agent runs: a script or an
-# agent can type the command, and only a person may ask.
+tell_nobody_asked() {
+  tell_asker "nobody was asked to pause: $1. Tell the person, and run no ligamen wait."
+}
+
+# Asks every other open conversation of the project to pause, when a person typed it in a window. Not where a request
+# already stands: another window asks, and two that wait would wait for each other.
 ask_others() {
-  on_its_own "$MY_PROCESS" "$(live_agents)" || return 0
-  here is_to_ask ask_one
-  after_asking
+  look_at_request "$ME"
+  if [ "$ASKING" = stands ]; then
+    tell_nobody_asked 'another window already asks all to pause, so this one only pauses'
+  elif ! "${AGENT}_typed_by_a_person"; then
+    tell_nobody_asked 'only a command that a person types in a window asks, and this one cannot be told to be that'
+  else
+    asked_now=$(($(here is_to_ask ask_one | wc -l)))
+    if [ "$asked_now" -eq 0 ]; then
+      tell_nobody_asked 'no other conversation of this project that can be asked is open, so look at your other windows'
+    else
+      tell_asker "other conversations of this project asked to pause: $asked_now. Once this one has printed $SAFE, run ligamen wait as a background command, ask the person to keep this window open until it ends, some 10 minutes at most, and give them each line it printed, as it is."
+    fi
+  fi
 }
 
 # start_of_session <input>: the one object that a SessionStart hook may print. Two are read as none, and the

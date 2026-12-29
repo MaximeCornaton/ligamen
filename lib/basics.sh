@@ -14,6 +14,16 @@ has_key() {
   return 1
 }
 
+# times_in <text> <part>: how many times it holds it.
+times_in() (
+  rest=$1 found=0
+  while :; do
+    case $rest in *"$2"*) ;; *) break ;; esac
+    rest=${rest#*"$2"} found=$((found + 1))
+  done
+  echo "$found"
+)
+
 # A filter that keeps the lines of a text and takes from each what moves a cursor or makes a column: the
 # control characters, those of two bytes too, U+0080 to U+009F.
 plain() {

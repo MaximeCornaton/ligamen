@@ -8,7 +8,9 @@
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
 #   <name>_call <skill> <arg>  what a person types to call a skill
-#   <name>_typed_all <input>  whether that input is of the person typing the pause with all
+#   <name>_typed_all <input>  whether that input is of a command that was typed, the pause with all
+#   <name>_typed_by_a_person  whether, in that hook, a person typed it in a window of their own: false when in doubt
+#   <name>_child_mark        the variable that it gives the programs it starts, by which they are told apart
 #   <name>_watch <path>      the member of what SessionStart prints that has the file watched. False when the
 #                            agent watches none, and its conversations cannot be woken.
 #   <name>_link <surface> <prompt> <folder>  the link that opens a new conversation there, its prompt
@@ -30,6 +32,11 @@ is_agent() {
 # Of every agent: a message does not say which one it was sent to, and what is kept is read from any shell.
 relayed() {
   for one in $AGENTS; do "${one}_relayed"; done
+}
+
+# started_by_no_agent <pid>: whether that program is seen to have been given the mark of no agent.
+started_by_no_agent() {
+  given_none "$1" "$(for one in $AGENTS; do "${one}_child_mark"; done)"
 }
 
 # encoded <text>: every byte percent-encoded, which any part of a link accepts.

@@ -55,34 +55,35 @@ Only one conversation can take a work over, and each goes on with one work: a se
 
 ## Pause all
 
-Type `/ligamen:pause all` in one conversation. Every other open conversation of the project that was sent a message is
-woken, and each writes its note and pauses, at the same time. Only the command that you type asks: ask in words, or let
-a script that an agent runs type it, and none is woken.
+Type `/ligamen:pause all` in a window of Claude Code: a terminal, the VS Code extension or the desktop app. Every other
+open conversation of the project that was sent a message is woken, and each writes its note and pauses, at the same
+time. Only what you type asks: asked in words, under `-p`, or typed by a script that an agent runs, it pauses that
+conversation alone and says that nobody was asked. So does it where another window already asks.
 
-The one you typed it in pauses first, then waits for the others, 10 minutes at most: keep it open. It then gives a line
-for each of the others, with its name and id:
+The one you typed it in pauses first, then waits for the others, some 10 minutes at most: keep it open. It then gives a
+line for each of the others, with its name and id:
 
 | Line | What it means |
 | :- | :- |
-| `paused, safe to close` | Its note is written, and nothing was sent to it since. |
-| `went on after its pause` | It has its note, and something happened since: a turn, an error, or a task or job that will wake it. |
-| `did not answer` | It was asked and wrote no note in time: busy, waiting on your answer, or not woken. It is asked no longer. |
-| `did not answer, and is closed` | It was closed before it could pause. |
-| `not asked` | Nobody asked it: it opened after you typed, or you asked in words. |
-| `cannot be asked` | A Codex conversation: Codex names no process, and wakes none. |
+| `paused, safe to close` | The turn that wrote its note has ended, and nothing happened since. |
+| `not paused` | It is not there: busy, waiting on your answer, sent more after its pause, to be woken by a task or a job, or never asked, as one that opened after you typed. |
+| `closed before it paused` | It was closed first. |
+| `open in several windows, not asked: close all but one, then pause it there` | Two notes would replace each other. A pause typed there says that it is not safe to close. |
+| `cannot be asked: pause it in its own window, if it is still open` | A Codex conversation that did not pause: Codex names no process, and wakes none. |
 
-The last line is `Ligamen: all can be closed` when the conversation you typed it in has its note and every line says
-`paused, safe to close`. Else it is `Ligamen: not all can be closed`: go to each of the others and pause it there.
-`Ligamen: this conversation is not paused` is about the one you typed it in. Where the system does not show which
-programs run, as in some sandboxes, it says that it cannot tell.
+The last line is `Ligamen: all can be closed` when the conversation you typed it in has its note, is open in one window
+and was sent nothing since, and every line is `paused, safe to close`. Else it is `Ligamen: not all can be closed`: go
+to each of the others and pause it there. `Ligamen: this conversation is not paused` is about the one you typed it in.
+Where the system does not show which programs run, as in some sandboxes, it says that it cannot tell.
 
 - A conversation that Ligamen keeps nothing of has no line: look at your other windows once.
-- A window that was open before you installed or updated Ligamen is not woken until Claude Code is started again in it,
-  and reads `did not answer`.
+- A window that was open before you installed or updated Ligamen is not woken until Claude Code is started again in it.
+  Another plugin that watches files can replace Ligamen's watch, with the same effect.
 - In the default permission mode, a conversation that is woken can ask you before it goes on, and does not pause until
   you answer. `Bash(ligamen *)` and `Skill(ligamen:pause)` in `permissions.allow` of your settings allow its own steps.
-- If you type it in two conversations, each can read the other as `went on after its pause`, while that one still waits.
-- One conversation that is open in two windows is woken in both.
+- A Stop hook of another plugin can send a conversation on after its turn, as a loop does: until that next turn ends, it
+  reads as paused.
+- Codex names no process, so a Codex conversation that is open in two windows cannot be told: close one first.
 
 ## What still runs
 

@@ -103,7 +103,7 @@ check 'without a note, nothing is said to be one' lacks "$(as b read b)" 'All th
 check 'an empty note is refused' not as a pause </dev/null 2>/dev/null
 check 'and leaves the one before' grep -q POEMS "$store/a/note.md"
 printf 'Name:\tRED \033[31m\n' | as a pause >/dev/null
-check 'a name makes no column and moves no cursor' is "$(offered)" 'a|stopped by an error|Name:RED [31m'
+check 'a name makes no column and moves no cursor' is "$(offered)" 'a|paused|Name:RED [31m'
 printf '#!/bin/sh\ncase $3 in */note.md) exit 1 ;; esac\nexec /bin/mv "$@"\n' >"$base/bin/mv"
 chmod +x "$base/bin/mv"
 check 'a note that cannot be written is not a pause' is "$(pause g LOST 2>/dev/null)" ''
@@ -115,7 +115,7 @@ printf '#!/bin/sh\n/bin/mv "$@" || exit\ncase $3 in */where) exec /bin/mv "${3%%
 check 'nor one whose folder another takes just then' is "$(pause g LOST 2>/dev/null)" ''
 rm "$base/bin/mv"
 check 'and no folder is made without its place' [ ! -e "$store/g/note.md" ]
-check 'and nothing says that it is one' is "$(offered)" 'a|stopped by an error|Name:RED [31m'
+check 'and nothing says that it is one' is "$(offered)" 'a|paused|Name:RED [31m'
 check 'one that goes on and finishes ends its own promise' is "$(as a forget && finish a && offered)" 'forgotten: a'
 rm -r "$store/a"
 echo 'Name: FOUND' | as a pause >/dev/null

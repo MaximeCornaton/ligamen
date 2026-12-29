@@ -20,8 +20,8 @@ happened, skills read it back. The core names no agent and no software: both are
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
 runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
-and nobody typed begins, what a person types to call a skill, whether a person typed a command with `all`, how it is told
-to watch a file, and the link that opens a new conversation in each software that documents one: no such link, and the
+and nobody typed begins, what a person types to call a skill, whether a person typed a command with `all` in a window, the
+variable that marks its programs, how it is told to watch a file, and the link that opens a new conversation in each software that documents one: no such link, and the
 person pastes a prompt. So the core names no agent and no software.
 What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
 `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
@@ -63,8 +63,9 @@ last inputs, and what that conversation had itself taken. Everything else follow
   comes back.
 
 `state` holds one word, the last thing that happened: `asked`, `answered`, `waiting` (answered, and a task or a
-scheduled job is to wake it) or `failed`. "Paused" is not one: the note is the pause. "Cut" is never written, since a
-process that dies writes nothing. `left_as` derives how the work was left from the state, whether a process still
+scheduled job is to wake it), `failed`, `noted` (the note is written, and that turn has not ended) or `paused` (it has,
+and nothing happened since). One that cannot be written is removed: no state is never `paused`. "Cut" is never written,
+since a process that dies writes nothing. `left_as` derives how the work was left from the state, whether a process still
 has it open (yes, no or unknown), and the promise that was made: a note, or work taken over. `tests/rules.test.sh`
 holds its table. What ended with an answer and promised nothing is what the same rule leaves empty even once closed:
 `ligamen list finished` shows it, and nothing offers it.
@@ -125,10 +126,12 @@ holds its table. What ended with an answer and promised nothing is what the same
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **A request to pause is one dated file**, `request`, in the folder of the conversation that it asks, and it stands for
   10 minutes. Nothing else records it, so its absence proves nothing: a conversation is said to be paused by its note and
-  its state alone. `ligamen pause` writes the note, then drops it; `ligamen wait` drops those left, before it says that
-  they did not answer. So a late wake pauses nobody.
+  its state alone. `ligamen pause` writes the note, then drops it; `ligamen wait` drops those left, as it says that they
+  are not paused. One open in two processes is neither asked nor said to be paused.
 - **Only a person asks.** The request is written by the hook of the typed command (`UserPromptExpansion`), not by a
-  skill, which a model calls too, and not from a conversation that another agent runs.
+  skill, which a model calls too. The process of the agent must have been given no mark of a child, and the word of
+  what started it must be that of a window: `CLAUDE_CODE_ENTRYPOINT`, in no page, read in Claude Code 2.1.290. In doubt,
+  nobody is asked.
 - **One object at the start.** `SessionStart` prints the greeting, the unfinished work and the file to watch together:
   two objects are read as none, and the watch is lost without a word.
 - **What wakes is in Ligamen's own words**, with no name from the store: who typed what, and that the request is to be
