@@ -36,8 +36,11 @@ is_free() {
 }
 
 is_known() {
-  if is_id "$1" && is_kept "$1"; then return; fi
-  is_free "$1" && fail "nothing is kept of conversation $1"
+  if is_id "$1"; then
+    ! is_kept "$1" || return 0
+    is_free "$1" || return
+  fi
+  fail "nothing is kept of conversation $1"
 }
 
 # The note comes on stdin and replaces the one before. It is the pause: written last, once this

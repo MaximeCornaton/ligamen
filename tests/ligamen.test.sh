@@ -641,6 +641,7 @@ check 'and keeps nothing' [ ! -e "$store/h" ]
 check 'nor a note' not env CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 CLAUDE_CODE_SESSION_ID=h "$SH" "$root/bin/ligamen" pause <"$0" 2>/dev/null
 event ../escape Stop
 check 'an id that is a path writes nothing' [ ! -e "$HOME/escape" ]
+check 'nor is one a conversation, whatever it names' is "$(as g read g/from.zz.g 2>&1)" 'Ligamen: nothing is kept of conversation g/from.zz.g'
 check 'an event it does not know is quiet' event g Nothing
 afresh
 : >"$store"
@@ -859,6 +860,18 @@ afresh
 cut_first a 'Now migrate the database'
 printf '{"prompt":"Fix the checkout page"}\n' >"$store/a/UserPromptSubmit.json"
 check 'the message of before 0.8.0 comes after the others' is "$(named a)" 'first words: Now migrate the database'
+
+# Another takes the work between the look of this one and its own rename.
+afresh
+cut_first a 'a work'
+start b >/dev/null
+start c >/dev/null
+real=$(command -v mv)
+printf '#!/bin/sh\ncase $1 in\n  */.ligamen/a) "%s" "$1" "${1%%/*}/b/from.1.a" 2>/dev/null ;;\nesac\nexec "%s" "$@"\n' "$real" "$real" >"$base/bin/mv"
+chmod +x "$base/bin/mv"
+late=$(as c take a 2>&1)
+rm "$base/bin/mv"
+check 'the one that comes second is told who has the work' holds "$late" 'the work of a was taken over by b'
 
 # What was taken and answers again is not listed as finished: it cannot be taken.
 afresh
