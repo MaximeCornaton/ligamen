@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+
+- `/ligamen:pause` asks the agent for fewer replies, each of which reads the whole conversation again: one looks at all,
+  the next writes the note and ends what runs. The note is written first, so that a pause that is cut has ended nothing
+  that it did not write down.
+- It no longer has the agent finish a long step before it pauses: the note says where the step stands.
+
 ## 0.9.0
 
 - When not all the messages of a work fit in what an agent that takes it over is shown, those that do not begin as a
