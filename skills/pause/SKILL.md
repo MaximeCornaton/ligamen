@@ -18,7 +18,7 @@ that wait for no other, and look up nothing that the next conversation can check
 2. No other conversation can reach the jobs, agents and commands of this one. So get what you do not hold of them: of
    each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a
    new one, and where it stands. Run `ligamen running` too, for the programs that outlive them, such as a test database.
-   It can miss some that you know you started. End none of them yet.
+   It can miss some that you know you started: name those in the note too. End none of them yet.
 3. Run this command yourself, with the note in it, and nothing else in the same reply. The note replaces every earlier
    one of this work, those it took over included: copy what still holds. It is for an agent that knows nothing of this
    conversation: "none" where there is nothing, and no secret, password or key. No line of it may be

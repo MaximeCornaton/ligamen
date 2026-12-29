@@ -47,9 +47,9 @@ ask the person first.
    the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The
    agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it
    differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. Most ended with their
-   window. Name them, and start again each that is still needed, that the person did not end, and that neither runs now
-   nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do
-   harm, as a deploy or a message sent, ask.
+   window. Name them, start again and say which, each that is still needed, that the person did not end, and that
+   neither runs now nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it
+   twice would do harm, as a deploy or a message sent, ask.
 8. End it once nothing of its goal is left to do, by you or by anyone. First note the temporary folder of each
    conversation whose work you took over: search the folders `from.*` of `ligamen read <your id>` for
    `scratchpad_dir`. Then run `ligamen forget`, without an id, and say so. It removes the note and the folders of the
