@@ -781,4 +781,53 @@ many=$(as b list finished 2>/dev/null)
 check 'the twenty last written are shown' is "$(printf '%s\n' "$many" | grep -c '^f')" 20
 check 'and how many are not is said' holds "$many" 'ended with an answer before these and not shown: 2'
 
+# One conversation can hold an answered question and then another work: the name is that of what was taken.
+# taking <id> <from>: it takes it over and goes on, a second later, so that the order of two takes can be told.
+taking() {
+  sleep 1
+  as "$1" take "$2" >/dev/null
+}
+asked_first() {
+  say "$1" "$2"
+  finish "$1"
+}
+cut_first() {
+  say "$1" "$2"
+  event "$1" StopFailure
+}
+# named <id>: what the list says of that work, to another.
+named() { as z list 2>/dev/null | grep "^$1" | cut -f5; }
+work='first words: Fix the checkout page'
+afresh
+asked_first b 'What is this repo?'
+cut_first a 'Fix the checkout page'
+taking b a
+say b 'go on'
+finish b
+event b SessionEnd
+check 'a taker that had only asked is named by the work it took' is "$(named b)" "$work"
+asked_first c 'and another question'
+taking c b
+event c SessionEnd
+check 'so it is once taken twice' is "$(named c)" "$work"
+asked_first a 'back again'
+taking a c
+event a SessionEnd
+check 'and once taken back' is "$(named a)" "$work"
+
+afresh
+asked_first a 'Fix the checkout page'
+as a forget >/dev/null
+cut_first a 'Now migrate the database'
+asked_first b 'What is this repo?'
+taking b a
+event b SessionEnd
+check 'what was forgotten before a take names nothing' is "$(named b)" 'first words: Now migrate the database'
+
+# A forget of 0.7.0 left the one message of before beside the folders.
+afresh
+cut_first a 'Now migrate the database'
+printf '{"prompt":"Fix the checkout page"}\n' >"$store/a/UserPromptSubmit.json"
+check 'the message of before 0.8.0 comes after the others' is "$(named a)" 'first words: Now migrate the database'
+
 done_testing

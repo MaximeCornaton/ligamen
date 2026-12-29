@@ -58,10 +58,22 @@ asked() (
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
-# asked_now <id>: of `asked`, those that no `finish` set aside, in that work or in one it took over.
+# asked_now <id>: those of `asked` that no `finish` set aside, in the order that names a work: of what it took over
+# first, the first taken first, then of its own. In each, that of before 0.8.0 comes last: a `forget` of 0.7.0 left it
+# where it was, beside the messages of a later work.
 asked_now() {
   names=$(asked "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." || :
+  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
+    awk -v before="$ASKED_BEFORE" '{
+      own = 1
+      taken = 0
+      if ($0 ~ /^from\./) {
+        own = 0
+        split($0, part, ".")
+        taken = part[2]
+      }
+      print own, taken, (index($0, before) > 0), NR, $0
+    }' | sort -k 1,1n -k 2,2n -k 3,3n -k 4,4n | cut -d ' ' -f 5-
 }
 
 # told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message, or that it cannot be
