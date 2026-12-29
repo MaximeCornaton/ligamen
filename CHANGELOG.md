@@ -2,10 +2,12 @@
 
 ## 0.9.1
 
-- `/ligamen:pause` asks the agent for fewer replies, each of which reads the whole conversation again: one looks at all,
-  the next writes the note and ends what runs. The note is written first, so that a pause that is cut has ended nothing
-  that it did not write down.
-- It no longer has the agent finish a long step before it pauses: the note says where the step stands.
+- `/ligamen:pause` asks the agent for four replies, each of which reads the whole conversation again: it looks, writes
+  the note, ends what runs, and says that you can close. The note is written alone, before anything is ended, so that a
+  pause that is cut has ended nothing that its note does not hold.
+- The agent finishes the current step only when one short call ends it, and leaves running a command that would do harm
+  cut halfway, as a migration, and tells you.
+- `/ligamen:continue` starts again what a pause stopped only if it does not run already and has not ended.
 
 ## 0.9.0
 

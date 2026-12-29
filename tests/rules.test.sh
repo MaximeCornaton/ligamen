@@ -240,10 +240,17 @@ for skill in continue pause; do
   check "$skill may end its own work, and no other" is "$(grep -o 'Bash(ligamen forget[^)]*)' "$root/skills/$skill/SKILL.md")" 'Bash(ligamen forget)'
 done
 
-check 'pause looks in one reply, and says of what runs no rule of its own' is "$(step 2 pause)" '2. Look, all in one reply: load the tools that stop and delete, where they are not loaded; list the scheduled jobs whose ids you do not hold; run git for the worktrees of the work; run `ligamen running`, for the programs that outlive agents and commands, such as a test database, and follow the last line it prints. It can miss some: that line holds for those you know you started too. '
-# A pause cut after it has ended something must have written it down first.
-check 'pause writes its note before it ends anything' holds "$(step 3 pause)" 'in this order: the note first, by the command of step 4; after it, delete the jobs and stop the agents'
-check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says were stopped for the pause, and say which. Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask. '
+# A pause ends only what its note holds: the note is alone in its reply, and nothing tells to end before it.
+pause_skill=$root/skills/pause/SKILL.md
+# What the skill says outside step 3, the two sentences of the look aside: that must end nothing.
+outside() {
+  sed '/^3\. /,/^4\. /{/^4\. /!d;}' "$pause_skill" | tr '\n' ' ' | tr -s ' ' |
+    sed -e 's/Load the tools that stop and delete\.//' -e 's/Stop and delete nothing before step 3\.//'
+}
+check 'the note of a pause is alone in its reply' holds "$(step 2 pause)" 'alone in its reply'
+check 'only step 3 of a pause ends anything' is "$(outside | grep -ciwE 'stop|delete|kill|last line')" 0
+check 'and it leaves programs to the program' holds "$(step 3 pause)" 'Programs go by the last line of `ligamen running` alone'
+check 'and continue' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was, and start again the agents, commands and scheduled jobs that the note says a pause stopped, save those that already run, as a job still in your list, or have ended, and say which. Without a note, or where what was written after it differs, the newest `Stop.json` under `from.*` lists what ran, in `background_tasks` and `session_crons`: name them. Of each, search the messages kept under `from.*` for its end, and look whether it still runs. Start again only one that is still needed and that you know neither ended nor runs; in doubt, ask. '
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.
