@@ -15,8 +15,9 @@ dossiers du travail qu’elle a repris.
   dernière écriture. Dans une conversation utilisée tous les jours, un mot de passe reste donc aussi longtemps que la
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque. Un message qui ne peut
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
-- La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots de son premier message, tel
-  qu’envoyé, sur une ligne de 60 octets : un mot de passe écrit là apparaît aussi dans la liste.
+- La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
+  qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
+  écrit là apparaît aussi dans la liste.
 - `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
   repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
@@ -46,8 +47,9 @@ une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repri
 
 Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : `ligamen list`
-dit combien ont fini sur une réponse, `ligamen list finished` les montre, et `/ligamen:continue <id>` en reprend une.
-Une conversation à qui rien n’a été envoyé n’est dans aucune des deux listes.
+dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et dit combien il y en
+a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé n’est dans aucune des
+deux listes.
 
 ## Un travail, une conversation
 
@@ -167,4 +169,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, f07bef386b0f -->
+<!-- From docs/usage.md, bcc49f569e8c -->

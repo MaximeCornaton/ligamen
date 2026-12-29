@@ -3,9 +3,10 @@
 ## 0.9.1
 
 - A conversation that you closed after its answer is still not offered, and `ligamen list` now says how many there are.
-  `ligamen list finished` shows them, and `/ligamen:continue` takes one like any other: see
+  `ligamen list finished` shows the twenty last written, and `/ligamen:continue` takes one like any other: see
   [What is offered](docs/usage.md#what-is-offered).
-- A work without a note is listed by the first words of the first message that was typed to it.
+- A work without a note is listed by the first words of the first of its messages that no relay sent. A job's prompt can
+  be that message.
 - The first conversation that Ligamen keeps on a machine says that it is on, to you only: the model reads nothing of it.
 - The pages say that messages are kept in clear, a password in them too, and how to remove the copy of the plugin that
   Claude Code keeps after an uninstall.

@@ -12,9 +12,9 @@ Une nouvelle conversation reprend le travail.</p>
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle lit ce qui a été gardé, vérifie les fichiers et git, reprend le travail et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
 
-Ligamen est un plugin de Claude Code. Il garde, dans un dossier de votre machine, où en est chaque conversation, vos messages en clair, mot de passe compris. Ouvrez-en
-une nouvelle dans le même projet : elle vous dit qu’un travail n’est pas fini. Dites « continue » : elle lit ce qui
-compte, vérifie les fichiers et git, et reprend à partir de là.
+Ligamen est un plugin de Claude Code. Il garde, dans un dossier de votre machine, où en est chaque conversation, vos
+messages en clair, mot de passe compris. Ouvrez-en une nouvelle dans le même projet : elle vous dit qu’un travail n’est
+pas fini. Dites « continue » : elle lit ce qui compte, vérifie les fichiers et git, et reprend à partir de là.
 
 - **Sans attendre.** À une limite d’usage, Claude Code continue tout seul quand elle est levée, dans une conversation
   restée ouverte. Ligamen sert à continuer tout de suite, depuis un autre compte auquel vous vous êtes connecté, ou quand
@@ -36,10 +36,10 @@ Dans Claude Code, il lui faut la version 2.1.214 ou une plus récente, et rien d
     claude plugin install ligamen@ligamen
 
 Après une installation, ou une mise à jour par `claude plugin update ligamen@ligamen`, tapez `/reload-plugins` dans une
-conversation déjà ouverte. Ligamen ne connaît que ce qui a tourné avec lui. La première conversation dit une fois, à vous seul, que Ligamen
-est en marche. Pour le vérifier plus tard, `ls ~/.ligamen` dans un terminal liste un dossier par
-conversation gardée. Pour l’essayer : `/ligamen:pause`, fermez
-cette conversation, puis ouvrez-en une nouvelle et dites « continue ».
+conversation déjà ouverte. Ligamen ne connaît que ce qui a tourné avec lui. Là où il n’a encore rien gardé, la première
+conversation dit une fois, à vous seul, que Ligamen est en marche. Pour le vérifier plus tard, `ls ~/.ligamen` dans un
+terminal liste un dossier par conversation gardée. Pour l’essayer : `/ligamen:pause`, fermez cette conversation, puis
+ouvrez-en une nouvelle et dites « continue ».
 
 ## Utiliser
 
@@ -93,4 +93,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 5b7564da16a7 -->
+<!-- From README.md, c2ff4d4e6687 -->
