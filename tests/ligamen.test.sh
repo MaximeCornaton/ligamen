@@ -46,7 +46,7 @@ ended ask c
 check 'a turn whose process ended was cut' is "$(offered)" 'c|cut in the middle of a turn|'
 for waits in background_tasks session_crons; do
   ended event c Stop "{\"$waits\":[{\"id\":\"1\"}]}"
-  check "so were its $waits" is "$(offered)" 'c|cut while a task or a scheduled job was to wake it|'
+  check "so were its $waits" is "$(offered)" 'c|cut while it waited for a task or a scheduled job|'
 done
 ended event c Stop '{"background_tasks":[],"session_crons":[],"last_assistant_message":"\"session_crons\":[{"}'
 check 'not a text that quotes one' is "$(offered)" ''

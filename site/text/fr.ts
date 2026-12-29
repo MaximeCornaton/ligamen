@@ -105,7 +105,7 @@ export const fr: Words = {
       Rejected: "Garder les deux pages\u00a0: deux fois plus de tests.",
       "Next step": "Lancer les tests du panier.",
     },
-    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit vos demandes, la dernière réponse et le résumé, s’il y en a un.`,
+    without: `La note s’écrit quand vous faites ${PAUSE}. Si ça coupe avant, la suivante lit vos demandes, la dernière réponse et le résumé, s’il y en a un. Les titres d’une note sont en anglais, comme les messages du programme.`,
   },
   where: {
     title: "Une pause ici, la suite là-bas.",

@@ -23,6 +23,8 @@ git, and goes on from there.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
   pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
 
+Ligamen speaks English: its messages and the headings of a note are in English.
+
 Codex comes second, not yet tried on a real one: see [With Codex](docs/usage.md#with-codex).
 
 ## Install
@@ -66,6 +68,9 @@ and the Agent SDK, `/reload-plugins` needs version 2.1.260. Windows is not suppo
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
     rm -rf ~/.ligamen
+    rm -rf ~/.claude/plugins/cache/ligamen
+
+Claude Code keeps a copy of a plugin for a while after it is uninstalled: the last line removes that of Ligamen.
 
 ## Read more
 

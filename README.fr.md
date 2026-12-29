@@ -24,6 +24,8 @@ compte, vérifie les fichiers et git, et reprend à partir de là.
 - **Sans l’IA.** À chaque tour, un petit programme shell écrit ce qui est gardé. Votre agent n’écrit que la note d’une
   pause ; quand Claude Code résume la conversation, Ligamen demande aussi à ce résumé de garder le plan.
 
+Ligamen parle anglais : ses messages et les titres d’une note sont en anglais.
+
 Codex vient ensuite, pas encore essayé en conditions réelles : voir [Avec Codex](docs/usage.fr.md#avec-codex).
 
 ## Installer
@@ -69,6 +71,9 @@ encore pris en charge.
     claude plugin uninstall ligamen@ligamen
     claude plugin marketplace remove ligamen
     rm -rf ~/.ligamen
+    rm -rf ~/.claude/plugins/cache/ligamen
+
+Claude Code garde un temps la copie d’un plugin désinstallé : la dernière ligne retire celle de Ligamen.
 
 ## En savoir plus
 
@@ -88,4 +93,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, 77916c990e6f -->
+<!-- From README.md, 5b7564da16a7 -->

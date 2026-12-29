@@ -32,7 +32,7 @@ left_as() {
   case $1:$2:$3 in
     failed:*) HOW='stopped by an error' ;;
     asked:no:*) HOW='cut in the middle of a turn' ;;
-    waiting:no:*) HOW='cut while a task or a scheduled job was to wake it' ;;
+    waiting:no:*) HOW='cut while it waited for a task or a scheduled job' ;;
     *:note) HOW='paused' ;;
     asked:unknown:* | waiting:unknown:*) HOW='cut, or still at work' ;;
     *:no:taken) HOW='ended with work it had taken over' ;;

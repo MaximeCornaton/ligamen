@@ -34,11 +34,11 @@ asked|no|note|cut in the middle of a turn
 asked|yes|taken|
 asked|no|taken|cut in the middle of a turn
 waiting|yes|none|
-waiting|no|none|cut while a task or a scheduled job was to wake it
+waiting|no|none|cut while it waited for a task or a scheduled job
 waiting|yes|note|paused
-waiting|no|note|cut while a task or a scheduled job was to wake it
+waiting|no|note|cut while it waited for a task or a scheduled job
 waiting|yes|taken|
-waiting|no|taken|cut while a task or a scheduled job was to wake it
+waiting|no|taken|cut while it waited for a task or a scheduled job
 answered|yes|none|
 answered|no|none|
 answered|yes|note|paused
