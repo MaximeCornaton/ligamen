@@ -273,35 +273,43 @@ open_link() {
   esac
 }
 
-# open_again <id> <folder of this window>: opens here that same conversation when it can, and says what was done. A
-# link starts a fresh one for a conversation of another folder, and two windows on one can lose messages: what is not
-# sure to be closed is left to the person.
+# open_again <id> <folder of this window>: opens here that same conversation when it can. Sets FATE, what was done, and
+# ONLY, when its line is to be typed, empty for now. A link starts a fresh one for a conversation of another folder, and
+# two windows on one can lose messages: what is not sure to be closed is left to the person.
 open_again() {
+  [ "$RUNS" = no ] && ONLY= || ONLY='once it is closed, '
   holder_of "$1"
-  [ -z "$HOLDER" ] || { echo "not opened: its earlier work was taken over by $HOLDER" && return; }
-  case $RUNS in
-    yes) echo 'still open' && return ;;
-    unknown) echo 'not opened: it may still be open' && return ;;
-  esac
-  link=$("${owner}_link" "$surface" "$1" "$GO_ON") || { echo 'not opened: no link opens it here' && return; }
-  [ "$FOLDER" = "$2" ] || { echo 'not opened: not of the folder of this window' && return; }
-  open_link "$link" >/dev/null || { echo 'could not be opened' && return; }
-  # Where it arrived is not told back.
-  echo 'its link was sent'
-  sleep "$OPEN_GAP"
+  if [ -n "$HOLDER" ]; then
+    FATE="not opened: its earlier work was taken over by $HOLDER"
+  elif [ "$RUNS" = yes ]; then
+    FATE='still open'
+  elif [ "$RUNS" = unknown ]; then
+    FATE='not opened: it may still be open'
+  elif ! link=$("${owner}_link" "$surface" "$1" "$GO_ON"); then
+    FATE='not opened: no link opens it here'
+  elif [ "$FOLDER" != "$2" ]; then
+    FATE='not opened here: it belongs to another folder'
+  elif ! open_link "$link" >/dev/null; then
+    FATE='could not be opened'
+  else
+    # Where the link arrived is not told back.
+    FATE="asked to open: send \"$GO_ON\" there"
+    ONLY='only if it did not open, '
+    sleep "$OPEN_GAP"
+  fi
 }
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
-# Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it.
+# Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. Its
+# command stands alone on its line, to be copied whole.
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
-  fate=$(open_again "$1" "$2")
+  open_again "$1" "$2"
   name=$(work_name "$1")
-  printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$fate"
-  if [ -d "$FOLDER" ]; then place="in $(shown_folder)"; else place='its folder is gone, from any'; fi
-  [ "$RUNS" = no ] || place="once it is closed, $place"
-  printf '  %s: %s\n' "$place" "$("${owner}_resume" "$1" "$GO_ON")"
+  printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
+  if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
+  printf '  %sin a terminal, %s:\n    %s\n' "$ONLY" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
 }
 
 # act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same

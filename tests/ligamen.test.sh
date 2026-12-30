@@ -62,7 +62,7 @@ check 'a cleared one has ended though its process goes on' is "$(offered)" 'c|cu
 if [ ! -r /proc/self/stat ]; then
   printf '#!/bin/sh\nexit 127\n' >"$base/bin/ps" && chmod +x "$base/bin/ps"
   start c resume
-  check 'a system that does not say when a process started still says that it runs' is "$(offered)" ''
+  check 'a system that does not say when a process started proves nothing of one' is "$(offered)" 'c|cut, or still at work|'
   mv "$store/c/process.$$" "$store/c/process.999999"
   check 'and once it is gone, nothing says that it ended' is "$(offered)" 'c|cut, or still at work|'
   rm "$base/bin/ps"
@@ -295,20 +295,22 @@ printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$bas
 chmod +x "$base/bin/"*
 opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
 # closing <id>: the same of one that is not known to be closed.
-closing() { printf '  once it is closed, in %s: claude --resume %s "go on"' "$base/project" "$1"; }
+closing() { printf '  once it is closed, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
+# asked <id>: the same of one that was asked to open, which two windows would open twice.
+asked() { printf '  only if it did not open, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 # link <id>: what opens it in a tab of VS Code.
 link() { printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%%67%%6f%%20%%6f%%6e' "$1"; }
 # reopened [surface]: what reopen says, without the times.
 reopened() { as d reopen "${1:-vscode}" 2>/dev/null | sed 's/, last written [^)]*//'; }
 # line <id>: what is typed to open it, under what is said of it.
-line() { printf '  in %s: claude --resume %s "go on"' "$base/project" "$1"; }
+line() { printf '  in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 touch -t 202612010000 "$store/a"
 check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
-check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): its link was sent
-$(line p)
-Name: POEMS (paused): its link was sent
-$(line a)"
+check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): asked to open: send \"go on\" there
+$(asked p)
+Name: POEMS (paused): asked to open: send \"go on\" there
+$(asked a)"
 check 'a tab of VS Code for each, the same conversation' is "$(opened)" "$(link p)
 $(link a)"
 check 'with time between them' is "$(wc -l <"$base/gaps" | tr -d ' ')" 2
@@ -327,8 +329,8 @@ start a resume >/dev/null
 ask a
 finish a
 event a SessionEnd
-check 'a note stays true once its conversation has gone on' is "$(reopened)" "Name: POEMS (paused): its link was sent
-$(line a)"
+check 'a note stays true once its conversation has gone on' is "$(reopened)" "Name: POEMS (paused): asked to open: send \"go on\" there
+$(asked a)"
 rm "$base/links"
 check 'where no link opens one, the line is all' is "$(reopened terminal)$(opened)" "Name: POEMS (paused): not opened: no link opens it here
 $(line a)"
@@ -340,11 +342,12 @@ check 'what does not open is not said to be' holds "$(reopened)" 'POEMS (paused)
 mv "$base/$opener" "$base/bin/$opener"
 git -C "$base/project" worktree list | grep -q "$base/tree" || git -C "$base/project" worktree add -q "$base/tree"
 check 'where no link opens one, that is the reason, whatever the folder' holds "$(within "$base/tree" as t reopen terminal 2>/dev/null)" 'not opened: no link opens it here'
-check 'a link opens only what is of the folder of the window' is "$(within "$base/tree" start t >/dev/null; within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: POEMS (paused): not opened: not of the folder of this window
+check 'a link opens only what is of the folder of the window' is "$(within "$base/tree" start t >/dev/null; within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: POEMS (paused): not opened here: it belongs to another folder
 $(line a)"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
-check 'the line of one whose folder is gone says so' is "$(reopened)" 'Name: POEMS (paused): not opened: not of the folder of this window
-  its folder is gone, from any: claude --resume a "go on"'
+check 'the line of one whose folder is gone says so' is "$(reopened)" 'Name: POEMS (paused): not opened here: it belongs to another folder
+  in a terminal, from any folder, its own is gone:
+    claude --resume a "go on"'
 # Taken over, then used again: what it held is elsewhere.
 as d take a >/dev/null
 fail_at a
@@ -356,16 +359,16 @@ check 'and nothing opens' is "$(opened)" ''
 afresh
 ended ask c >/dev/null
 start d >/dev/null
-check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
+check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): asked to open'
 rm "$base/links"
 ended start c resume >/dev/null
-check 'closed before a word, it is still cut' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
+check 'closed before a word, it is still cut' holds "$(reopened)" 'cut in the middle of a turn): asked to open'
 start c resume >/dev/null
 ask c
 check 'at work again, it is not offered' is "$(reopened)" ''
 : >"$store/c/process.999999"
 rm "$store/c/process.$$"
-check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
+check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of a turn): asked to open'
 start c resume >/dev/null
 finish c
 event c SessionEnd
@@ -394,7 +397,8 @@ check 'and nothing opens' is "$(opened)" ''
 check 'nor is it read as closed' holds "$(unseeing read c)" 'still open: unknown'
 ask c >/dev/null
 echo >"$store/c/process.$$"
-check 'a start that could not be written says that it runs' is "$(offered)" ''
+check 'a start that could not be written proves nothing: the number can be of another program' is "$(offered)" 'c|cut, or still at work|'
+check 'and is read as such' is "$(as d read c | sed -n 's/^still open: //p')" unknown
 
 # One that is opened while the others are: the second has started when its turn comes.
 afresh
@@ -413,7 +417,8 @@ check 'a folder of the store that no id names is left alone' is "$(offered | cut
 odd=$base/$(printf 'od\033d')
 mkdir "$odd"
 within "$odd" ended pause o ODD >/dev/null
-check 'a folder is shown without what moves a cursor' holds "$(within "$odd" as n reopen 2>/dev/null)" "in $base/odd: claude --resume o"
+check 'a folder is shown without what moves a cursor' holds "$(within "$odd" as n reopen 2>/dev/null)" "from $base/odd:
+    claude --resume o"
 check 'when it is read too' holds "$(as n read o)" "folder: $base/odd"
 
 # Listed with when it was written, whatever a look did to its folder.

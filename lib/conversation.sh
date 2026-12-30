@@ -141,7 +141,7 @@ process_runs() {
   START=
   from "$1" "$2" read_start
   kill -0 "${2#*.}" 2>/dev/null || return
-  # One written where the start could not be read says only that its number is in use.
+  # Kept without a start, as where it could not be read: START stays empty, and only its number is in use.
   [ -z "$START" ] || [ "$(start_of "${2#*.}")" = "$START" ]
 }
 
@@ -157,12 +157,15 @@ sees_processes() {
   [ "$SEES" = yes ]
 }
 
-# What cannot be told is unknown, never no: the conversation of an agent that names no process, and one whose process
-# cannot be seen.
+# What cannot be told is unknown, never no nor yes: the conversation of an agent that names no process, one whose process
+# cannot be seen, and one kept without its start, whose number can be that of another program by now.
 look_at_process() {
   if [ "$2" != "process.$NO_PROCESS" ]; then
-    ! process_runs "$1" "$2" || { RUNS=yes && return; }
-    ! sees_processes || return 0
+    if process_runs "$1" "$2"; then
+      [ -z "$START" ] || { RUNS=yes && return; }
+    elif sees_processes; then
+      return 0
+    fi
   fi
   [ "$RUNS" = yes ] || RUNS=unknown
 }
