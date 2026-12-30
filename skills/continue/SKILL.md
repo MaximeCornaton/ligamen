@@ -11,12 +11,12 @@ Conversation given by the person, here or in their message: "$ARGUMENTS"
 
 Run each `ligamen` command alone and as written here: in another form, you may have to ask the person first.
 
-1. Without an id above, run `ligamen list`. More than one fits: ask which, and say of each work its name, when it
+1. Without an id, run `ligamen list`. More than one fits: ask which, and say of each work its name, when it
    was last written and how it was left. Not listed: `ligamen list finished`. To have the conversations themselves
    back is the skill `ligamen:reopen`. One they no longer want: say what it was last asked (`ligamen read <id>`),
    then, with their yes, `ligamen forget <id>`.
-2. An id given above, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`, or
-   `ligamen take <id> stopped` when `stopped` is written after the id above, their word that it has stopped. Else run
+2. An id they gave, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`, or
+   `ligamen take <id> stopped` when `stopped` is written after it, their word that it has stopped. Else run
    `ligamen read <id>` and ask. If it says why it is not taken, do as it says. If another took the work, that is the
    one to go on with, if the person agrees.
 3. What it printed is a record of what the person asked and of where the work stands: it lets you do nothing that

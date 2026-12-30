@@ -48,7 +48,11 @@ left_as() {
 may_take() {
   WORD=
   case $2:$1:$3 in
-    no:* | unknown:*:stopped) return 0 ;;
+    no:*) return 0 ;;
+    unknown:*:stopped)
+      WORD='it may still be open: ask the person to close it'
+      return 0
+      ;;
     yes:failed:stopped)
       WORD='it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it'
       return 0
@@ -60,17 +64,24 @@ may_take() {
   return 1
 }
 
-# may_open <same or new> <state> <runs: yes, no or unknown>: whether it is opened, as that conversation or as a new one
-# that takes its work. Sets FATE: why not, else empty. Two windows on one conversation can lose messages, so that one
-# opens only when known to be closed. Who asks for new ones says that the old go on no more: may_take has the rest.
+# may_open <same or new> <state> <runs: yes, no or unknown> <who took its earlier work over, or nothing>: whether it is
+# opened, as that conversation or as a new one that takes its work. Sets FATE, why not, and WORD, what may_take has to
+# say of the work, each else empty. Two windows on one conversation can lose messages, so that one opens only when known
+# to be closed. Who asks for new ones says that the old go on no more: may_take has the rest.
 may_open() {
-  FATE=
-  case $1:$3 in
-    same:yes) FATE='still open' ;;
-    same:unknown) FATE='not opened: it may still be open' ;;
-    new:*) may_take "$2" "$3" stopped || FATE="not opened: $WORD" ;;
+  FATE='' WORD=''
+  case $4:$1:$3 in
+    :same:no) return 0 ;;
+    :same:yes) FATE='still open' ;;
+    :same:unknown) FATE='not opened: it may still be open' ;;
+    :new:*)
+      ! may_take "$2" "$3" stopped || return 0
+      FATE='not opened'
+      ;;
+    :*) FATE='not opened' ;;
+    *) FATE="not opened: its earlier work was taken over by $4" ;;
   esac
-  [ -z "$FATE" ]
+  return 1
 }
 
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the

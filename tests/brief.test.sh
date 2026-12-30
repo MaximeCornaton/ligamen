@@ -224,7 +224,7 @@ say c 'x'
 event c SessionEnd
 : >"$store/c/process.none"
 check 'what cannot be told open or closed, only on a word' holds "$(refused d take c)" 'c is not taken: it cannot be told whether it is still open'
-check 'and with it, with nothing more said' is "$(as d take c stopped | sed -n 2p)" 'state: asked'
+check 'and with it, the person is still to be asked to close it' is "$(as d take c stopped | sed -n 2p)" 'Ligamen: it may still be open: ask the person to close it'
 for wrong in 'take a now' 'take a stopped more' 'take'; do
   check "not a word it takes: $wrong" not as e $wrong 2>/dev/null
 done
