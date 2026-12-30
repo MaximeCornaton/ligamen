@@ -42,7 +42,7 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 
 A new conversation of the same project is told of the work that was left: cut before its answer, stopped by an error,
 waiting for a task or a scheduled job, paused, or taken over and not ended. A conversation that you resume from another
-folder stays the work of its project, as long as that is there, and is offered in that folder too.
+folder is offered in both projects.
 
 A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
 Pause it before you close it. If you did not, ask the new one to continue it: `ligamen list` says how many ended with

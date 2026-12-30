@@ -119,7 +119,7 @@ check 'nothing of a prompt reads as a part of the link' is "$(claude_link vscode
 check 'a chat of the Codex app' is "$(codex_link app abc 'go on')" 'codex://threads/abc'
 check 'another surface has no link' not claude_link terminal abc x
 check 'nor has that of another agent' not codex_link vscode abc x
-check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | codex resume abc'
+check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(claude_resume abc) | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | claude --resume abc | codex resume abc'
 
 # What the core reads of an input and writes in answer, every agent must send and take: the header of the port says it.
 port=$(sed -n '/^#/!q;p' "$LIB/agents.sh")

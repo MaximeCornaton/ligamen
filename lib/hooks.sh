@@ -66,8 +66,7 @@ act_hook() {
   case $2 in
     SessionStart)
       # Recorded before the sweep, which must not take one that comes back after a long time.
-      look_at "$ME"
-      record "$MY_FOLDER" "$PROJECT"
+      record "$MY_FOLDER"
       record_process
       sweep
       # A hook gives one object. Where nothing was kept, nothing was left: it is the greeting then.

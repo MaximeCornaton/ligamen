@@ -16,5 +16,5 @@ Where the person asked to open them, here or in their message: "$ARGUMENTS"
    window in front: before `vscode` or `app`, tell them to stay in this window until it has ended.
 3. Give the person all that it printed but its last line, a rule for you. In one asked to open, they send `go on`,
    written already where the link can. A tab that shows no earlier message is a new one: send nothing there, close it
-   and use its command. Each other one that has a command, they open by it, once it is closed. Take none over: the skill
+   and use its command. Each other one, they open by its command, once it is closed. Take none over: the skill
    `ligamen:continue` is only for one too large to read again, or refused.

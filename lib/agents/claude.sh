@@ -28,7 +28,7 @@ claude_relayed() {
 
 # https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name: from any folder.
 claude_resume() {
-  printf 'claude --resume %s "%s"\n' "$1" "$2"
+  printf 'claude --resume %s%s\n' "$1" "${2:+ \"$2\"}"
 }
 
 claude_link() {

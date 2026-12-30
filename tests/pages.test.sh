@@ -42,7 +42,7 @@ check 'the changelog begins with the version of the plugin' is \
 . lib/store.sh
 . lib/hooks.sh
 . lib/acts.sh
-# grouped <number> <separator>: its thousands apart.
+# grouped <number> <separator>: its thousands apart, for one under a million.
 grouped() { printf '%s' "$1" | sed "s/[0-9]\{3\}\$/$2&/"; }
 said_in() { tr '\n' ' ' <"$1" | tr -s ' ' | grep -qF -e "$2"; }
 while IFS='|' read -r page words; do

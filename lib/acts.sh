@@ -51,7 +51,7 @@ act_pause() {
   [ -n "$note" ] || fail 'the note is empty' || return
   be_kept
   look_at "$ME"
-  record "$FOLDER" "$PROJECT" || fail 'where this conversation is could not be written' || return
+  record "$FOLDER" || fail 'where this conversation is could not be written' || return
   [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
   put "$ME" note.md "$note" || fail 'the note could not be written' || return
   echo 'paused, safe to close'
@@ -300,8 +300,8 @@ open_again() {
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
 # Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. Its
-# command stands alone on its line, to be copied whole. None is given where another holds the work: sent "go on",
-# this one would take it back.
+# command stands alone on its line, to be copied whole. Where another holds the work it had, it says nothing for the
+# person: sent "go on", this one would take that work back.
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
@@ -314,14 +314,15 @@ reopen_one() {
   fi
   name=$(work_name "$1")
   printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
-  [ -z "$HOLDER" ] || return 0
+  said=$GO_ON
+  [ -z "$HOLDER" ] || said=
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
-  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
+  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$said")"
 }
 
-# act_reopen [surface]: of each conversation of this project with unfinished work, says the line that opens that same
-# one again, or who holds its work, and opens it on that surface where it can. Sets surface for reopen_one, which is
-# given two arguments only, see here.
+# act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same
+# one again, and opens it on that surface where it can. Sets surface for reopen_one, which is given two arguments only,
+# see here.
 act_reopen() {
   surface=${1:-}
   each_left reopen_one

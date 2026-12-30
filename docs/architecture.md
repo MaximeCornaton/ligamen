@@ -106,10 +106,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   of what was taken over before the taker's own, which may only be a question it had answered. No order can tell all
   that a conversation holds, so whoever deletes another's work says first what it was last asked.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
-- **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
-  project and in the folder of each conversation that did a part of it. A conversation can be resumed from any folder:
-  it stays in the project it is known in, read as it is now, and only one that is gone gives way to that of the new
-  folder.
+- **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
+  project and folder where a part of it was done: those of each conversation that did one, which can be resumed from
+  any folder, so all of them are kept. None is preferred to another.
 - **A process is its id and its start**, since an id is given again, and one file for each, since a conversation can be
   open in two windows. SessionEnd removes its own. What cannot be told is unknown, never closed: a shell that cannot
   read the start of the process of the agent that asks, or of its own where none is named, is not told of processes, as

@@ -44,10 +44,10 @@ left_as() {
 }
 
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the
-# person exports for cd or for git must not name another. Nothing when the folder is gone, or none is named.
+# person exports for cd or for git must not name another. Nothing when the folder is gone.
 project_of() (
   unset CDPATH GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
-  [ -n "$1" ] && cd "$1" 2>/dev/null || exit
+  cd "$1" 2>/dev/null || exit
   if shared=$(git rev-parse --git-common-dir 2>/dev/null); then cd "$shared" || exit; fi
   pwd -P
 )
@@ -66,18 +66,43 @@ start_of() (
   fi
 )
 
-# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too, and whose it is. It
-# can be resumed from any folder, so its project is the one known before, read as it is now: a git init changes it.
-# Only one that is gone gives way to that of the folder, and nothing does not replace it.
+# is_place <project or folder> <places, a line each>: whether it is one of them. An empty one is not known: it is none.
+is_place() {
+  [ -n "$1" ] || return
+  case "
+$2
+" in
+    *"
+$1
+"*) return 0 ;;
+  esac
+  return 1
+}
+
+# add_earlier <project or folder>: one more line of EARLIER, unless the conversation is there now or was there before.
+add_earlier() {
+  [ -z "$1" ] || is_place "$1" "$PROJECT
+$FOLDER$EARLIER" || EARLIER="$EARLIER
+$1"
+}
+
+# record <folder>: where this conversation is, in PROJECT and FOLDER too, whose it is, and every place where it was: it
+# can be resumed from any folder, and its work is of each. The folder can be gone since, a worktree that was merged: its
+# project is still the one known before.
 # Only here is a folder made, so none is without the place of its work, which nobody would be offered.
 record() {
-  PROJECT=$(project_of "$2")
-  [ -n "$PROJECT" ] || PROJECT=$(project_of "$1")
-  PROJECT=${PROJECT:-$2}
+  forget_where
+  from "$ME" where read_where
+  known=$PROJECT
+  last=$FOLDER
+  PROJECT=$(project_of "$1")
+  PROJECT=${PROJECT:-$known}
   FOLDER=$1
+  add_earlier "$known"
+  add_earlier "$last"
   make "$ME" && put "$ME" where "$PROJECT
 $FOLDER
-$AGENT"
+$AGENT$EARLIER"
 }
 
 # A pid is given again to another process: kept with its start.
@@ -87,7 +112,7 @@ record_process() {
 
 # Before something is written for this conversation: another can have taken its folder at any time.
 be_kept() {
-  has "$ME" where || record "$MY_FOLDER" ''
+  has "$ME" where || record "$MY_FOLDER"
   has "$ME" "process.$MY_PROCESS" || record_process
 }
 
@@ -97,10 +122,18 @@ write_kept() {
   "$@" || { be_kept && "$@"; }
 }
 
+forget_where() {
+  PROJECT='' FOLDER='' OWNER='' EARLIER=''
+}
+
 read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
   IFS= read -r OWNER
+  while IFS= read -r place; do
+    EARLIER="$EARLIER
+$place"
+  done
 }
 
 read_state() {
@@ -113,12 +146,11 @@ read_start() {
 
 # look_at_part <folder of the store>
 look_at_part() {
-  PROJECT='' FOLDER='' OWNER=''
+  forget_where
   from "$1" where read_where
   PLACES="$PLACES
 $PROJECT
-$FOLDER
-"
+$FOLDER$EARLIER"
   ! has "$1" note.md || NOTED=$1
 }
 
@@ -128,7 +160,7 @@ look_at_taken() {
 }
 
 # look_at <id>: sets STATE, PROJECT, FOLDER, OWNER, its agent, and PROMISE, and of its work with all it took over, NOTED,
-# where the last note is, and PLACES, every project and folder, a line each. It starts no process: a new
+# where the last note is, and PLACES, every project and folder it was in, a line each. It starts no process: a new
 # conversation waits for it to look at every one that is kept.
 look_at() {
   STATE='' PROMISE=none NOTED='' PLACES=''
@@ -210,17 +242,6 @@ how_left() {
   left_as "$STATE" "$RUNS" "$PROMISE"
 }
 
-# is_place <project or folder>: whether some of the work looked at was done there.
-is_place() {
-  [ -n "$1" ] || return
-  case $PLACES in
-    *"
-$1
-"*) return 0 ;;
-  esac
-  return 1
-}
-
 # here <filter> <act>: looks at every other conversation whose work, all or a part of it, was done in this project or
 # in this folder. For each that the filter keeps, told its id, the act is given its id and this folder, as recorded:
 # the agent can stand in another one.
@@ -237,7 +258,7 @@ here() {
     [ "$id" != "$ME" ] || continue
     is_id "$id" || continue
     look_at "$id"
-    is_place "$project" || is_place "$folder" || continue
+    is_place "$project" "$PLACES" || is_place "$folder" "$PLACES" || continue
     "$1" "$id" || continue
     "$2" "$id" "$folder" </dev/null || return
   done

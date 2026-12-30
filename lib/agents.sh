@@ -7,7 +7,7 @@
 #   <name>_wakes <input>     whether something will wake the conversation
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
-#   <name>_resume <id> <prompt>  the line typed in a terminal to open that same conversation, the prompt in it
+#   <name>_resume <id> [prompt]  the line typed in a terminal to open that same conversation, the prompt in it
 #                            where the agent documents that
 #   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
 #                            not sent where the link can. False for a surface that no documented link opens.
