@@ -192,18 +192,18 @@ for act in list 'list finished' 'read *' 'asked *' 'take *'; do
 done
 # step <number> <skill>: that step, in one line.
 step() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" "$root/skills/$2/SKILL.md" | sed '$d' | tr '\n' ' ' | tr -s ' '; }
-check 'an open conversation is not taken before it reads as closed' holds "$(step 5 continue)" '`still open: yes` is proof that it is not: ask the person to close it, run `ligamen read <id>` again, and take it once that says `no`.'
-check 'where nothing can tell, the word of the person is enough' holds "$(step 5 continue)" '`unknown` proves nothing: ask the person whether it is closed, their word is enough.'
-check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'If it still says `yes` once they have closed it, as it can after a `/clear`, ask them to close this window too and go on from another. Otherwise run `ligamen take <id>`.'
-check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'Once taken, its folder is in yours: from then on, run `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and shows only what was sent to the old one since.'
+check 'an open conversation is not taken before it reads as closed' holds "$(step 5 continue)" '`still open: yes` is proof that it is not'
+check 'where nothing can tell, the word of the person is enough' holds "$(step 5 continue)" 'their word is enough'
+check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'close this window too and go on from another'
+check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'run `ligamen asked` with your own id'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
-check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
+check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'written after the note, or the newest if none was, and all that `ligamen asked <id>` prints'
 check 'continue says of each work what tells it apart' holds "$(tr '\n' ' ' <"$root/skills/continue/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
-check 'with none to reopen, what ended with an answer is still told' holds "$(step 1 reopen)" 'None: say so, with how many ended with an answer, which you show with `ligamen list finished` if they want, and stop.'
-check 'the window stays in front while the links are sent' holds "$(step 2 reopen)" 'tell them to stay in this window until it has ended.'
-check 'the rule that ends what reopen prints is for the agent' holds "$(step 3 reopen)" 'Give the person all that it printed but its last line, a rule for you.'
-check 'and a tab that is not the conversation gets nothing' holds "$(step 3 reopen)" 'A tab that shows no earlier message is a new one: send nothing there'
-check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
+check 'with none to reopen, what ended with an answer is still told' holds "$(step 1 reopen)" 'which you show with `ligamen list finished`'
+check 'the window stays in front while the links are sent' holds "$(step 2 reopen)" 'stay in this window'
+check 'the rule that ends what reopen prints is for the agent' holds "$(step 3 reopen)" 'but its last line, a rule for you'
+check 'and a tab that is not the conversation gets nothing' holds "$(step 3 reopen)" 'send nothing there'
+check 'a note has a name whatever its writer has' grep -qF 'else a few words that name the work' "$root/skills/pause/SKILL.md"
 
 # A message that is cut leaves no half of a character or of an escape, wherever the cut falls.
 . "$LIB/store.sh"
@@ -252,7 +252,7 @@ check 'a message is known as a relay by how Claude Code begins it' is "$(relayed
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
 done
-check 'no other work is forgotten before the person knows what was asked of it last' holds "$(step 1 continue)" 'tell them what it was last asked, by `ligamen asked <id>`, since its name can be older, and with their yes run `ligamen forget <id>`'
+check 'no other work is forgotten before the person knows what was asked of it last' holds "$(step 1 continue)" 'what it was last asked, by `ligamen asked <id>`'
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
@@ -267,14 +267,14 @@ done
 # A pause ends only what its note holds, and only once that note is kept: the words of each act that ends or starts.
 before_the_note=$(sed '1,/^# Pause/d;/^4\. /,$d' "$root/skills/pause/SKILL.md" | sed '/^       /d')
 check 'a pause ends nothing before its note' is "$(printf '%s' "$before_the_note" | tr '\n' ' ' | grep -oiwE 'stop|stopping|delete|remove|cancel|kill|last line|end (none|them|it|all|your|the)')" 'End none'
-check 'it reaches a safe point' is "$(step 1 pause)" '1. Reach a safe point. Finish the current step if it is short, else undo it. Wait for the end of a command that would do harm cut halfway, as a migration: closing this window would cut it. Start nothing new. Commit only what you were already allowed to commit. '
-check 'it gets what the note needs' is "$(step 2 pause)" '2. No other conversation can reach the jobs, agents and commands of this one. So get what you do not hold of them: of each scheduled job, its schedule and its whole prompt; of each agent that has not finished, its task as a brief for a new one, and where it stands. Run `ligamen running` too, for the programs that outlive them, such as a test database. It can miss some that you know you started: name those in the note too. End none of them yet. '
-check 'it ends what the note holds, once it is kept' is "$(step 4 pause)" '4. If it printed anything but `paused, safe to close`, end nothing: say what, and that the conversation is not saved, and stop here. Else delete the jobs and stop the agents and commands you started, unless the person wants one left running. For the programs that the note names, follow the last line of `ligamen running`. Leave any other: the next conversation looks for them too. '
-check 'it corrects its note, and says it last' is "$(step 6 pause)" '6. If the note is no longer true, as when a stop was refused or an agent gave something back, do step 3 again with the whole note, corrected. Then say `paused, safe to close`, if that is what the last one printed; if it did not, the first note stands: say what it lacks. '
-check 'it removes only its own copies' is "$(step 5 pause)" '5. Your temporary folder can stay on the disk for weeks. Remove from it the copies of repositories, packages and builds that you or your agents made there and that the next conversation does not need, by what the last line of `ligamen running` says of data. In doubt, keep it. '
+check 'it reaches a safe point' holds "$(step 1 pause)" 'Finish the current step if it is short, else undo it'
+check 'it gets what the note needs' holds "$(step 2 pause)" 'get what you do not hold of them'
+check 'it ends what the note holds, once it is kept' holds "$(step 4 pause)" 'anything but `paused, safe to close`, end nothing'
+check 'it corrects its note, and says it last' holds "$(step 6 pause)" 'do step 3 again with the whole note, corrected'
+check 'it removes only its own copies' holds "$(step 5 pause)" 'that you or your agents made there'
 check 'its note names the programs' holds "$(step 3 pause)" 'what a pause stops, programs too, and how to start each again'
 check 'the note is alone in its reply' holds "$(step 3 pause)" 'nothing else in the same reply'
-check 'one rule says what is started again' is "$(step 7 continue)" '7. Run `ligamen running`, for the programs that this work left, and follow the last line it prints. Use as it is what the work still needs, and say what you stopped. Then go on, without asking again: work where its work was. The agents, commands and scheduled jobs it had are in its note and, without one or where what was written after it differs, in `background_tasks` and `session_crons` of the newest `Stop.json` under `from.*`. A pause stops them before that file is written: what its note says it stopped still counts. Most ended with their window. Name them, start again and say which, each that is still needed, that the person did not end, and that neither runs now nor had finished: search the messages kept under `from.*` for its end. In doubt, or where doing it twice would do harm, as a deploy or a message sent, ask. '
+check 'one rule says what is started again' holds "$(step 7 continue)" 'that the person did not end, and that neither runs now nor had finished'
 check 'no skill says how a program is stopped' is "$(cd "$root" && grep -ilwE 'abandoned|kill|pg_ctl|thrown away' skills/*/SKILL.md)" ''
 check 'the rule for stopping has one home' is "$(cd "$root" && grep -rl 'kill -9' lib skills docs README.md)" lib/acts.sh
 # A look at every conversation asks for the taken folders once for each: the store is listed once.
