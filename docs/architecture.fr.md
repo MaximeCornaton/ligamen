@@ -230,4 +230,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, a2e502ab6871 -->
+<!-- From docs/architecture.md, d5b4627cfb18 -->
