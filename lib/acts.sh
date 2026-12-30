@@ -37,7 +37,9 @@ in_a_conversation() {
 # is_free <id>: false, and says who has it, when another conversation took its work over.
 is_free() {
   holder_of "$1"
-  [ -z "$HOLDER" ] || fail "the work of $1 was taken over by $HOLDER: that is the one to go on with"
+  [ -n "$HOLDER" ] || return 0
+  [ "$HOLDER" != "$ME" ] || fail "this conversation took the work of $1: run ligamen read $ME" || return
+  fail "the work of $1 was taken over by $HOLDER: that is the one to go on with"
 }
 
 is_known() {
