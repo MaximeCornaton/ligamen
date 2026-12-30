@@ -271,8 +271,9 @@ open_link() {
 }
 
 # open_again <id> <folder of this window> <its agent> <surface>: of the conversation looked at, asks here for that same
-# one when it can, and fails when it did not. Sets FATE, what was done, and HOLDER, see holder_of. A link starts a fresh one for a conversation of another folder, and two windows on one can
-# lose messages: what is not sure to be closed is left to the person.
+# one when it can, and fails when it did not. Sets FATE, what was done, and HOLDER, see holder_of. A link starts a fresh
+# one for a conversation of another folder, and two windows on one can lose messages: what is not sure to be closed is
+# left to the person.
 open_again() {
   holder_of "$1"
   if [ -n "$HOLDER" ]; then
