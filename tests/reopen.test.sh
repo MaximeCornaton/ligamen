@@ -152,7 +152,7 @@ check 'but never the same one' is "$(reopened)$(opened)" "Name: POEMS (paused): 
 $(closing a)"
 rm "$store/a/process.none"
 start a resume >/dev/null
-check 'one that is open and waits for the person is named' is "$(anew vscode new)$(opened)" "Name: POEMS (paused): not opened: it is still open: close it first, or if it stays open after a /clear, close this window too and go on from another
+check 'one that is open and waits for the person is named' is "$(anew vscode new)$(opened)" "Name: POEMS (paused): not opened: it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another
   once it is closed, in a terminal, from $base/project, $at_once:
 $(successor a "$closed")"
 fail_at a
