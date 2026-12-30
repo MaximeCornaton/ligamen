@@ -17,8 +17,7 @@ rm -r "$store/a"
 for act in take read; do check "even once nothing else is kept of it, to $act" holds "$(as c "$act" a 2>&1)" 'taken over by b'; done
 event b SessionEnd
 check 'once that one ended, it is offered again with its name' is "$(offered)" 'b|ended with work it had taken over|Name: POEMS'
-check 'with all that was kept of it' is "$(as c read b | grep '^messages: ' | grep -oE '\["(from\.[0-9]+\.a/)?asked/' | sed 's/[0-9]\{1,\}/n/' | sort | tr '\n' ' ')" '["asked/ ["from.n.a/asked/ '
-check 'and with its note' holds "$(as c read b)" 'All that follows is the note of work that was taken over:
+check 'with its note' holds "$(as c read b)" 'All that follows is the note of this work:
 Name: POEMS'
 ended fail_at b
 as c take b >/dev/null
@@ -51,7 +50,7 @@ check 'and the one to read' is "$(as e read a | sed -n 4p)" "$held_by_b"
 say a since
 check 'what was sent since is not told as if it was all' holds "$(as e read a)" "$held_by_b
 "
-check 'and it is shown' holds "$(as e read a | grep '^messages: ')" '"since"]'
+check 'and it is shown' holds "$(as e read a)" ': since'
 : >"$store/.part.a.1"
 : >"$store/.part.ab.1"
 check 'nor is what was taken forgotten with the rest' is "$(as e forget a)" "forgotten: a
@@ -60,7 +59,7 @@ check 'half files are, its own alone' is "$(ls -A "$store" | grep part)" .part.a
 start a >/dev/null
 check 'nor does none sent since pass for none ever sent' holds "$(as e read a)" "$held_by_b
 "
-check 'which shows none' is "$(as e read a | grep '^messages: ')" 'messages: []'
+check 'which shows none' is "$(as e read a | grep -c '^messages')" 0
 afresh
 ended say a one
 as b take a >/dev/null

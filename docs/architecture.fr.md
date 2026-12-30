@@ -76,19 +76,18 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   résumé le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une
   partie seulement. Un résumé n’en enlève donc aucun.
 - **Reprendre un travail, c’est le lire.** `take` déplace le dossier et affiche la fiche, `read` affiche la même et ne
-  déplace rien : une seule fonction les fait, donc qui reprend et s’arrête après une commande a ce qu’il lui faut. La
-  fiche a une limite, et chaque partie la sienne : les messages qui ne sont pas des relais, la dernière réponse, les
-  tâches, les fichiers. La note vient en dernier, entière ou par son chemin, puisqu’aucune de ses lignes ne doit passer
-  pour une autre partie ; toute autre partie est une ligne de JSON. Une partie qui ne peut pas être lue est dite telle,
-  jamais vide, et ce qui est plus récent que la note est nommé.
+  déplace rien : une seule fonction les fait, donc qui reprend et s’arrête après une commande a ce qu’il lui faut. La
+  fiche, c’est la note et ce qui est venu après : les messages depuis, le nom des fichiers écrits depuis, et à la fin la
+  note, entière ou par son nom, puisqu’aucune de ses lignes ne doit passer pour une autre partie. Elle a une limite. Ce
+  qu’elle ne contient pas reste dans le dossier qu’elle nomme. Ce qui ne peut pas être lu est dit tel, jamais vide.
 - **Une conversation ouverte n’est pas reprise.** `may_take` décide d’après l’état, si un processus la garde ouverte et
   la parole de la personne qu’elle est arrêtée. Une réussite qui pourrait être suivie d’un deuxième qui écrit sur le
   même travail est un défaut.
 - **Une forme compte un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé. Ceux
-  qui commencent comme un relais sont seulement comptés, pour que les consignes d’une personne ne soient pas chassées par
-  des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous servent : un message ne dit pas à quel agent il
-  a été envoyé. Un message de forme inconnue est classé comme les mots d’une personne : une balise qui change redonne les
-  plus récents d’abord, rien de pire.
+  qui commencent comme un relais ne sont pas montrés, seulement comptés, pour que les consignes d’une personne ne soient
+  pas chassées par des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous servent : un message ne dit
+  pas à quel agent il a été envoyé. Un message de forme inconnue est classé comme les mots d’une personne : une balise
+  qui change redonne les plus récents d’abord, rien de pire.
 - **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier
   de ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs
   messages. `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation, sauf le travail qui lui a été
@@ -154,7 +153,7 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
     sh tests/run.sh
 
 La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un test lancé seul prend son shell de `SH`. `rules.test.sh` tient les règles pures et la forme du code,
-`states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh` et `age.test.sh` des
+`states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh`, `asked.test.sh` et `age.test.sh` des
 conversations entières à travers la façade, dans un dossier personnel jetable, chaque partie sans rien de gardé au départ,
 `running.test.sh` ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
 l’autre, et `pages.test.sh` ce que les pages disent du code.
@@ -231,4 +230,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 450e2c84b56a -->
+<!-- From docs/architecture.md, a2e502ab6871 -->

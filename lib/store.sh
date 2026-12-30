@@ -59,12 +59,20 @@ asked() (
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
-# asked_now <id>: those of `asked` that no `finish` set aside, in the order that names a work: of what it took over
+# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after. The one of before
+# 0.8.0 has no time: it counts as of 0.
+unfinished() {
+  names=$(asked "$1") || return
+  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
+    awk -v since="${2:-0}" '{ name = $0; sub(/.*\//, "", name) } name + 0 >= since + 0'
+}
+
+# asked_now <id>: the same, all of them, in the order that names a work: of what it took over
 # first, the first taken first, then of its own. In each, that of before 0.8.0 comes last: a `forget` of 0.7.0 left it
 # where it was, beside the messages of a later work.
 asked_now() {
-  names=$(asked "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
+  names=$(unfinished "$1") || return
+  [ -z "$names" ] || printf '%s\n' "$names" |
     awk -v before="$ASKED_BEFORE" '{
       own = 1
       taken = 0
@@ -233,16 +241,9 @@ kept_in() {
   printf 'kept in: %s\n' "$STORE/$1"
 }
 
-# has_taken <id>: whether it holds the work of another.
-has_taken() {
-  for one in "$STORE/$1"/from.*; do
-    [ ! -d "$one" ] || return 0
-  done
-  return 1
-}
-
-# kept_files <id>: the name of each file of its work that holds no message, the last written first, in its folder and
-# in those it took over. False when its folder cannot be read.
+# kept_files <id>: the name of each note and hook input of its work, the last written first, in its folder and in
+# those it took over. False when its folder cannot be read. Of two written at once, ls goes by name, and every input
+# comes before a note: it is taken as written after.
 kept_files() (
   cd "${STORE:?}/${1:?}" || exit
   set --
@@ -253,26 +254,15 @@ kept_files() (
   [ "$#" -eq 0 ] || LC_ALL=C ls -t "$@"
 )
 
-# newer_kept <id> <name>: the name of each file of its work written after that one.
-newer_kept() (
-  cd "${STORE:?}/${1:?}" || exit
-  find . -type f -newer "./${2:?}" | sed 's|^\./||'
-)
-
-# kept_path <id> <name>: where that file is, for who reads it whole.
-kept_path() {
-  printf '%s\n' "$STORE/$1/$2"
+# noted_at <id>: the second its note was written.
+noted_at() {
+  LC_ALL=C date -r "$STORE/$1/note.md" +%s
 }
 
-# can_read <id> <name>
-can_read() {
-  [ -r "$STORE/$1/$2" ]
-}
-
-# written <id> [name]: when its work was last written, by the time of its state, else of its folder, which a look
-# moves too. With a name, when that file was.
+# written <id>: when its work was last written, by the time of its state, else of its folder, which a look
+# moves too.
 written() {
-  last=$STORE/$1/${2:-state}
+  last=$STORE/$1/state
   [ -f "$last" ] || last=$STORE/$1
   LC_ALL=C date -r "$last" '+%d %b %H:%M'
 }

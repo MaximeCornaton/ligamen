@@ -25,18 +25,17 @@ dossiers du travail qu’elle a repris.
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
   repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
   `~/.ligamen`.
-- Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
-  ce qui lui a été envoyé, jusqu’à 7 Ko de messages, le premier qui nomme le travail et les plus récents qui tiennent,
-  les deux bouts d’un long message ; la dernière réponse ; les tâches de fond et les tâches planifiées du dernier tour ;
-  les dossiers temporaires et les fichiers qu’il peut lire, avec ceux qui sont plus récents que la note ; et, à la fin,
-  la note, entière jusqu’à 18 Ko. Une note ou la consigne d’une tâche n’est jamais coupée : au-delà de sa limite, la
-  fiche donne le chemin du fichier, à lire en entier. Un message qui a la forme d’un relais, un texte qui commence par
-  une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, est seulement compté, comme ceux
-  qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle balise au début est compté avec
-  eux. Tous restent sur le disque. `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il
-  répond à votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux
-  messages de la même seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine
-  reculée.
+- Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
+  ce qui lui a été envoyé depuis sa note, jusqu’à 7 Ko de messages, les plus récents qui tiennent, les deux bouts d’un
+  long message ; le nom du résumé et des entrées de hook écrits depuis ; et, à la fin, la note, entière jusqu’à 18 Ko.
+  Sans note, les messages les plus récents, le dernier résumé et la dernière fin de tour. Une note n’est jamais coupée :
+  au-delà de sa limite, la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un texte qui
+  commence par une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas montré,
+  seulement compté avec ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle
+  balise au début est compté aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et les
+  tâches planifiées. `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il répond à
+  votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux messages
+  de la même seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -210,4 +209,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, f5cb05778dfa -->
+<!-- From docs/usage.md, fd0fc06dccac -->
