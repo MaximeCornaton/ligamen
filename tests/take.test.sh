@@ -133,4 +133,10 @@ late=$(as c take a 2>&1)
 rm "$base/bin/mv"
 check 'the one that comes second is told who has the work' holds "$late" 'the work of a was taken over by b'
 
+part 'one that was told nothing of yet takes a work from another folder'
+ended fail_at a
+mkdir -p "$base/elsewhere"
+check 'the brief says the folder of the work, not that of who takes it' holds "$(within "$base/elsewhere" as b take a 2>/dev/null)" "
+folder: $base/project
+"
 done_testing

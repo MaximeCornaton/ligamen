@@ -309,7 +309,8 @@ check 'a prompt of a job is never cut: where to read it' holds "$shown" "backgro
 check 'the answer is, with its two ends' is "$(line 'last answer (Stop.json)' c | tr -s x)" '"begin x [cut: read the file] x finish"'
 
 part 'whatever a work holds, the brief stays in its bound'
-# Everything at once, and at its largest: messages, relays, finished works, taken works, jobs, inputs and a note.
+# Everything at once, and at its largest: messages, relays, finished works, taken works, jobs, inputs and a note. The
+# messages are short enough to fill their bound and the paths to fill their lists: the room set aside is then needed.
 for n in 1 2 3 4 5 6 7 8 9; do
   say "t$n" "$(long 3000)"
   say "t$n" 'of a finished work'
@@ -322,10 +323,10 @@ start a >/dev/null
 for n in 1 2 3 4 5 6 7 8 9; do cp -R "$store/t$n" "$store/a/from.100000000$n.t$n"; rm -r "$store/t$n"; done
 mkdir "$store/a/asked"
 awk -v into="$store/a/asked" 'BEGIN {
-  padding = sprintf("%01900d", 0)
+  padding = sprintf("%0300d", 0)
   for (i = 1; i <= 500; i++) { path = into "/" (2000000000 + i) ".1"; printf "{\"prompt\":\"%s%d %s\"}\n", (i % 2 ? "<task-notification>" : ""), i, padding >path; close(path) }
 }'
-answer a "{\"last_assistant_message\":\"$(long 30000)\",\"background_tasks\":[{\"command\":\"$(long 30000)\"}],\"scratchpad_dir\":\"/tmp/$(long 2000)\"}"
+answer a "{\"last_assistant_message\":\"$(long 30000)\",\"background_tasks\":[{\"command\":\"$(long 30000)\"}],\"scratchpad_dir\":\"/tmp/$(long 100)\"}"
 printf '%s\n' "$(long 17999)" | as a pause >/dev/null
 event a SessionEnd
 touch -t 202001010000 "$store/a/note.md"

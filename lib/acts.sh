@@ -345,13 +345,14 @@ act_take() {
   [ -n "$HOW" ] || is_free "$1" || return
   is_running "$1"
   may_take "$STATE" "$RUNS" "${2:-}" || fail "$1 is not taken: $WORD" || return
-  be_kept
-  # Said of the work as it was: once moved, it is read in the folder of this conversation.
+  # Said of the work as it was: once moved, it is read in the folder of this conversation. Said before this one is
+  # recorded, which would put its own folder in the place of that of the work.
   head=$(
     printf 'taken over: %s\n' "$1"
     [ -z "$WORD" ] || printf 'Ligamen: %s\n' "$WORD"
     head_of "$1"
   )
+  be_kept
   if ! hand_over "$1" "$ME"; then
     is_known "$1" && fail "$1 could not be taken over"
     return 1
