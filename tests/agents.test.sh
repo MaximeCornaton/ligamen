@@ -61,13 +61,13 @@ codex_finish x
 codex_pause x VERSES >/dev/null
 check 'a pause in Codex is offered in Claude Code' is "$(offered)" 'x|paused|Name: VERSES'
 check 'which is told as much when it starts' holds "$(start c)" 'in this project: 1.'
-check 'and takes it' is "$(as c take x)" 'taken over: x'
+check 'and takes it, on the word of the person' is "$(took c take x stopped)" 'taken over: x'
 check 'the Codex conversation hears of it' holds "$(codex_ask x)" 'conversation c took over the earlier work'
 
 part 'Claude, then Codex'
-pause a POEMS >/dev/null
+ended pause a POEMS >/dev/null
 codex_start x >/dev/null
-check 'Codex takes what was paused in Claude Code' is "$(in_codex x take a)" 'taken over: a'
+check 'Codex takes what was paused in Claude Code' is "$(in_codex x take a | sed -n 1p)" 'taken over: a'
 check 'it may still be at it' is "$(offered)" 'x|holds work it had taken over, and may still be at it|Name: POEMS'
 codex_ask x >/dev/null
 check 'and in a turn it may have been cut' is "$(offered)" 'x|cut, or still at work|Name: POEMS'
@@ -75,8 +75,8 @@ codex_finish x
 codex_end x
 check 'once ended, it left the work' is "$(offered)" 'x|ended with work it had taken over|Name: POEMS'
 afresh
-fail_at a
-check 'a failed turn too' is "$(in_codex x take a)" 'taken over: a'
+ended fail_at a
+check 'a failed turn too' is "$(in_codex x take a | sed -n 1p)" 'taken over: a'
 in_codex x forget >/dev/null
 check 'and finished in Codex, it is offered no more' is "$(codex_end x && offered)" ''
 
@@ -90,10 +90,10 @@ ended ask a >/dev/null
 check 'one whose process has ended is read as closed from Codex too' is "$(in_codex x read a | sed -n 's/^still open: //p')" no
 
 part 'two takers of two agents'
-pause w ONE >/dev/null
+ended pause w ONE >/dev/null
 check 'one wins' is "$(
-  as c take w 2>/dev/null &
-  in_codex x take w 2>/dev/null &
+  as c take w 2>/dev/null | sed -n 1p &
+  in_codex x take w 2>/dev/null | sed -n 1p &
   wait
 )" 'taken over: w'
 check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1

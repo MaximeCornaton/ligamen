@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0
+
+- `ligamen take <id>` takes the work and prints its brief in the same act, of 28 KB at most: the note, last and whole or
+  by its name when it does not fit, and what came since 10 minutes before it. `ligamen read <id>` prints the same and
+  moves nothing, also with one's own id after a take. The command `asked` is gone. A conversation that is still open
+  with the older skill gets the usage line for `asked`: `read` holds what it looked for. See [What is
+  kept](docs/usage.md#what-is-kept).
+- A conversation that is open is no longer taken over. Where it cannot be told whether it is, or after a turn that
+  failed, `ligamen take <id> stopped` takes it on your word that it has stopped.
+- `/ligamen:continue` is shorter, and no longer asks `claude agents`.
+- The guide says what to do [after a change of account](docs/usage.md#after-a-change-of-account).
+
 ## 0.10.1
 
 - A conversation that you resume from another folder is offered in both projects. It was no longer offered in the first.

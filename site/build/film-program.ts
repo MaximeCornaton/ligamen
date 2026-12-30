@@ -19,8 +19,7 @@ export interface Ran {
 export interface Said {
   /** What the person reads when the new conversation opens: not what only its agent is told. */
   offer: string;
-  /** The look at the work before it is taken over, then the take. */
-  read: Ran;
+  /** The take, which prints the brief: its first line says which work. */
   take: Ran;
 }
 
@@ -79,11 +78,8 @@ export function saidBy(first: string, next: string, ask: string, go: string): Sa
     hook(next, "UserPromptSubmit", silence, { prompt: go });
     return {
       offer,
-      read: agent(["read", first], (printed) =>
-        printed.startsWith("state: ") ? printed : undefined,
-      ),
       take: agent(["take", first], (printed) =>
-        printed === takenOver(first) ? printed : undefined,
+        printed.startsWith(`${takenOver(first)}\n`) ? printed : undefined,
       ),
     };
   } finally {

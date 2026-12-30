@@ -7,7 +7,8 @@ pages=$(git ls-files -co --exclude-standard '*.md')
 check 'there are pages to read' [ -n "$pages" ]
 
 known=$(sed -n 's/^  \(hook .*\))$/\1/p' bin/ligamen | tr -d ' ')
-for act in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' | sed 's/.*ligamen //' | sort -u); do
+# The changelog is history: it names the acts of each release, those gone since too.
+for act in $(printf '%s\n' "$pages" | grep -vx CHANGELOG.md | tr '\n' '\0' | xargs -0 grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' | sed 's/.*ligamen //' | sort -u); do
   check "an act that is named exists: $act" holds "|$known|" "|$act|"
 done
 
@@ -56,8 +57,14 @@ docs/architecture.md|after $KEPT_DAYS days without a word
 docs/architecture.fr.md|après $KEPT_DAYS jours sans un mot
 docs/usage.md|$(grouped "$LARGE_TOKENS" ,) tokens or more
 docs/usage.fr.md|$(grouped "$LARGE_TOKENS" ' ') tokens ou plus
-docs/usage.md|up to $((ASKED_SHOWN_BYTES / 1000)) KB of messages
-docs/usage.fr.md|jusqu’à $((ASKED_SHOWN_BYTES / 1000)) Ko de messages
+docs/usage.md|a brief of $((BRIEF_BYTES / 1000)) KB at most
+docs/usage.fr.md|une fiche de $((BRIEF_BYTES / 1000)) Ko au plus
+docs/usage.md|up to $((MESSAGES_BYTES / 1000)) KB of messages
+docs/usage.fr.md|jusqu’à $((MESSAGES_BYTES / 1000)) Ko de messages
+docs/usage.md|whole up to $((NOTE_BYTES / 1000)) KB
+docs/usage.fr.md|entière jusqu’à $((NOTE_BYTES / 1000)) Ko
+docs/usage.md|since $((NOTE_WRITING_SECONDS / 60)) minutes before its note
+docs/usage.fr.md|depuis $((NOTE_WRITING_SECONDS / 60)) minutes avant sa note
 docs/usage.md|among its first $NAME_TRIES,
 docs/usage.fr.md|parmi ses $NAME_TRIES premiers
 docs/usage.md|one line of $NAME_BYTES bytes
@@ -71,9 +78,9 @@ docs/usage.fr.md|\`$GO_ON\` déjà écrit
 README.md|Say "$GO_ON"
 README.md|say "$GO_ON"
 README.md|You send "$GO_ON" in each
-README.md|On “${GO_ON}” it reads
+README.md|On “${GO_ON}” it takes
 README.fr.md|Vous envoyez « $GO_ON » dans chacune
-README.fr.md|Sur « $GO_ON », elle lit
+README.fr.md|Sur « $GO_ON », elle reprend
 site/text/en.ts|const GO = "$GO_ON";
 skills/continue/SKILL.md|a clear "$GO_ON"
 skills/reopen/SKILL.md|they send \`$GO_ON\`

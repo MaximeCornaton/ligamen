@@ -10,7 +10,7 @@ Une nouvelle conversation reprend le travail.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle lit ce qui a été gardé, vérifie les fichiers et git, reprend le travail et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
+<p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle reprend le travail, lit ce qui a été gardé, vérifie les fichiers et git, et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
 
 Ligamen est un plugin de Claude Code. Il garde, dans un dossier de votre machine, où en est chaque conversation, vos
 messages en clair, mot de passe compris. Ouvrez-en une nouvelle dans le même projet : elle vous dit qu’un travail n’est
@@ -47,7 +47,7 @@ puis ouvrez-en une nouvelle et dites « continue ».
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
 | `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « go on » dans chacune. |
-| `/ligamen:continue` | Pour celle qui est trop grosse pour être rouverte, ou refusée : une nouvelle conversation lit ce qui a été gardé, le vérifie, et reprend le travail. Fermez d’abord la précédente : deux conversations ne doivent pas faire le même travail. |
+| `/ligamen:continue` | Pour celle qui est trop grosse pour être rouverte, ou refusée : une nouvelle conversation reprend le travail, lit ce qui en a été gardé et le vérifie. Fermez d’abord la précédente : deux conversations ne doivent pas faire le même travail. |
 
 Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Une
 conversation que vous fermez après sa réponse passe pour finie et n’est pas proposée : mettez-la en pause d’abord, ou
@@ -93,4 +93,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, c4182984bdb4 -->
+<!-- From README.md, 395d84b6db78 -->

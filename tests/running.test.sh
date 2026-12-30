@@ -168,7 +168,8 @@ check 'none of it from one that holds no work' is "$(listed "$window" | grep -cw
 run "$me" "$base/project" tree
 agent=$TOP held=$CHILD
 by "$agent" pause "$window" OPEN >/dev/null
-as taker-$$ take "$window" >/dev/null
+by "$agent" fail_at "$window"
+as taker-$$ take "$window" stopped >/dev/null
 check 'an agent is still one once its work is taken' is "$(listed "$me" | grep -cw -e "$agent" -e "$held")" 0
 
 part "a work that is held is its conversation's while that one is open"
@@ -187,7 +188,8 @@ check 'until that one ends' is "$(listed "$me" | grep -cw "$left")" 1
 by "$agent" pause "$older" OPEN >/dev/null
 run "$older" "$base/project" detached
 left=$TOP
-as "$window" take "$older" >/dev/null
+by "$agent" fail_at "$older"
+as "$window" take "$older" stopped >/dev/null
 check 'nor what one still open started, its work taken' is "$(listed "$window" | grep -cw "$left")" 0
 check 'whatever the shell of the person holds' is "$(export TAKEN=; listed "$window" | grep -cw "$left")" 0
 by "$agent" event "$older" SessionEnd
@@ -197,7 +199,7 @@ check 'listed once it is cleared, though its process goes on' is "$(listed "$win
 by none pause "$other" UNKNOWN >/dev/null
 run "$other" "$base/project" detached
 left=$TOP
-as unsure-$$ take "$other" >/dev/null
+as unsure-$$ take "$other" stopped >/dev/null
 check 'nor what one started that cannot be told open or closed' is "$(listed unsure-$$ | grep -cw "$left")" 0
 
 # cannot <why>: not an empty list, and the rule all the same.

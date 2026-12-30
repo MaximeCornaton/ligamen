@@ -8,12 +8,12 @@ export const FILM = {
   note: "made-up task, Ligamen's real words, sped up",
   /** What the header of the second conversation says of it. */
   opened: "new, same project",
-  /** What the agent does between what was kept and the takeover. */
+  /** What the agent does once it has taken the work over. */
   check: "Check the files and git",
 } as const;
 
 /** The film for who cannot see it: its alt text in the README of each language. */
 export const ALT = {
-  en: `Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On ${en.quoted(en.how.go)} it reads what was kept, checks the files and git, takes the work over and finishes it (${FILM.note}).`,
-  fr: "Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle lit ce qui a été gardé, vérifie les fichiers et git, reprend le travail et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré).",
+  en: `Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On ${en.quoted(en.how.go)} it takes the work over, reads what was kept, checks the files and git, and finishes it (${FILM.note}).`,
+  fr: "Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle reprend le travail, lit ce qui a été gardé, vérifie les fichiers et git, et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré).",
 } as const;

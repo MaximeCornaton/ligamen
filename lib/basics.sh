@@ -69,22 +69,16 @@ ends() {
     }'
 }
 
-# newest <bytes> [starts]: of lines, each a name, ": " and a text, the last ones that fit, in their order. Those whose
-# text begins with one of <starts>, words parted by spaces, are taken only once all the others are.
+# newest <bytes> <starts>: of lines, each a name, ": " and a text, the last ones that fit, in their order, none whose
+# text begins with one of <starts>, words parted by spaces.
 newest() {
-  LC_ALL=C awk -v room="$1" -v starts="${2:-}" "$AWK_MESSAGE"'
+  LC_ALL=C awk -v room="$1" -v starts="$2" "$AWK_MESSAGE"'
     BEGIN { split(starts, start, " ") }
-    {
-      line[NR] = $0
-      text = substr($0, index($0, ": ") + 2)
-      if (relayed(text, start)) later[NR] = 1
-    }
+    !relayed(substr($0, index($0, ": ") + 2), start) { line[++n] = $0 }
     END {
       # The first that does not fit leaves no room for another.
-      for (kind = 0; kind <= 1; kind++)
-        for (at = NR; at && room >= 0; at--)
-          if ((at in later) == kind && (room -= length(line[at]) + 1) >= 0) taken[at] = 1
-      for (at = 1; at <= NR; at++) if (at in taken) print line[at]
+      for (first = n + 1; first > 1 && (room -= length(line[first - 1]) + 1) >= 0;) first--
+      for (at = first; at <= n; at++) print line[at]
     }'
 }
 

@@ -72,7 +72,7 @@ export const fr: Words = {
       ],
       [
         "Ça repart",
-        `Dites ${quoted(GO)}. L’agent lit, vérifie les fichiers et git, puis reprend, une fois l’ancienne fermée.`,
+        `Dites ${quoted(GO)}. Une fois l’ancienne fermée, l’agent reprend, lit, puis vérifie les fichiers et git.`,
       ],
     ],
   },

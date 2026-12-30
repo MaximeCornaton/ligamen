@@ -59,12 +59,20 @@ asked() (
     sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
 )
 
-# asked_now <id>: those of `asked` that no `finish` set aside, in the order that names a work: of what it took over
+# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after. The one of before
+# 0.8.0 has no time: it counts as of 0.
+unfinished() {
+  names=$(asked "$1") || return
+  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
+    awk -v since="${2:-0}" '{ name = $0; sub(/.*\//, "", name) } name + 0 >= since + 0'
+}
+
+# asked_now <id>: the same, all of them, in the order that names a work: of what it took over
 # first, the first taken first, then of its own. In each, that of before 0.8.0 comes last: a `forget` of 0.7.0 left it
 # where it was, beside the messages of a later work.
 asked_now() {
-  names=$(asked "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
+  names=$(unfinished "$1") || return
+  [ -z "$names" ] || printf '%s\n' "$names" |
     awk -v before="$ASKED_BEFORE" '{
       own = 1
       taken = 0
@@ -233,15 +241,27 @@ kept_in() {
   printf 'kept in: %s\n' "$STORE/$1"
 }
 
-# dated <id>: each of its files with the time it was written, the last one first, in its folder and in each it
-# took over. A folder of messages is one line: they have their own act.
-dated() {
-  work=$STORE/$1
-  set -- "$work" "$work"/from.*
-  # A pattern that matched nothing stays as written.
-  [ -e "$2" ] || set -- "$work"
-  LC_ALL=C ls -lt "$@"
+# second_of <file>: the second it was last written.
+second_of() {
+  LC_ALL=C date -r "$1" +%s
 }
+
+# noted_at <id>: the second its note was written.
+noted_at() {
+  second_of "$STORE/$1/note.md"
+}
+
+# kept_files <id> <second>: the name of each note and hook input of its work written in that second or after it, the
+# last written first, in its folder and in those it took over. False when its folder cannot be read.
+kept_files() (
+  cd "${STORE:?}/${1:?}" || exit
+  since=$2
+  set --
+  for one in note.md *.json from.*/note.md from.*/*.json; do
+    [ ! -f "$one" ] || [ "$(second_of "$one")" -lt "$since" ] || set -- "$@" "$one"
+  done
+  [ "$#" -eq 0 ] || LC_ALL=C ls -t "$@"
+)
 
 # written <id>: when its work was last written, by the time of its state, else of its folder, which a look
 # moves too.

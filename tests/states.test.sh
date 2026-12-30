@@ -91,15 +91,19 @@ check 'the last one that closes does' is "$(offered)" 'd|cut in the middle of a 
 part 'paused'
 check 'a pause says it is safe to close' is "$(pause a POEMS)" 'paused, safe to close'
 check 'and is offered with its name' is "$(offered)" 'a|paused|Name: POEMS'
-touch -t 202001010000 "$store/a/Stop.json"
 start b >/dev/null
 read_a=$(as b read a)
 check 'it is read with its folder and where it is kept' holds "$read_a" "still open: yes
 folder: $base/project
-kept in: $store/a"
-check 'with what is kept, and since when' holds "$(printf '%s\n' "$read_a" | grep ' Stop.json')" 2020
-check 'the oldest last' is "$(printf '%s\n' "$read_a" | grep -A1 Stop.json | tail -1)" 'All that follows is the note its agent wrote:'
-check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note its agent wrote:
+last written: "
+check 'and where it is kept' holds "$read_a" "
+kept in: $store/a
+"
+check 'with what was kept after the note' holds "$read_a" '
+written since 10 minutes before the note, read:
+Stop.json
+All that follows is the note of this work:'
+check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note of this work:
 Name: POEMS
 the goal'
 event a UserPromptSubmit '{"prompt":"the message of an agent, that no person sent"}'

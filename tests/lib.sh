@@ -76,11 +76,15 @@ ended() {
   unset PID
 }
 
-# say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
+# say <id> <text>: a message sent to it.
 say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}" >/dev/null; }
-# placed <id>: the same after the folder each is in, without its times.
-heard() { as new asked "$1" 2>/dev/null | sed '1,2d; s/^[^:]*: //'; }
-placed() { as new asked "$1" 2>/dev/null | sed '1,2d; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
+# took <id> take <id>: the first line of what a take prints, the rest being the brief.
+took() { as "$@" | sed -n 1p; }
+# kept <id>: every message that the store keeps of that work, "name: {input}", the oldest first. heard: the text of
+# each. placed: the same after the folder each is in, without its times.
+kept() ( . "$root/lib/store.sh" && names=$(asked "$1") && { [ -z "$names" ] || printf '%s\n' "$names" | told "$1"; } )
+heard() { kept "$1" | sed 's/^[^:]*: {"prompt":"//; s/"}$//'; }
+placed() { kept "$1" | sed 's/{"prompt":"//; s/"}$//; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
 
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }
@@ -112,6 +116,9 @@ add_worktree() {
 # time pass that bound.
 days_ago() { date -v-"$1"d +%Y%m%d0000 2>/dev/null || date -d "$1 days ago" +%Y%m%d0000; }
 
+# refused <act...>: of an act that fails, its status and what it says.
+refused() { as "$@" 2>"$base/said" || echo "$?"; grep '^Ligamen' "$base/said"; }
+
 # stepped_clock: from then on each look at the clock is a second after the one before, or the time that `at` says:
 # inside one second the order is that of process ids, which start again from the lowest at any moment.
 stepped_clock() {
@@ -128,6 +135,8 @@ at() {
   "$@"
   rm "$base/now"
 }
+# sent_at <seconds> <id> <text>: a message sent at that second of a stepped clock.
+sent_at() { at "$1" say "$2" "$3"; }
 
 # gaps_counted: from then on the gap between two openings is only counted: `ended` still waits for real.
 gaps_counted() {
