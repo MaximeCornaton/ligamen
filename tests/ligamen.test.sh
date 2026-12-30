@@ -283,6 +283,30 @@ check 'but not one whose project was never known' holds "$(within "$base/gone" p
 within "$base/gone" fail_at h
 check 'nor is it offered to another that has none' is "$(offered "$base/nowhere")" ''
 
+# Claude Code resumes a conversation from any folder, and then tells that one as its project.
+afresh
+mkdir -p "$base/one/inner" "$base/two"
+# resumed <folder>: the conversation m, resumed there. place: the project it is kept with.
+resumed() { within "$1" start m resume >/dev/null; }
+place() { sed -n 1p "$store/m/where"; }
+within "$base/one" pause m MOVED >/dev/null
+resumed "$base/two"
+check 'resumed from another folder, a work stays in its project' is "$(offered "$base/one")" 'm|paused|Name: MOVED'
+check 'and is offered where it runs now too' is "$(offered "$base/two")" 'm|paused|Name: MOVED'
+resumed "$base/one/inner"
+check 'a folder inside its project does not narrow it' is "$(place)" "$base/one"
+git -C "$base/one" init -q
+resumed "$base/two"
+check 'a repository made of its project is followed from anywhere' is "$(place)" "$base/one/.git"
+git -C "$base/one/inner" init -q
+resumed "$base/one/inner"
+check 'a project inside its own does not take it' is "$(place)" "$base/one/.git"
+rm -rf "$base/one"
+resumed "$base/nowhere"
+check 'a project that is known is not replaced by nothing' is "$(place)" "$base/one/.git"
+resumed "$base/two"
+check 'one whose project is gone takes that of where it runs' is "$(place)" "$base/two"
+
 # Opened again: the same conversation, by its id.
 afresh
 ended pause a POEMS >/dev/null

@@ -120,7 +120,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
-  proposé dans le projet, et dans le dossier de chaque conversation qui en a fait une partie.
+  proposé dans le projet, et dans le dossier de chaque conversation qui en a fait une partie. Une conversation peut être
+  reprise depuis n’importe quel dossier : elle reste dans le projet où elle est connue, lu tel qu’il est maintenant, et
+  seul un projet disparu laisse la place à celui du nouveau dossier.
 - **Un processus, c’est son numéro et son heure de départ**, car un numéro est redonné, et un fichier pour chacun, car
   une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Ce qu’on ne peut pas savoir est
   inconnu, jamais fermé : un shell qui ne peut pas lire le départ du processus de l’agent qui demande, ou du sien quand
@@ -225,4 +227,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ec2b39d40858 -->
+<!-- From docs/architecture.md, bf9c50b8095a -->

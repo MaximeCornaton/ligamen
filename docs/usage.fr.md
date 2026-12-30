@@ -45,7 +45,9 @@ dossiers du travail qu’elle a repris.
 ## Ce qui est proposé
 
 Une nouvelle conversation du même projet entend parler du travail qui a été laissé : coupé avant sa réponse, arrêté par
-une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé.
+une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé. Une conversation que vous
+reprenez depuis un autre dossier reste un travail de son projet, tant que celui-ci existe, et il est aussi proposé dans
+ce dossier.
 
 Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
@@ -191,4 +193,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, ef9451d13da7 -->
+<!-- From docs/usage.md, 5f39e5a8f585 -->

@@ -44,10 +44,10 @@ left_as() {
 }
 
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the
-# person exports for cd or for git must not name another. Nothing when the folder is gone.
+# person exports for cd or for git must not name another. Nothing when the folder is gone, or none is named.
 project_of() (
   unset CDPATH GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
-  cd "$1" 2>/dev/null || exit
+  [ -n "$1" ] && cd "$1" 2>/dev/null || exit
   if shared=$(git rev-parse --git-common-dir 2>/dev/null); then cd "$shared" || exit; fi
   pwd -P
 )
@@ -66,11 +66,13 @@ start_of() (
   fi
 )
 
-# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too, and whose it is. The
-# folder can be gone since, a worktree that was merged: its project is still the one known before.
+# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too, and whose it is. It
+# can be resumed from any folder, so its project is the one known before, read as it is now: a git init changes it.
+# Only one that is gone gives way to that of the folder, and nothing does not replace it.
 # Only here is a folder made, so none is without the place of its work, which nobody would be offered.
 record() {
-  PROJECT=$(project_of "$1")
+  PROJECT=$(project_of "$2")
+  [ -n "$PROJECT" ] || PROJECT=$(project_of "$1")
   PROJECT=${PROJECT:-$2}
   FOLDER=$1
   make "$ME" && put "$ME" where "$PROJECT
