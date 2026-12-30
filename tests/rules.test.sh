@@ -136,6 +136,9 @@ check 'the port says no by itself' holds "$( (export CLAUDE_CODE_SESSION_ID=a CO
 code() { grep -hv '^ *#' "$root"/lib/*.sh "$root"/lib/agents/*.sh; }
 check 'the folder of who names none is said once' is "$(code | grep -c '\$PWD}\{0,1\}$')" 1
 check 'so is the process' is "$(code | grep -cE 'none}|process\.none|_PROCESS=none')" 1
+# The bash of macOS, in UTF-8, reads the first byte of such a character as a part of the name.
+glued() { (cd "$root" && LC_ALL=C grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^[:print:][:space:]]' bin/ligamen lib/*.sh lib/agents/*.sh tests/*.sh); }
+check 'a variable before a character that is not ASCII is in braces' is "$(glued)" ''
 
 for id in '' '../up' 'a b' 'a/b' '*'; do check "not an id: $id" not is_id "$id"; done
 check 'an id' is_id 8c0fbfa5-05bd

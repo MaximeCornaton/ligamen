@@ -71,7 +71,7 @@ docs/usage.fr.md|\`$GO_ON\` déjà écrit
 README.md|Say "$GO_ON"
 README.md|say "$GO_ON"
 README.md|You send "$GO_ON" in each
-README.md|On “$GO_ON” it reads
+README.md|On “${GO_ON}” it reads
 README.fr.md|Vous envoyez « $GO_ON » dans chacune
 README.fr.md|Sur « $GO_ON », elle lit
 site/text/en.ts|const GO = "$GO_ON";
