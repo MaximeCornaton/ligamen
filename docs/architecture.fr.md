@@ -147,8 +147,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
     sh tests/run.sh
 
 La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un test lancé seul prend son shell de `SH`. `rules.test.sh` tient les règles pures et la forme du code,
-`ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `running.test.sh`
-ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
+`states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `asked.test.sh` et `age.test.sh` des
+conversations entières à travers la façade, dans un dossier personnel jetable, chaque partie sans rien de gardé au départ,
+`running.test.sh` ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
 l’autre, et `pages.test.sh` ce que les pages disent du code.
 
 ## Le site
@@ -223,4 +224,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, b7baf3a5aad3 -->
+<!-- From docs/architecture.md, 440147725a62 -->

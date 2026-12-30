@@ -26,6 +26,7 @@ check() {
 not() { ! "$@"; }
 is() { [ "$1" = "$2" ] || { printf '  got: %s\n' "$1"; return 1; }; }
 holds() {
+  [ -n "$2" ] || { echo '  nothing to look for'; return 1; }
   case $1 in *"$2"*) return 0 ;; esac
   printf '  got: %s\n' "$1"
   return 1
@@ -87,6 +88,29 @@ offered() {
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }
+
+# stepped_clock: from then on each look at the clock is a second after the one before, or the time that `at` says:
+# inside one second the order is that of process ids, which start again from the lowest at any moment.
+stepped_clock() {
+  printf '#!/bin/sh
+[ "$1" = +%%s ] || exec /bin/date "$@"
+cat "%s" 2>/dev/null && exit
+echo >>"%s"
+echo $((1500000000 + $(wc -l <"%s")))\n' "$base/now" "$base/ticks" "$base/ticks" >"$base/bin/date" && chmod +x "$base/bin/date"
+}
+# at <seconds> <function...>
+at() {
+  echo "$1" >"$base/now"
+  shift
+  "$@"
+  rm "$base/now"
+}
+
+# program <NAME>: the sentence that the program holds under that name, never to be copied in a test.
+program() (
+  for part in basics store hooks acts; do . "$root/lib/$part.sh"; done
+  eval "printf '%s' \"\${$1:-the program holds no $1}\""
+)
 
 done_testing() {
   printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"

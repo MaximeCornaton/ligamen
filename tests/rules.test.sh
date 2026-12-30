@@ -290,5 +290,16 @@ finish e
 holder_of a
 check 'which is made again once a folder may have moved' is "$HOLDER" d
 check 'the core names no agent and no software' is "$(cd "$root" && grep -il 'claude\|codex\|vscode' bin/ligamen lib/*.sh)" ''
+# A part that leans on the one before it passes or fails by their order: under its comment, it empties the store.
+leaning() {
+  grep -l '^afresh$' "$root"/tests/*.test.sh | while IFS= read -r test; do
+    awk '$0 == "afresh" { begun = 1; head = 0 }
+      /^$/ { blank = 1; next }
+      /^#/ { if (begun && blank) head = FNR; blank = 0; next }
+      $0 != "afresh" && head { print FILENAME ":" head; head = 0 }
+      { blank = 0 }' "$test"
+  done
+}
+check 'each part of a test starts from an empty store' is "$(leaning)" ''
 check 'only the repository knows where things are' is "$(cd "$root" && grep -rl STORE bin lib)" lib/store.sh
 done_testing
