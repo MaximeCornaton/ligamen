@@ -63,7 +63,7 @@ pour être relue, ou refusée.
 
 - Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
   messages. Fermez-la avant de taper sa ligne.
-- Celle dont une autre a repris le travail précédent n’est pas rouverte, et cette autre est nommée.
+- Celle dont une autre a repris le travail précédent n’est pas rouverte et ne reçoit aucune ligne : cette autre est nommée.
 - Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
   message d’avant est une conversation neuve : n’y envoyez rien, fermez-le et tapez la ligne.
 - Un onglet demande la version 2.1.72 de l’extension VS Code. Si la conversation n’existe plus, comme après sa
@@ -191,4 +191,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 7d00c414ef93 -->
+<!-- From docs/usage.md, ef9451d13da7 -->

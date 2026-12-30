@@ -294,14 +294,16 @@ open_again() {
     # Where the link arrived is not told back.
     FATE="asked to open: send \"$GO_ON\" there"
     sleep "$OPEN_GAP"
-    return
+    # Asked, whatever becomes of the wait.
+    return 0
   fi
   return 1
 }
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
 # Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. Its
-# command stands alone on its line, to be copied whole.
+# command stands alone on its line, to be copied whole. None is given where another holds the work: sent "go on",
+# this one would take it back.
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
@@ -314,12 +316,13 @@ reopen_one() {
   fi
   name=$(work_name "$1")
   printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
+  [ -z "$HOLDER" ] || return 0
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
   printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
 }
 
-# act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same
-# one again, and opens it on that surface where it can.
+# act_reopen [surface]: of each conversation of this project with unfinished work, says the line that opens that same
+# one again, or who holds its work, and opens it on that surface where it can.
 act_reopen() {
   surface=${1:-}
   each_left reopen_one

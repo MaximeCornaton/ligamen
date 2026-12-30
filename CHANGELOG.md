@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1
+
+- `/ligamen:reopen` gives no command for a conversation whose earlier work another one took over: it names that one.
+  Sent `go on`, the old conversation would have taken the work back.
+- `/ligamen:reopen` no longer says that a tab it asked to open was not asked, when the wait that follows fails.
+
 ## 0.10.0
 
 - `/ligamen:reopen` opens again the same conversations, by their id, no longer new ones that take their work over. It

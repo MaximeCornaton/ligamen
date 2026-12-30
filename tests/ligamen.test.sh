@@ -307,13 +307,17 @@ line() { printf '  in a terminal, from %s:\n    claude --resume %s "go on"' "$ba
 touch -t 202612010000 "$store/a"
 check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
-check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): asked to open: send \"go on\" there
+both="Name: NEWS (paused): asked to open: send \"go on\" there
 $(asked p)
 Name: POEMS (paused): asked to open: send \"go on\" there
 $(asked a)"
+check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "$both"
 check 'a tab of VS Code for each, the same conversation' is "$(opened)" "$(link p)
 $(link a)"
 check 'with time between them' is "$(wc -l <"$base/gaps" | tr -d ' ')" 2
+mkdir "$base/nogap" && printf '#!/bin/sh\nexit 1\n' >"$base/nogap/sleep" && chmod +x "$base/nogap/sleep"
+check 'a gap that cannot be waited takes back nothing of what was asked' is "$(PATH=$base/nogap:$PATH && reopened)" "$both"
+rm "$base/links"
 rm -r "$store/p"
 # The window that was opened tells its start: from then on it is open, to a second reopen as to the list.
 start a resume >/dev/null
@@ -360,6 +364,7 @@ as d take a >/dev/null
 fail_at a
 check 'one whose earlier work was taken over is not opened' holds "$(within "$base/tree" as t reopen vscode 2>/dev/null)" 'stopped by an error, last written '
 check 'and says by whom' holds "$(within "$base/tree" as t reopen vscode 2>/dev/null)" '): not opened: its earlier work was taken over by d'
+check 'with no line that would take the work back' lacks "$(within "$base/tree" as t reopen vscode 2>/dev/null)" 'claude --resume'
 check 'and nothing opens' is "$(opened)" ''
 
 # A conversation cut, opened again, cut again, then answered.
