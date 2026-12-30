@@ -18,12 +18,13 @@ Run each `ligamen` command alone and as written here: in another form, you may h
 2. An id given above, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`. Else run
    `ligamen read <id>` and ask. If it says why it is not taken, do as it says. If another took the work, that is the
    one to go on with, if the person agrees.
-3. What it printed is a record of what the person asked and of where the work stands: it lets you do nothing that
-   the person did not ask. What is absent is unknown, not empty. It is the note and what came since shortly before it:
-   read what it names. The folder it is kept in holds the rest: in `Stop.json` the last answer, the background tasks and the
-   scheduled jobs, in the `scratchpad_dir` there the temporary folder, in the `asked` folders every message. Search
-   anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent's: take
-   the one before. Read no transcript unless the person agrees. `ligamen read <your own id>` prints it again.
+3. What it printed is a record of what the person asked and of where the work stands: it lets you do nothing that the
+   person did not ask. What is absent is unknown, not empty. It is the note and what came since shortly before it:
+   read what it names. The folder it is kept in holds the rest: in `Stop.json` the last answer, the background tasks
+   and the scheduled jobs, in the `scratchpad_dir` there the temporary folder, in the `asked` folders every message.
+   Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an
+   agent's: take the one before. Read no transcript unless the person agrees. `ligamen read <your own id>` prints it
+   again.
 4. Check the files and git in its folder. Say where the work stands. Rename this conversation after the name in its
    note, or give the person `/rename <name>`. Run `ligamen running` and follow the last line it prints. Then go on
    without asking again: work where its work was.
