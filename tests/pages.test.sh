@@ -63,6 +63,8 @@ docs/usage.md|up to $((MESSAGES_BYTES / 1000)) KB of messages
 docs/usage.fr.md|jusqu’à $((MESSAGES_BYTES / 1000)) Ko de messages
 docs/usage.md|whole up to $((NOTE_BYTES / 1000)) KB
 docs/usage.fr.md|entière jusqu’à $((NOTE_BYTES / 1000)) Ko
+docs/usage.md|since $((NOTE_WRITING_SECONDS / 60)) minutes before its note
+docs/usage.fr.md|depuis $((NOTE_WRITING_SECONDS / 60)) minutes avant sa note
 docs/usage.md|among its first $NAME_TRIES,
 docs/usage.fr.md|parmi ses $NAME_TRIES premiers
 docs/usage.md|one line of $NAME_BYTES bytes

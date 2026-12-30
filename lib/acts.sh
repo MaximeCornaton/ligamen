@@ -14,6 +14,9 @@ MESSAGES_BYTES=7000
 MESSAGE_HEAD_BYTES=1300
 MESSAGE_TAIL_BYTES=650
 ASIDE_BYTES=1200
+# Seconds that the brief starts before its note. Writing the note takes a while, and what its agent is sent meanwhile
+# can be in neither: what is shown twice does no harm, what is left out is lost.
+NOTE_WRITING_SECONDS=600
 # The most files, or folders, that the brief names.
 NAMES_SHOWN=12
 # The most of a first message that names its work, in bytes, and the most messages read to find one: each costs
@@ -190,7 +193,8 @@ brief_messages() {
     "$(printf '%s\n' "$names" | sed 's|[^/]*$||' | LC_ALL=C sort -u | head -n "$NAMES_SHOWN" | tr '\n' ' ')"
 }
 
-# The one that makes the brief: the note of the work looked at, and what came after it, in BRIEF_BYTES at most.
+# The one that makes the brief: the note of the work looked at, and what came since NOTE_WRITING_SECONDS before it, in
+# BRIEF_BYTES at most.
 # brief <id> <first lines>: the work is kept in the folder of <id>, and the lines say how it was left. A reader that
 # took work over knows what it sent and did since: what is shown is of what it took.
 brief() {
@@ -202,14 +206,15 @@ brief() {
   own=
   [ "$1" != "$ME" ] || [ "$PROMISE" != taken ] || own=from.
   # The last note speaks for the whole line of conversations that did this work. It comes last, after a line that says
-  # so: whatever it holds, it cannot pass for the rest. Whole, or where it is.
-  note='' after='' since=0 which='without a note, read'
+  # so: whatever it holds, it cannot pass for the rest. Whole, or where it is. None found is said too: a chain of takes
+  # cut short can leave one where no look goes.
+  note='no note was found' after='' since=0 which='without a note, read'
   if [ -n "$NOTED" ]; then
     after=${NOTED#"$1"}
     after=${after#/}
     after=$after${after:+/}note.md
-    since=$(noted_at "$NOTED")
-    which='written after the note, read'
+    since=$(($(noted_at "$NOTED") - NOTE_WRITING_SECONDS))
+    which="written since $((NOTE_WRITING_SECONDS / 60)) minutes before the note, read"
     if size=$(from "$NOTED" note.md wc -c 2>/dev/null) && [ "$size" -le "$NOTE_BYTES" ]; then
       note=$(echo 'All that follows is the note of this work:' && from "$NOTED" note.md cat)
     else
@@ -217,9 +222,9 @@ brief() {
     fi
   fi
   # Without a note, the last summary and the last end of a turn.
-  if files=$(kept_files "$1" 2>/dev/null); then
+  if files=$(kept_files "$1" "$since" 2>/dev/null); then
     files=$(printf '%s\n' "$files" | grep "^$own" | awk -v note="$after" -v most="$NAMES_SHOWN" '
-      $0 == note { exit }
+      $0 == note { next }
       { kind = $0; sub(/.*\//, "", kind) }
       note == "" && (kind !~ /^(PostCompact|Stop)\.json$/ || seen[kind]++) { next }
       ++shown > most { print "and more"; exit }
@@ -233,7 +238,7 @@ brief() {
   printf '%s\n' "$head"
   brief_messages "$1" "$since" "$own" "$room"
   [ -z "$files" ] || printf '%s:\n%s\n' "$which" "$files"
-  [ -z "$note" ] || printf '%s\n' "$note"
+  printf '%s\n' "$note"
 }
 
 act_read() {

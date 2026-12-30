@@ -55,7 +55,7 @@ may_take() {
       ;;
     unknown:*) WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id' ;;
     yes:failed:*) WORD='it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id' ;;
-    *) WORD='it is still open: close it first, or if it stays open after a /clear, go on from another window' ;;
+    *) WORD='it is still open: close it first, or if it stays open after a /clear, close this window too and go on from another' ;;
   esac
   return 1
 }
