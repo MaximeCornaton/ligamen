@@ -56,7 +56,11 @@ docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter
 docs/usage.fr.md|est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée
 docs/usage.md|One that is open otherwise is not opened
-docs/usage.fr.md|Celle qui est ouverte autrement n’est pas ouverte
+docs/usage.fr.md|Celle qui est encore ouverte pour une autre raison n’a pas d’onglet
+docs/usage.md|One whose earlier work another conversation took has no new one
+docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
+docs/usage.md|A conversation of Codex gets its own line only
+docs/usage.fr.md|Une conversation de Codex n’a que sa propre ligne
 docs/usage.md|$KEPT_DAYS days after its last write
 docs/usage.md|nothing wrote to for $KEPT_DAYS days
 docs/usage.fr.md|$KEPT_DAYS jours après sa dernière écriture

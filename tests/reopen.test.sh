@@ -6,7 +6,7 @@ gaps_counted
 # closing <id>: the same of one that is not known to be closed.
 closing() { printf '  once it is closed, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 # asked <id>: the same of one that was asked to open, which two windows would open twice.
-asked() { printf '  only if it did not open, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
+asked() { printf '  only if nothing opened, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 # link <id>: what opens it in a tab of VS Code.
 link() { printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%%67%%6f%%20%%6f%%6e' "$1"; }
 # reopened [surface]: what reopen says, without the times.
@@ -64,7 +64,7 @@ check 'a link opens only what is of the folder of the window' is "$(within "$bas
 $(line a)"
 within "$base/tree" ended pause u TREE >/dev/null
 check 'one not asked to open says nothing of a link, after one that was' is "$(within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: TREE (paused): asked to open: send \"go on\" there
-  only if it did not open, in a terminal, from $base/tree:
+  only if nothing opened, in a terminal, from $base/tree:
     claude --resume u \"go on\"
 Name: POEMS (paused): not opened here: it belongs to another folder
 $(line a)$(link u)"
@@ -129,11 +129,11 @@ successor() { printf '    claude "/ligamen:continue %s stopped"\n  or%s the same
 # The label of that line in a terminal, after what says when to type it.
 at_once='where the new one starts work at once'
 closed=', once it is closed,'
-maybe='it may still be open: ask the person to close it'
+maybe='the old one may still be open, and is to be closed first'
 percent() { python3 -c 'import sys; print("".join("%%%02x" % byte for byte in sys.argv[1].encode()))' "$1"; }
 tab() { printf 'vscode://anthropic.claude-code/open?prompt=%s' "$(percent "/ligamen:continue $1 stopped")"; }
 anew() { as d reopen "$@" 2>/dev/null | sed 's/, last written [^)]*//'; }
-asked_anew() { printf 'Name: %s: asked to open: press Enter there%s\n  only if it did not open, in a terminal, from %s, %s:\n%s' "$1" "${3:-}" "$base/project" "$at_once" "$(successor "$2" "${4:-}")"; }
+asked_anew() { printf 'Name: %s: asked to open: press Enter there%s\n  only if nothing opened,%s in a terminal, from %s, %s:\n%s' "$1" "${3:-}" "${4#,}" "$base/project" "$at_once" "$(successor "$2" "${4:-}")"; }
 ended pause a POEMS >/dev/null
 start d >/dev/null
 check 'one that is closed opens as a new one' is "$(anew vscode new)" "$(asked_anew 'POEMS (paused)' a)"
@@ -156,13 +156,13 @@ check 'one that is open and waits for the person is named' is "$(anew vscode new
   once it is closed, in a terminal, from $base/project, $at_once:
 $(successor a "$closed")"
 fail_at a
-check 'one that is open after a turn that failed is opened, and said to be open' is "$(anew vscode new)" "$(asked_anew 'POEMS (stopped by an error)' a ': it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it' "$closed")"
+check 'one that is open after a turn that failed is opened, and said to be open' is "$(anew vscode new)" "$(asked_anew 'POEMS (stopped by an error)' a ': the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset' "$closed")"
 check 'as a new one, never by its id' is "$(opened)" "$(tab a)"
 afresh
 within "$base/tree" ended pause u TREE >/dev/null
 start d >/dev/null
 check 'a new one takes a work of any folder of the project, a space in its path' is "$(anew vscode new)$(opened)" "Name: TREE (paused): asked to open: press Enter there
-  only if it did not open, in a terminal, from $base/tree, $at_once:
+  only if nothing opened, in a terminal, from $base/tree, $at_once:
 $(successor u)$(tab u)"
 ended ask e >/dev/null
 as e take u >/dev/null

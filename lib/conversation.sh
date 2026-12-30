@@ -50,11 +50,11 @@ may_take() {
   case $2:$1:$3 in
     no:*) return 0 ;;
     unknown:*:stopped)
-      WORD='it may still be open: ask the person to close it'
+      WORD='the old one may still be open, and is to be closed first'
       return 0
       ;;
     yes:failed:stopped)
-      WORD='it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it'
+      WORD='the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset'
       return 0
       ;;
     unknown:*) WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id' ;;

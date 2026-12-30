@@ -336,19 +336,21 @@ open_link() {
   esac
 }
 
-# open_tab <link> <the conversation it names, or nothing for a new one> <folder of this window> <what the person does
+# open_tab <agent> <the conversation, or nothing for a new one> <prompt> <folder of this window> <what the person does
 # there>: asks here for what may be opened. Sets FATE, what was done, and fails when nothing was asked. A link starts a
 # fresh one for a conversation of another folder.
 open_tab() {
-  if [ -z "$1" ]; then
+  if [ -z "$3" ]; then
+    FATE='not opened: Ligamen starts no new one of its agent'
+  elif link=$("${1}_link" "$surface" "$2" "$3"); [ -z "$link" ]; then
     FATE='not opened: no link opens it here'
-  elif [ -n "$2" ] && [ "$FOLDER" != "$3" ]; then
+  elif [ -n "$2" ] && [ "$FOLDER" != "$4" ]; then
     FATE='not opened here: it belongs to another folder'
-  elif ! open_link "$1" >/dev/null; then
+  elif ! open_link "$link" >/dev/null; then
     FATE='could not be opened'
   else
     # Where the link arrived is not told back.
-    FATE="asked to open: $4 there"
+    FATE="asked to open: $5 there"
     sleep "$OPEN_GAP"
     # Asked, whatever becomes of the wait.
     return 0
@@ -373,16 +375,15 @@ reopen_one() {
   esac
   said=${new:-$again}
   if [ "$RUNS" = no ]; then closed=''; else closed='once it is closed, '; fi
-  if may_open "$opens" "$STATE" "$RUNS" "$HOLDER" &&
-    open_tab "$([ -z "$said" ] || "${owner}_link" "$surface" "$tab" "$said")" "$tab" "$2" "$todo"; then
-    only='only if it did not open, '
+  if may_open "$opens" "$STATE" "$RUNS" "$HOLDER" && open_tab "$owner" "$tab" "$said" "$2" "$todo"; then
+    only='only if nothing opened, '
   else
-    only=$closed
+    only=
   fi
   name=$(work_name "$1")
   printf '%s (%s, %s): %s%s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE" "${WORD:+: $WORD}"
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
-  printf '  %sin a terminal, %s%s:\n' "$only" "$place" "${new:+, where the new one starts work at once}"
+  printf '  %sin a terminal, %s%s:\n' "$only$closed" "$place" "${new:+, where the new one starts work at once}"
   [ -z "$new" ] || printf '    %s\n  or%s the same one:\n' "$("${owner}_resume" '' "$new")" "${closed:+, ${closed% }}"
   printf '    %s\n' "$("${owner}_resume" "$1" "$again")"
 }

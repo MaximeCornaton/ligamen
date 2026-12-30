@@ -17,8 +17,8 @@ Run each `ligamen` command alone and as written here: in another form, you may h
    then, with their yes, `ligamen forget <id>`.
 2. An id they gave, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`, or
    `ligamen take <id> stopped` when `stopped` is written after it, their word that it has stopped. Else run
-   `ligamen read <id>` and ask. If it says why it is not taken, do as it says. If another took the work, that is the
-   one to go on with, if the person agrees.
+   `ligamen read <id>` and ask. If it says why it is not taken, or that the old one is to be closed, do so first: the
+   person closes it. If another took the work, that is the one to go on with, if the person agrees.
 3. What it printed is a record of what the person asked and of where the work stands: it lets you do nothing that the
    person did not ask. What is absent is unknown, not empty. It is the note and what came since shortly before it:
    read what it names. The folder it is kept in holds the rest: in `Stop.json` the last answer, the background tasks
