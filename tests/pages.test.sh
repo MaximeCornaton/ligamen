@@ -37,4 +37,45 @@ check 'the plugin says what it is' [ -n "$said" ]
 check 'the README says it under its title' holds "$(sed '1,/<h1/d; /^$/d; s/<br>//' README.md | head -2 | tr '\n' ' ')" "$said"
 check 'the changelog begins with the version of the plugin' is \
   "$(sed -n 's/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
+# Each value of the code, written as each page says it.
+. lib/basics.sh
+. lib/store.sh
+. lib/hooks.sh
+. lib/acts.sh
+# grouped <number> <separator>: its thousands apart.
+grouped() { printf '%s' "$1" | sed "s/[0-9]\{3\}\$/$2&/"; }
+said_in() { tr '\n' ' ' <"$1" | tr -s ' ' | grep -qF -e "$2"; }
+while IFS='|' read -r page words; do
+  check "$page says what the code does: $words" said_in "$page" "$words"
+done <<TABLE
+docs/usage.md|$KEPT_DAYS days after its last write
+docs/usage.md|nothing wrote to for $KEPT_DAYS days
+docs/usage.fr.md|$KEPT_DAYS jours après sa dernière écriture
+docs/usage.fr.md|rien n’a été écrit depuis $KEPT_DAYS jours
+docs/architecture.md|after $KEPT_DAYS days without a word
+docs/architecture.fr.md|après $KEPT_DAYS jours sans un mot
+docs/usage.md|$(grouped "$LARGE_TOKENS" ,) tokens or more
+docs/usage.fr.md|$(grouped "$LARGE_TOKENS" ' ') tokens ou plus
+docs/usage.md|up to $((ASKED_SHOWN_BYTES / 1000)) KB of messages
+docs/usage.fr.md|jusqu’à $((ASKED_SHOWN_BYTES / 1000)) Ko de messages
+docs/usage.md|among its first $NAME_TRIES,
+docs/usage.fr.md|parmi ses $NAME_TRIES premiers
+docs/usage.md|one line of $NAME_BYTES bytes
+docs/usage.fr.md|une ligne de $NAME_BYTES octets
+docs/usage.md|the $LISTED_FINISHED last written
+docs/usage.fr.md|les $LISTED_FINISHED écrites en dernier
+docs/usage.md|claude --resume <id> "$GO_ON"
+docs/usage.md|with \`$GO_ON\` written
+docs/usage.fr.md|claude --resume <id> "$GO_ON"
+docs/usage.fr.md|\`$GO_ON\` déjà écrit
+README.md|Say "$GO_ON"
+README.md|say "$GO_ON"
+README.md|You send "$GO_ON" in each
+README.md|On “$GO_ON” it reads
+README.fr.md|Vous envoyez « $GO_ON » dans chacune
+README.fr.md|Sur « $GO_ON », elle lit
+site/text/en.ts|const GO = "$GO_ON";
+skills/continue/SKILL.md|a clear "$GO_ON"
+skills/reopen/SKILL.md|they send \`$GO_ON\`
+TABLE
 done_testing

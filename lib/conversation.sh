@@ -267,7 +267,7 @@ finished_here() {
   here was_finished "$1"
 }
 
-# For counting: a line for each.
-mark() {
-  echo
+# The id it is given, a line: to count conversations, or to list them.
+one_id() {
+  printf '%s\n' "$1"
 }

@@ -2,8 +2,6 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
-# What a conversation that is opened again is given to send.
-GO_ON='go on'
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
@@ -122,7 +120,7 @@ each_left() {
 
 # Said after the list, to who reads it: there is more than what is offered.
 tell_finished() {
-  finished=$(($(finished_here mark | wc -l)))
+  finished=$(($(finished_here one_id | wc -l)))
   # shellcheck disable=SC2059 # the format is that sentence
   [ "$finished" -eq 0 ] || printf "$FINISHED_TOO" "$finished" >&2
 }
@@ -130,10 +128,6 @@ tell_finished() {
 list_finished_one() {
   is_running "$1"
   list_one "$1"
-}
-
-one_id() {
-  printf '%s\n' "$1"
 }
 
 # The last written first, up to the bound, and how many more there are.

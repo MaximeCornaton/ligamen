@@ -1,5 +1,8 @@
 # What every layer uses.
 
+# What the person is asked to say to go on, and what a conversation that is opened again is given to send.
+GO_ON='go on'
+
 # fail <why>: says it and is false.
 fail() {
   printf 'Ligamen: %s\n' "$1" >&2

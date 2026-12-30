@@ -16,7 +16,7 @@ dossiers du travail qu’elle a repris.
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque. Un message qui ne peut
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
-  qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
+  qu’aucun relais n’a envoyé, parmi ses 20 premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
   écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
   premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
   autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
@@ -51,7 +51,7 @@ ce dossier.
 
 Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
-`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et
+`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les 20 écrites en dernier et
 dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
 n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
@@ -193,4 +193,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 5f39e5a8f585 -->
+<!-- From docs/usage.md, b436ba5fcf52 -->
