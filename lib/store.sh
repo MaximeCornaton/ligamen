@@ -271,9 +271,9 @@ written() {
   LC_ALL=C date -r "$last" '+%d %b %H:%M'
 }
 
-# Every conversation, the last one written first.
+# Every conversation, the last one written first. False, and says so, when they cannot be read: that is not to have none.
 ids() {
-  ls -t "$STORE" 2>/dev/null
+  [ ! -d "$STORE" ] || ls -t "$STORE" 2>/dev/null || fail "$(shown_store) cannot be read"
 }
 
 # What nothing wrote to for KEPT_DAYS goes: a folder, or the half file of a write that died.

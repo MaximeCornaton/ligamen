@@ -309,7 +309,8 @@ my_marks() {
 }
 
 running_list() {
-  left_programs "$1" "$MY_PROCESS" "$(live_agents)" ||
+  agents=$(live_agents) || return
+  left_programs "$1" "$MY_PROCESS" "$agents" ||
     fail 'what still runs cannot be told: the system does not show it, or the process of this agent'
 }
 

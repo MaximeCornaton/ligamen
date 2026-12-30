@@ -59,6 +59,8 @@ docs/usage.md|One that is open otherwise is not opened
 docs/usage.fr.md|Celle qui est encore ouverte pour une autre raison n’a pas d’onglet
 docs/usage.md|One whose earlier work another conversation took has no new one
 docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
+docs/usage.md|For what the first did since, type \`/ligamen:continue\` with its own id
+docs/usage.fr.md|Pour ce que la première a fait depuis, tapez \`/ligamen:continue\` avec son propre identifiant
 docs/usage.md|A conversation of Codex gets its own line only
 docs/usage.fr.md|Une conversation de Codex n’a que sa propre ligne
 docs/usage.md|$KEPT_DAYS days after its last write

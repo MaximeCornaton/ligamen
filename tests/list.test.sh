@@ -35,6 +35,11 @@ claude"
 check 'a paused one is not offered to itself' is "$(as a list 2>/dev/null)" ''
 none_left=$(program NONE_LEFT)
 check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a reopen vscode 2>&1)" "$none_left|$none_left"
+chmod 300 "$store"
+unread='1
+Ligamen: ~/.ligamen cannot be read'
+check 'what cannot be read is not said to be nothing' is "$(refused a list)|$(refused a list finished)|$(refused a reopen vscode)" "$unread|$unread|$unread"
+chmod 700 "$store"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
 within "$base/other" ask f

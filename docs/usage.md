@@ -105,7 +105,8 @@ tab opens.
 - One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
   before you press Enter. At a usage limit it goes on by itself at the reset.
 - One that is open otherwise is not opened: close it, then use its line.
-- One whose earlier work another conversation took has no new one: that other is named. For what it did since, type `/ligamen:continue <id>` in a new window.
+- One whose earlier work another conversation took has no new one: that other is named. For what the first did since,
+  type `/ligamen:continue` with its own id in a new window.
 - A conversation of Codex gets its own line only.
 
 For one conversation whose whole history matters, there is another way: "Continue in a copy" of Claude Code. The copy is

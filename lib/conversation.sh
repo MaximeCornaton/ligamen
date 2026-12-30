@@ -262,10 +262,11 @@ held_agents() {
 }
 
 # The pid of every agent process that runs, a line each: this one, and each that any conversation or work
-# taken over is recorded with.
+# taken over is recorded with. False when they cannot be read.
 live_agents() {
   printf '%s\n' "$MY_PROCESS"
-  ids | while IFS= read -r id; do
+  all_ids=$(ids) || return
+  printf '%s\n' "$all_ids" | while IFS= read -r id; do
     each "$id" process agent_of
     each "$id" from held_agents
   done
@@ -292,7 +293,8 @@ here() {
     folder=$MY_FOLDER
     project=$(project_of "$folder")
   }
-  ids | while IFS= read -r id; do
+  all_ids=$(ids) || return
+  printf '%s\n' "$all_ids" | while IFS= read -r id; do
     [ "$id" != "$ME" ] || continue
     is_id "$id" || continue
     look_at "$id"
