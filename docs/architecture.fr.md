@@ -77,9 +77,10 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   partie seulement. Un résumé n’en enlève donc aucun.
 - **Reprendre un travail, c’est le lire.** `take` déplace le dossier et affiche la fiche, `read` affiche la même et ne
   déplace rien : une seule fonction les fait, donc qui reprend et s’arrête après une commande a ce qu’il lui faut. La
-  fiche, c’est la note et ce qui est venu après : les messages depuis, le nom des fichiers écrits depuis, et à la fin la
-  note, entière ou par son nom, puisqu’aucune de ses lignes ne doit passer pour une autre partie. Elle a une limite. Ce
-  qu’elle ne contient pas reste dans le dossier qu’elle nomme. Ce qui ne peut pas être lu est dit tel, jamais vide.
+  fiche, c’est la note et ce qui est venu depuis un peu avant elle, puisqu’une note prend du temps à écrire : les
+  messages, le nom des fichiers écrits, et à la fin la note, entière ou par son nom, puisqu’aucune de ses lignes ne doit
+  passer pour une autre partie. Elle a une limite. Ce qu’elle ne contient pas reste dans le dossier qu’elle nomme. Ce
+  qui ne peut pas être lu est dit tel, jamais vide.
 - **Une conversation ouverte n’est pas reprise.** `may_take` décide d’après l’état, si un processus la garde ouverte et
   la parole de la personne qu’elle est arrêtée. Une réussite qui pourrait être suivie d’un deuxième qui écrit sur le
   même travail est un défaut.
@@ -235,4 +236,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 74fd8a570592 -->
+<!-- From docs/architecture.md, 4fc2c2ca0785 -->

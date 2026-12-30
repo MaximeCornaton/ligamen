@@ -7,6 +7,7 @@ ended pause a POEMS >/dev/null
 ask b
 check 'one takes the work over' is "$(took b take a)" 'taken over: a'
 check 'it is not offered while that one works' is "$(offered)" ''
+check 'which, taking it again, is told how to read it' is "$(as b take a 2>&1)" 'Ligamen: this conversation took the work of a: run ligamen read b'
 finish b
 check 'nor between two turns' is "$(offered)" ''
 check 'the old one hears of it' holds "$(ask a)" 'conversation b took over the earlier work'

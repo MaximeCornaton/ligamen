@@ -23,15 +23,17 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
   remove a message now, delete the folder, or `~/.ligamen`.
 - An agent that takes work over is given, in the same act, a brief of 28 KB at most: how the work was left; what was
-  sent to it since its note, up to 7 KB of messages, the newest that fit, both ends of a long one; the names of the
-  summary and of the hook inputs written since; and, last, the note, whole up to 18 KB. Without a note, the newest
-  messages, the last summary and the last end of a turn. A note is never cut: past its bound, the brief gives its name,
-  to be read whole. A message with the shape of a relay, a text that begins with a tag that Claude Code writes for an
-  agent, another session or a finished task, is not shown, only counted with those that did not fit. It is a guess: a
-  message that you paste with such a tag at its start is counted too. All of them stay on the disk, with the last answer,
-  the background tasks and the scheduled jobs. `ligamen read <id>` prints the same brief and moves nothing, and after a
-  take it answers to your own id. One message that Ligamen 0.7.0 kept counts as written before the others. Two messages
-  of one second may change places, and so may any once the clock of the machine was set back.
+  sent to it since 10 minutes before its note, the time it takes to write one, up to 7 KB of messages, the newest that
+  fit, both ends of a long one; the names of the summary and of the hook inputs written since then; and, last, the note,
+  whole up to 18 KB. Without a note, the newest messages, the last summary and the last end of a turn. A note is never
+  cut: past its bound, the brief gives its name, to be read whole. A message with the shape of a relay, a text that
+  begins with a tag that Claude Code writes for an agent, another session or a finished task, is not shown, only counted
+  with those that did not fit. It is a guess: a message that you paste with such a tag at its start is counted too. All
+  of them stay on the disk, with the last answer, the background tasks and the scheduled jobs. `ligamen read <id>`
+  prints the same brief and moves nothing, and after a take it answers to your own id. One message that Ligamen 0.7.0
+  kept counts as written before the others. Two messages of one second may change places, and so may any once the clock
+  of the machine was set back. The time of a note is that of its file: copy `~/.ligamen` in a way that keeps the times,
+  as `cp -pR`.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
@@ -79,10 +81,10 @@ a change of account](#after-a-change-of-account), the unfinished ones open as ne
 
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
-A conversation that is open is not taken over: close it first, or, if it stays open after a `/clear`, go on from another
-window. After a turn that failed, or where it cannot be told whether it is open, the agent takes the work only on your
-word that the conversation has stopped. One that is open at a usage limit goes on by itself at the reset: close it
-first.
+A conversation that is open is not taken over: close it first, or, if it stays open after a `/clear`, close that window
+too and go on from another. After a turn that failed, or where it cannot be told whether it is open, the agent takes the
+work only on your word that the conversation has stopped. One that is open at a usage limit goes on by itself at the
+reset: close it first.
 
 ## After a change of account
 

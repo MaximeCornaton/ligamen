@@ -72,9 +72,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   a message is typed, a summary can be that of an agent or of a part only. So a summary removes none.
 - **Taking work is reading it.** `take` moves the folder and prints the brief, `read` prints the same and moves nothing:
   one function makes both, so a successor that stops after one command has what it needs. The brief is the note, and
-  what came after it: the messages since, the names of the files written since, and last the note, whole or by its name,
-  since no line in it may pass for another part. It has a bound. What it does not hold stays in the folder that it names.
-  What cannot be read is said so, never to be empty.
+  what came since shortly before it, since a note takes a while to write: the messages, the names of the files written,
+  and last the note, whole or by its name, since no line in it may pass for another part. It has a bound. What it does
+  not hold stays in the folder that it names. What cannot be read is said so, never to be empty.
 - **An open conversation is not taken.** `may_take` decides from the state, whether a process has it open and the word of
   the person that it has stopped. A success that could be followed by a second writer of one work is a defect.
 - **A shape counts a message, and names nobody.** No field of a hook input says who sent one. Those that begin as a

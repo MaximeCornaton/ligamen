@@ -241,23 +241,27 @@ kept_in() {
   printf 'kept in: %s\n' "$STORE/$1"
 }
 
-# kept_files <id>: the name of each note and hook input of its work, the last written first, in its folder and in
-# those it took over. False when its folder cannot be read. Of two written at once, ls goes by name, and every input
-# comes before a note: it is taken as written after.
-kept_files() (
-  cd "${STORE:?}/${1:?}" || exit
-  set --
-  for one in note.md *.json from.*/note.md from.*/*.json; do
-    case $one in "$ASKED_BEFORE" | */"$ASKED_BEFORE") continue ;; esac
-    [ ! -f "$one" ] || set -- "$@" "$one"
-  done
-  [ "$#" -eq 0 ] || LC_ALL=C ls -t "$@"
-)
+# second_of <file>: the second it was last written.
+second_of() {
+  LC_ALL=C date -r "$1" +%s
+}
 
 # noted_at <id>: the second its note was written.
 noted_at() {
-  LC_ALL=C date -r "$STORE/$1/note.md" +%s
+  second_of "$STORE/$1/note.md"
 }
+
+# kept_files <id> <second>: the name of each note and hook input of its work written in that second or after it, the
+# last written first, in its folder and in those it took over. False when its folder cannot be read.
+kept_files() (
+  cd "${STORE:?}/${1:?}" || exit
+  since=$2
+  set --
+  for one in note.md *.json from.*/note.md from.*/*.json; do
+    [ ! -f "$one" ] || [ "$(second_of "$one")" -lt "$since" ] || set -- "$@" "$one"
+  done
+  [ "$#" -eq 0 ] || LC_ALL=C ls -t "$@"
+)
 
 # written <id>: when its work was last written, by the time of its state, else of its folder, which a look
 # moves too.

@@ -100,7 +100,7 @@ check 'and where it is kept' holds "$read_a" "
 kept in: $store/a
 "
 check 'with what was kept after the note' holds "$read_a" '
-written after the note, read:
+written since 10 minutes before the note, read:
 Stop.json
 All that follows is the note of this work:'
 check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note of this work:

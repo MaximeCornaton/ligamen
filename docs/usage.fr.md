@@ -26,16 +26,18 @@ dossiers du travail qu’elle a repris.
   repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
   `~/.ligamen`.
 - Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
-  ce qui lui a été envoyé depuis sa note, jusqu’à 7 Ko de messages, les plus récents qui tiennent, les deux bouts d’un
-  long message ; le nom du résumé et des entrées de hook écrits depuis ; et, à la fin, la note, entière jusqu’à 18 Ko.
-  Sans note, les messages les plus récents, le dernier résumé et la dernière fin de tour. Une note n’est jamais coupée :
-  au-delà de sa limite, la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un texte qui
-  commence par une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas montré,
-  seulement compté avec ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle
-  balise au début est compté aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et les
-  tâches planifiées. `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il répond à
-  votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux messages
-  de la même seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
+  ce qui lui a été envoyé depuis 10 minutes avant sa note, le temps d’en écrire une, jusqu’à 7 Ko de messages, les plus
+  récents qui tiennent, les deux bouts d’un long message ; le nom du résumé et des entrées de hook écrits depuis lors ;
+  et, à la fin, la note, entière jusqu’à 18 Ko. Sans note, les messages les plus récents, le dernier résumé et la
+  dernière fin de tour. Une note n’est jamais coupée : au-delà de sa limite, la fiche donne son nom, à lire en entier.
+  Un message qui a la forme d’un relais, un texte qui commence par une balise que Claude Code écrit pour un agent, une
+  autre session ou une tâche finie, n’est pas montré, seulement compté avec ceux qui n’ont pas tenu. C’est une
+  supposition : un message que vous collez avec une telle balise au début est compté aussi. Tous restent sur le disque,
+  avec la dernière réponse, les tâches de fond et les tâches planifiées. `ligamen read <id>` affiche la même fiche et ne
+  déplace rien, et après une reprise il répond à votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé
+  compte comme écrit avant les autres. Deux messages de la même seconde peuvent changer de place, comme n’importe
+  lesquels une fois l’horloge de la machine reculée. L’heure d’une note est celle de son fichier : copiez `~/.ligamen`
+  en gardant les dates, comme avec `cp -pR`.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -85,10 +87,10 @@ plutôt comme des neuves.
 Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
 conversation.
 
-Une conversation ouverte n’est pas reprise : fermez-la d’abord, ou, si elle reste ouverte après un `/clear`, continuez
-depuis une autre fenêtre. Après un tour qui a échoué, ou quand on ne peut pas savoir si elle est ouverte, l’agent ne
-reprend le travail que sur votre parole qu’elle est arrêtée. Une conversation ouverte à une limite d’usage continue
-toute seule quand la limite est levée : fermez-la d’abord.
+Une conversation ouverte n’est pas reprise : fermez-la d’abord, ou, si elle reste ouverte après un `/clear`, fermez
+aussi cette fenêtre-là et continuez depuis une autre. Après un tour qui a échoué, ou quand on ne peut pas savoir si elle
+est ouverte, l’agent ne reprend le travail que sur votre parole qu’elle est arrêtée. Une conversation ouverte à une
+limite d’usage continue toute seule quand la limite est levée : fermez-la d’abord.
 
 ## Après un changement de compte
 
@@ -224,4 +226,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 7b310aed3640 -->
+<!-- From docs/usage.md, 9e30534b92f3 -->

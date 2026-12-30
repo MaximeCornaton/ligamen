@@ -4,12 +4,8 @@
 
 stepped_clock
 hundred=$(printf '%0100d' 0)
-# refused <act...>: of an act that fails, its status and what it says.
-refused() { as "$@" 2>"$base/said" || echo "$?"; grep '^Ligamen' "$base/said"; }
 not_forgotten='1
 Ligamen: a could not be forgotten'
-# sent_at <seconds> <id> <text>
-sent_at() { at "$1" say "$2" "$3"; }
 
 part 'the request log: nothing said to a work is removed before its folder'
 start a >/dev/null
