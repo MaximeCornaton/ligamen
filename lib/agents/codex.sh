@@ -39,7 +39,9 @@ codex_resume() {
   printf 'codex resume %s\n' "$1"
 }
 
-# No documented link starts a chat with a prompt written.
+# None, by design: a conversation of Codex gets its own line only. A link of its app writes a prompt in a new chat,
+# codex://threads/new?prompt= of https://learn.chatgpt.com/docs/reference/commands.md, but that a skill written there
+# takes a work was never shown.
 codex_successor() {
   return 1
 }
