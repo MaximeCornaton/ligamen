@@ -29,21 +29,9 @@ export const { allPages, placeOf, pageIn, sitemap } = heads<Kind, Language>({
   theme: await Bun.file(join(import.meta.dir, "../theme.css")).text(),
   paper: "--ground",
   textOf,
-  about: (kind, language, { description }, url) =>
-    kind !== "home"
-      ? undefined
-      : {
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: NAME,
-          description,
-          inLanguage: language,
-          url,
-          image: `${SITE}${IMAGE.file}`,
-          operatingSystem: "macOS, Linux",
-          applicationCategory: "DeveloperApplication",
-          offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-          license: "https://www.apache.org/licenses/LICENSE-2.0",
-          sameAs: SOURCE,
-        },
+  software: {
+    operatingSystem: "macOS, Linux",
+    license: "https://www.apache.org/licenses/LICENSE-2.0",
+    source: SOURCE,
+  },
 });
