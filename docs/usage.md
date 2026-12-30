@@ -15,7 +15,7 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   the same text on the same disk. A message that cannot be written, on a full disk for example, is not kept, and the
   conversation goes on.
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
-  relay sent, among its first twenty, as sent, on one line of 60 bytes: a password written there shows in the list
+  relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
   too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
   the last message: before you forget another work, the agent tells you what it was last asked.
 - `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
@@ -41,11 +41,12 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 ## What is offered
 
 A new conversation of the same project is told of the work that was left: cut before its answer, stopped by an error,
-waiting for a task or a scheduled job, paused, or taken over and not ended.
+waiting for a task or a scheduled job, paused, or taken over and not ended. A conversation that you resume from another
+folder is offered in both projects.
 
 A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
 Pause it before you close it. If you did not, ask the new one to continue it: `ligamen list` says how many ended with
-an answer, `ligamen list finished` shows the twenty last written and says how many more there are, and
+an answer, `ligamen list finished` shows the 20 last written and says how many more there are, and
 `/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
 work another conversation took is not among the finished.
 
@@ -58,7 +59,8 @@ setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one to
 
 - One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
   type its line.
-- One whose earlier work another took over is not opened, and that other is named.
+- One whose earlier work another took over is not opened: that other is named. Its line comes without `go on`, which
+  would take the work back.
 - A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
   conversation: send nothing there, close it and use the line.
 - A tab needs version 2.1.72 of the VS Code extension. Where the conversation is gone, as after Claude Code deletes it

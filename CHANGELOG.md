@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1
+
+- A conversation that you resume from another folder is offered in both projects. It was no longer offered in the first.
+- For a conversation whose earlier work another one took over, the command of `/ligamen:reopen` no longer sends
+  `go on`: the old conversation would have taken the work back.
+- `/ligamen:reopen` says to use the command only if the tab did not open, also when the wait that follows fails.
+
 ## 0.10.0
 
 - `/ligamen:reopen` opens again the same conversations, by their id, no longer new ones that take their work over. It

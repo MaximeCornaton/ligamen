@@ -119,13 +119,26 @@ check 'nothing of a prompt reads as a part of the link' is "$(claude_link vscode
 check 'a chat of the Codex app' is "$(codex_link app abc 'go on')" 'codex://threads/abc'
 check 'another surface has no link' not claude_link terminal abc x
 check 'nor has that of another agent' not codex_link vscode abc x
-check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | codex resume abc'
+check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(claude_resume abc) | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | claude --resume abc | codex resume abc'
+
+# What the core reads of an input and writes in answer, every agent must send and take: the header of the port says it.
+port=$(sed -n '/^#/!q;p' "$LIB/agents.sh")
+fields=$(grep -hv '^ *#' "$LIB/hooks.sh" "$LIB/acts.sh" "$LIB/conversation.sh" | grep -o '"[a-zA-Z_]*":' | sort -u)
+check 'there are fields to tell' [ -n "$fields" ]
+for field in $fields; do check "the port tells $field" holds "$port" "${field%:}"; done
+asked_of_claude=$(sed -n 's/^ *"\([A-Za-z]*\)": \[.*/\1/p' "$root/hooks/hooks.json")
+check 'there are events to tell' [ -n "$asked_of_claude" ]
+named_in_port() { printf '%s\n' "$port" | grep -qw -e "$1"; }
+for event in $asked_of_claude; do check "the port tells the event $event" named_in_port "$event"; done
 
 # The port and its agents need nothing of the layers above, which a hook or an act puts over them.
 check 'the port says no by itself' holds "$( (export CLAUDE_CODE_SESSION_ID=a CODEX_THREAD_ID=b && find_agent) 2>&1)" 'two agents, claude and codex'
 code() { grep -hv '^ *#' "$root"/lib/*.sh "$root"/lib/agents/*.sh; }
 check 'the folder of who names none is said once' is "$(code | grep -c '\$PWD}\{0,1\}$')" 1
 check 'so is the process' is "$(code | grep -cE 'none}|process\.none|_PROCESS=none')" 1
+# The bash of macOS, in UTF-8, reads the first byte of such a character as a part of the name.
+glued() { (cd "$root" && LC_ALL=C grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^[:print:][:space:]]' bin/ligamen lib/*.sh lib/agents/*.sh tests/*.sh); }
+check 'a variable before a character that is not ASCII is in braces' is "$(glued)" ''
 
 for id in '' '../up' 'a b' 'a/b' '*'; do check "not an id: $id" not is_id "$id"; done
 check 'an id' is_id 8c0fbfa5-05bd

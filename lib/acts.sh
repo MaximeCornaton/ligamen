@@ -2,8 +2,6 @@
 
 # Seconds between two openings: a surface that is still opening one can miss the next.
 OPEN_GAP=2
-# What a conversation that is opened again is given to send.
-GO_ON='go on'
 NONE_LEFT='Ligamen: no other conversation of this project has unfinished work'
 NONE_FINISHED='Ligamen: no conversation of this project that ended with an answer is free to take'
 FINISHED_TOO='Ligamen: also here, ended with an answer and not offered: %s. To see them: ligamen list finished\n'
@@ -53,7 +51,7 @@ act_pause() {
   [ -n "$note" ] || fail 'the note is empty' || return
   be_kept
   look_at "$ME"
-  record "$FOLDER" "$PROJECT" || fail 'where this conversation is could not be written' || return
+  record "$FOLDER" || fail 'where this conversation is could not be written' || return
   [ -n "$PROJECT" ] || fail 'the project of this conversation is not known' || return
   put "$ME" note.md "$note" || fail 'the note could not be written' || return
   echo 'paused, safe to close'
@@ -110,8 +108,11 @@ say_or() {
 
 # say_names <line for none> <command...>: as say_or, for lines that name works: what a name is comes after them.
 say_names() {
-  say_or "$@" || return
-  [ -z "$lines" ] || printf '%s\n' "$NAME_RULE" >&2
+  named=$(say_or "$@") || return
+  [ -z "$named" ] || {
+    printf '%s\n' "$named"
+    printf '%s\n' "$NAME_RULE" >&2
+  }
 }
 
 # each_left <act>: runs it on each conversation with unfinished work.
@@ -122,7 +123,7 @@ each_left() {
 
 # Said after the list, to who reads it: there is more than what is offered.
 tell_finished() {
-  finished=$(($(finished_here mark | wc -l)))
+  finished=$(($(finished_here one_id | wc -l)))
   # shellcheck disable=SC2059 # the format is that sentence
   [ "$finished" -eq 0 ] || printf "$FINISHED_TOO" "$finished" >&2
 }
@@ -130,10 +131,6 @@ tell_finished() {
 list_finished_one() {
   is_running "$1"
   list_one "$1"
-}
-
-one_id() {
-  printf '%s\n' "$1"
 }
 
 # The last written first, up to the bound, and how many more there are.
@@ -273,9 +270,10 @@ open_link() {
   esac
 }
 
-# open_again <id> <folder of this window>: asks here for that same conversation when it can, and fails when it did not.
-# Sets FATE, what was done. A link starts a fresh one for a conversation of another folder, and two windows on one can
-# lose messages: what is not sure to be closed is left to the person.
+# open_again <id> <folder of this window> <its agent> <surface>: of the conversation looked at, asks here for that same
+# one when it can, and fails when it did not. Sets FATE, what was done, and HOLDER, see holder_of. A link starts a fresh
+# one for a conversation of another folder, and two windows on one can lose messages: what is not sure to be closed is
+# left to the person.
 open_again() {
   holder_of "$1"
   if [ -n "$HOLDER" ]; then
@@ -284,7 +282,7 @@ open_again() {
     FATE='still open'
   elif [ "$RUNS" = unknown ]; then
     FATE='not opened: it may still be open'
-  elif ! link=$("${owner}_link" "$surface" "$1" "$GO_ON"); then
+  elif ! link=$("$3_link" "$4" "$1" "$GO_ON"); then
     FATE='not opened: no link opens it here'
   elif [ "$FOLDER" != "$2" ]; then
     FATE='not opened here: it belongs to another folder'
@@ -294,18 +292,20 @@ open_again() {
     # Where the link arrived is not told back.
     FATE="asked to open: send \"$GO_ON\" there"
     sleep "$OPEN_GAP"
-    return
+    # Asked, whatever becomes of the wait.
+    return 0
   fi
   return 1
 }
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
 # Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. Its
-# command stands alone on its line, to be copied whole.
+# command stands alone on its line, to be copied whole. Where another holds the work it had, it says nothing for the
+# person: sent "go on", this one would take that work back.
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
-  if open_again "$1" "$2"; then
+  if open_again "$1" "$2" "$owner" "$surface"; then
     only='only if it did not open, '
   elif [ "$RUNS" = no ]; then
     only=
@@ -314,12 +314,15 @@ reopen_one() {
   fi
   name=$(work_name "$1")
   printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
+  said=$GO_ON
+  [ -z "$HOLDER" ] || said=
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
-  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
+  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$said")"
 }
 
 # act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same
-# one again, and opens it on that surface where it can.
+# one again, and opens it on that surface where it can. Sets surface for reopen_one, which is given two arguments only,
+# see here.
 act_reopen() {
   surface=${1:-}
   each_left reopen_one

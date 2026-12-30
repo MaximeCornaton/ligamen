@@ -18,10 +18,8 @@ happened, skills read it back. The core names no agent and no software: both are
 
 ## The port
 
-An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
-runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
-and nobody typed begins, the line that opens one of its conversations again, and the link that does so in each software
-that documents one: no such link, and the person types the line. So the core names no agent and no software.
+An agent is one file of `lib/agents`, named after it and found by its presence; the header of `lib/agents.sh` says what
+it defines. So the core names no agent and no software.
 What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
 `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
@@ -108,8 +106,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   of what was taken over before the taker's own, which may only be a question it had answered. No order can tell all
   that a conversation holds, so whoever deletes another's work says first what it was last asked.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
-- **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
-  project and in the folder of each conversation that did a part of it.
+- **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
+  project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of
+  them are kept. None is preferred to another.
 - **A process is its id and its start**, since an id is given again, and one file for each, since a conversation can be
   open in two windows. SessionEnd removes its own. What cannot be told is unknown, never closed: a shell that cannot
   read the start of the process of the agent that asks, or of its own where none is named, is not told of processes, as
@@ -133,9 +132,9 @@ holds its table. What ended with an answer and promised nothing is what the same
 
 ## Tests
 
-    for test in tests/*.test.sh; do sh "$test"; done
+    sh tests/run.sh
 
-`SH=dash` runs the program in another shell. `rules.test.sh` holds the pure rules and the shape of the code,
+It runs each test with the program in `sh`, `dash` and `bash`; a test run alone takes its shell from `SH`. `rules.test.sh` holds the pure rules and the shape of the code,
 `ligamen.test.sh` whole conversations through the facade, in a throwaway home, `running.test.sh` what they
 leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents, and
 `pages.test.sh` what the pages say of the code.

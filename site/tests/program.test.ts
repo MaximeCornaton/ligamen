@@ -38,8 +38,9 @@ describe("the page shows what the program says, word for word", () => {
   });
   test("an unfinished work", async () => {
     const hooks = await read("lib/hooks.sh");
+    const goOn = /^GO_ON='(.*)'$/m.exec(await read("lib/basics.sh"))?.[1];
     expect(hooks).toContain(`said="${LEFT.replace("1.", "$left.")}"`);
-    expect(hooks).toContain(`"systemMessage":"%s ${OFFER}"`);
+    expect(hooks).toContain(`"systemMessage":"%s ${OFFER.replace(String(goOn), "%s")}"`);
   });
   test("its install", async () => {
     const readme = await read("README.md");

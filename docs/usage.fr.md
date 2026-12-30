@@ -16,7 +16,7 @@ dossiers du travail qu’elle a repris.
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque. Un message qui ne peut
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
-  qu’aucun relais n’a envoyé, parmi ses vingt premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
+  qu’aucun relais n’a envoyé, parmi ses 20 premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
   écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
   premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
   autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
@@ -45,11 +45,12 @@ dossiers du travail qu’elle a repris.
 ## Ce qui est proposé
 
 Une nouvelle conversation du même projet entend parler du travail qui a été laissé : coupé avant sa réponse, arrêté par
-une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé.
+une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé. Une conversation que vous
+reprenez depuis un autre dossier est proposée dans les deux projets.
 
 Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
-`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et
+`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les 20 écrites en dernier et
 dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
 n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
@@ -63,7 +64,8 @@ pour être relue, ou refusée.
 
 - Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
   messages. Fermez-la avant de taper sa ligne.
-- Celle dont une autre a repris le travail précédent n’est pas rouverte, et cette autre est nommée.
+- Celle dont une autre a repris le travail précédent n’est pas rouverte : cette autre est nommée. Sa ligne vient sans
+  `go on`, qui reprendrait ce travail.
 - Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
   message d’avant est une conversation neuve : n’y envoyez rien, fermez-le et tapez la ligne.
 - Un onglet demande la version 2.1.72 de l’extension VS Code. Si la conversation n’existe plus, comme après sa
@@ -191,4 +193,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 7d00c414ef93 -->
+<!-- From docs/usage.md, ebe8de948310 -->

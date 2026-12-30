@@ -19,11 +19,8 @@ deux sont derrière un seul port.
 
 ## Le port
 
-Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence. Il dit si un shell est le
-sien, qui tourne, ce dont héritent les programmes qu’il lance, si quelque chose réveillera la conversation, comment
-commence un message qu’on lui envoie sans que personne le tape, la ligne qui rouvre une de ses conversations, et le
-lien qui le fait dans chaque logiciel qui en documente un : sans ce lien, la personne tape la ligne. Le cœur ne nomme
-donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
+Un agent est un fichier de `lib/agents`, qui porte son nom et qu’on trouve par sa présence ; l’en-tête de
+`lib/agents.sh` dit ce qu’il définit. Le cœur ne nomme donc ni agent ni logiciel. L’emballage de chaque agent reste dans ses propres fichiers :
 `.claude-plugin/` et `hooks/hooks.json` pour Claude Code, `.codex-plugin/` et `hooks/codex.json` pour Codex. Les deux
 lisent les mêmes `skills/`.
 
@@ -120,7 +117,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
-  proposé dans le projet, et dans le dossier de chaque conversation qui en a fait une partie.
+  proposé dans chaque projet et chaque dossier où est passée une conversation qui en a fait une partie : on peut la
+  reprendre depuis n’importe quel dossier, donc tous sont gardés. Aucun n’est préféré à un autre.
 - **Un processus, c’est son numéro et son heure de départ**, car un numéro est redonné, et un fichier pour chacun, car
   une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Ce qu’on ne peut pas savoir est
   inconnu, jamais fermé : un shell qui ne peut pas lire le départ du processus de l’agent qui demande, ou du sien quand
@@ -146,9 +144,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 
 ## Les tests
 
-    for test in tests/*.test.sh; do sh "$test"; done
+    sh tests/run.sh
 
-`SH=dash` lance le programme dans un autre shell. `rules.test.sh` tient les règles pures et la forme du code,
+La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un test lancé seul prend son shell de `SH`. `rules.test.sh` tient les règles pures et la forme du code,
 `ligamen.test.sh` des conversations entières à travers la façade, dans un dossier personnel jetable, `running.test.sh`
 ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
 l’autre, et `pages.test.sh` ce que les pages disent du code.
@@ -225,4 +223,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ec2b39d40858 -->
+<!-- From docs/architecture.md, b7baf3a5aad3 -->
