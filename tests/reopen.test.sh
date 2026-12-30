@@ -123,4 +123,46 @@ printf '#!/bin/sh\nprintf "{}" | CLAUDE_CODE_SESSION_ID=a CLAUDE_PID=%s "$SH" "$
 check 'is not opened then' holds "$(export SH ROOT="$root" && reopened)" 'Name: POEMS (paused): still open'
 mv "$base/$opener" "$base/bin/$opener"
 
+part 'after a change of account: each opens as a new one that takes its work'
+# successor <id>: the line that starts it. percent <text>: as a link holds it, written by another hand than the program's.
+successor() { printf '    claude "/ligamen:continue %s stopped"\n  or the same one:\n    claude --resume %s' "$1" "$1"; }
+percent() { python3 -c 'import sys; print("".join("%%%02x" % byte for byte in sys.argv[1].encode()))' "$1"; }
+tab() { printf 'vscode://anthropic.claude-code/open?prompt=%s' "$(percent "/ligamen:continue $1 stopped")"; }
+anew() { as d reopen "$@" 2>/dev/null | sed 's/, last written [^)]*//'; }
+asked_anew() { printf 'Name: %s: asked to open: press Enter there\n  only if it did not open, in a terminal, from %s:\n%s' "$1" "$base/project" "$(successor "$2")"; }
+ended pause a POEMS >/dev/null
+start d >/dev/null
+check 'one that is closed opens as a new one' is "$(anew vscode new)" "$(asked_anew 'POEMS (paused)' a)"
+check 'by a tab that names no conversation, what is written encoded' is "$(opened)" "$(tab a)"
+check 'with no surface, its lines are all' is "$(anew new)$(opened)" "Name: POEMS (paused): not opened: no link opens it here
+  in a terminal, from $base/project:
+$(successor a)"
+check 'and so in a terminal' is "$(anew terminal new)$(opened)" "$(anew new)"
+echo 'no process' >"$store/a/process.none"
+check 'one that may still be open is opened, on the word of the person' is "$(anew vscode new >/dev/null && opened)" "$(tab a)"
+check 'but never the same one' is "$(reopened)$(opened)" "Name: POEMS (paused): not opened: it may still be open
+$(closing a)"
+rm "$store/a/process.none"
+start a resume >/dev/null
+check 'one that is open and waits for the person is named' is "$(anew vscode new)$(opened)" "Name: POEMS (paused): not opened: it is still open: close it first, or if it stays open after a /clear, go on from another window
+  once it is closed, in a terminal, from $base/project:
+$(successor a)"
+fail_at a
+check 'one that is open after a turn that failed is opened' is "$(anew vscode new)" "$(asked_anew 'POEMS (stopped by an error)' a)"
+check 'as a new one, never by its id' is "$(opened)" "$(tab a)"
+afresh
+within "$base/tree" ended pause u TREE >/dev/null
+start d >/dev/null
+check 'a new one takes a work of any folder of the project, a space in its path' is "$(anew vscode new)$(opened)" "Name: TREE (paused): asked to open: press Enter there
+  only if it did not open, in a terminal, from $base/tree:
+$(successor u)$(tab u)"
+ended ask e >/dev/null
+as e take u >/dev/null
+fail_at u
+check 'one whose earlier work was taken over has no new one' holds "$(anew vscode new)" "(stopped by an error): not opened: its earlier work was taken over by e
+  once it is closed, in a terminal, from $base/project:
+    claude --resume u"
+check 'nor any tab of its own' lacks "$(opened)" "$(tab u)"
+check 'the word new comes after the surface' is "$(as d reopen new vscode 2>&1)$(opened)" 'Ligamen: ligamen reopen takes a surface, then new'
+
 done_testing

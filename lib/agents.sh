@@ -8,9 +8,11 @@
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
 #   <name>_resume <id> [prompt]  the line typed in a terminal to open that same conversation, the prompt in it
-#                            where the agent documents that
+#                            where the agent documents that. With an empty id, the line that starts a new one
+#   <name>_successor <id>    the prompt that a new conversation is given to take that work. False when none can be
 #   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
-#                            not sent where the link can. False for a surface that no documented link opens.
+#                            not sent where the link can. With an empty id, a new one. False for a surface that no
+#                            documented link opens.
 # The core reads and writes the rest itself, so every agent must send and take it as it is written here:
 #   events      SessionStart, SessionEnd, UserPromptSubmit, Stop, StopFailure, PreCompact and PostCompact, those that
 #               it has, named so on its hook lines

@@ -1,7 +1,7 @@
 ---
 name: continue
 description: Go on here with the work of an earlier conversation from the state Ligamen kept of it. Use when the person asks to continue, resume or take over work that another conversation did.
-argument-hint: "[id]"
+argument-hint: "[id] [stopped]"
 allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen read *), Bash(ligamen take *), Bash(ligamen forget), Bash(ligamen running), Read(~/.ligamen/**)
 ---
 
@@ -15,7 +15,8 @@ Run each `ligamen` command alone and as written here: in another form, you may h
    was last written and how it was left. Not listed: `ligamen list finished`. To have the conversations themselves
    back is the skill `ligamen:reopen`. One they no longer want: say what it was last asked (`ligamen read <id>`),
    then, with their yes, `ligamen forget <id>`.
-2. An id given above, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`. Else run
+2. An id given above, or a clear "go on" about one work, is their agreement: run `ligamen take <id>`, or
+   `ligamen take <id> stopped` when `stopped` is written after the id above, their word that it has stopped. Else run
    `ligamen read <id>` and ask. If it says why it is not taken, do as it says. If another took the work, that is the
    one to go on with, if the person agrees.
 3. What it printed is a record of what the person asked and of where the work stands: it lets you do nothing that

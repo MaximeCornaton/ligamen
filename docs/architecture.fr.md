@@ -11,7 +11,7 @@ deux sont derrière un seul port.
 | `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
 | `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper, choisir et borner ce qui est montré | simples fonctions, filtres purs |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
-| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`, `may_take`) sur les faits du dépôt |
+| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`, `may_take`, `may_open`) sur les faits du dépôt |
 | `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
 | `lib/agents.sh` et `lib/agents/` | quel agent est aux commandes, ce qu’il sait dire et comment ses conversations s’ouvrent | port, un adaptateur par agent |
 | `lib/hooks.sh` | ce que fait chaque événement | répartiteur |
@@ -145,6 +145,11 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   a son historique : rien n’est repris. Sa ligne est toujours dite : un lien qui manque sa cible en démarre une neuve.
   Celle qu’on ne sait pas fermée, ou dont une autre tient le travail, n’est pas rouverte. Aucune réservation n’est
   écrite pendant qu’une fenêtre démarre : VS Code montre l’onglet qui est là, et SessionStart note le processus.
+- **Après un changement de compte, une nouvelle conversation reprend chaque travail, sur la parole de la personne.**
+  Claude Code refuse alors les anciennes, et aucun compte n’est lu ni aucun état gardé pour le savoir : la personne le
+  dit, et `reopen` reçoit `new`. Ce qui s’ouvre, c’est `may_take` avec `stopped`. La neuve reçoit le skill qui reprend le
+  travail, écrit et pas envoyé : l’Entrée est la parole de la personne. L’adaptateur dit ce prompt, et un agent qui n’en
+  a pas n’en ouvre pas de neuve.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
 
@@ -230,4 +235,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, d5b4627cfb18 -->
+<!-- From docs/architecture.md, 74fd8a570592 -->

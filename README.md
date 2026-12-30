@@ -44,7 +44,7 @@ conversation that it keeps. To try it: `/ligamen:pause`, close that conversation
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. |
+| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. Say that you changed account, and each opens as a new one that takes its work over. |
 | `/ligamen:continue` | For one too large to open again, or refused: a new conversation takes the work over, reads what was kept of it and checks it. Close the earlier one first: two must not do the same work. |
 
 A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close

@@ -60,6 +60,19 @@ may_take() {
   return 1
 }
 
+# may_open <same or new> <state> <runs: yes, no or unknown>: whether it is opened, as that conversation or as a new one
+# that takes its work. Sets FATE: why not, else empty. Two windows on one conversation can lose messages, so that one
+# opens only when known to be closed. Who asks for new ones says that the old go on no more: may_take has the rest.
+may_open() {
+  FATE=
+  case $1:$3 in
+    same:yes) FATE='still open' ;;
+    same:unknown) FATE='not opened: it may still be open' ;;
+    new:*) may_take "$2" "$3" stopped || FATE="not opened: $WORD" ;;
+  esac
+  [ -z "$FATE" ]
+}
+
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the
 # person exports for cd or for git must not name another. Nothing when the folder is gone.
 project_of() (

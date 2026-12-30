@@ -13,7 +13,7 @@ case ${1:-} in
     "act_$act" "$@"
     ;;
   *)
-    printf 'usage: ligamen pause <note | list [finished] | read <id> | take <id> [stopped] | forget [id] | reopen [surface] | running\n' >&2
+    printf 'usage: ligamen pause <note | list [finished] | read <id> | take <id> [stopped] | forget [id] | reopen [surface] [new] | running\n' >&2
     # Never 2, which blocks an agent whose hook runs this bare, one that does not know args.
     exit 1
     ;;

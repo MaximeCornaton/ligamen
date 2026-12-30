@@ -39,6 +39,11 @@ codex_resume() {
   printf 'codex resume %s\n' "$1"
 }
 
+# No documented link starts a chat with a prompt written.
+codex_successor() {
+  return 1
+}
+
 codex_link() {
   case $1 in
     # https://learn.chatgpt.com/docs/reference/commands.md: the link of a chat takes no prompt.
