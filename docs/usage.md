@@ -53,10 +53,14 @@ work another conversation took is not among the finished.
 
 `/ligamen:reopen` opens again the same conversations, by their id. Of each it gives the line that does so in a terminal,
 `claude --resume <id> "go on"`. In VS Code it also opens a tab, with `go on` written, for one that is closed and of the
-folder of the window. `/ligamen:continue` is for one too large to read again, or refused.
+folder of the window. The line needs the `claude` command, which the VS Code extension does not add: see [its
+setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused.
 
-- One that is open, or may be, is not opened: two windows on one conversation can lose messages.
+- One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
+  type its line.
 - One whose earlier work another took over is not opened, and that other is named.
+- A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
+  conversation: send nothing there, close it and use the line.
 - A tab needs version 2.1.72 of the VS Code extension. Where the conversation is gone, as after Claude Code deletes it
   at 30 days, a new one starts in its place, which it says from 2.1.336.
 - In the ChatGPT desktop app, a chat of Codex opens with nothing written. A conversation is opened by its own agent

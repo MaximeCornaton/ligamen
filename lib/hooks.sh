@@ -9,7 +9,9 @@ tell_size() {
   has_key "$1" '"context_tokens":' || return 0
   tokens=${1#*'"context_tokens":'}
   tokens=${tokens%%[!0-9]*}
-  [ "${tokens:-0}" -lt "$LARGE_TOKENS" ] || printf '{"systemMessage":"Ligamen: %s tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue %s."}\n' "$tokens" "$ME"
+  # A number too long for the shell is no size.
+  [ "${tokens:-0}" -ge "$LARGE_TOKENS" ] 2>/dev/null || return 0
+  printf '{"systemMessage":"Ligamen: %s tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue %s."}\n' "$tokens" "$ME"
 }
 
 # keep <event> <input>
@@ -68,9 +70,8 @@ act_hook() {
       record "$MY_FOLDER" "$PROJECT"
       record_process
       sweep
-      # Where nothing was kept, nothing was left: a hook gives one object, the greeting then.
-      was_first || ! is_new "$input" || tell_what_was_left
-      was_first || tell_size "$input"
+      # A hook gives one object. Where nothing was kept, nothing was left: it is the greeting then.
+      was_first || if is_new "$input"; then tell_what_was_left; else tell_size "$input"; fi
       ;;
     UserPromptSubmit)
       tell_who_took_over

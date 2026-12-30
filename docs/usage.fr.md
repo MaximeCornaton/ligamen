@@ -57,12 +57,15 @@ n’est dans aucune des deux listes, et celle dont une autre a repris le travail
 
 `/ligamen:reopen` rouvre les mêmes conversations, par leur identifiant. De chacune, il donne la ligne qui le fait dans
 un terminal, `claude --resume <id> "go on"`. Dans VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui
-est fermée et du dossier de la fenêtre. `/ligamen:continue` est pour celle qui est trop grosse pour être relue, ou
-refusée.
+est fermée et du dossier de la fenêtre. La ligne demande la commande `claude`, que l’extension VS Code n’ajoute pas :
+voir [son installation](https://code.claude.com/docs/en/setup). `/ligamen:continue` est pour celle qui est trop grosse
+pour être relue, ou refusée.
 
 - Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
-  messages.
+  messages. Fermez-la avant de taper sa ligne.
 - Celle dont une autre a repris le travail précédent n’est pas rouverte, et cette autre est nommée.
+- Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
+  message d’avant est une conversation neuve : n’y envoyez rien, fermez-le et tapez la ligne.
 - Un onglet demande la version 2.1.72 de l’extension VS Code. Si la conversation n’existe plus, comme après sa
   suppression par Claude Code à 30 jours, une nouvelle démarre à sa place, et il le dit depuis 2.1.336.
 - Dans l’application de bureau de ChatGPT, une conversation de Codex s’ouvre sans rien d’écrit. Une conversation n’est
@@ -188,4 +191,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 9b2e1231434d -->
+<!-- From docs/usage.md, 7d00c414ef93 -->

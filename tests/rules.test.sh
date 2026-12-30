@@ -185,9 +185,10 @@ check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'I
 check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'Once taken, its folder is in yours: from then on, run `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and shows only what was sent to the old one since.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
 check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
-for skill in continue; do
-  check "$skill says of each work what tells it apart" holds "$(tr '\n' ' ' <"$root/skills/$skill/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
-done
+check 'continue says of each work what tells it apart' holds "$(tr '\n' ' ' <"$root/skills/continue/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
+check 'with none to reopen, what ended with an answer is still told' holds "$(step 1 reopen)" 'None: give them what it said, of those that ended with an answer too, and stop.'
+check 'the window stays in front while the links are sent' holds "$(step 2 reopen)" 'ask them to stay in this window until it has ended.'
+check 'and a tab that is not the conversation gets nothing' holds "$(step 3 reopen)" 'A tab that shows no earlier message is a new one: send nothing there'
 check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
 
 # A message that is cut leaves no half of a character or of an escape, wherever the cut falls.

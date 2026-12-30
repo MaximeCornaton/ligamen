@@ -19,9 +19,9 @@ for file in "$LIB"/agents/*.sh; do
 done
 
 is_agent() {
-  case "$AGENTS " in
-    *" $1 "*) return 0 ;;
-  esac
+  for one in $AGENTS; do
+    [ "$one" != "$1" ] || return 0
+  done
   return 1
 }
 

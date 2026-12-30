@@ -111,8 +111,10 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
   project and in the folder of each conversation that did a part of it.
 - **A process is its id and its start**, since an id is given again, and one file for each, since a conversation can be
-  open in two windows. SessionEnd removes its own. Where the system hides other processes, as in some sandboxes, all
-  read as closed: the skill also asks `claude agents`. `process.none` is that of an agent that names none.
+  open in two windows. SessionEnd removes its own. What cannot be told is unknown, never closed: a shell that cannot
+  read the start of the process of the agent that asks, or of its own where none is named, is not told of processes, as
+  where a sandbox refuses ps. So is an agent that names no process, `process.none`. Not covered: a Linux process space
+  of its own, with an agent that names no process.
 - **Ligamen shows, the agent stops.** A program inherits the id of the conversation that started it, so no register
   is kept. That proves who started it, not who uses it: the shell stops nothing. It is left when no live agent
   process is among its ancestors. A parent that is 1 would be the wrong test: most programs that an open

@@ -46,7 +46,7 @@ puis ouvrez-en une nouvelle et dites « continue ».
 | Vous tapez | Ce qui se passe |
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
-| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « continue » dans chacune. |
+| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « go on » dans chacune. |
 | `/ligamen:continue` | Pour celle qui est trop grosse pour être rouverte, ou refusée : une nouvelle conversation lit ce qui a été gardé, le vérifie, et reprend le travail. Fermez d’abord la précédente : deux conversations ne doivent pas faire le même travail. |
 
 Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Une

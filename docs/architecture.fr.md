@@ -122,9 +122,11 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
   proposé dans le projet, et dans le dossier de chaque conversation qui en a fait une partie.
 - **Un processus, c’est son numéro et son heure de départ**, car un numéro est redonné, et un fichier pour chacun, car
-  une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Là où le système cache les autres
-  processus, comme dans certains bacs à sable, tous passent pour fermés : le skill interroge aussi `claude agents`.
-  `process.none` est celui d’un agent qui n’en nomme aucun.
+  une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Ce qu’on ne peut pas savoir est
+  inconnu, jamais fermé : un shell qui ne peut pas lire le départ du processus de l’agent qui demande, ou du sien quand
+  aucun n’est nommé, n’est pas renseigné sur les processus, comme là où un bac à sable refuse ps. De même pour un agent
+  qui ne nomme aucun processus, `process.none`. Non couvert : un espace de processus Linux à part, avec un agent qui
+  n’en nomme aucun.
 - **Ligamen montre, l’agent arrête.** Un programme hérite de l’identifiant de la conversation qui l’a lancé : aucun
   registre n’est donc tenu. Cela prouve qui l’a lancé, pas qui s’en sert : le shell n’arrête rien. Un programme est
   laissé quand aucun processus d’agent vivant n’est parmi ses ancêtres. Un parent qui vaut 1 serait le mauvais test : la
@@ -222,4 +224,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, dfbb301e3b50 -->
+<!-- From docs/architecture.md, 286821ee80e2 -->

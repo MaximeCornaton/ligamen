@@ -2,6 +2,8 @@
 
 # The process of an agent that names none.
 NO_PROCESS=none
+# Set once, see sees_processes.
+SEES=
 
 # An id becomes a path: nothing but letters, digits and dashes.
 is_id() {
@@ -138,24 +140,39 @@ look_at() {
 process_runs() {
   START=
   from "$1" "$2" read_start
-  kill -0 "${2#*.}" 2>/dev/null && [ "$(start_of "${2#*.}")" = "$START" ]
+  kill -0 "${2#*.}" 2>/dev/null || return
+  # One written where the start could not be read says only that its number is in use.
+  [ -z "$START" ] || [ "$(start_of "${2#*.}")" = "$START" ]
 }
 
-# No process to ask about says that the conversation is open and nothing more.
-look_at_process() {
-  if [ "$2" = "process.$NO_PROCESS" ]; then
-    [ "$RUNS" = yes ] || RUNS=unknown
-    return
+# Whether this shell is told of the processes of the agents. It is not where it cannot read the start of that of the
+# agent that asks, or of its own where none is named, as in a sandbox that refuses ps or hides the other processes.
+# Asked once: it can cost a process.
+sees_processes() {
+  if [ -z "$SEES" ]; then
+    witness=${MY_PROCESS:-$NO_PROCESS}
+    [ "$witness" != "$NO_PROCESS" ] || witness=$$
+    if [ -n "$(start_of "$witness")" ]; then SEES=yes; else SEES=no; fi
   fi
-  if process_runs "$1" "$2"; then RUNS=yes; fi
+  [ "$SEES" = yes ]
+}
+
+# What cannot be told is unknown, never no: the conversation of an agent that names no process, and one whose process
+# cannot be seen.
+look_at_process() {
+  if [ "$2" != "process.$NO_PROCESS" ]; then
+    ! process_runs "$1" "$2" || { RUNS=yes && return; }
+    ! sees_processes || return 0
+  fi
+  [ "$RUNS" = yes ] || RUNS=unknown
 }
 
 look_at_processes() {
   each "$1" process look_at_process
 }
 
-# is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
-# with none to ask about, else no. Its work can have been taken while it stayed open.
+# is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when that cannot be told,
+# else no. Its work can have been taken while it stayed open.
 is_running() {
   RUNS=no
   each_folder "$1" look_at_processes
@@ -213,6 +230,7 @@ here() {
   }
   ids | while IFS= read -r id; do
     [ "$id" != "$ME" ] || continue
+    is_id "$id" || continue
     look_at "$id"
     is_place "$project" || is_place "$folder" || continue
     "$1" "$id" || continue

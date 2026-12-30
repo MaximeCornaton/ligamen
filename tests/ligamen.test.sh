@@ -64,7 +64,7 @@ if [ ! -r /proc/self/stat ]; then
   start c resume
   check 'a system that does not say when a process started still says that it runs' is "$(offered)" ''
   mv "$store/c/process.$$" "$store/c/process.999999"
-  check 'but not once it is gone' is "$(offered)" 'c|cut in the middle of a turn|'
+  check 'and once it is gone, nothing says that it ended' is "$(offered)" 'c|cut, or still at work|'
   rm "$base/bin/ps"
 fi
 
@@ -294,6 +294,8 @@ printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" 
 printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
 chmod +x "$base/bin/"*
 opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+# closing <id>: the same of one that is not known to be closed.
+closing() { printf '  once it is closed, in %s: claude --resume %s "go on"' "$base/project" "$1"; }
 # link <id>: what opens it in a tab of VS Code.
 link() { printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%%67%%6f%%20%%6f%%6e' "$1"; }
 # reopened [surface]: what reopen says, without the times.
@@ -303,9 +305,9 @@ line() { printf '  in %s: claude --resume %s "go on"' "$base/project" "$1"; }
 touch -t 202612010000 "$store/a"
 check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
-check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): opened
+check 'reopen says what it did of each, and the line that opens it' is "$(reopened)" "Name: NEWS (paused): its link was sent
 $(line p)
-Name: POEMS (paused): opened
+Name: POEMS (paused): its link was sent
 $(line a)"
 check 'a tab of VS Code for each, the same conversation' is "$(opened)" "$(link p)
 $(link a)"
@@ -314,18 +316,18 @@ rm -r "$store/p"
 # The window that was opened tells its start: from then on it is open, to a second reopen as to the list.
 start a resume >/dev/null
 check 'one that is open is not opened again' is "$(reopened)$(opened)" "Name: POEMS (paused): still open
-$(line a)"
+$(closing a)"
 event a SessionEnd
 check 'closed at once, it is opened again' is "$(reopened >/dev/null && opened)" "$(link a)"
 echo 'no process' >"$store/a/process.none"
 check 'nor is one that may still be open' is "$(reopened)$(opened)" "Name: POEMS (paused): not opened: it may still be open
-$(line a)"
+$(closing a)"
 rm "$store/a/process.none"
 start a resume >/dev/null
 ask a
 finish a
 event a SessionEnd
-check 'a note stays true once its conversation has gone on' is "$(reopened)" "Name: POEMS (paused): opened
+check 'a note stays true once its conversation has gone on' is "$(reopened)" "Name: POEMS (paused): its link was sent
 $(line a)"
 rm "$base/links"
 check 'where no link opens one, the line is all' is "$(reopened terminal)$(opened)" "Name: POEMS (paused): not opened: no link opens it here
@@ -337,6 +339,7 @@ chmod +x "$base/bin/$opener"
 check 'what does not open is not said to be' holds "$(reopened)" 'POEMS (paused): could not be opened'
 mv "$base/$opener" "$base/bin/$opener"
 git -C "$base/project" worktree list | grep -q "$base/tree" || git -C "$base/project" worktree add -q "$base/tree"
+check 'where no link opens one, that is the reason, whatever the folder' holds "$(within "$base/tree" as t reopen terminal 2>/dev/null)" 'not opened: no link opens it here'
 check 'a link opens only what is of the folder of the window' is "$(within "$base/tree" start t >/dev/null; within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: POEMS (paused): not opened: not of the folder of this window
 $(line a)"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
@@ -353,16 +356,16 @@ check 'and nothing opens' is "$(opened)" ''
 afresh
 ended ask c >/dev/null
 start d >/dev/null
-check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): opened'
+check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
 rm "$base/links"
 ended start c resume >/dev/null
-check 'closed before a word, it is still cut' holds "$(reopened)" 'cut in the middle of a turn): opened'
+check 'closed before a word, it is still cut' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
 start c resume >/dev/null
 ask c
 check 'at work again, it is not offered' is "$(reopened)" ''
 : >"$store/c/process.999999"
 rm "$store/c/process.$$"
-check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of a turn): opened'
+check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of a turn): its link was sent'
 start c resume >/dev/null
 finish c
 event c SessionEnd
@@ -373,9 +376,45 @@ rm -f "$base/bin/sleep" "$base/links"
 big() { event c SessionStart "{\"source\":\"resume\",\"context_tokens\":$1,\"prompt_cache_likely_expired\":true}"; }
 check 'from the size named' is "$(big 150000)" '{"systemMessage":"Ligamen: 150000 tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue c."}'
 check 'not under it' is "$(big 149999)" ''
+check 'a number too long to compare says nothing' is "$(big 99999999999999999999999 2>&1)" ''
+ended ask w >/dev/null
+check 'a hook gives one object' lacks "$(event c SessionStart '{"source":"startup","context_tokens":200000}')" 'tokens go with'
 # A hook gives one object: where nothing was kept yet, it is the greeting.
 afresh
 check 'where nothing was kept, the greeting is all' lacks "$(big 150000)" 'tokens go with'
+
+# What cannot be told of a process is unknown, never ended: who asks does not see its own agent, as in a sandbox.
+afresh
+ended ask c >/dev/null
+unseeing() (PID=999999 && as d "$@" 2>/dev/null)
+check 'one that may still be at work is not said to be cut' holds "$(unseeing reopen vscode)" '(cut, or still at work, last written '
+check 'and is not opened' holds "$(unseeing reopen vscode)" '): not opened: it may still be open'
+check 'its line is to be typed once it is closed' holds "$(unseeing reopen vscode)" "$(closing c)"
+check 'and nothing opens' is "$(opened)" ''
+check 'nor is it read as closed' holds "$(unseeing read c)" 'still open: unknown'
+ask c >/dev/null
+echo >"$store/c/process.$$"
+check 'a start that could not be written says that it runs' is "$(offered)" ''
+
+# One that is opened while the others are: the second has started when its turn comes.
+afresh
+ended pause a POEMS >/dev/null
+ended pause p NEWS >/dev/null
+touch -t 202612010000 "$store/a"
+start d >/dev/null
+cp "$base/bin/$opener" "$base/$opener"
+printf '#!/bin/sh\nprintf "{}" | CLAUDE_CODE_SESSION_ID=a CLAUDE_PID=%s "$SH" "$ROOT/bin/ligamen" hook claude SessionStart\n' "$$" >"$base/bin/$opener"
+check 'is not opened then' holds "$(export SH ROOT="$root" && reopened)" 'Name: POEMS (paused): still open'
+mv "$base/$opener" "$base/bin/$opener"
+
+# Nothing that is not an id is one, and no folder moves the cursor of who reads it.
+cp -R "$store/p" "$store/not an id"
+check 'a folder of the store that no id names is left alone' is "$(offered | cut -d'|' -f1 | tr '\n' ' ')" 'a p '
+odd=$base/$(printf 'od\033d')
+mkdir "$odd"
+within "$odd" ended pause o ODD >/dev/null
+check 'a folder is shown without what moves a cursor' holds "$(within "$odd" as n reopen 2>/dev/null)" "in $base/odd: claude --resume o"
+check 'when it is read too' holds "$(as n read o)" "folder: $base/odd"
 
 # Listed with when it was written, whatever a look did to its folder.
 afresh

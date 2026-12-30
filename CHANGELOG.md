@@ -9,6 +9,10 @@
 - A conversation opened again that sends 150,000 tokens or more with each request is said to you to be large, with the
   way to go on in a new one.
 - The command that gave prompts to paste is gone.
+- Where processes cannot be seen, as in some sandboxes, a conversation is no longer read as closed: it is said that
+  it may still be open, and it is not opened.
+- Under one that is open, or may be, the line says to close it first. A link is said to be sent, not to have opened.
+- A folder is shown without control characters, and what the store holds that no id names is left alone.
 
 ## 0.9.1
 

@@ -87,6 +87,11 @@ work_name() {
   fi | plain
 }
 
+# That of the work looked at, without what moves a cursor.
+shown_folder() {
+  printf %s "$FOLDER" | plain
+}
+
 last_written() {
   printf 'last written %s' "$(written "$1")"
 }
@@ -161,10 +166,12 @@ tell_holder() {
 # The note is last, after a line that says so: whatever it holds, it cannot pass for the rest. The last
 # one written speaks for the whole line of conversations that did this work.
 act_read() {
+  # Read from any shell, of one agent or of none: who asks only tells whether processes can be seen.
+  find_agent 2>/dev/null || :
   is_known "$1" || return
   look_at "$1"
   is_running "$1"
-  printf 'state: %s\nstill open: %s\nfolder: %s\n' "$STATE" "$RUNS" "$FOLDER"
+  printf 'state: %s\nstill open: %s\nfolder: %s\n' "$STATE" "$RUNS" "$(shown_folder)"
   tell_holder "$1"
   kept_in "$1"
   dated "$1"
@@ -276,10 +283,11 @@ open_again() {
     yes) echo 'still open' && return ;;
     unknown) echo 'not opened: it may still be open' && return ;;
   esac
-  [ "$FOLDER" = "$2" ] || { echo 'not opened: not of the folder of this window' && return; }
   link=$("${owner}_link" "$surface" "$1" "$GO_ON") || { echo 'not opened: no link opens it here' && return; }
+  [ "$FOLDER" = "$2" ] || { echo 'not opened: not of the folder of this window' && return; }
   open_link "$link" >/dev/null || { echo 'could not be opened' && return; }
-  echo opened
+  # Where it arrived is not told back.
+  echo 'its link was sent'
   sleep "$OPEN_GAP"
 }
 
@@ -291,7 +299,8 @@ reopen_one() {
   fate=$(open_again "$1" "$2")
   name=$(work_name "$1")
   printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$fate"
-  if [ -d "$FOLDER" ]; then place="in $FOLDER"; else place='its folder is gone, from any'; fi
+  if [ -d "$FOLDER" ]; then place="in $(shown_folder)"; else place='its folder is gone, from any'; fi
+  [ "$RUNS" = no ] || place="once it is closed, $place"
   printf '  %s: %s\n' "$place" "$("${owner}_resume" "$1" "$GO_ON")"
 }
 

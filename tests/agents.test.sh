@@ -120,6 +120,9 @@ check 'a Claude Code conversation asked from Codex gives the line of Claude Code
 check 'and no chat of the Codex app' is "$(opened)" ''
 sed -i.bak 3d "$store/a/where" && rm "$store/a/where.bak"
 check 'one kept before the agent was written is taken for that of who asks' holds "$(in_codex k reopen app 2>/dev/null)" 'codex resume a'
+sed -i.bak '$s/$/\
+claude codex/' "$store/a/where" && rm "$store/a/where.bak"
+check 'and so is one whose line names no agent' holds "$(as d reopen 2>&1)" 'claude --resume a'
 rm -f "$base/links"
 
 # Two agents, or none.
