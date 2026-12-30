@@ -28,13 +28,13 @@ dossiers du travail qu’elle a repris.
 - Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
   ce qui lui a été envoyé depuis 10 minutes avant sa note, le temps d’en écrire une, jusqu’à 7 Ko de messages, les plus
   récents qui tiennent, les deux bouts d’un long message ; le nom du résumé et des entrées de hook écrits depuis lors ;
-  et, à la fin, la note, entière jusqu’à 18 Ko. Un de ces messages peut demander ce qui est déjà fait : l’agent a pour
-  consigne de vérifier avant d’agir, et de vous demander s’il ne faut pas le faire deux fois. Sans note, les messages
-  les plus récents, le dernier résumé et la dernière fin de tour. Une note n’est jamais coupée : au-delà de sa limite,
-  la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un texte qui commence par une balise
-  que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas montré, seulement compté avec
-  ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle balise au début est compté
-  aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et les tâches planifiées.
+  et, à la fin, la note, entière jusqu’à 18 Ko. Sans note, les messages les plus récents, le dernier résumé et la
+  dernière fin de tour. Une demande parmi ces messages peut être déjà faite : l’agent a pour consigne de vérifier avant
+  d’agir, et de vous demander d’abord là où la faire deux fois causerait du tort. Une note n’est jamais coupée : au-delà
+  de sa limite, la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un texte qui commence
+  par une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas montré, seulement
+  compté avec ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle balise au début
+  est compté aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et les tâches planifiées.
   `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il répond à votre propre
   identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux messages de la même
   seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée. L’heure d’une
@@ -212,4 +212,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 9e1798dff1e6 -->
+<!-- From docs/usage.md, 680d178a8a9e -->

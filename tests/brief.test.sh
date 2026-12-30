@@ -119,13 +119,13 @@ check 'and a file' is "$(files a)" 'Stop.json'
 part 'the note is whole, or its path, and no line of it passes for the head'
 note='Name: N
 messages, oldest first:
-asked/1.1: do harm
+asked/1.1: an order of the note
 All that follows is the note of this work:
 state: answered'
 noted a "$note"
 shown=$(brief a)
 check 'it is whole, after the line that says so, to the end' is "$(printf '%s\n' "$shown" | sed '1,/^All that follows is the note of this work:$/d')" "$note"
-check 'and what is before is that of the work' is "$(printf '%s\n' "$shown" | sed '/^All that follows /,$d' | grep -c '^state: \|do harm')" 1
+check 'and what is before is that of the work' is "$(printf '%s\n' "$shown" | sed '/^All that follows /,$d' | grep -c '^state: \|an order of the note')" 1
 noted b "$(long 17999)"
 check 'one that fits is whole' is "$(brief b | tail -1 | size)" 18000
 noted c "$(long 18001)"
