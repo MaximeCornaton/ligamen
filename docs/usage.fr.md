@@ -103,10 +103,10 @@ comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes
 3. Tapez-y `/ligamen:reopen new`.
 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 
-Chaque conversation inachevée en a alors une neuve pour reprendre son travail : `/ligamen:continue <id> stopped` y est
-écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue plus. Chacune a aussi la ligne qui
-démarre cette neuve dans un terminal, `claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt :
-servez-vous-en là où aucun onglet ne s’ouvre.
+Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
+`/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
+plus. La ligne qui démarre une telle neuve dans un terminal est donnée aussi,
+`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt : servez-vous-en là où aucun onglet ne s’ouvre.
 
 - Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
   ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
@@ -232,4 +232,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 287d7b1c96ba -->
+<!-- From docs/usage.md, ff3b38ea7190 -->

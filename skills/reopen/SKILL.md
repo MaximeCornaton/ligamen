@@ -17,7 +17,7 @@ Where the person asked to open them, here or in their message: "$ARGUMENTS"
    in the window in front: before `vscode` or `app`, tell them to stay in this window until it has ended.
 3. Give the person all that it printed but its last line, a rule for you. In one asked to open, they send `go on`,
    written already where the link can, or with `new` they close the old one and press Enter on what is written. Without
-   `new`, a tab that shows no earlier message is a new one: send nothing there, close it and use its command. Each
-   other one, they open by its command, once it is closed: with `new`, by the first of its two, which starts work at
-   once. Take none over yourself: with `new`, each new conversation takes its own, else the skill `ligamen:continue`
-   is only for one too large to read again, or refused.
+   `new`, a tab that shows no earlier message is a new one: send nothing there, close it and use its command. Each other
+   one, they open by its command, once it is closed: where it has two, by the first, which starts work at once. Take
+   none over yourself: with `new`, each new conversation takes its own, else the skill `ligamen:continue` is only for
+   one too large to read again, or refused.

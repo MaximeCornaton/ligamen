@@ -97,10 +97,10 @@ that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`:
 3. Type `/ligamen:reopen new` there.
 4. Press Enter in each tab that opens.
 
-Each unfinished conversation then has a new one to take its work over: `/ligamen:continue <id> stopped` is written
-there and not sent, and your Enter is your word that the old one goes on no more. Each also has the line that starts
-that new one in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once: use it where no tab
-opens.
+Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
+written there and not sent, and your Enter is your word that the old one goes on no more. The line that starts such a
+new one in a terminal is given too, `claude "/ligamen:continue <id> stopped"`, which starts work at once: use it where no
+tab opens.
 
 - One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
   before you press Enter. At a usage limit it goes on by itself at the reset.
