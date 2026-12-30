@@ -105,12 +105,7 @@ check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr
 
 # Each conversation is opened again by its own agent, whichever asks.
 afresh
-printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/open"
-cp "$base/bin/open" "$base/bin/xdg-open"
-# No wait between two openings. `ended` still waits for real.
-printf '#!/bin/sh\n[ "$1" != 60 ] || exec /bin/sleep 60\n' >"$base/bin/sleep"
-chmod +x "$base/bin/"*
-opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+links_kept
 codex_pause x VERSES >/dev/null
 codex_end x
 start d >/dev/null

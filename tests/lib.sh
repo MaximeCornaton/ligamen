@@ -106,6 +106,16 @@ at() {
   rm "$base/now"
 }
 
+# links_kept: from then on a link is written down and never opened, and the gap between two is only counted: `ended`
+# still waits for real. opener: the program by which this system opens one. opened: the links since the last look.
+links_kept() {
+  if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
+  printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
+  printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
+  chmod +x "$base/bin/$opener" "$base/bin/sleep"
+}
+opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+
 # program <NAME>: the sentence that the program holds under that name, never to be copied in a test.
 program() (
   for part in basics store hooks acts; do . "$root/lib/$part.sh"; done

@@ -2,12 +2,7 @@
 # The same conversations opened again, by their id.
 . "$(dirname "$0")/lib.sh"
 
-if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
-printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
-# The gap between two openings is only counted. `ended` still waits for real.
-printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
-chmod +x "$base/bin/"*
-opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+links_kept
 # closing <id>: the same of one that is not known to be closed.
 closing() { printf '  once it is closed, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 # asked <id>: the same of one that was asked to open, which two windows would open twice.
