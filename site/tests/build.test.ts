@@ -127,6 +127,15 @@ describe("what is published", () => {
       expect(html).toContain(`>${addresses.AUTHOR.name}</a>`);
     },
   );
+  test.each(HOMES)("%s gives a program its source and its licence", async (page) => {
+    const [data = ""] = textsOf(await read(page), 'script[type="application/ld+json"]');
+    const software = JSON.parse(data);
+    expect(software.sameAs).toBe(addresses.SOURCE);
+    // The manifest names the licence, the page gives its text: they are of one version of one licence.
+    const [, version] = software.license.match(/apache\.org\/licenses\/LICENSE-([\d.]+)$/) ?? [];
+    const manifest = join(repository, ".claude-plugin/plugin.json");
+    expect(`Apache-${version}`).toBe((await Bun.file(manifest).json()).license);
+  });
   test("no control is shown until the script of its page ran: none came, it failed or it is late", async () => {
     const all = await Promise.all(
       PAGES.map(async (page) => ({ html: await read(page), css: await sheetOf(page) })),

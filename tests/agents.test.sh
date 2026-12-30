@@ -48,8 +48,7 @@ codex_hook '"$PLUGIN_ROOT"/bin/ligamen hook codex UserPromptSubmit' 'oops'
 check 'nor does one whose input, not JSON, would pass for an id' is "$(ls "$store" | grep -v new)" 'x
 y'
 
-# Codex, then Claude.
-afresh
+part 'Codex, then Claude'
 codex_ask x >/dev/null
 check 'a turn that runs or was cut cannot be told apart' is "$(offered)" 'x|cut, or still at work|first words: say "session_id":"other"'
 check 'and that is said' is "$(running x)" unknown
@@ -65,8 +64,7 @@ check 'which is told as much when it starts' holds "$(start c)" 'in this project
 check 'and takes it' is "$(as c take x)" 'taken over: x'
 check 'the Codex conversation hears of it' holds "$(codex_ask x)" 'conversation c took over the earlier work'
 
-# Claude, then Codex.
-afresh
+part 'Claude, then Codex'
 pause a POEMS >/dev/null
 codex_start x >/dev/null
 check 'Codex takes what was paused in Claude Code' is "$(in_codex x take a)" 'taken over: a'
@@ -82,19 +80,16 @@ check 'a failed turn too' is "$(in_codex x take a)" 'taken over: a'
 in_codex x forget >/dev/null
 check 'and finished in Codex, it is offered no more' is "$(codex_end x && offered)" ''
 
-# A process that runs says more than the absence of one.
-afresh
+part 'a process that runs says more than the absence of one'
 ask a >/dev/null
 : >"$store/a/process.none"
 check 'a living process wins over none to ask about' is "$(running a)" yes
 
-# Codex names no process: what it sees of its own shell says that it is told of those of others.
-afresh
+part 'Codex names no process: what it sees of its own shell says that it is told of those of others'
 ended ask a >/dev/null
 check 'one whose process has ended is read as closed from Codex too' is "$(in_codex x read a | sed -n 's/^still open: //p')" no
 
-# Two takers of two agents.
-afresh
+part 'two takers of two agents'
 pause w ONE >/dev/null
 check 'one wins' is "$(
   as c take w 2>/dev/null &
@@ -103,14 +98,8 @@ check 'one wins' is "$(
 )" 'taken over: w'
 check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1
 
-# Each conversation is opened again by its own agent, whichever asks.
-afresh
-printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/open"
-cp "$base/bin/open" "$base/bin/xdg-open"
-# No wait between two openings. `ended` still waits for real.
-printf '#!/bin/sh\n[ "$1" != 60 ] || exec /bin/sleep 60\n' >"$base/bin/sleep"
-chmod +x "$base/bin/"*
-opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
+part 'each conversation is opened again by its own agent, whichever asks'
+gaps_counted
 codex_pause x VERSES >/dev/null
 codex_end x
 start d >/dev/null
@@ -131,8 +120,7 @@ claude codex/' "$store/a/where" && rm "$store/a/where.bak"
 check 'and so is one whose line names no agent' holds "$(as d reopen 2>&1)" 'claude --resume a'
 rm -f "$base/links"
 
-# Two agents, or none.
-afresh
+part 'two agents, or none'
 pause a POEMS >/dev/null
 both() (export CODEX_THREAD_ID=x CODEX_SESSION_ID=x && as c "$@")
 check 'in the shell of two agents, nothing is guessed' holds "$(both take a 2>&1)" 'two agents, claude and codex'

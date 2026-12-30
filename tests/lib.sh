@@ -11,6 +11,12 @@ store=$HOME/.ligamen
 export PATH="$base/bin:$PATH"
 # The tests may run inside an agent.
 unset CLAUDE_CODE_SKIP_PROMPT_HISTORY CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_PROJECT_DIR CODEX_THREAD_ID CODEX_SESSION_ID PLUGIN_ROOT
+# No test opens a real link: opener, the program by which this system opens one, only writes it down.
+if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
+printf '#!/bin/sh\ncat >/dev/null\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/$opener"
+chmod +x "$base/bin/$opener"
+# opened: the links since the last look.
+opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
 failures=0
 checks=0
 
@@ -20,12 +26,13 @@ check() {
   shift
   "$@" || {
     failures=$((failures + 1))
-    printf 'FAIL: %s\n' "$what"
+    printf 'FAIL: %s%s\n' "${PART:+$PART: }" "$what"
   }
 }
 not() { ! "$@"; }
 is() { [ "$1" = "$2" ] || { printf '  got: %s\n' "$1"; return 1; }; }
 holds() {
+  [ -n "$2" ] || { echo '  nothing to look for'; return 1; }
   case $1 in *"$2"*) return 0 ;; esac
   printf '  got: %s\n' "$1"
   return 1
@@ -87,6 +94,52 @@ offered() {
   rm -r "$store/new"
 }
 afresh() { rm -rf "${store:?}"; }
+# part <what it holds>: begins a part of a test, with nothing kept, so that none leans on the one before it. A failure
+# says its name.
+part() {
+  PART=$1
+  afresh
+}
+
+# add_worktree <folder>: a second worktree of the project, which is given a repository and a commit for it.
+add_worktree() {
+  git -C "$base/project" init -q &&
+    git -C "$base/project" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m one &&
+    git -C "$base/project" worktree add -q "$1"
+}
+
+# days_ago <days>: that day at midnight, as `touch -t` takes it. What is old is swept: a day written out would in
+# time pass that bound.
+days_ago() { date -v-"$1"d +%Y%m%d0000 2>/dev/null || date -d "$1 days ago" +%Y%m%d0000; }
+
+# stepped_clock: from then on each look at the clock is a second after the one before, or the time that `at` says:
+# inside one second the order is that of process ids, which start again from the lowest at any moment.
+stepped_clock() {
+  printf '#!/bin/sh
+[ "$1" = +%%s ] || exec /bin/date "$@"
+cat "%s" 2>/dev/null && exit
+echo >>"%s"
+echo $((1500000000 + $(wc -l <"%s")))\n' "$base/now" "$base/ticks" "$base/ticks" >"$base/bin/date" && chmod +x "$base/bin/date"
+}
+# at <seconds> <function...>
+at() {
+  echo "$1" >"$base/now"
+  shift
+  "$@"
+  rm "$base/now"
+}
+
+# gaps_counted: from then on the gap between two openings is only counted: `ended` still waits for real.
+gaps_counted() {
+  printf '#!/bin/sh\n[ "$1" = 60 ] && exec /bin/sleep 60\necho gap >>"%s"\n' "$base/gaps" >"$base/bin/sleep"
+  chmod +x "$base/bin/sleep"
+}
+
+# program <NAME>: the sentence that the program holds under that name, never to be copied in a test.
+program() (
+  for part in basics store hooks acts; do . "$root/lib/$part.sh"; done
+  eval "printf '%s' \"\${$1:-the program holds no $1}\""
+)
 
 done_testing() {
   printf '%s: %s checks, %s failures (%s)\n' "${0##*/}" "$checks" "$failures" "$SH"
