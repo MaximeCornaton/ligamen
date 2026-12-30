@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { $, Glob } from "bun";
 import { controlsOf } from "menisk/site/kit/build/controls.ts";
+import { textsOf } from "menisk/site/kit/build/elements.ts";
 import { picturesIn, shownOnGitHub } from "menisk/site/kit/build/markdown.ts";
 import { scriptOf } from "menisk/site/kit/build/written.ts";
 import { rulesOf, selectorsOf } from "menisk/site/kit/css.ts";
@@ -59,22 +60,6 @@ const known = (address: string) =>
 const BASE = new URL(addresses.SITE).pathname;
 const TOLD = /document\.cookie|sendBeacon/;
 const repository = join(import.meta.dir, "../..");
-
-/** The text of each element of `html` that `selector` matches, as written, read by a parser. */
-function textsOf(html: string, selector: string): string[] {
-  const texts: string[] = [];
-  new HTMLRewriter()
-    .on(selector, {
-      element() {
-        texts.push("");
-      },
-      text({ text }) {
-        texts.push(texts.pop() + text);
-      },
-    })
-    .transform(html);
-  return texts;
-}
 
 describe("what is published", () => {
   let out = "";
