@@ -130,10 +130,7 @@ read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
   IFS= read -r OWNER
-  while IFS= read -r place; do
-    EARLIER="$EARLIER
-$place"
-  done
+  while IFS= read -r place; do add_earlier "$place"; done
 }
 
 read_state() {

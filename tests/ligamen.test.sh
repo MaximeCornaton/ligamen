@@ -285,15 +285,15 @@ check 'nor is it offered to another that has none' is "$(offered "$base/nowhere"
 
 # Claude Code resumes a conversation from any folder, and then tells that one as its project. Its work is of each.
 afresh
-mkdir -p "$base/one/inner" "$base/two/inner"
-git -C "$base/two" init -q
+mkdir -p "$base/one/first" "$base/one/other" "$base/two/inner"
+for project in one two; do git -C "$base/$project" init -q; done
 # resumed <folder>: the conversation m, resumed there. place: where it is kept to be, now and before.
 resumed() { within "$1" start m resume >/dev/null; }
 place() { cat "$store/m/where"; }
-within "$base/one" pause m MOVED >/dev/null
+within "$base/one/first" pause m MOVED >/dev/null
 resumed "$base/two"
 moved='m|paused|Name: MOVED'
-check 'resumed from another folder, a work is still offered in its project' is "$(offered "$base/one")" "$moved"
+check 'resumed from another folder, a work is still offered in all its project' is "$(offered "$base/one") $(offered "$base/one/other")" "$moved $moved"
 check 'and in all the project where it runs now' is "$(offered "$base/two") $(offered "$base/two/inner")" "$moved $moved"
 back_and_forth() { resumed "$base/one" && resumed "$base/two"; }
 back_and_forth
@@ -304,6 +304,8 @@ within "$base/two" pause m MOVED >/dev/null
 check 'a pause forgets none' is "$(offered "$base/one")" "$moved"
 within "$base/two" ended as n take m >/dev/null
 check 'nor does a conversation that takes the work' is "$(offered "$base/one")" 'n|ended with work it had taken over|Name: MOVED'
+rm -rf "$base/one/.git"
+check 'and its folder is known once it is no longer a repository' is "$(offered "$base/one/first")" 'n|ended with work it had taken over|Name: MOVED'
 resumed "$base/nowhere"
 check 'one that never was in a known project has none' is "$(sed -n 1p "$store/m/where")" ''
 rm -r "$store/m"
@@ -312,6 +314,13 @@ resumed "$base/nowhere"
 check 'a project that is known is not replaced by nothing' is "$(place)" "$base/one
 $base/nowhere
 claude"
+two_lines="$base/new
+line"
+mkdir "$two_lines"
+for time in 1 2 3; do resumed "$two_lines"; done
+once=$(place)
+resumed "$two_lines"
+check 'nor is more kept each time of a folder with a line break in its name, after the first ones' is "$(place)" "$once"
 
 # Opened again: the same conversation, by its id.
 afresh

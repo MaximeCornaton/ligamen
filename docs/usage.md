@@ -59,7 +59,8 @@ setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one to
 
 - One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
   type its line.
-- One whose earlier work another took over is not opened and gets no line: that other is named.
+- One whose earlier work another took over is not opened: that other is named. Its line comes without `go on`, which
+  would take the work back.
 - A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
   conversation: send nothing there, close it and use the line.
 - A tab needs version 2.1.72 of the VS Code extension. Where the conversation is gone, as after Claude Code deletes it
