@@ -371,9 +371,10 @@ reopen_one() {
     :same) tab=$1 new='' again=$GO_ON todo="send \"$GO_ON\"" ;;
     :new) tab='' new=$("${owner}_successor" "$1") again='' todo='press Enter' ;;
   esac
+  said=${new:-$again}
   if [ "$RUNS" = no ]; then closed=''; else closed='once it is closed, '; fi
   if may_open "$opens" "$STATE" "$RUNS" "$HOLDER" &&
-    open_tab "$([ -z "${new:-$again}" ] || "${owner}_link" "$surface" "$tab" "${new:-$again}")" "$tab" "$2" "$todo"; then
+    open_tab "$([ -z "$said" ] || "${owner}_link" "$surface" "$tab" "$said")" "$tab" "$2" "$todo"; then
     only='only if it did not open, '
   else
     only=$closed
