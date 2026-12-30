@@ -64,8 +64,8 @@ folder of the window. The line needs the `claude` command, which the VS Code ext
 setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused. [After
 a change of account](#after-a-change-of-account), the unfinished ones open as new ones instead.
 
-- One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
-  type its line.
+- The same conversation is not opened while it is open, or may be: two windows on one can lose messages. Close it
+  before you type its line.
 - One whose earlier work another took over is not opened: that other is named. Its line comes without `go on`, which
   would take the work back.
 - A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
@@ -88,19 +88,24 @@ reset: close it first.
 
 ## After a change of account
 
-After a change of account, Claude Code refuses to go on with a conversation of the old one. Ligamen keeps nothing of
-accounts, so you say it:
+After a change of account, Claude Code may not go on with a conversation of the old one: it stops and asks how, or says
+that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`:
 
-1. Sign in with the new account.
-2. Open one new window.
-3. Say "reopen my conversations, I changed account".
+1. Close the old windows.
+2. Open one new window on your project.
+3. Type `/ligamen:reopen new` there.
 4. Press Enter in each tab that opens.
 
 Each unfinished conversation then has a new one to take its work over: `/ligamen:continue <id> stopped` is written
-there, and your Enter is your word that the old one goes on no more. Close the old windows: one that is open at a usage
-limit goes on by itself at the reset. One that is open is not opened, unless its last turn failed: close it first. In a
-terminal, no link opens one: run the line that starts a new one, `claude "/ligamen:continue <id> stopped"`, given for
-each. A conversation of Codex gets its own line only.
+there and not sent, and your Enter is your word that the old one goes on no more. Each also has the line that starts
+that new one in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once: use it where no tab
+opens.
+
+- One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
+  before you press Enter. At a usage limit it goes on by itself at the reset.
+- One that is open otherwise is not opened: close it, then use its line.
+- One whose earlier work another conversation took has no new one: that other is named.
+- A conversation of Codex gets its own line only.
 
 For one conversation whose whole history matters, there is another way: "Continue in a copy" of Claude Code. The copy is
 another conversation that does not have the messages of the one it comes from: run `/ligamen:continue <old id>` in the

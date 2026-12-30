@@ -69,8 +69,8 @@ voir [son installation](https://code.claude.com/docs/en/setup). `/ligamen:contin
 pour être relue, ou refusée. [Après un changement de compte](#après-un-changement-de-compte), les inachevées s’ouvrent
 plutôt comme des neuves.
 
-- Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
-  messages. Fermez-la avant de taper sa ligne.
+- La même conversation n’est pas rouverte tant qu’elle est ouverte, ou peut l’être : deux fenêtres sur une
+  conversation peuvent perdre des messages. Fermez-la avant de taper sa ligne.
 - Celle dont une autre a repris le travail précédent n’est pas rouverte : cette autre est nommée. Sa ligne vient sans
   `go on`, qui reprendrait ce travail.
 - Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
@@ -94,20 +94,25 @@ limite d’usage continue toute seule quand la limite est levée : fermez-la d�
 
 ## Après un changement de compte
 
-Après un changement de compte, Claude Code refuse de continuer une conversation de l’ancien. Ligamen ne garde rien sur
-les comptes : c’est vous qui le dites.
+Après un changement de compte, Claude Code peut ne pas continuer une conversation de l’ancien : il s’arrête et demande
+comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes : c’est vous qui le dites, avec `new`.
 
-1. Connectez-vous avec le nouveau compte.
-2. Ouvrez une seule nouvelle fenêtre.
-3. Dites « rouvre mes conversations, j’ai changé de compte ».
+1. Fermez les anciennes fenêtres.
+2. Ouvrez une seule nouvelle fenêtre sur votre projet.
+3. Tapez-y `/ligamen:reopen new`.
 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 
 Chaque conversation inachevée en a alors une neuve pour reprendre son travail : `/ligamen:continue <id> stopped` y est
-écrit, et votre Entrée est votre parole que l’ancienne ne continue plus. Fermez les anciennes fenêtres : une
-conversation ouverte à une limite d’usage continue toute seule quand la limite est levée. Celle qui est ouverte n’est
-pas rouverte, sauf si son dernier tour a échoué : fermez-la d’abord. Dans un terminal, aucun lien n’en ouvre : lancez la
-ligne qui en démarre une neuve, `claude "/ligamen:continue <id> stopped"`, donnée pour chacune. Une conversation de
-Codex n’a que sa propre ligne.
+écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue plus. Chacune a aussi la ligne qui
+démarre cette neuve dans un terminal, `claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt :
+servez-vous-en là où aucun onglet ne s’ouvre.
+
+- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
+  ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
+  quand la limite est levée.
+- Celle qui est ouverte autrement n’est pas ouverte : fermez-la, puis servez-vous de sa ligne.
+- Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée.
+- Une conversation de Codex n’a que sa propre ligne.
 
 Pour une conversation dont tout l’historique compte, il y a une autre voie : « Continue in a copy » de Claude Code. La
 copie est une autre conversation, qui n’a pas les messages de celle dont elle vient : lancez
@@ -226,4 +231,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 9e30534b92f3 -->
+<!-- From docs/usage.md, a172179a7f05 -->

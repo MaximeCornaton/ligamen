@@ -147,10 +147,11 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   Celle qu’on ne sait pas fermée, ou dont une autre tient le travail, n’est pas rouverte. Aucune réservation n’est
   écrite pendant qu’une fenêtre démarre : VS Code montre l’onglet qui est là, et SessionStart note le processus.
 - **Après un changement de compte, une nouvelle conversation reprend chaque travail, sur la parole de la personne.**
-  Claude Code refuse alors les anciennes, et aucun compte n’est lu ni aucun état gardé pour le savoir : la personne le
-  dit, et `reopen` reçoit `new`. Ce qui s’ouvre, c’est `may_take` avec `stopped`. La neuve reçoit le skill qui reprend le
-  travail, écrit et pas envoyé : l’Entrée est la parole de la personne. L’adaptateur dit ce prompt, et un agent qui n’en
-  a pas n’en ouvre pas de neuve.
+  Claude Code peut alors ne pas continuer les anciennes, et aucun compte n’est lu ni aucun état gardé pour le savoir : la
+  personne le dit, et `reopen` reçoit `new`. Ce qui s’ouvre, c’est `may_take` avec `stopped`, et ce qu’il dit encore de
+  celle qu’il laisse passer, comme qu’elle peut être ouverte, est dit sous elle aussi. La neuve reçoit le skill qui
+  reprend le travail, écrit et pas envoyé : l’Entrée est la parole de la personne. L’adaptateur dit ce prompt, et un agent
+  qui n’en a pas n’en ouvre pas de neuve.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait.
 
@@ -236,4 +237,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 4fc2c2ca0785 -->
+<!-- From docs/architecture.md, ee9f5d0fc31c -->
