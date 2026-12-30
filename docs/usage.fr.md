@@ -29,16 +29,16 @@ dossiers du travail qu’elle a repris.
   ce qui lui a été envoyé depuis 10 minutes avant sa note, le temps d’en écrire une, jusqu’à 7 Ko de messages, les plus
   récents qui tiennent, les deux bouts d’un long message ; le nom du résumé et des entrées de hook écrits depuis lors ;
   et, à la fin, la note, entière jusqu’à 18 Ko. Sans note, les messages les plus récents, le dernier résumé et la
-  dernière fin de tour. Une demande parmi ces messages peut être déjà faite : l’agent a pour consigne de vérifier avant
-  d’agir, et de vous demander d’abord là où la faire deux fois causerait du tort. Une note n’est jamais coupée : au-delà
-  de sa limite, la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un texte qui commence
-  par une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas montré, seulement
-  compté avec ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle balise au début
-  est compté aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et les tâches planifiées.
-  `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il répond à votre propre
-  identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux messages de la même
-  seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée. L’heure d’une
-  note est celle de son fichier : copiez `~/.ligamen` en gardant les dates, comme avec `cp -pR`.
+  dernière fin de tour. Avec ou sans note, ce que demande un message peut être déjà fait : l’agent a pour consigne de
+  vérifier avant d’agir, et de vous demander d’abord là où le faire deux fois causerait du tort. Une note n’est jamais
+  coupée : au-delà de sa limite, la fiche donne son nom, à lire en entier. Un message qui a la forme d’un relais, un
+  texte qui commence par une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, n’est pas
+  montré, seulement compté avec ceux qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une
+  telle balise au début est compté aussi. Tous restent sur le disque, avec la dernière réponse, les tâches de fond et
+  les tâches planifiées. `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il répond à
+  votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux messages
+  de la même seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
+  L’heure d’une note est celle de son fichier : copiez `~/.ligamen` en gardant les dates, comme avec `cp -pR`.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -67,10 +67,11 @@ n’est dans aucune des deux listes, et celle dont une autre a repris le travail
 un terminal, `claude --resume <id> "go on"`. Dans VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui
 est fermée et du dossier de la fenêtre. La ligne demande la commande `claude`, que l’extension VS Code n’ajoute pas :
 voir [son installation](https://code.claude.com/docs/en/setup). `/ligamen:continue` est pour celle qui est trop grosse
-pour être relue, ou refusée.
+pour être relue, ou refusée. [Après un changement de compte](#après-un-changement-de-compte), les inachevées s’ouvrent
+plutôt comme des neuves.
 
-- Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
-  messages. Fermez-la avant de taper sa ligne.
+- La même conversation n’est pas rouverte tant qu’elle est ouverte, ou peut l’être : deux fenêtres sur une
+  conversation peuvent perdre des messages. Fermez-la avant de taper sa ligne.
 - Celle dont une autre a repris le travail précédent n’est pas rouverte : cette autre est nommée. Sa ligne vient sans
   `go on`, qui reprendrait ce travail.
 - Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
@@ -94,9 +95,29 @@ limite d’usage continue toute seule quand la limite est levée : fermez-la d�
 
 ## Après un changement de compte
 
-Ligamen ne garde rien sur les comptes. Une fois le compte changé, ouvrez une nouvelle fenêtre et tapez
-`/ligamen:continue <id>`, avec l’identifiant que montre `ligamen list`. Si vous avez plutôt utilisé « Continue in a
-copy » de Claude Code, la copie est une autre conversation, qui n’a pas les messages de celle dont elle vient : lancez
+Après un changement de compte, Claude Code peut ne pas continuer une conversation de l’ancien : il s’arrête et demande
+comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes : c’est vous qui le dites, avec `new`.
+
+1. Fermez les anciennes fenêtres.
+2. Ouvrez une seule nouvelle fenêtre sur votre projet.
+3. Tapez-y `/ligamen:reopen new`.
+4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+
+Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
+`/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
+plus. La ligne qui démarre une telle neuve dans un terminal est donnée aussi,
+`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt : servez-vous-en là où aucun onglet ne s’ouvre.
+
+- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
+  ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
+  quand la limite est levée.
+- Celle qui est encore ouverte pour une autre raison n’a pas d’onglet : fermez-la, puis servez-vous de sa ligne.
+- Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée. Pour ce
+  qu’elle a fait depuis, tapez `/ligamen:continue <id>` dans une nouvelle fenêtre.
+- Une conversation de Codex n’a que sa propre ligne.
+
+Pour une conversation dont tout l’historique compte, il y a une autre voie : « Continue in a copy » de Claude Code. La
+copie est une autre conversation, qui n’a pas les messages de celle dont elle vient : lancez
 `/ligamen:continue <old id>` dans la copie, ou oubliez l’ancienne, sinon elle reste proposée.
 
 ## Ce qui tourne encore
@@ -212,4 +233,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 680d178a8a9e -->
+<!-- From docs/usage.md, eaba103a7035 -->

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0
+
+- `ligamen reopen [surface] new`, for [after a change of account](docs/usage.md#after-a-change-of-account), when Claude
+  Code does not go on with the old conversations: each unfinished one opens as a new one, with
+  `/ligamen:continue <id> stopped` written and not sent, and in a terminal its line starts one, which works at once. One
+  that may still be open is opened too, and you are told to close it. One that is open is not, unless its last turn
+  failed, nor one whose earlier work another conversation took. A conversation of Codex gets its line only.
+- `/ligamen:reopen` adds `new` when you say that you changed account or that the windows are refused.
+- `/ligamen:continue <id> stopped` takes the work on your word that the conversation has stopped.
+- `ligamen take <id> stopped` tells you to close a conversation that may still be open.
+
 ## 0.11.0
 
 - `ligamen take <id>` takes the work and prints its brief in the same act, of 28 KB at most: the note, last and whole or

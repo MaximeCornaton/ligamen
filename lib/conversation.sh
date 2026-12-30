@@ -48,14 +48,38 @@ left_as() {
 may_take() {
   WORD=
   case $2:$1:$3 in
-    no:* | unknown:*:stopped) return 0 ;;
+    no:*) return 0 ;;
+    unknown:*:stopped)
+      WORD='the old one may still be open, and is to be closed first'
+      return 0
+      ;;
     yes:failed:stopped)
-      WORD='it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it'
+      WORD='the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset'
       return 0
       ;;
     unknown:*) WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id' ;;
     yes:failed:*) WORD='it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id' ;;
     *) WORD='it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another' ;;
+  esac
+  return 1
+}
+
+# may_open <same or new> <state> <runs: yes, no or unknown> <who took its earlier work over, or nothing>: whether it is
+# opened, as that conversation or as a new one that takes its work. Sets FATE, why not, and WORD, what may_take has to
+# say of the work, each else empty. Two windows on one conversation can lose messages, so that one opens only when known
+# to be closed. Who asks for new ones says that the old go on no more: may_take has the rest.
+may_open() {
+  FATE='' WORD=''
+  case $4:$1:$3 in
+    :same:no) return 0 ;;
+    :same:yes) FATE='still open' ;;
+    :same:unknown) FATE='not opened: it may still be open' ;;
+    :new:*)
+      ! may_take "$2" "$3" stopped || return 0
+      FATE='not opened'
+      ;;
+    :*) FATE='not opened' ;;
+    *) FATE="not opened: its earlier work was taken over by $4" ;;
   esac
   return 1
 }

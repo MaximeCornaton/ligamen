@@ -218,13 +218,13 @@ check 'and nothing moved' is "$(ls "$store")" a
 event a StopFailure '{"error":"rate_limit"}'
 check 'after a turn that failed, only on a word' holds "$(refused b take a)" 'a is not taken: it is still open after a turn that failed'
 check 'which says that it may still go on' holds "$(as b take a stopped)" '
-Ligamen: it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it
+Ligamen: the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset
 '
 say c 'x'
 event c SessionEnd
 : >"$store/c/process.none"
 check 'what cannot be told open or closed, only on a word' holds "$(refused d take c)" 'c is not taken: it cannot be told whether it is still open'
-check 'and with it, with nothing more said' is "$(as d take c stopped | sed -n 2p)" 'state: asked'
+check 'and with it, the person is still to be asked to close it' is "$(as d take c stopped | sed -n 2p)" 'Ligamen: the old one may still be open, and is to be closed first'
 for wrong in 'take a now' 'take a stopped more' 'take'; do
   check "not a word it takes: $wrong" not as e $wrong 2>/dev/null
 done

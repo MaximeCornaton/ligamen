@@ -10,7 +10,7 @@ happened, skills read it back. The core names no agent and no software: both are
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
 | `lib/basics.sh` | what every layer uses: saying no, reading an input, cutting, picking and bounding what is shown | plain functions, pure filters |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
-| `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`, `may_take`) over the facts of the store |
+| `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`, `may_take`, `may_open`) over the facts of the store |
 | `lib/programs.sh` | which programs of the machine a conversation left | pure rule (`left_roots`) over one adapter for each system |
 | `lib/agents.sh` and `lib/agents/` | which agent runs this, what it can tell and how its conversations open | port, one adapter for each agent |
 | `lib/hooks.sh` | what each event does | dispatcher |
@@ -131,6 +131,11 @@ holds its table. What ended with an answer and promised nothing is what the same
   nothing is taken over. Its line is always said: a link that misses starts a fresh one. One not known to be closed, or
   whose work another holds, is not opened. No claim is written while a window starts: VS Code shows the tab that is
   there, and SessionStart records the process.
+- **After a change of account, a new conversation takes each work, on the person's word.** Claude Code may then not go
+  on with the old ones, and no account is read and no state kept to tell it: the person says so, and `reopen` is given
+  `new`. What opens is `may_take` with `stopped`, and what it still says of one that it lets through, as that it may be
+  open, is said under it too. The new one is given the skill that takes the work, written and not sent: the Enter is the
+  person's word. The adapter says that prompt, and an agent that has none opens no new one.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.
 

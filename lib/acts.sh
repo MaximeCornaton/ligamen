@@ -336,27 +336,21 @@ open_link() {
   esac
 }
 
-# open_again <id> <folder of this window> <its agent> <surface>: of the conversation looked at, asks here for that same
-# one when it can, and fails when it did not. Sets FATE, what was done, and HOLDER, see holder_of. A link starts a fresh
-# one for a conversation of another folder, and two windows on one can lose messages: what is not sure to be closed is
-# left to the person.
-open_again() {
-  holder_of "$1"
-  if [ -n "$HOLDER" ]; then
-    FATE="not opened: its earlier work was taken over by $HOLDER"
-  elif [ "$RUNS" = yes ]; then
-    FATE='still open'
-  elif [ "$RUNS" = unknown ]; then
-    FATE='not opened: it may still be open'
-  elif ! link=$("$3_link" "$4" "$1" "$GO_ON"); then
+# open_tab <agent> <the conversation, or nothing for a new one> <prompt> <folder of this window> <what the person does
+# there>: asks here for what may be opened. Sets FATE, what was done, and fails when nothing was asked. A link starts a
+# fresh one for a conversation of another folder.
+open_tab() {
+  if [ -z "$3" ]; then
+    FATE='not opened: Ligamen starts no new one of its agent'
+  elif link=$("${1}_link" "$surface" "$2" "$3"); [ -z "$link" ]; then
     FATE='not opened: no link opens it here'
-  elif [ "$FOLDER" != "$2" ]; then
+  elif [ -n "$2" ] && [ "$FOLDER" != "$4" ]; then
     FATE='not opened here: it belongs to another folder'
   elif ! open_link "$link" >/dev/null; then
     FATE='could not be opened'
   else
     # Where the link arrived is not told back.
-    FATE="asked to open: send \"$GO_ON\" there"
+    FATE="asked to open: $5 there"
     sleep "$OPEN_GAP"
     # Asked, whatever becomes of the wait.
     return 0
@@ -365,31 +359,45 @@ open_again() {
 }
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
-# Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. Its
-# command stands alone on its line, to be copied whole. Where another holds the work it had, it says nothing for the
-# person: sent "go on", this one would take that work back.
+# Whether it is open was asked by how_left just before, after the openings and pauses of those listed before it. A
+# command stands alone on its line, to be copied whole. The same one is opened by its id and told to go on. A new one
+# takes the work by what it is given, and the command of the old one then sends nothing. Where another holds the work it
+# had, it says nothing for the person: sent "go on", this one would take that work back.
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
-  if open_again "$1" "$2" "$owner" "$surface"; then
-    only='only if it did not open, '
-  elif [ "$RUNS" = no ]; then
-    only=
+  holder_of "$1"
+  # The conversation that a tab names, the prompt of a new one, that of the command of the old one.
+  case ${HOLDER:+held}:$opens in
+    held:*) new='' again='' ;;
+    :same) tab=$1 new='' again=$GO_ON todo="send \"$GO_ON\"" ;;
+    :new) tab='' new=$("${owner}_successor" "$1") again='' todo='press Enter' ;;
+  esac
+  said=${new:-$again}
+  if [ "$RUNS" = no ]; then closed=''; else closed='once it is closed, '; fi
+  if may_open "$opens" "$STATE" "$RUNS" "$HOLDER" && open_tab "$owner" "$tab" "$said" "$2" "$todo"; then
+    only='only if nothing opened, '
   else
-    only='once it is closed, '
+    only=
   fi
   name=$(work_name "$1")
-  printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
-  said=$GO_ON
-  [ -z "$HOLDER" ] || said=
+  printf '%s (%s, %s): %s%s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE" "${WORD:+: $WORD}"
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
-  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$said")"
+  printf '  %sin a terminal, %s%s:\n' "$only$closed" "$place" "${new:+, where the new one starts work at once}"
+  [ -z "$new" ] || printf '    %s\n  or%s the same one:\n' "$("${owner}_resume" '' "$new")" "${closed:+, ${closed% }}"
+  printf '    %s\n' "$("${owner}_resume" "$1" "$again")"
 }
 
-# act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same
-# one again, and opens it on that surface where it can. Sets surface for reopen_one, which is given two arguments only,
-# see here.
+# act_reopen [surface] [new]: says of each conversation of this project with unfinished work the line that opens that
+# same one again, or with new also that of a new one that takes its work, and opens it on that surface where it can.
+# Sets surface and opens for reopen_one, which is given two arguments only, see here.
 act_reopen() {
+  [ "${1:-}" != new ] || set -- '' "$@"
+  case $#:${2:-} in
+    0: | 1:) opens=same ;;
+    2:new) opens=new ;;
+    *) fail 'ligamen reopen takes a surface, then new' || return ;;
+  esac
   surface=${1:-}
   each_left reopen_one
 }

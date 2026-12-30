@@ -25,16 +25,16 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 - An agent that takes work over is given, in the same act, a brief of 28 KB at most: how the work was left; what was
   sent to it since 10 minutes before its note, the time it takes to write one, up to 7 KB of messages, the newest that
   fit, both ends of a long one; the names of the summary and of the hook inputs written since then; and, last, the note,
-  whole up to 18 KB. Without a note, the newest messages, the last summary and the last end of a turn. A request among
-  those messages can be done already: the agent is told to check before it acts on one, and, where doing it twice would
-  do harm, to ask you first. A note is never cut: past its bound, the brief gives its name, to be read whole. A message
-  with the shape of a relay, a text that begins with a tag that Claude Code writes for an agent, another session or a
-  finished task, is not shown, only counted with those that did not fit. It is a guess: a message that you paste with
-  such a tag at its start is counted too. All of them stay on the disk, with the last answer, the background tasks and
-  the scheduled jobs. `ligamen read <id>` prints the same brief and moves nothing, and after a take it answers to your
-  own id. One message that Ligamen 0.7.0 kept counts as written before the others. Two messages of one second may change
-  places, and so may any once the clock of the machine was set back. The time of a note is that of its file: copy
-  `~/.ligamen` in a way that keeps the times, as `cp -pR`.
+  whole up to 18 KB. Without a note, the newest messages, the last summary and the last end of a turn. With a note or
+  without, what a message asks can be done already: the agent is told to check before it acts on one, and, where doing
+  it twice would do harm, to ask you first. A note is never cut: past its bound, the brief gives its name, to be read
+  whole. A message with the shape of a relay, a text that begins with a tag that Claude Code writes for an agent,
+  another session or a finished task, is not shown, only counted with those that did not fit. It is a guess: a message
+  that you paste with such a tag at its start is counted too. All of them stay on the disk, with the last answer, the
+  background tasks and the scheduled jobs. `ligamen read <id>` prints the same brief and moves nothing, and after a take
+  it answers to your own id. One message that Ligamen 0.7.0 kept counts as written before the others. Two messages of
+  one second may change places, and so may any once the clock of the machine was set back. The time of a note is that of
+  its file: copy `~/.ligamen` in a way that keeps the times, as `cp -pR`.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
@@ -62,10 +62,11 @@ work another conversation took is not among the finished.
 `/ligamen:reopen` opens again the same conversations, by their id. Of each it gives the line that does so in a terminal,
 `claude --resume <id> "go on"`. In VS Code it also opens a tab, with `go on` written, for one that is closed and of the
 folder of the window. The line needs the `claude` command, which the VS Code extension does not add: see [its
-setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused.
+setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused. [After
+a change of account](#after-a-change-of-account), the unfinished ones open as new ones instead.
 
-- One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
-  type its line.
+- The same conversation is not opened while it is open, or may be: two windows on one can lose messages. Close it
+  before you type its line.
 - One whose earlier work another took over is not opened: that other is named. Its line comes without `go on`, which
   would take the work back.
 - A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
@@ -88,10 +89,28 @@ reset: close it first.
 
 ## After a change of account
 
-Ligamen keeps nothing of accounts. Once you have changed account, open a new window and type `/ligamen:continue <id>`,
-with the id that `ligamen list` shows. If you used "Continue in a copy" of Claude Code instead, the copy is another
-conversation that does not have the messages of the one it comes from: run `/ligamen:continue <old id>` in the copy, or
-forget the old one, else it stays offered.
+After a change of account, Claude Code may not go on with a conversation of the old one: it stops and asks how, or says
+that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`:
+
+1. Close the old windows.
+2. Open one new window on your project.
+3. Type `/ligamen:reopen new` there.
+4. Press Enter in each tab that opens.
+
+Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
+written there and not sent, and your Enter is your word that the old one goes on no more. The line that starts such a
+new one in a terminal is given too, `claude "/ligamen:continue <id> stopped"`, which starts work at once: use it where no
+tab opens.
+
+- One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
+  before you press Enter. At a usage limit it goes on by itself at the reset.
+- One that is open otherwise is not opened: close it, then use its line.
+- One whose earlier work another conversation took has no new one: that other is named. For what it did since, type `/ligamen:continue <id>` in a new window.
+- A conversation of Codex gets its own line only.
+
+For one conversation whose whole history matters, there is another way: "Continue in a copy" of Claude Code. The copy is
+another conversation that does not have the messages of the one it comes from: run `/ligamen:continue <old id>` in the
+copy, or forget the old one, else it stays offered.
 
 ## What still runs
 

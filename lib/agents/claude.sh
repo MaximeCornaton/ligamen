@@ -28,14 +28,19 @@ claude_relayed() {
 
 # https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name: from any folder.
 claude_resume() {
-  printf 'claude --resume %s%s\n' "$1" "${2:+ \"$2\"}"
+  printf 'claude%s%s\n' "${1:+ --resume $1}" "${2:+ \"$2\"}"
+}
+
+# The skill that takes that work, with the word of the person that it has stopped.
+claude_successor() {
+  printf '/ligamen:continue %s stopped\n' "$1"
 }
 
 claude_link() {
   case $1 in
     # https://code.claude.com/docs/en/vs-code-settings: a conversation of the folder open in that window, else a
     # fresh one starts.
-    vscode) printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%s\n' "$2" "$(encoded "$3")" ;;
+    vscode) printf 'vscode://anthropic.claude-code/open?%sprompt=%s\n' "${2:+session=$2&}" "$(encoded "$3")" ;;
     *) return 1 ;;
   esac
 }
