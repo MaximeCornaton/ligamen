@@ -108,8 +108,11 @@ say_or() {
 
 # say_names <line for none> <command...>: as say_or, for lines that name works: what a name is comes after them.
 say_names() {
-  say_or "$@" || return
-  [ -z "$lines" ] || printf '%s\n' "$NAME_RULE" >&2
+  named=$(say_or "$@") || return
+  [ -z "$named" ] || {
+    printf '%s\n' "$named"
+    printf '%s\n' "$NAME_RULE" >&2
+  }
 }
 
 # each_left <act>: runs it on each conversation with unfinished work.
@@ -267,8 +270,8 @@ open_link() {
   esac
 }
 
-# open_again <id> <folder of this window>: asks here for that same conversation when it can, and fails when it did not.
-# Sets FATE, what was done. A link starts a fresh one for a conversation of another folder, and two windows on one can
+# open_again <id> <folder of this window> <its agent> <surface>: of the conversation looked at, asks here for that same
+# one when it can, and fails when it did not. Sets FATE, what was done, and HOLDER, see holder_of. A link starts a fresh one for a conversation of another folder, and two windows on one can
 # lose messages: what is not sure to be closed is left to the person.
 open_again() {
   holder_of "$1"
@@ -278,7 +281,7 @@ open_again() {
     FATE='still open'
   elif [ "$RUNS" = unknown ]; then
     FATE='not opened: it may still be open'
-  elif ! link=$("${owner}_link" "$surface" "$1" "$GO_ON"); then
+  elif ! link=$("$3_link" "$4" "$1" "$GO_ON"); then
     FATE='not opened: no link opens it here'
   elif [ "$FOLDER" != "$2" ]; then
     FATE='not opened here: it belongs to another folder'
@@ -301,7 +304,7 @@ open_again() {
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
-  if open_again "$1" "$2"; then
+  if open_again "$1" "$2" "$owner" "$surface"; then
     only='only if it did not open, '
   elif [ "$RUNS" = no ]; then
     only=
@@ -316,7 +319,8 @@ reopen_one() {
 }
 
 # act_reopen [surface]: of each conversation of this project with unfinished work, says the line that opens that same
-# one again, or who holds its work, and opens it on that surface where it can.
+# one again, or who holds its work, and opens it on that surface where it can. Sets surface for reopen_one, which is
+# given two arguments only, see here.
 act_reopen() {
   surface=${1:-}
   each_left reopen_one

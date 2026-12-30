@@ -121,6 +121,16 @@ check 'another surface has no link' not claude_link terminal abc x
 check 'nor has that of another agent' not codex_link vscode abc x
 check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | codex resume abc'
 
+# What the core reads of an input and writes in answer, every agent must send and take: the header of the port says it.
+port=$(sed -n '/^#/!q;p' "$LIB/agents.sh")
+fields=$(grep -hv '^ *#' "$LIB/hooks.sh" "$LIB/acts.sh" "$LIB/conversation.sh" | grep -o '"[a-zA-Z_]*":' | sort -u)
+check 'there are fields to tell' [ -n "$fields" ]
+for field in $fields; do check "the port tells $field" holds "$port" "${field%:}"; done
+asked_of_claude=$(sed -n 's/^ *"\([A-Za-z]*\)": \[.*/\1/p' "$root/hooks/hooks.json")
+check 'there are events to tell' [ -n "$asked_of_claude" ]
+named_in_port() { printf '%s\n' "$port" | grep -qw -e "$1"; }
+for event in $asked_of_claude; do check "the port tells the event $event" named_in_port "$event"; done
+
 # The port and its agents need nothing of the layers above, which a hook or an act puts over them.
 check 'the port says no by itself' holds "$( (export CLAUDE_CODE_SESSION_ID=a CODEX_THREAD_ID=b && find_agent) 2>&1)" 'two agents, claude and codex'
 code() { grep -hv '^ *#' "$root"/lib/*.sh "$root"/lib/agents/*.sh; }

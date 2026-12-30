@@ -11,6 +11,15 @@
 #                            where the agent documents that
 #   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
 #                            not sent where the link can. False for a surface that no documented link opens.
+# The core reads and writes the rest itself, so every agent must send and take it as it is written here:
+#   events      SessionStart, SessionEnd, UserPromptSubmit, Stop, StopFailure, PreCompact and PostCompact, those that
+#               it has, named so on its hook lines
+#   inputs      a JSON object without spaces: "prompt", a message, in UserPromptSubmit; "source" in SessionStart,
+#               startup or clear for a new conversation; "agent_id" from a subagent only; "context_tokens", where the
+#               size of a conversation that is opened again is told
+#   answers     "systemMessage" for the person and "hookSpecificOutput", with "hookEventName" and
+#               "additionalContext", for the agent, in one JSON object; plain text for the agent in UserPromptSubmit,
+#               and for its summary in PreCompact
 AGENTS=
 for file in "$LIB"/agents/*.sh; do
   . "$file"
