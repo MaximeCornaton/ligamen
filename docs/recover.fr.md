@@ -73,9 +73,9 @@ Documentation : [status](https://git-scm.com/docs/git-status), [worktree](https
 
 ## La prochaine fois, avec Ligamen
 
-Cette page est écrite par l’auteur de Ligamen, un plugin gratuit de Claude Code. Il ajoute une chose : une nouvelle
-conversation reprend le travail de celle qui s’est arrêtée, sans tout recharger. À une limite, cela n’aide que depuis un
-autre compte auquel vous vous êtes connecté. Il ne connaît que les conversations qui ont tourné avec lui : il ne peut
-pas en retrouver une d’avant [son installation](../README.fr.md#installer).
+Cette page est écrite par l’auteur de Ligamen, un plugin gratuit de Claude Code. Il rouvre les conversations pas finies,
+ou laisse une nouvelle reprendre le travail sans tout recharger. À une limite, cela n’aide que depuis un autre compte
+auquel vous vous êtes connecté. Il ne connaît que les conversations qui ont tourné avec lui : il ne peut pas en
+retrouver une d’avant [son installation](../README.fr.md#installer).
 
-<!-- From docs/recover.md, 5ee5b4fd517c -->
+<!-- From docs/recover.md, a3c130e3ed19 -->

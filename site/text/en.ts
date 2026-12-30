@@ -109,9 +109,9 @@ export const en: Words = {
     from: "I stop in",
     to: "I go on in",
     reopen: {
-      vscode: `Several unfinished conversations? ${REOPEN} opens a tab for each.`,
-      terminal: `Several unfinished conversations? ${REOPEN} opens a window for each.`,
-      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} opens a window for each.`,
+      vscode: `Several unfinished conversations? ${REOPEN} opens each again in a tab.`,
+      terminal: `Several unfinished conversations? ${REOPEN} gives the line that opens each again.`,
+      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} gives the line that opens each again.`,
     },
     more: "Not on Windows yet, nor in web sessions, which cannot see your machine.",
   },

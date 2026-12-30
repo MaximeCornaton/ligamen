@@ -18,8 +18,8 @@ and it reads what matters, checks the files and git, and goes on from there.
 
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
   stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
-- **Without loading everything again.** `claude --resume` opens the same conversation with all that was said in it. With
-  Ligamen the new one reads what you asked and the last answer, and the note of the pause or the last summary if there was one.
+- **Without loading everything again.** A new conversation reads what you asked, the last answer, and the note of the
+  pause or the last summary.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
   pause; when Claude Code sums the conversation up, Ligamen asks that summary to hold the plan too.
 
@@ -44,8 +44,8 @@ conversation that it keeps. To try it: `/ligamen:pause`, close that conversation
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:continue` | A new conversation reads what was kept of an earlier one, checks it, and takes the work over. Close the earlier one if it still waits for its limit: two must not do the same work. |
-| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, its prompt already written. You press Enter in each. |
+| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. |
+| `/ligamen:continue` | For one too large to open again, or refused: a new conversation reads what was kept, checks it, and takes the work over. Close the earlier one first: two must not do the same work. |
 
 A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close
 after its answer is read as finished and not offered: pause it first, or ask a new one to continue it, which can list
@@ -55,9 +55,9 @@ those. See [What is offered](docs/usage.md#what-is-offered).
 
 | Claude Code in | Keep, pause, go on | Reopen all |
 | :- | :- | :- |
-| VS Code | yes | a tab for each |
-| a terminal, that of a JetBrains IDE included | yes | a window for each, on macOS and Linux, once you have sent a message there |
-| the desktop app, on your machine | yes by the documentation of Claude Code, not tried yet | no link opens one: the agent gives you the prompts to paste |
+| VS Code | yes | a tab for each of the open folder |
+| a terminal, that of a JetBrains IDE included | yes | the line to type for each |
+| the desktop app, on your machine | yes by the documentation of Claude Code, not tried yet | the line to type in a terminal |
 | the web, in a cloud session | no: it does not see what is kept on your machine | no |
 
 What is kept is the same everywhere on one machine: pause in one place, go on in another. In the desktop app, `claude -p`

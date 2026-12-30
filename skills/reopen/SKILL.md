@@ -1,20 +1,20 @@
 ---
 name: reopen
-description: Open again every conversation of this project whose work is not finished, each in its own tab or window. Use only when the person asks to reopen their conversations.
+description: Open again every conversation of this project whose work is not finished, the same ones, by their id. Use only when the person asks to reopen their conversations.
 argument-hint: "[vscode | terminal | app]"
-allowed-tools: Bash(ligamen list), Bash(ligamen prompts), Bash(ligamen reopen *)
+allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen reopen *)
 ---
 
 # Reopen the conversations of this project
 
 Where the person asked to open them, here or in their message: "$ARGUMENTS"
 
-1. Choose where: what the person said, else where you run. Claude Code: `vscode` when your instructions say that
-   you run in its VS Code extension, `terminal` in a terminal. Codex: `app` in the ChatGPT desktop app. No link
-   opens a conversation anywhere else: there, run `ligamen prompts`, give the person each name with the line under
-   it, to paste in a new conversation, and stop here.
-2. Run `ligamen list` and say how many there are, those that are still open included, and of each its name,
-   when it was last written, how it was left. None: stop here. More than ten: ask first. Then run `ligamen reopen <where>`: it opens each, with the prompt that goes on with it
-   already written, one every two seconds, and prints its id.
-3. Say how many opened, and that the person presses Enter in each: a link writes the prompt and does not send
-   it. Ask them to close the old ones first. Take none of them over yourself.
+1. Run `ligamen list`. None: say so, with how many ended with an answer, which you show with `ligamen list finished`
+   if they want, and stop. More than ten: ask first.
+2. Run `ligamen reopen <where>`, with what the person said, else where you run: `vscode` in the VS Code extension
+   of Claude Code, `app` in the ChatGPT desktop app, else `terminal`, where no link opens one. A link opens in the
+   window in front: before `vscode` or `app`, tell them to stay in this window until it has ended.
+3. Give the person all that it printed but its last line, a rule for you. In one asked to open, they send `go on`,
+   written already where the link can. A tab that shows no earlier message is a new one: send nothing there, close it
+   and use its command. Each other one, they open by its command, once it is closed. Take none over: the skill
+   `ligamen:continue` is only for one too large to read again, or refused.

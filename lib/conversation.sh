@@ -2,6 +2,8 @@
 
 # The process of an agent that names none.
 NO_PROCESS=none
+# Set once, see sees_processes.
+SEES=
 
 # An id becomes a path: nothing but letters, digits and dashes.
 is_id() {
@@ -64,7 +66,7 @@ start_of() (
   fi
 )
 
-# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too. The
+# record <folder> <project known before>: where this conversation is, in PROJECT and FOLDER too, and whose it is. The
 # folder can be gone since, a worktree that was merged: its project is still the one known before.
 # Only here is a folder made, so none is without the place of its work, which nobody would be offered.
 record() {
@@ -72,7 +74,8 @@ record() {
   PROJECT=${PROJECT:-$2}
   FOLDER=$1
   make "$ME" && put "$ME" where "$PROJECT
-$FOLDER"
+$FOLDER
+$AGENT"
 }
 
 # A pid is given again to another process: kept with its start.
@@ -95,6 +98,7 @@ write_kept() {
 read_where() {
   IFS= read -r PROJECT
   IFS= read -r FOLDER
+  IFS= read -r OWNER
 }
 
 read_state() {
@@ -107,7 +111,7 @@ read_start() {
 
 # look_at_part <folder of the store>
 look_at_part() {
-  PROJECT='' FOLDER=''
+  PROJECT='' FOLDER='' OWNER=''
   from "$1" where read_where
   PLACES="$PLACES
 $PROJECT
@@ -121,7 +125,7 @@ look_at_taken() {
   look_at_part "$1/$2"
 }
 
-# look_at <id>: sets STATE, PROJECT, FOLDER and PROMISE, and of its work with all it took over, NOTED,
+# look_at <id>: sets STATE, PROJECT, FOLDER, OWNER, its agent, and PROMISE, and of its work with all it took over, NOTED,
 # where the last note is, and PLACES, every project and folder, a line each. It starts no process: a new
 # conversation waits for it to look at every one that is kept.
 look_at() {
@@ -136,24 +140,42 @@ look_at() {
 process_runs() {
   START=
   from "$1" "$2" read_start
-  kill -0 "${2#*.}" 2>/dev/null && [ "$(start_of "${2#*.}")" = "$START" ]
+  kill -0 "${2#*.}" 2>/dev/null || return
+  # Kept without a start, as where it could not be read: START stays empty, and only its number is in use.
+  [ -z "$START" ] || [ "$(start_of "${2#*.}")" = "$START" ]
 }
 
-# No process to ask about says that the conversation is open and nothing more.
-look_at_process() {
-  if [ "$2" = "process.$NO_PROCESS" ]; then
-    [ "$RUNS" = yes ] || RUNS=unknown
-    return
+# Whether this shell is told of the processes of the agents. It is not where it cannot read the start of that of the
+# agent that asks, or of its own where none is named, as in a sandbox that refuses ps or hides the other processes.
+# Asked once: it can cost a process.
+sees_processes() {
+  if [ -z "$SEES" ]; then
+    witness=${MY_PROCESS:-$NO_PROCESS}
+    [ "$witness" != "$NO_PROCESS" ] || witness=$$
+    if [ -n "$(start_of "$witness")" ]; then SEES=yes; else SEES=no; fi
   fi
-  if process_runs "$1" "$2"; then RUNS=yes; fi
+  [ "$SEES" = yes ]
+}
+
+# What cannot be told is unknown, never no nor yes: the conversation of an agent that names no process, one whose process
+# cannot be seen, and one kept without its start while its number is in use, maybe by another program by now.
+look_at_process() {
+  if [ "$2" != "process.$NO_PROCESS" ]; then
+    if process_runs "$1" "$2"; then
+      [ -z "$START" ] || { RUNS=yes && return; }
+    elif sees_processes; then
+      return 0
+    fi
+  fi
+  [ "$RUNS" = yes ] || RUNS=unknown
 }
 
 look_at_processes() {
   each "$1" process look_at_process
 }
 
-# is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when it is open
-# with none to ask about, else no. Its work can have been taken while it stayed open.
+# is_running <id>: sets RUNS, yes when a process that has it open still runs, unknown when that cannot be told,
+# else no. Its work can have been taken while it stayed open.
 is_running() {
   RUNS=no
   each_folder "$1" look_at_processes
@@ -211,6 +233,7 @@ here() {
   }
   ids | while IFS= read -r id; do
     [ "$id" != "$ME" ] || continue
+    is_id "$id" || continue
     look_at "$id"
     is_place "$project" || is_place "$folder" || continue
     "$1" "$id" || continue

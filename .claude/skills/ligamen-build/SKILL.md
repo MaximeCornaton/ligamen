@@ -37,7 +37,7 @@ Program, tests, skills and pages alike. A small change is no exception.
    | :- | :- | :- |
    | something that is kept, moved or removed | `lib/store.sh`, and nowhere else | repository |
    | a rule: what a state means, what was left | `state_after`, `left_as` | pure function, with its table in `tests/rules.test.sh` |
-   | a software where a conversation opens | one case of `<agent>_link`, in the file of its agent | port and adapter |
+   | a software where a conversation opens again | one case of `<agent>_link`, in the file of its agent | port and adapter |
    | another agent, or what one can tell | one file of `lib/agents`, and its own packaging | port and adapter |
    | something an agent tells of a conversation | one case of `act_hook` | dispatcher |
    | something a person asks | one `act_` function, named in `bin/ligamen` | facade |
@@ -55,7 +55,8 @@ Program, tests, skills and pages alike. A small change is no exception.
 
        for sh in sh dash bash; do for test in tests/*.test.sh; do SH=$sh sh "$test"; done; done
 
-   and the shellcheck line of `.github/workflows/check.yml`.
+   the shellcheck line of `.github/workflows/check.yml`, and `cd site && bun run check`, which reads the pages of
+   `docs/` too: a French page that is behind its English one ends the build.
    Never on the real `~/.ligamen`: the tests make a home of their own. A hook that got slower is a fault: measure it.
 7. **Have it reviewed** by an agent with a fresh context, told to break it and to answer GO or NO GO for one commit.
    What it finds is fixed at its root, then checked again. The pages say what is true now.

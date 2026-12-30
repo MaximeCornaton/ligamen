@@ -34,14 +34,15 @@ codex_relayed() {
   :
 }
 
-codex_call() {
-  printf "\$ligamen:%s %s\n" "$1" "$2"
+# https://learn.chatgpt.com/docs/developer-commands.md
+codex_resume() {
+  printf 'codex resume %s\n' "$1"
 }
 
 codex_link() {
   case $1 in
-    # https://learn.chatgpt.com/docs/reference/commands.md
-    app) printf 'codex://threads/new?prompt=%s&path=%s\n' "$(encoded "$2")" "$(encoded "$3")" ;;
+    # https://learn.chatgpt.com/docs/reference/commands.md: the link of a chat takes no prompt.
+    app) printf 'codex://threads/%s\n' "$2" ;;
     *) return 1 ;;
   esac
 }

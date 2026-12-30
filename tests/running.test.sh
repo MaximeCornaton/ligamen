@@ -140,6 +140,8 @@ agent=$TOP held=$CHILD
 check 'a parent that is 1 says nothing: its child is listed while nothing says it is an agent' is "$(listed "$other" | grep -cw "$agent")" 1
 by "$agent" start "$window" >/dev/null
 check 'what a live agent holds is not left' is "$(listed "$other" | grep -cw -e "$agent" -e "$held")" 0
+: >"$store/$window/process.$agent"
+check 'nor is it where its start could not be kept' is "$(listed "$other" | grep -cw -e "$agent" -e "$held")" 0
 echo 'another start' >"$store/$window/process.$agent"
 check 'a pid given again is no agent' is "$(listed "$other" | grep -cw "$agent")" 1
 

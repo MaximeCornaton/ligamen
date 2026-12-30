@@ -1,8 +1,8 @@
 # Using Ligamen
 
-When a conversation of a coding agent stops, Ligamen lets a new one take its work over. Here is how to
-[install](../README.md#install) and [use](../README.md#use) it, what it keeps and for how long, what it asks of you, and
-what it does not do.
+When a conversation of a coding agent stops, Ligamen opens it again, or lets a new one take its work over. Here is how
+to [install](../README.md#install) and [use](../README.md#use) it, what it keeps and for how long, what it asks of you,
+and what it does not do.
 
 ## What is kept
 
@@ -48,6 +48,25 @@ Pause it before you close it. If you did not, ask the new one to continue it: `l
 an answer, `ligamen list finished` shows the twenty last written and says how many more there are, and
 `/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
 work another conversation took is not among the finished.
+
+## Opening them again
+
+`/ligamen:reopen` opens again the same conversations, by their id. Of each it gives the line that does so in a terminal,
+`claude --resume <id> "go on"`. In VS Code it also opens a tab, with `go on` written, for one that is closed and of the
+folder of the window. The line needs the `claude` command, which the VS Code extension does not add: see [its
+setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused.
+
+- One that is open, or may be, is not opened: two windows on one conversation can lose messages. Close it before you
+  type its line.
+- One whose earlier work another took over is not opened, and that other is named.
+- A tab opens in the window in front: stay in it until all are there. One that shows no earlier message is a new
+  conversation: send nothing there, close it and use the line.
+- A tab needs version 2.1.72 of the VS Code extension. Where the conversation is gone, as after Claude Code deletes it
+  at 30 days, a new one starts in its place, which it says from 2.1.336.
+- In the ChatGPT desktop app, a chat of Codex opens with nothing written. A conversation is opened by its own agent
+  only.
+- A conversation opened again that sends 150,000 tokens or more with each request is said to you to be large. It needs
+  Claude Code 2.1.251.
 
 ## One work, one conversation
 

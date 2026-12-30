@@ -1,8 +1,8 @@
 # Utiliser Ligamen
 
-Quand une conversation d’un agent de code s’arrête, Ligamen permet à une nouvelle de reprendre son travail. Voici
-comment l’[installer](../README.fr.md#installer) et l’[utiliser](../README.fr.md#utiliser), ce qu’il garde et combien de
-temps, ce qu’il vous demande, et ce qu’il ne fait pas.
+Quand une conversation d’un agent de code s’arrête, Ligamen la rouvre, ou permet à une nouvelle de reprendre son
+travail. Voici comment l’[installer](../README.fr.md#installer) et l’[utiliser](../README.fr.md#utiliser), ce qu’il
+garde et combien de temps, ce qu’il vous demande, et ce qu’il ne fait pas.
 
 ## Ce qui est gardé
 
@@ -52,6 +52,26 @@ fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la
 `ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les vingt écrites en dernier et
 dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
 n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
+
+## Les rouvrir
+
+`/ligamen:reopen` rouvre les mêmes conversations, par leur identifiant. De chacune, il donne la ligne qui le fait dans
+un terminal, `claude --resume <id> "go on"`. Dans VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui
+est fermée et du dossier de la fenêtre. La ligne demande la commande `claude`, que l’extension VS Code n’ajoute pas :
+voir [son installation](https://code.claude.com/docs/en/setup). `/ligamen:continue` est pour celle qui est trop grosse
+pour être relue, ou refusée.
+
+- Celle qui est ouverte, ou peut l’être, n’est pas rouverte : deux fenêtres sur une conversation peuvent perdre des
+  messages. Fermez-la avant de taper sa ligne.
+- Celle dont une autre a repris le travail précédent n’est pas rouverte, et cette autre est nommée.
+- Un onglet s’ouvre dans la fenêtre au premier plan : restez-y jusqu’à ce que tous soient là. Celui qui ne montre aucun
+  message d’avant est une conversation neuve : n’y envoyez rien, fermez-le et tapez la ligne.
+- Un onglet demande la version 2.1.72 de l’extension VS Code. Si la conversation n’existe plus, comme après sa
+  suppression par Claude Code à 30 jours, une nouvelle démarre à sa place, et il le dit depuis 2.1.336.
+- Dans l’application de bureau de ChatGPT, une conversation de Codex s’ouvre sans rien d’écrit. Une conversation n’est
+  rouverte que par son propre agent.
+- Une conversation rouverte qui envoie 150 000 tokens ou plus à chaque requête vous est dite grosse. Il faut Claude Code
+  2.1.251.
 
 ## Un travail, une conversation
 
@@ -171,4 +191,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 2442cdb17147 -->
+<!-- From docs/usage.md, 7d00c414ef93 -->

@@ -114,12 +114,12 @@ check 'and by no other yet' not codex_marks abc
 
 decoded() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$1"; }
 odd="/a & b?#%=é"
-check 'a tab of VS Code' is "$(decoded "$(claude_link vscode '/go 1' "$odd")")" 'vscode://anthropic.claude-code/open?prompt=/go 1'
-check 'a terminal, in its folder' is "$(decoded "$(claude_link terminal '/go 1' "$odd")")" "claude-cli://open?cwd=$odd&q=/go 1"
-check 'nothing of a folder reads as a part of the link' is "$(claude_link terminal x "$odd" | tr -cd '&?#=')" '?=&='
-check 'the Codex app, in its folder' is "$(decoded "$(codex_link app '$go 1' "$odd")")" "codex://threads/new?prompt=\$go 1&path=$odd"
-check 'another surface has no link' not claude_link fax x y
-check 'nor has that of another agent' not codex_link vscode x y
+check 'a tab of VS Code, on that conversation' is "$(decoded "$(claude_link vscode abc 'go on')")" 'vscode://anthropic.claude-code/open?session=abc&prompt=go on'
+check 'nothing of a prompt reads as a part of the link' is "$(claude_link vscode abc "$odd" | tr -cd '&?#=')" '?=&='
+check 'a chat of the Codex app' is "$(codex_link app abc 'go on')" 'codex://threads/abc'
+check 'another surface has no link' not claude_link terminal abc x
+check 'nor has that of another agent' not codex_link vscode abc x
+check 'the line for a terminal, of each agent' is "$(claude_resume abc 'go on') | $(codex_resume abc 'go on')" 'claude --resume abc "go on" | codex resume abc'
 
 # The port and its agents need nothing of the layers above, which a hook or an act puts over them.
 check 'the port says no by itself' holds "$( (export CLAUDE_CODE_SESSION_ID=a CODEX_THREAD_ID=b && find_agent) 2>&1)" 'two agents, claude and codex'
@@ -169,11 +169,10 @@ for skill in "$root"/skills/*/; do
 done
 
 surfaces() { sed -n '/^[a-z]*_link() {$/,/^}$/s/^    \([a-z]*\)) .*/\1/p' "$root"/lib/agents/*.sh; }
-check 'there are surfaces to offer' is "$(surfaces | wc -l | tr -d ' ')" 3
+check 'there are surfaces to offer' is "$(surfaces | wc -l | tr -d ' ')" 2
 for surface in $(surfaces); do
   check "the reopen skill offers $surface" grep -qF "\`$surface\`" "$root/skills/reopen/SKILL.md"
 done
-check 'and may ask what to paste' grep -qF 'Bash(ligamen prompts)' "$root/skills/reopen/SKILL.md"
 
 for act in list 'list finished' 'read *' 'asked *' 'take *'; do
   check "continue may run: $act" grep -qF "Bash(ligamen $act)" "$root/skills/continue/SKILL.md"
@@ -186,9 +185,11 @@ check 'a yes that stays is left to another window' holds "$(step 5 continue)" 'I
 check 'once taken, its messages are asked for by the id of who took it' holds "$(step 5 continue)" 'Once taken, its folder is in yours: from then on, run `ligamen asked` with your own id. Given the old one, it names yours, the conversation that took the work over, and shows only what was sent to the old one since.'
 check 'which is said once' is "$(grep -c 'still open' "$root/skills/continue/SKILL.md")" 1
 check 'the summaries written since the note are read, or the newest, and what was told the work, to its end' holds "$(step 2 continue)" 'Read each `PostCompact.json` written after the note, or the newest if none was, and all that `ligamen asked <id>` prints, saved to a file or not. Without a note, read each. Search anything older for one thing, as before an act that cannot be undone. A summary of another task is an agent'\''s: take the next.'
-for skill in continue reopen; do
-  check "$skill says of each work what tells it apart" holds "$(tr '\n' ' ' <"$root/skills/$skill/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
-done
+check 'continue says of each work what tells it apart' holds "$(tr '\n' ' ' <"$root/skills/continue/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
+check 'with none to reopen, what ended with an answer is still told' holds "$(step 1 reopen)" 'None: say so, with how many ended with an answer, which you show with `ligamen list finished` if they want, and stop.'
+check 'the window stays in front while the links are sent' holds "$(step 2 reopen)" 'tell them to stay in this window until it has ended.'
+check 'the rule that ends what reopen prints is for the agent' holds "$(step 3 reopen)" 'Give the person all that it printed but its last line, a rule for you.'
+check 'and a tab that is not the conversation gets nothing' holds "$(step 3 reopen)" 'A tab that shows no earlier message is a new one: send nothing there'
 check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
 
 # A message that is cut leaves no half of a character or of an escape, wherever the cut falls.
@@ -242,6 +243,7 @@ check 'no other work is forgotten before the person knows what was asked of it l
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
+check 'reopen may show what it speaks of' grep -qF 'allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen reopen *)' "$root/skills/reopen/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do
   check "$skill may show what runs" grep -qF 'Bash(ligamen running)' "$root/skills/$skill/SKILL.md"

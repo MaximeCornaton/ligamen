@@ -114,9 +114,9 @@ export const fr: Words = {
     from: "Je m’arrête dans",
     to: "Je reprends dans",
     reopen: {
-      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} ouvre un onglet pour chacune.`,
-      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} ouvre une fenêtre pour chacune.`,
-      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} ouvre une fenêtre pour chacune.`,
+      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} rouvre chacune dans un onglet.`,
+      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} donne la ligne qui rouvre chacune.`,
+      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} donne la ligne qui rouvre chacune.`,
     },
     more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
   },

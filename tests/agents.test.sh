@@ -88,6 +88,11 @@ ask a >/dev/null
 : >"$store/a/process.none"
 check 'a living process wins over none to ask about' is "$(running a)" yes
 
+# Codex names no process: what it sees of its own shell says that it is told of those of others.
+afresh
+ended ask a >/dev/null
+check 'one whose process has ended is read as closed from Codex too' is "$(in_codex x read a | sed -n 's/^still open: //p')" no
+
 # Two takers of two agents.
 afresh
 pause w ONE >/dev/null
@@ -98,25 +103,33 @@ check 'one wins' is "$(
 )" 'taken over: w'
 check 'and it is in one place' is "$(find "$store" -name 'from.*.w' | wc -l | tr -d ' ')" 1
 
-# Paused in one, opened again in the other.
+# Each conversation is opened again by its own agent, whichever asks.
 afresh
 printf '#!/bin/sh\nprintf "%%s\\n" "$1" >>"%s"\n' "$base/links" >"$base/bin/open"
 cp "$base/bin/open" "$base/bin/xdg-open"
-printf '#!/bin/sh\n' >"$base/bin/sleep"
+# No wait between two openings. `ended` still waits for real.
+printf '#!/bin/sh\n[ "$1" != 60 ] || exec /bin/sleep 60\n' >"$base/bin/sleep"
 chmod +x "$base/bin/"*
-opened() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read()), end="")' <"$base/links"; rm "$base/links"; }
+opened() { cat "$base/links" 2>/dev/null; rm -f "$base/links"; }
 codex_pause x VERSES >/dev/null
+codex_end x
 start d >/dev/null
-as d reopen vscode >/dev/null 2>&1
-check 'paused in Codex, reopened in Claude Code' is "$(opened)" 'vscode://anthropic.claude-code/open?prompt=/ligamen:continue x'
-rm -r "$store/x"
-pause a POEMS >/dev/null
+check 'a Codex conversation asked from Claude Code gives the line of Codex' holds "$(as d reopen vscode 2>/dev/null)" "  in a terminal, from $base/project:
+    codex resume x"
+check 'and no tab of VS Code' is "$(opened)" ''
 codex_start k >/dev/null
 in_codex k reopen app >/dev/null 2>&1
-check 'paused in Claude Code, reopened in the Codex app' is "$(opened)" "codex://threads/new?prompt=\$ligamen:continue a&path=$base/project"
-check 'where no link opens one, each agent says what to paste' is "$(as d prompts 2>/dev/null | tail -1) $(in_codex k prompts 2>/dev/null | tail -1)" '/ligamen:continue a $ligamen:continue a'
-check 'Codex has no tab of VS Code' not in_codex k reopen vscode 2>/dev/null
-check 'so nothing opens' [ ! -e "$base/links" ]
+check 'the Codex app opens it' is "$(opened)" 'codex://threads/x'
+rm -r "$store/x"
+ended pause a POEMS >/dev/null
+check 'a Claude Code conversation asked from Codex gives the line of Claude Code' holds "$(in_codex k reopen app 2>/dev/null)" 'claude --resume a "go on"'
+check 'and no chat of the Codex app' is "$(opened)" ''
+sed -i.bak 3d "$store/a/where" && rm "$store/a/where.bak"
+check 'one kept before the agent was written is taken for that of who asks' holds "$(in_codex k reopen app 2>/dev/null)" 'codex resume a'
+sed -i.bak '$s/$/\
+claude codex/' "$store/a/where" && rm "$store/a/where.bak"
+check 'and so is one whose line names no agent' holds "$(as d reopen 2>&1)" 'claude --resume a'
+rm -f "$base/links"
 
 # Two agents, or none.
 afresh

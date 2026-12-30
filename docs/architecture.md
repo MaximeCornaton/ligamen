@@ -20,8 +20,8 @@ happened, skills read it back. The core names no agent and no software: both are
 
 An agent is one file of `lib/agents`, named after it and found by its presence. It says whether a shell is its own, who
 runs, what the programs it starts inherit, whether something will wake the conversation, how a message that it was sent
-and nobody typed begins, what a person types to call a skill, and the link that opens a new conversation in each
-software that documents one: no such link, and the person pastes a prompt. So the core names no agent and no software.
+and nobody typed begins, the line that opens one of its conversations again, and the link that does so in each software
+that documents one: no such link, and the person types the line. So the core names no agent and no software.
 What an agent is packaged with stays in its own files: `.claude-plugin/` and `hooks/hooks.json` for Claude Code,
 `.codex-plugin/` and `hooks/codex.json` for Codex. Both read the same `skills/`.
 
@@ -111,8 +111,11 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in the
   project and in the folder of each conversation that did a part of it.
 - **A process is its id and its start**, since an id is given again, and one file for each, since a conversation can be
-  open in two windows. SessionEnd removes its own. Where the system hides other processes, as in some sandboxes, all
-  read as closed: the skill also asks `claude agents`. `process.none` is that of an agent that names none.
+  open in two windows. SessionEnd removes its own. What cannot be told is unknown, never closed: a shell that cannot
+  read the start of the process of the agent that asks, or of its own where none is named, is not told of processes, as
+  where a sandbox refuses ps. So is an agent that names no process, `process.none`, and a process kept without its
+  start while its number is in use: that may be another program. Not covered: a home shared with another space of
+  processes, as a container, or with another account. An agent that names its process there reads as closed.
 - **Ligamen shows, the agent stops.** A program inherits the id of the conversation that started it, so no register
   is kept. That proves who started it, not who uses it: the shell stops nothing. It is left when no live agent
   process is among its ancestors. A parent that is 1 would be the wrong test: most programs that an open
@@ -121,6 +124,10 @@ holds its table. What ended with an answer and promised nothing is what the same
   programs that lacks the asking agent is that of another space of processes: it cannot be told. The rule for
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
+- **The same conversation is opened again**, by its id and its own agent, which `where` holds. It keeps its history, so
+  nothing is taken over. Its line is always said: a link that misses starts a fresh one. One not known to be closed, or
+  whose work another holds, is not opened. No claim is written while a window starts: VS Code shows the tab that is
+  there, and SessionStart records the process.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows.
 
