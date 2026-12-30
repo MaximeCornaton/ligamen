@@ -25,13 +25,18 @@ dossiers du travail qu’elle a repris.
   gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
   repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
   `~/.ligamen`.
-- Un agent qui reprend un travail voit jusqu’à 60 Ko de messages, les deux bouts d’un long message. La place va d’abord
-  à ceux qui n’ont pas la forme d’un relais : un texte qui commence par une balise que Claude Code écrit pour un agent,
-  une autre session ou une tâche finie. Les autres ne sont montrés qu’une fois ceux-là tous montrés, les plus récents
-  d’abord dans les deux cas. C’est une supposition : un message que vous collez avec une telle balise au début est
-  classé avec eux. Ceux qui ne sont pas montrés restent sur le disque, et leur nombre est donné. Ce qui est montré va du
-  plus ancien au plus récent, et celui que Ligamen 0.7.0 avait gardé vient avant les autres. Deux messages de la même
-  seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine reculée.
+- Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
+  ce qui lui a été envoyé, jusqu’à 7 Ko de messages, le premier qui nomme le travail et les plus récents qui tiennent,
+  les deux bouts d’un long message ; la dernière réponse ; les tâches de fond et les tâches planifiées du dernier tour ;
+  les dossiers temporaires et les fichiers qu’il peut lire, avec ceux qui sont plus récents que la note ; et, à la fin,
+  la note, entière jusqu’à 18 Ko. Une note ou la consigne d’une tâche n’est jamais coupée : au-delà de sa limite, la
+  fiche donne le chemin du fichier, à lire en entier. Un message qui a la forme d’un relais, un texte qui commence par
+  une balise que Claude Code écrit pour un agent, une autre session ou une tâche finie, est seulement compté, comme ceux
+  qui n’ont pas tenu. C’est une supposition : un message que vous collez avec une telle balise au début est compté avec
+  eux. Tous restent sur le disque. `ligamen read <id>` affiche la même fiche et ne déplace rien, et après une reprise il
+  répond à votre propre identifiant. Un message que Ligamen 0.7.0 avait gardé compte comme écrit avant les autres. Deux
+  messages de la même seconde peuvent changer de place, comme n’importe lesquels une fois l’horloge de la machine
+  reculée.
 - C’est aussi sensible que vos transcriptions : seul votre compte sur la machine peut le lire, et Ligamen ne l’envoie
   nulle part. Ce qu’un agent y lit va à son modèle, comme tout fichier qu’il ouvre.
 - Un travail laissé est proposé tant que son dossier est là. Quand une conversation démarre, Ligamen supprime les
@@ -79,6 +84,18 @@ pour être relue, ou refusée.
 
 Une seule conversation peut reprendre un travail, et chacune n’en continue qu’un : un deuxième demande sa propre
 conversation.
+
+Une conversation ouverte n’est pas reprise : fermez-la d’abord, ou, si elle reste ouverte après un `/clear`, continuez
+depuis une autre fenêtre. Après un tour qui a échoué, ou quand on ne peut pas savoir si elle est ouverte, l’agent ne
+reprend le travail que sur votre parole qu’elle est arrêtée. Une conversation ouverte à une limite d’usage continue
+toute seule quand la limite est levée : fermez-la d’abord.
+
+## Après un changement de compte
+
+Ligamen ne garde rien sur les comptes. Une fois le compte changé, ouvrez une nouvelle fenêtre et tapez
+`/ligamen:continue <id>`, avec l’identifiant que montre `ligamen list`. Si vous avez plutôt utilisé « Continue in a
+copy » de Claude Code, la copie est une autre conversation, qui n’a pas les messages de celle dont elle vient : lancez
+`/ligamen:continue <old id>` dans la copie, ou oubliez l’ancienne, sinon elle reste proposée.
 
 ## Ce qui tourne encore
 
@@ -167,7 +184,7 @@ Pour l’y retirer :
 - Il ne ferme pas de conversation, et n’appuie pas sur Entrée à votre place.
 - Il garde le dernier tour terminé, pas ce qui s’est passé ensuite : l’agent qui reprend vérifie les fichiers et git.
 - Il ne reconnaît pas vos messages parmi ceux des agents et des tâches : il devine seulement, à leur début, lesquels
-  montrer d’abord.
+  seulement compter.
 - Un message retiré avec la flèche du haut est gardé : son hook avait tourné. Ce qui est tapé après `/compact`, sur la
   même ligne, ne l’est pas.
 - Avant Claude Code 2.1.323, le résumé gardé peut être celui d’un agent.
@@ -193,4 +210,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, ebe8de948310 -->
+<!-- From docs/usage.md, f5cb05778dfa -->

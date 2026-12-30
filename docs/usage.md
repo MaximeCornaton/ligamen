@@ -22,12 +22,16 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
   that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
   remove a message now, delete the folder, or `~/.ligamen`.
-- An agent that takes work over is shown up to 60 KB of messages, both ends of a long one. Room goes first to those that
-  do not have the shape of a relay: a text that begins with a tag that Claude Code writes for an agent, another session
-  or a finished task. The others are shown only once all of those are, the newest first in both. It is a guess: a
-  message that you paste with such a tag at its start ranks with them. Those not shown stay on the disk, and their
-  number is given. What is shown comes oldest first, and one that Ligamen 0.7.0 kept comes before the others. Two
-  messages of one second may change places, and so may any once the clock of the machine was set back.
+- An agent that takes work over is given, in the same act, a brief of 28 KB at most: how the work was left; what was
+  sent to it, up to 7 KB of messages, the first that names the work and the newest that fit, both ends of a long one;
+  the last answer; the background tasks and scheduled jobs of the last turn; the temporary folders and the files it can
+  read, with those newer than the note; and, last, the note, whole up to 18 KB. A note or the prompt of a job is never
+  cut: past its bound, the brief gives the path of the file, to be read whole. A message with the shape of a relay, a
+  text that begins with a tag that Claude Code writes for an agent, another session or a finished task, is only counted,
+  as are those that did not fit. It is a guess: a message that you paste with such a tag at its start is counted with
+  them. All of them stay on the disk. `ligamen read <id>` prints the same brief and moves nothing, and after a take it
+  answers to your own id. One message that Ligamen 0.7.0 kept counts as written before the others. Two messages of one
+  second may change places, and so may any once the clock of the machine was set back.
 - It is as sensitive as your transcripts: only your user can read it, and Ligamen sends it nowhere. What an agent reads
   there goes to its model, as with any file it opens.
 - Work that was left is offered as long as its folder is there. When a conversation starts, Ligamen deletes the folders
@@ -73,6 +77,18 @@ setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one to
 ## One work, one conversation
 
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
+
+A conversation that is open is not taken over: close it first, or, if it stays open after a `/clear`, go on from another
+window. After a turn that failed, or where it cannot be told whether it is open, the agent takes the work only on your
+word that the conversation has stopped. One that is open at a usage limit goes on by itself at the reset: close it
+first.
+
+## After a change of account
+
+Ligamen keeps nothing of accounts. Once you have changed account, open a new window and type `/ligamen:continue <id>`,
+with the id that `ligamen list` shows. If you used "Continue in a copy" of Claude Code instead, the copy is another
+conversation that does not have the messages of the one it comes from: run `/ligamen:continue <old id>` in the copy, or
+forget the old one, else it stays offered.
 
 ## What still runs
 
@@ -156,7 +172,7 @@ To remove it there:
 - It never signs you in, changes accounts, or moves work by itself.
 - It does not close a conversation, and it does not press Enter for you.
 - It keeps the last turn that ended, not what happened after: the agent that goes on checks the files and git.
-- It does not know your messages from those of agents and jobs: it only guesses by how they begin what to show first.
+- It does not know your messages from those of agents and jobs: it only guesses by how they begin which to count only.
 - A message taken back with the up arrow is kept: its hook had run. What is typed after `/compact`, on its line, is not.
 - Before Claude Code 2.1.323, the summary that is kept can be that of an agent.
 - A message queued behind `/clear` can be kept with the conversation before: seen with Claude Code 2.1.290, not with

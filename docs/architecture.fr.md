@@ -9,9 +9,9 @@ deux sont derrière un seul port.
 | Module | Son seul rôle | Patron |
 | :- | :- | :- |
 | `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
-| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper et borner ce qui est montré | simples fonctions, filtres purs |
+| `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper, choisir et borner ce qui est montré | simples fonctions, filtres purs |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
-| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`) sur les faits du dépôt |
+| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`, `may_take`) sur les faits du dépôt |
 | `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
 | `lib/agents.sh` et `lib/agents/` | quel agent est aux commandes, ce qu’il sait dire et comment ses conversations s’ouvrent | port, un adaptateur par agent |
 | `lib/hooks.sh` | ce que fait chaque événement | répartiteur |
@@ -46,8 +46,8 @@ ancienne, seule, n’est pas une conversation.
 
 Sans processus, une conversation qui n’a pas pris fin est `unknown` : ouverte, ou morte sans un mot. Son travail est
 proposé et dit inachevé : le cacher perdrait celui d’un agent mort. Un plantage n’envoie pas de fin, elle peut donc
-rester `unknown` pour de bon. `yes` est ce que montre un processus ; ce que l’agent fait de chacun des trois est dans le
-skill `continue`.
+rester `unknown` pour de bon. `yes` est ce que montre un processus ; `may_take` dit ce que permet chacun des trois, avec la
+parole de la personne là où il en faut une.
 
 ## Le dossier est le travail
 
@@ -74,14 +74,21 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **Rien de ce qui a été dit à un travail n’est enlevé avant son dossier ; ce qui est montré est borné.** Chaque message
   est gardé tel qu’envoyé, dans son propre fichier. Aucun événement ne dit que le modèle a reçu un message, ni qu’un
   résumé le contient : UserPromptSubmit tourne quand un message est tapé, un résumé peut être celui d’un agent ou d’une
-  partie seulement. Un résumé n’en enlève donc aucun. `ligamen asked` montre ce qui tient, les deux bouts d’un long
-  message, et dit combien d’autres sont gardés, et où. Ce qui ne peut pas être lu est dit tel, jamais vide.
-- **Une forme classe un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé. Ceux
-  qui ne commencent pas comme un relais prennent la place d’abord, et les autres ne sont montrés qu’une fois ceux-là
-  tous montrés, pour que les consignes d’une personne ne soient pas chassées par des comptes rendus. Les adaptateurs
-  disent ces débuts, et ceux de tous servent : un message ne dit pas à quel agent il a été envoyé. Un message de forme
-  inconnue est classé comme les mots d’une personne : une balise qui change redonne les plus récents d’abord, rien de
-  pire.
+  partie seulement. Un résumé n’en enlève donc aucun.
+- **Reprendre un travail, c’est le lire.** `take` déplace le dossier et affiche la fiche, `read` affiche la même et ne
+  déplace rien : une seule fonction les fait, donc qui reprend et s’arrête après une commande a ce qu’il lui faut. La
+  fiche a une limite, et chaque partie la sienne : les messages qui ne sont pas des relais, la dernière réponse, les
+  tâches, les fichiers. La note vient en dernier, entière ou par son chemin, puisqu’aucune de ses lignes ne doit passer
+  pour une autre partie ; toute autre partie est une ligne de JSON. Une partie qui ne peut pas être lue est dite telle,
+  jamais vide, et ce qui est plus récent que la note est nommé.
+- **Une conversation ouverte n’est pas reprise.** `may_take` décide d’après l’état, si un processus la garde ouverte et
+  la parole de la personne qu’elle est arrêtée. Une réussite qui pourrait être suivie d’un deuxième qui écrit sur le
+  même travail est un défaut.
+- **Une forme compte un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé. Ceux
+  qui commencent comme un relais sont seulement comptés, pour que les consignes d’une personne ne soient pas chassées par
+  des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous servent : un message ne dit pas à quel agent il
+  a été envoyé. Un message de forme inconnue est classé comme les mots d’une personne : une balise qui change redonne les
+  plus récents d’abord, rien de pire.
 - **La place d’un message dit que son travail est terminé.** `ligamen forget` dans une conversation renomme le dossier
   de ses propres messages, qui restent ; la note et les dossiers du travail qu’elle a repris partent, avec leurs
   messages. `ligamen forget <id>` enlève tout ce qui est gardé d’une autre conversation, sauf le travail qui lui a été
@@ -147,7 +154,7 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
     sh tests/run.sh
 
 La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un test lancé seul prend son shell de `SH`. `rules.test.sh` tient les règles pures et la forme du code,
-`states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `asked.test.sh` et `age.test.sh` des
+`states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh` et `age.test.sh` des
 conversations entières à travers la façade, dans un dossier personnel jetable, chaque partie sans rien de gardé au départ,
 `running.test.sh` ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
 l’autre, et `pages.test.sh` ce que les pages disent du code.
@@ -224,4 +231,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 440147725a62 -->
+<!-- From docs/architecture.md, 450e2c84b56a -->

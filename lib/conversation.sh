@@ -43,6 +43,23 @@ left_as() {
   esac
 }
 
+# may_take <state> <runs: yes, no or unknown> <stopped, on the word of the person, or nothing>: whether that work can
+# be taken over. Sets WORD: why not, or what still has to be said of one that can, else empty.
+may_take() {
+  WORD=
+  case $2:$1:$3 in
+    no:* | unknown:*:stopped) return 0 ;;
+    yes:failed:stopped)
+      WORD='it is still open: at a usage limit it goes on by itself at the reset, so ask the person to close it'
+      return 0
+      ;;
+    unknown:*) WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id' ;;
+    yes:failed:*) WORD='it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id' ;;
+    *) WORD='it is still open: close it first, or if it stays open after a /clear, go on from another window' ;;
+  esac
+  return 1
+}
+
 # The project of a folder: the git directory its worktrees share, else the folder itself. What the
 # person exports for cd or for git must not name another. Nothing when the folder is gone.
 project_of() (

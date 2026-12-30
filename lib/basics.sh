@@ -34,8 +34,13 @@ AWK_MESSAGE='
     return 0
   }'
 
-# ends <head> <tail> <after> [mark [unblank]]: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
-# that follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes,
+# A filter that writes its lines as the inside of a JSON string.
+json_text() {
+  sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+# ends <head> <tail> <after> [mark [unblank]]: of each line, a name, ": " and a text, it keeps the name and of the text
+# the inside of the JSON string that follows <after>, else all of it, written so. Of one longer than the two bounds, its head and its tail of that many bytes,
 # give or take eleven: a cut leaves no half of a character, one of two to four bytes, nor of an escape of JSON, of
 # which a character can take two. The mark stands where it was cut. With <unblank>, the blank start goes before the cut.
 ends() {
@@ -61,6 +66,9 @@ ends() {
         text = substr(text, at + length(after))
         match(text, /^([^"\\]|\\.)*/)
         text = substr(text, 1, RLENGTH)
+      } else {
+        gsub(/\\/, "\\\\", text)
+        gsub(/"/, "\\\"", text)
       }
       if (unblank != "") text = unblanked(text)
       if (length(text) > head + tail)
@@ -69,22 +77,97 @@ ends() {
     }'
 }
 
-# newest <bytes> [starts]: of lines, each a name, ": " and a text, the last ones that fit, in their order. Those whose
-# text begins with one of <starts>, words parted by spaces, are taken only once all the others are.
-newest() {
-  LC_ALL=C awk -v room="$1" -v starts="${2:-}" "$AWK_MESSAGE"'
-    BEGIN { split(starts, start, " ") }
-    {
-      line[NR] = $0
-      text = substr($0, index($0, ": ") + 2)
-      if (relayed(text, start)) later[NR] = 1
+# picked <room> <starts>: of the messages of a work, what a successor is told. It reads lines that begin "O " then a
+# name, in the order that names the work, "F " a name said finished, "N " a name written after the note, and "M " then a
+# name, ": " and the inside of a JSON string, the oldest first. A text that begins with one of <starts>, words parted by
+# spaces, is a relay, and only counted. The first of the others and then the newest that fit make the first line, in
+# the order of time. The second counts what it leaves out, empty when nothing; each next one, a folder with relays
+# written after the note.
+picked() {
+  LC_ALL=C awk -v room="$1" -v starts="$2" "$AWK_MESSAGE"'
+    function folder_of(name) { sub(/[^\/]*$/, "", name); return name }
+    # The folders that hold what is left out: a few, then that there are more.
+    function left_in(name,   dir) {
+      dir = folder_of(name)
+      if (dir in under) return
+      under[dir] = 1
+      if (++dirs <= 6) list = list (dirs == 1 ? "" : ",") "\"" dir "\""
+    }
+    function joined(   i, out) {
+      for (i = 1; i <= n; i++) if (i in taken) out = out (out == "" ? "" : ",") item[i]
+      return out
+    }
+    BEGIN { split(starts, start, " "); used = length("messages: []") }
+    /^O / { rank[substr($0, 3)] = NR; next }
+    /^F / { finished++; left_in(substr($0, 3)); next }
+    /^N / { after[substr($0, 3)] = 1; next }
+    /^M / {
+      at = index($0, ": ")
+      name = substr($0, 3, at - 3)
+      text = substr($0, at + 2)
+      if (relayed(text, start)) {
+        relays++
+        left_in(name)
+        if (name in after) late[folder_of(name)]++
+        next
+      }
+      item[++n] = "[\"" name "\",\"" text "\"]"
+      named[n] = name
+      if (!first || rank[name] < rank[named[first]]) first = n
     }
     END {
-      # The first that does not fit leaves no room for another.
-      for (kind = 0; kind <= 1; kind++)
-        for (at = NR; at && room >= 0; at--)
-          if ((at in later) == kind && (room -= length(line[at]) + 1) >= 0) taken[at] = 1
-      for (at = 1; at <= NR; at++) if (at in taken) print line[at]
+      if (first) { taken[first] = 1; used += length(item[first]) }
+      for (i = n; i; i--) {
+        if (i == first) continue
+        # The first that does not fit leaves no room for an older one.
+        if (used + length(item[i]) + 1 > room) break
+        taken[i] = 1
+        used += length(item[i]) + 1
+      }
+      for (j = 1; j <= n; j++) if (!(j in taken)) { older++; left_in(named[j]) }
+      print "messages: [" joined() "]"
+      if (relays + older + finished)
+        printf "messages not shown: {\"of agents and jobs\":%d,\"older\":%d,\"said finished\":%d,\"under\":[%s%s]}\n", \
+          relays, older, finished, list, (dirs > 6 ? ",\"and more\"" : "")
+      else print ""
+      for (dir in late) print dir " (" late[dir] " of agents and jobs)"
+    }'
+}
+
+# listed <room>: of lines, each the inside of a JSON string, a JSON list of the first that fit, its last saying how many
+# more there are. Nothing of no line.
+listed() {
+  LC_ALL=C awk -v room="$1" '
+    { item = "\"" $0 "\"" }
+    # Room is left for how many more there are.
+    !more && used + length(item) + 1 <= room - 24 { out = out (out == "" ? "" : ",") item; used += length(item) + 1; next }
+    { more++ }
+    END {
+      if (more) out = out (out == "" ? "" : ",") "\"and " more " more\""
+      if (NR) print "[" out "]"
+    }'
+}
+
+# value <key> <room>: of the JSON object read on one line, the value of that key, a list, an object or a string, whole.
+# "+" when it is longer than <room>, nothing without it. A key inside a string is written with its quotes escaped, so it
+# is not one.
+value() {
+  LC_ALL=C awk -v key="\"$1\":" -v room="$2" '
+    (at = index($0, key)) {
+      text = substr($0, at + length(key), room + 1)
+      size = length(text)
+      for (i = 1; i <= size; i++) {
+        c = substr(text, i, 1)
+        if (quoted) {
+          if (c == "\\") i++
+          else if (c == "\"") quoted = 0
+        } else if (c == "\"") quoted = 1
+        else if (c == "[" || c == "{") depth++
+        else if (c == "]" || c == "}") depth--
+        if (!quoted && !depth) break
+      }
+      print (i <= size && i <= room ? substr(text, 1, i) : "+")
+      exit
     }'
 }
 

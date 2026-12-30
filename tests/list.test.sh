@@ -5,7 +5,7 @@
 stepped_clock
 
 # taking <id> <from>: it takes it over and goes on. The stepped clock tells the order of two takes.
-taking() { as "$1" take "$2" >/dev/null; }
+taking() { event "$2" SessionEnd && as "$1" take "$2" >/dev/null; }
 asked_first() {
   say "$1" "$2"
   finish "$1"
@@ -38,6 +38,7 @@ check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a reopen v
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
 within "$base/other" ask f
+event a SessionEnd
 within "$base/other" as f take a >/dev/null
 within "$base/other" fail_at f
 check 'work taken from another project is offered in both' is "$(offered)
@@ -72,6 +73,7 @@ back_and_forth
 check 'however often it comes back, no more is kept of its places' is "$(place)" "$once"
 within "$base/two" pause m MOVED >/dev/null
 check 'a pause forgets none' is "$(offered "$base/one")" "$moved"
+event m SessionEnd
 within "$base/two" ended as n take m >/dev/null
 check 'nor does a conversation that takes the work' is "$(offered "$base/one")" 'n|ended with work it had taken over|Name: MOVED'
 rm -rf "$base/one/.git"
@@ -135,7 +137,7 @@ check 'nothing else is taken for that word' not as b list all 2>/dev/null
 as open forget >/dev/null
 finish open
 check 'one that was forgotten is in neither' is "$(as b list finished 2>/dev/null | cut -f1)" a
-check 'one of them is taken like any other' is "$(as b take a)" 'taken over: a'
+check 'one of them is taken like any other' is "$(took b take a)" 'taken over: a'
 finish b
 check 'nor is one that holds taken work, whatever it answered' lacks "$(as c list finished 2>/dev/null)" answered
 check 'and there are no more' is "$(as c list finished 2>&1)" "$(program NONE_FINISHED)"
@@ -154,6 +156,7 @@ say c '<agent-message from=x>a report</agent-message>'
 event c StopFailure
 event d StopFailure '{"error":"rate_limit"}'
 check 'none without a message of that kind' is "$(offered | grep '^[cd]' | cut -d'|' -f3)" ''
+event a SessionEnd
 as e take a >/dev/null
 event e SessionEnd
 check 'a work taken over keeps the words it began with' is "$(offered | grep '^e' | cut -d'|' -f3)" 'first words: Fix the "checkout" page: it\u001b fails'
@@ -260,7 +263,7 @@ check 'the message of before 0.8.0 comes after the others' is "$(named a)" 'firs
 
 part 'what was taken and answers again is not listed as finished: it cannot be taken'
 cut_first a 'a work'
-as b take a >/dev/null
+taking b a
 asked_first a 'one more word'
 event a SessionEnd
 check 'a finished one whose work another holds is not listed' is "$(as c list finished 2>/dev/null)" ''

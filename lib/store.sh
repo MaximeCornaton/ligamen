@@ -233,20 +233,46 @@ kept_in() {
   printf 'kept in: %s\n' "$STORE/$1"
 }
 
-# dated <id>: each of its files with the time it was written, the last one first, in its folder and in each it
-# took over. A folder of messages is one line: they have their own act.
-dated() {
-  work=$STORE/$1
-  set -- "$work" "$work"/from.*
-  # A pattern that matched nothing stays as written.
-  [ -e "$2" ] || set -- "$work"
-  LC_ALL=C ls -lt "$@"
+# has_taken <id>: whether it holds the work of another.
+has_taken() {
+  for one in "$STORE/$1"/from.*; do
+    [ ! -d "$one" ] || return 0
+  done
+  return 1
 }
 
-# written <id>: when its work was last written, by the time of its state, else of its folder, which a look
-# moves too.
+# kept_files <id>: the name of each file of its work that holds no message, the last written first, in its folder and
+# in those it took over. False when its folder cannot be read.
+kept_files() (
+  cd "${STORE:?}/${1:?}" || exit
+  set --
+  for one in note.md *.json from.*/note.md from.*/*.json; do
+    case $one in "$ASKED_BEFORE" | */"$ASKED_BEFORE") continue ;; esac
+    [ ! -f "$one" ] || set -- "$@" "$one"
+  done
+  [ "$#" -eq 0 ] || LC_ALL=C ls -t "$@"
+)
+
+# newer_kept <id> <name>: the name of each file of its work written after that one.
+newer_kept() (
+  cd "${STORE:?}/${1:?}" || exit
+  find . -type f -newer "./${2:?}" | sed 's|^\./||'
+)
+
+# kept_path <id> <name>: where that file is, for who reads it whole.
+kept_path() {
+  printf '%s\n' "$STORE/$1/$2"
+}
+
+# can_read <id> <name>
+can_read() {
+  [ -r "$STORE/$1/$2" ]
+}
+
+# written <id> [name]: when its work was last written, by the time of its state, else of its folder, which a look
+# moves too. With a name, when that file was.
 written() {
-  last=$STORE/$1/state
+  last=$STORE/$1/${2:-state}
   [ -f "$last" ] || last=$STORE/$1
   LC_ALL=C date -r "$last" '+%d %b %H:%M'
 }

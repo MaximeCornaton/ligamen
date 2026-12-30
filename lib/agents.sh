@@ -16,7 +16,9 @@
 #               it has, named so on its hook lines
 #   inputs      a JSON object without spaces: "prompt", a message, in UserPromptSubmit; "source" in SessionStart,
 #               startup or clear for a new conversation; "agent_id" from a subagent only; "context_tokens", where the
-#               size of a conversation that is opened again is told
+#               size of a conversation that is opened again is told. Of a temporary folder, "scratchpad_dir", in any;
+#               of the last turn, "last_assistant_message", "background_tasks" and "session_crons" in Stop.
+#               "compact_summary" in PostCompact.
 #   answers     "systemMessage" for the person and "hookSpecificOutput", with "hookEventName" and
 #               "additionalContext", for the agent, in one JSON object; plain text for the agent in UserPromptSubmit,
 #               and for its summary in PreCompact

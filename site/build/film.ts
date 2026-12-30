@@ -131,10 +131,10 @@ function story(said: Said): Frame[] {
     ...wrapped(said.offer, COLUMNS).map((line) => painted(`${BOLD};${WAITS}`, line)),
   );
   window.types(how.go);
-  runs(said.read.command);
-  window.does(FILM.check);
   runs(said.take.command);
-  window.say(MS.taken, painted(`${BOLD};${DONE}`, `  ${said.take.output}`));
+  // Of the brief, the person reads the line that says which work was taken.
+  window.say(MS.taken, painted(`${BOLD};${DONE}`, `  ${said.take.output.split("\n")[0]}`));
+  window.does(FILM.check);
   for (const step of stepsOf(1)) window.does(step);
   window.say(MS.end, painted(`${BOLD};${DONE}`, how.finished));
   return window.frames;

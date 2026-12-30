@@ -76,11 +76,15 @@ ended() {
   unset PID
 }
 
-# say <id> <text>: a message sent to it. heard <id>: what `asked` then shows, the text of each, a line each.
+# say <id> <text>: a message sent to it.
 say() { event "$1" UserPromptSubmit "{\"prompt\":\"$2\"}" >/dev/null; }
-# placed <id>: the same after the folder each is in, without its times.
-heard() { as new asked "$1" 2>/dev/null | sed '1,2d; s/^[^:]*: //'; }
-placed() { as new asked "$1" 2>/dev/null | sed '1,2d; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
+# took <id> take <id>: the first line of what a take prints, the rest being the brief.
+took() { as "$@" | sed -n 1p; }
+# kept <id>: every message that the store keeps of that work, "name: {input}", the oldest first. heard: the text of
+# each. placed: the same after the folder each is in, without its times.
+kept() ( . "$root/lib/store.sh" && names=$(asked "$1") && { [ -z "$names" ] || printf '%s\n' "$names" | told "$1"; } )
+heard() { kept "$1" | sed 's/^[^:]*: {"prompt":"//; s/"}$//'; }
+placed() { kept "$1" | sed 's/{"prompt":"//; s/"}$//; s/\.[0-9][0-9]*//g; s|/[0-9]*: |: |'; }
 
 # ask <id>: a turn that runs. finish, fail_at: how it ends. pause <id> <name>: inside a turn.
 ask() { event "$1" UserPromptSubmit; }

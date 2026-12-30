@@ -96,9 +96,12 @@ start b >/dev/null
 read_a=$(as b read a)
 check 'it is read with its folder and where it is kept' holds "$read_a" "still open: yes
 folder: $base/project
-kept in: $store/a"
-check 'with what is kept, and since when' holds "$(printf '%s\n' "$read_a" | grep ' Stop.json')" 2020
-check 'the oldest last' is "$(printf '%s\n' "$read_a" | grep -A1 Stop.json | tail -1)" 'All that follows is the note its agent wrote:'
+last written: "
+check 'and where it is kept' holds "$read_a" "
+kept in: $store/a
+"
+check 'with what is kept, the oldest last' holds "$read_a" '
+files: ["note.md","Stop.json"]'
 check 'the note last, and said to be one' is "${read_a#*All that follows is }" 'the note its agent wrote:
 Name: POEMS
 the goal'

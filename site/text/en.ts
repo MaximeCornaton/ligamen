@@ -67,7 +67,7 @@ export const en: Words = {
       ],
       [
         "It goes on",
-        `Say ${quoted(GO)}. The agent reads, checks the files and git, and takes over once the old one is closed.`,
+        `Say ${quoted(GO)}. Once the old one is closed, the agent takes over, reads, and checks the files and git.`,
       ],
     ],
   },

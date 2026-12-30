@@ -42,10 +42,9 @@ describe("the film of the README", () => {
       en.how.ends.close.text,
       `${LEFT} ${OFFER}`,
       `> ${en.how.go}`,
-      `ligamen read ${idAt(0)}`,
-      FILM.check,
       `ligamen take ${idAt(0)}`,
       takenOver(idAt(0)),
+      FILM.check,
       en.how.finished,
     ];
     const shown = wordsOf(still);
@@ -55,8 +54,8 @@ describe("the film of the README", () => {
   });
 
   test("tells a work that the closed window cut, and that no process holds", () => {
-    const { read } = saidBy(idAt(0), idAt(1), en.how.ask, en.how.go);
-    expect(read.output).toStartWith("state: asked\nstill open: no\n");
+    const { take } = saidBy(idAt(0), idAt(1), en.how.ask, en.how.go);
+    expect(take.output).toStartWith(`${takenOver(idAt(0))}\nstate: asked\nstill open: no\n`);
   });
 
   test("shows the person nothing that only the agent is told", () => {
