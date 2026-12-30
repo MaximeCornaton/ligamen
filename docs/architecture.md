@@ -114,8 +114,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   open in two windows. SessionEnd removes its own. What cannot be told is unknown, never closed: a shell that cannot
   read the start of the process of the agent that asks, or of its own where none is named, is not told of processes, as
   where a sandbox refuses ps. So is an agent that names no process, `process.none`, and a process kept without its
-  start: its number may be that of another program. Not covered: a home shared with another space of processes, as a
-  container, or with another account. What runs there reads as closed.
+  start while its number is in use: that may be another program. Not covered: a home shared with another space of
+  processes, as a container, or with another account. An agent that names its process there reads as closed.
 - **Ligamen shows, the agent stops.** A program inherits the id of the conversation that started it, so no register
   is kept. That proves who started it, not who uses it: the shell stops nothing. It is left when no live agent
   process is among its ancestors. A parent that is 1 would be the wrong test: most programs that an open

@@ -188,6 +188,7 @@ check 'the summaries written since the note are read, or the newest, and what wa
 check 'continue says of each work what tells it apart' holds "$(tr '\n' ' ' <"$root/skills/continue/SKILL.md" | tr -s ' ')" 'its name, when it was last written, how it was left'
 check 'with none to reopen, what ended with an answer is still told' holds "$(step 1 reopen)" 'None: say so, with how many ended with an answer, which you show with `ligamen list finished` if they want, and stop.'
 check 'the window stays in front while the links are sent' holds "$(step 2 reopen)" 'tell them to stay in this window until it has ended.'
+check 'the rule that ends what reopen prints is for the agent' holds "$(step 3 reopen)" 'Give the person all that it printed but its last line, a rule for you.'
 check 'and a tab that is not the conversation gets nothing' holds "$(step 3 reopen)" 'A tab that shows no earlier message is a new one: send nothing there'
 check 'a note has a name whatever its writer has' grep -qF 'Name: <the name of this conversation, else a few words that name the work>' "$root/skills/pause/SKILL.md"
 
@@ -242,6 +243,7 @@ check 'no other work is forgotten before the person knows what was asked of it l
 check 'a filter opens no file' not grep -q getline "$LIB/basics.sh"
 check 'a message makes no folder: one would have no place' is "$(add never text; ls -d "$store/never" 2>/dev/null)" ''
 check 'nothing of a note is run' grep -qF "ligamen pause <<'END_OF_LIGAMEN_NOTE'" "$root/skills/pause/SKILL.md"
+check 'reopen may show what it speaks of' grep -qF 'allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen reopen *)' "$root/skills/reopen/SKILL.md"
 check 'pause may run' grep -qF 'allowed-tools: Bash(ligamen pause *)' "$root/skills/pause/SKILL.md"
 for skill in continue pause; do
   check "$skill may show what runs" grep -qF 'Bash(ligamen running)' "$root/skills/$skill/SKILL.md"

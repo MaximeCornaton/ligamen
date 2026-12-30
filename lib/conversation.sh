@@ -158,7 +158,7 @@ sees_processes() {
 }
 
 # What cannot be told is unknown, never no nor yes: the conversation of an agent that names no process, one whose process
-# cannot be seen, and one kept without its start, whose number can be that of another program by now.
+# cannot be seen, and one kept without its start while its number is in use, maybe by another program by now.
 look_at_process() {
   if [ "$2" != "process.$NO_PROCESS" ]; then
     if process_runs "$1" "$2"; then

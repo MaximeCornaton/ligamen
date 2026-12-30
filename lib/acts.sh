@@ -273,11 +273,10 @@ open_link() {
   esac
 }
 
-# open_again <id> <folder of this window>: opens here that same conversation when it can. Sets FATE, what was done, and
-# ONLY, when its line is to be typed, empty for now. A link starts a fresh one for a conversation of another folder, and
-# two windows on one can lose messages: what is not sure to be closed is left to the person.
+# open_again <id> <folder of this window>: asks here for that same conversation when it can, and fails when it did not.
+# Sets FATE, what was done. A link starts a fresh one for a conversation of another folder, and two windows on one can
+# lose messages: what is not sure to be closed is left to the person.
 open_again() {
-  [ "$RUNS" = no ] && ONLY= || ONLY='once it is closed, '
   holder_of "$1"
   if [ -n "$HOLDER" ]; then
     FATE="not opened: its earlier work was taken over by $HOLDER"
@@ -294,9 +293,10 @@ open_again() {
   else
     # Where the link arrived is not told back.
     FATE="asked to open: send \"$GO_ON\" there"
-    ONLY='only if it did not open, '
     sleep "$OPEN_GAP"
+    return
   fi
+  return 1
 }
 
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
@@ -305,11 +305,17 @@ open_again() {
 reopen_one() {
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
-  open_again "$1" "$2"
+  if open_again "$1" "$2"; then
+    only='only if it did not open, '
+  elif [ "$RUNS" = no ]; then
+    only=
+  else
+    only='once it is closed, '
+  fi
   name=$(work_name "$1")
   printf '%s (%s, %s): %s\n' "${name:-no name}" "$HOW" "$(last_written "$1")" "$FATE"
   if [ -d "$FOLDER" ]; then place="from $(shown_folder)"; else place='from any folder, its own is gone'; fi
-  printf '  %sin a terminal, %s:\n    %s\n' "$ONLY" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
+  printf '  %sin a terminal, %s:\n    %s\n' "$only" "$place" "$("${owner}_resume" "$1" "$GO_ON")"
 }
 
 # act_reopen [surface]: says of each conversation of this project with unfinished work the line that opens that same

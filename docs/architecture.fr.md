@@ -125,9 +125,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   une conversation peut être ouverte dans deux fenêtres. SessionEnd retire le sien. Ce qu’on ne peut pas savoir est
   inconnu, jamais fermé : un shell qui ne peut pas lire le départ du processus de l’agent qui demande, ou du sien quand
   aucun n’est nommé, n’est pas renseigné sur les processus, comme là où un bac à sable refuse ps. De même pour un agent
-  qui ne nomme aucun processus, `process.none`, et pour un processus gardé sans son départ : son numéro peut être celui
-  d’un autre programme. Non couvert : un dossier personnel partagé avec un autre espace de processus, comme un
-  conteneur, ou avec un autre compte. Ce qui y tourne passe pour fermé.
+  qui ne nomme aucun processus, `process.none`, et pour un processus gardé sans son départ tant que son numéro est
+  pris : ce peut être un autre programme. Non couvert : un dossier personnel partagé avec un autre espace de processus,
+  comme un conteneur, ou avec un autre compte. Un agent qui y nomme son processus passe pour fermé.
 - **Ligamen montre, l’agent arrête.** Un programme hérite de l’identifiant de la conversation qui l’a lancé : aucun
   registre n’est donc tenu. Cela prouve qui l’a lancé, pas qui s’en sert : le shell n’arrête rien. Un programme est
   laissé quand aucun processus d’agent vivant n’est parmi ses ancêtres. Un parent qui vaut 1 serait le mauvais test : la
@@ -225,4 +225,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 274cbcda3198 -->
+<!-- From docs/architecture.md, ec2b39d40858 -->

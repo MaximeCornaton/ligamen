@@ -344,6 +344,13 @@ git -C "$base/project" worktree list | grep -q "$base/tree" || git -C "$base/pro
 check 'where no link opens one, that is the reason, whatever the folder' holds "$(within "$base/tree" as t reopen terminal 2>/dev/null)" 'not opened: no link opens it here'
 check 'a link opens only what is of the folder of the window' is "$(within "$base/tree" start t >/dev/null; within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: POEMS (paused): not opened here: it belongs to another folder
 $(line a)"
+within "$base/tree" ended pause u TREE >/dev/null
+check 'one not asked to open says nothing of a link, after one that was' is "$(within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Name: TREE (paused): asked to open: send \"go on\" there
+  only if it did not open, in a terminal, from $base/tree:
+    claude --resume u \"go on\"
+Name: POEMS (paused): not opened here: it belongs to another folder
+$(line a)$(link u)"
+rm -r "$store/u"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
 check 'the line of one whose folder is gone says so' is "$(reopened)" 'Name: POEMS (paused): not opened here: it belongs to another folder
   in a terminal, from any folder, its own is gone:
