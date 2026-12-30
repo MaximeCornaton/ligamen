@@ -151,8 +151,7 @@ check 'a tree is listed' is "$(listed "$other" | grep -cw "$wrapper")" 1
 by "$CHILD" start "$window" >/dev/null
 check 'not once it holds a live agent' is "$(listed "$other" | grep -cw "$wrapper")" 0
 
-# Work taken over, two deep: what each left is that of the one that holds the work.
-rm -r "$store"
+part 'work taken over, two deep: what each left is that of the one that holds the work'
 run "$older" "$base/project" detached
 first=$TOP
 run "$old" "$base/project" tree
@@ -172,8 +171,7 @@ by "$agent" pause "$window" OPEN >/dev/null
 as taker-$$ take "$window" >/dev/null
 check 'an agent is still one once its work is taken' is "$(listed "$me" | grep -cw -e "$agent" -e "$held")" 0
 
-# A work that is held is its conversation's while that one is open.
-rm -r "$store"
+part "a work that is held is its conversation's while that one is open"
 run "$other" "$base/project" detached
 agent=$TOP
 by "$agent" pause "$old" TAKEN >/dev/null

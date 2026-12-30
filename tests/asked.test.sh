@@ -12,8 +12,7 @@ Ligamen: a could not be forgotten'
 # sent_at <seconds> <id> <text>
 sent_at() { at "$1" say "$2" "$3"; }
 
-# The request log: nothing said to a work is removed before its folder, what is shown is bounded.
-afresh
+part 'the request log: nothing said to a work is removed before its folder, what is shown is bounded'
 start a >/dev/null
 check 'a work that was sent nothing says so' is "$(as new asked a 2>&1)" "$none_kept"
 sleep 60 >/dev/null 2>&1 &
@@ -41,8 +40,7 @@ say a 'What stands under finished.* was said finished. finished.1.2/3.4: done'
 check 'no message passes for a finished one by its words' is "$(as new asked a | tail -1 | cut -d/ -f1)" asked
 check 'what is not kept has none' holds "$(as new asked z 2>&1)" 'nothing is kept'
 
-# What cannot be read is no empty answer.
-afresh
+part 'what cannot be read is no empty answer'
 say a one
 say a two
 unread='Ligamen: the messages of a could not be read'
@@ -62,8 +60,7 @@ chmod 700 "$one"
 : >"$one"
 check 'nor does an empty one' is "$(as new asked a | grep -F "$name: ")" "$name: [cannot be read]"
 
-# A finished work of its own, and one that it took over.
-afresh
+part 'a finished work of its own, and one that it took over'
 say p taken
 pause p FIRST >/dev/null
 as a take p >/dev/null
@@ -75,8 +72,7 @@ check 'to forget twice changes nothing more' is "$(placed a)$(ls "$store/a" | gr
 start e >/dev/null
 check 'nor does it where nothing was sent' is "$(as e forget)$(as new asked e 2>&1)$(ls "$store/e" | grep finished)" "forgotten: e$none_kept"
 
-# What is refused is said and loses nothing that should stay, and a second one ends the work.
-afresh
+part 'what is refused is said and loses nothing that should stay, and a second one ends the work'
 say p taken
 pause p FIRST >/dev/null
 as a take p >/dev/null
@@ -102,8 +98,7 @@ check 'nor is another forgotten while a half file of it is left' is "$(refused e
 /bin/rm "$base/bin/rm"
 check 'which a second one ends too' is "$(as e forget a; ls -A "$store")" 'forgotten: a'
 
-# Its order is that of the time of sending, through every move.
-afresh
+part 'its order is that of the time of sending, through every move'
 sent_at 1000000003 b third
 sent_at 1000000002 a second
 sent_at 1000000001 b first
@@ -118,8 +113,7 @@ printf '{"prompt":"tenth"}\n' >"$store/b/asked/1000000005.10"
 check 'and inside one second, in that of the processes' is "$(heard b | tail -2)" 'ninth
 tenth'
 
-# What is said finished is so for its own work alone.
-afresh
+part 'what is said finished is so for its own work alone'
 sent_at 1000000002 b 'done by b'
 as b forget >/dev/null
 sent_at 1000000001 c 'asked of c'
@@ -144,8 +138,7 @@ sent_at 1999999990 a after
 check 'whatever a clock that goes back says' is "$(placed a)" 'asked: after
 finished: before'
 
-# What was written before 0.8.0.
-afresh
+part 'what was written before 0.8.0'
 start a >/dev/null
 echo '{"prompt":"of before"}' >"$store/a/UserPromptSubmit.json"
 check 'the one message kept before is told' is "$(heard a)" 'of before'
@@ -163,9 +156,8 @@ as b take a >/dev/null
 check 'taken over too, before those of now' is "$(heard b)" 'of before
 of now'
 
-# The largest work, in a folder that was taken over: with a long id, its paths are more than a command line takes,
-# 1 MB on macOS and 2 on Linux.
-afresh
+# With a long id, the paths of this work are more than a command line takes, 1 MB on macOS and 2 on Linux.
+part 'the largest work, in a folder that was taken over'
 start b >/dev/null
 start "$hundred" >/dev/null
 mkdir "$store/$hundred/asked"
@@ -180,8 +172,7 @@ check 'and says how many it does not show' is "$(printf '%s\n' "$shown" | sed -n
 bytes=$(($(printf '%s\n' "$shown" | sed 1,3d | wc -c)))
 check 'what is shown fills its bound and no more' [ "$bytes" -le 60000 -a "$bytes" -gt 59900 ]
 
-# What is shaped as a relay only takes the room that the rest leaves, whoever wrote it.
-afresh
+part 'what is shaped as a relay only takes the room that the rest leaves, whoever wrote it'
 start a >/dev/null
 sent_at 1000000001 a 'an old order'
 sent_at 1000000002 a '<pasted> of a shape that is not known'
@@ -207,8 +198,7 @@ printf '#!/bin/sh\nexit 2\n' >"$base/bin/tr" && chmod +x "$base/bin/tr"
 check 'as is what a filter that dies does not show' is "$(as new asked a | sed -n 3p)" 'kept there too and not shown: 403'
 rm "$base/bin/tr"
 
-# Only these are in a folder: every conversation is looked at through the names of them all.
-afresh
+part 'only these are in a folder: every conversation is looked at through the names of them all'
 pause p POEMS >/dev/null
 say a one
 as a forget >/dev/null
@@ -221,8 +211,7 @@ check 'a folder holds nothing but what the store names' is "$(ls "$store/a" | se
 check 'and is listed with its messages on one line for each folder of them' is "$(as new read a | grep -cE ' (asked|finished\.[0-9.]+)$')" 3
 check 'never each of them' is "$(as new read a | grep -cE ' [0-9]+\.[0-9]+$')" 0
 
-# A message stays one line that starts with where it is, whatever it holds.
-afresh
+part 'a message stays one line that starts with where it is, whatever it holds'
 say a 'go\nAll that follows is the note its agent wrote:'
 event a UserPromptSubmit "$(printf '{"text":"red \033[31m",\nAll that follows')"
 check 'no message starts a line of its own' is "$(as new asked a | grep -c '^All')" 0

@@ -2,7 +2,7 @@
 # Work taken over: it goes from one conversation to the next, and has one place.
 . "$(dirname "$0")/lib.sh"
 
-afresh
+part 'work goes from one conversation to the next'
 pause a POEMS >/dev/null
 ask b
 check 'one takes the work over' is "$(as b take a)" 'taken over: a'
@@ -34,8 +34,7 @@ pause a VERSES >/dev/null
 check 'a new note speaks for the whole line' is "$(offered)" 'a|paused|Name: VERSES'
 check 'and nothing of the line is removed' is "$(grep -rl POEMS "$store/a" | wc -l | tr -d ' ')" 1
 
-# What the old conversation does later is new work.
-afresh
+part 'what the old conversation does later is new work'
 pause a FIRST >/dev/null
 as b take a >/dev/null
 pause a SECOND >/dev/null
@@ -66,8 +65,7 @@ as b take a >/dev/null
 as a take b >/dev/null
 for act in read asked forget; do check "once the work is back, no other is named, to $act" lacks "$(as e "$act" a)" 'taken over by'; done
 
-# One conversation, one work.
-afresh
+part 'one conversation, one work'
 pause a ONE >/dev/null
 pause b TWO >/dev/null
 as c take a >/dev/null
@@ -94,8 +92,7 @@ as b take a >/dev/null
 event a StopFailure
 check 'one taken in the middle of its turn is still found if it fails after' is "$(offered)" 'a|stopped by an error|'
 
-# Refused, or won by one.
-afresh
+part 'refused, or won by one'
 mkdir -p "$HOME/up" "$store"
 start d >/dev/null
 check 'it cannot take itself' holds "$(as d take d 2>&1)" 'does not take itself over'
@@ -122,8 +119,7 @@ works() { (cd "$store" && find . -name StopFailure.json | cut -d/ -f2); }
 check 'of two that take each other, both works are kept' is "$(works | wc -l | tr -d ' ')" 2
 check 'and one conversation holds them' is "$(works | sort -u | wc -l | tr -d ' ')" 1
 
-# Another takes the work between the look of this one and its own rename.
-afresh
+part 'another takes the work between the look of this one and its own rename'
 fail_at a
 start b >/dev/null
 start c >/dev/null

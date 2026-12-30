@@ -18,15 +18,13 @@ cut_first() {
 named() { as z list 2>/dev/null | grep "^$1" | cut -f5; }
 work='first words: Fix the checkout page'
 
-# Where the work is.
-afresh
+part 'where the work is'
 pause a EARLY >/dev/null
 fail_at e
 git -C "$base/project" init -q
 check 'work begun before git init is offered in the same folder' is "$(offered)" 'a|paused|Name: EARLY
 e|stopped by an error|'
-git -C "$base/project" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m one
-git -C "$base/project" worktree add -q "$base/tree"
+add_worktree "$base/tree"
 pause a LATER >/dev/null
 rm -r "$store/e"
 check 'and paused after it, in every worktree' is "$(offered "$base/tree")" 'a|paused|Name: LATER'
@@ -45,7 +43,7 @@ within "$base/other" fail_at f
 check 'work taken from another project is offered in both' is "$(offered)
 $(offered "$base/other")" 'f|stopped by an error|Name: LATER
 f|stopped by an error|Name: LATER'
-git -C "$base/project" worktree add -q "$base/gone"
+add_worktree "$base/gone"
 within "$base/gone" start g >/dev/null
 rm -r "$base/gone"
 check 'a worktree that was removed can still be paused' is "$(within "$base/gone" pause g MERGED)" 'paused, safe to close'
@@ -56,8 +54,7 @@ check 'but not one whose project was never known' holds "$(within "$base/gone" p
 within "$base/gone" fail_at h
 check 'nor is it offered to another that has none' is "$(offered "$base/nowhere")" ''
 
-# Claude Code resumes a conversation from any folder, and then tells that one as its project. Its work is of each.
-afresh
+part 'Claude Code resumes a conversation from any folder, and then tells that one as its project. Its work is of each'
 mkdir -p "$base/one/first" "$base/one/other" "$base/two/inner"
 for project in one two; do git -C "$base/$project" init -q; done
 # resumed <folder>: the conversation m, resumed there. place: where it is kept to be, now and before.
@@ -95,8 +92,7 @@ once=$(place)
 resumed "$two_lines"
 check 'nor is more kept each time of a folder with a line break in its name, after the first ones' is "$(place)" "$once"
 
-# Nothing that is not an id is one, and no folder moves the cursor of who reads it.
-afresh
+part 'nothing that is not an id is one, and no folder moves the cursor of who reads it'
 ended pause a POEMS >/dev/null
 ended pause p NEWS >/dev/null
 cp -R "$store/p" "$store/not an id"
@@ -108,8 +104,7 @@ check 'a folder is shown without what moves a cursor' holds "$(within "$odd" as 
     claude --resume o"
 check 'when it is read too' holds "$(as n read o)" "folder: $base/odd"
 
-# Listed with when it was written, whatever a look did to its folder.
-afresh
+part 'listed with when it was written, whatever a look did to its folder'
 pause a POEMS >/dev/null
 touch -t 202603050607 "$store/a/state"
 start b >/dev/null
@@ -122,8 +117,7 @@ check 'reopen says when it was last written too' holds "$(as b reopen 2>/dev/nul
 check 'or after what says that it has none' holds "$(as b reopen 2>/dev/null)" 'no name (paused, last written '
 check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>/dev/null | cut -f1)" a
 
-# A conversation closed after its answer is not offered, and can still be found and taken.
-afresh
+part 'a conversation closed after its answer is not offered, and can still be found and taken'
 say a 'three poems'
 finish a
 event a SessionEnd
@@ -132,7 +126,6 @@ start silent >/dev/null
 say open 'still here'
 finish open
 start b >/dev/null
-# shellcheck disable=SC2059 # the format is that sentence
 more=$(printf "$(program FINISHED_TOO)" 2)
 check 'the list offers what was left only' is "$(as b list 2>/dev/null | cut -f1)" p
 check 'and says how many more ended with an answer' holds "$(as b list 2>&1 >/dev/null)" "$more"
@@ -148,8 +141,7 @@ check 'nor is one that holds taken work, whatever it answered' lacks "$(as c lis
 check 'and there are no more' is "$(as c list finished 2>&1)" "$(program NONE_FINISHED)"
 check 'nor a line that says so' lacks "$(as c list 2>&1)" 'ended with an answer'
 
-# Without a note, a work is named by the first words of what was first typed to it.
-afresh
+part 'without a note, a work is named by the first words of what was first typed to it'
 say a '<task-notification>a report</task-notification>'
 say a '\n\n  Fix the \"checkout\" page: it\u001b fails\nand then the cart'
 say a 'go on'
@@ -172,8 +164,7 @@ check 'the list says what a name is' holds "$(as z list 2>&1 >/dev/null)" "$(pro
 check 'and so does reopen' holds "$(as z reopen 2>&1 >/dev/null)" "$(program NAME_RULE)"
 check 'which names each as the list does' holds "$(as z reopen 2>/dev/null)" 'first words: Fix the "checkout" page'
 
-# A work is named by what it holds, never by what was said finished, its own nor what it took over.
-afresh
+part 'a work is named by what it holds, never by what was said finished, its own nor what it took over'
 say a 'Fix the checkout page'
 finish a
 as a forget >/dev/null
@@ -188,8 +179,7 @@ as b take a >/dev/null
 event b SessionEnd
 check 'and once taken over' is "$(as c list 2>/dev/null | cut -f5)" "$now"
 
-# A name is read from as few messages as it takes.
-afresh
+part 'a name is read from as few messages as it takes'
 say a 'the first one'
 say a 'a second one'
 event a StopFailure
@@ -200,8 +190,7 @@ as b list >/dev/null 2>&1
 rm "$base/bin/xargs"
 check 'no message is read after the one that names the work' is "$(($(wc -l <"$base/read")))" 1
 
-# As many messages are read for a name as the pages say, and no more.
-afresh
+part 'as many messages are read for a name as the pages say, and no more'
 say a 'Fix the checkout page'
 event a StopFailure
 mv "$store/a/asked"/* "$store/a/asked/20.1"
@@ -213,8 +202,7 @@ check 'the twentieth message can name a work' is "$(offered | cut -d'|' -f3)" 'f
 relays 0
 check 'the one after it does not' is "$(offered | cut -d'|' -f3)" ''
 
-# What a message begins with does not hide its words, and nothing in them turns a line around.
-afresh
+part 'what a message begins with does not hide its words, and nothing in them turns a line around'
 say a "$(printf '%70s' '')Fix it"
 event a StopFailure
 say b "$(printf 'one\177two\302\233three\342\200\256four\342\201\247five')"
@@ -222,16 +210,14 @@ event b StopFailure
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
-# Before 0.8.0 the one message kept was beside the others.
-afresh
+part 'before 0.8.0 the one message kept was beside the others'
 say a 'old'
 finish a
 event a SessionEnd
 mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
 check 'a finished conversation of before 0.8.0 is listed too' is "$(as b list finished 2>/dev/null | cut -f1,5)" 'a	first words: old'
 
-# The finished ones are bounded.
-afresh
+part 'the finished ones are bounded'
 for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
   say "f$one" "work $one"
   finish "f$one"
@@ -241,8 +227,7 @@ check 'the finished list says what a name is' holds "$(as b list finished 2>&1 >
 check 'the twenty last written are shown' is "$(printf '%s\n' "$many" | grep -c '^f')" 20
 check 'and how many are not is said' holds "$many" 'ended with an answer before these and not shown: 2'
 
-# One conversation can hold an answered question and then another work: the name is that of what was taken.
-afresh
+part 'one conversation can hold an answered question and then another work: the name is that of what was taken'
 asked_first b 'What is this repo?'
 cut_first a 'Fix the checkout page'
 taking b a
@@ -268,14 +253,12 @@ taking b a
 event b SessionEnd
 check 'what was forgotten before a take names nothing' is "$(named b)" 'first words: Now migrate the database'
 
-# A forget of 0.7.0 left the one message of before beside the folders.
-afresh
+part 'a forget of 0.7.0 left the one message of before beside the folders'
 cut_first a 'Now migrate the database'
 printf '{"prompt":"Fix the checkout page"}\n' >"$store/a/UserPromptSubmit.json"
 check 'the message of before 0.8.0 comes after the others' is "$(named a)" 'first words: Now migrate the database'
 
-# What was taken and answers again is not listed as finished: it cannot be taken.
-afresh
+part 'what was taken and answers again is not listed as finished: it cannot be taken'
 cut_first a 'a work'
 as b take a >/dev/null
 asked_first a 'one more word'

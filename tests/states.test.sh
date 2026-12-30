@@ -12,8 +12,7 @@ just_before() {
 # The sentence that says it works.
 hello='{"systemMessage":"Ligamen is on: this conversation is kept in ~/.ligamen, on this machine."}'
 
-# The first conversation that is kept is told that Ligamen is on: the person only, so that the model reads nothing.
-afresh
+part 'the first conversation that is kept is told that Ligamen is on: the person only, so that the model reads nothing'
 check 'the first one is told that it works' is "$(start a)" "$hello"
 check 'and nobody is after that' is "$(start b)$(ask b)$(start a resume)" ''
 afresh
@@ -24,8 +23,7 @@ check 'nothing is said when nothing can be kept' is "$(start a 2>/dev/null)" ''
 rm "$store"
 check 'nor for one that keeps no history' is "$(export CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 && start a)$(ls "$store" 2>/dev/null)" ''
 
-# What is kept.
-afresh
+part 'what is kept'
 start a >/dev/null
 event a UserPromptSubmit '{"prompt":"three poems"}'
 event a Stop '{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
@@ -38,8 +36,7 @@ check 'nor enter the folder' is "$(find "$store/a" -type d ! -perm 700)" ''
 check 'no half file is left' is "$(find "$store" -name '.part.*')" ''
 check 'a finished turn is not work left' is "$(offered)" ''
 
-# Stopped by an error.
-afresh
+part 'stopped by an error'
 event a UserPromptSubmit '{"prompt":"three poems"}' >/dev/null
 event a Stop '{"last_assistant_message":"the answer, \"agent_id\": quoted"}'
 fail_at a
@@ -53,8 +50,7 @@ check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop
 finish a
 check 'an answer after a limit ends the failure' is "$(offered)" ''
 
-# Cut.
-afresh
+part 'cut'
 ended ask c >/dev/null
 check 'a turn whose process ended was cut' is "$(offered)" 'c|cut in the middle of a turn|'
 for waits in background_tasks session_crons; do
@@ -81,8 +77,7 @@ if [ ! -r /proc/self/stat ]; then
   rm "$base/bin/ps"
 fi
 
-# One conversation open in two windows.
-afresh
+part 'one conversation open in two windows'
 ended start d >/dev/null
 ask d
 open_and_close() { start d resume && event d SessionEnd; }
@@ -93,8 +88,7 @@ check 'nor one that dies' is "$(offered)" ''
 event d SessionEnd
 check 'the last one that closes does' is "$(offered)" 'd|cut in the middle of a turn|'
 
-# Paused.
-afresh
+part 'paused'
 check 'a pause says it is safe to close' is "$(pause a POEMS)" 'paused, safe to close'
 check 'and is offered with its name' is "$(offered)" 'a|paused|Name: POEMS'
 touch -t 202001010000 "$store/a/Stop.json"
@@ -134,14 +128,12 @@ rm -r "$store/a"
 echo 'Name: FOUND' | as a pause >/dev/null
 check 'what is safe to close is found, whatever was missing' is "$(offered)" 'a|paused|Name: FOUND'
 
-# A disk that is full.
-afresh
+part 'a disk that is full'
 fail_at v
 (trap '' XFSZ; ulimit -f 0; as v pause <"$root/LICENSE") >"$base/out" 2>/dev/null
 check 'a full disk pauses nothing, and does not say so' is "$(cat "$base/out")$(ls "$store/v/note.md" 2>/dev/null)" ''
 
-# A conversation opened again that is large is said to be, to the person only.
-afresh
+part 'a conversation opened again that is large is said to be, to the person only'
 start c >/dev/null
 big() { event c SessionStart "{\"source\":\"resume\",\"context_tokens\":$1,\"prompt_cache_likely_expired\":true}"; }
 check 'from the size named' is "$(big 150000)" '{"systemMessage":"Ligamen: 150000 tokens go with each request of this conversation. If that is too much, close it and in a new one: skill ligamen:continue c."}'
@@ -149,16 +141,12 @@ check 'not under it' is "$(big 149999)" ''
 check 'a number too long to compare says nothing' is "$(big 99999999999999999999999 2>&1)" ''
 ended ask w >/dev/null
 check 'a hook gives one object' lacks "$(event c SessionStart '{"source":"startup","context_tokens":200000}')" 'tokens go with'
-# A hook gives one object: where nothing was kept yet, it is the greeting.
-afresh
+part 'a hook gives one object: where nothing was kept yet, it is the greeting'
 check 'where nothing was kept, the greeting is all' lacks "$(big 150000)" 'tokens go with'
 
-# Summed up.
-afresh
+part 'summed up'
 start a >/dev/null
-check 'a summary is told what to hold' holds "$(event a PreCompact)" 'scheduled jobs'
-check 'the orders that hold too, in their words' holds "$(event a PreCompact)" 'the orders and prohibitions of the person that still hold'
-check 'and how taken work ends' holds "$(event a PreCompact)" 'ligamen forget'
+check 'a summary is told what to hold' holds "$(event a PreCompact)" "$(program SUMMARY_RULE)"
 event a PostCompact '{"compact_summary":"short"}'
 check 'and is kept' grep -q short "$store/a/PostCompact.json"
 
@@ -188,8 +176,7 @@ rm "$base/bin/mv"
 check 'a message that comes during a forget is not lost, nor said finished' is "$(placed a)" 'finished: before
 asked: meanwhile'
 
-# A new conversation waits for its first hook: every one that is kept must cost it nothing.
-afresh
+part 'a new conversation waits for its first hook: every one that is kept must cost it nothing'
 start g >/dev/null
 finish g
 for i in 1 2 3 4 5 6 7 8 9; do cp -R "$store/g" "$store/k$i"; done
@@ -200,8 +187,7 @@ start g >/dev/null
 check 'no process is asked about for those that finished' [ "$(cat "$base/asked" 2>/dev/null | wc -l)" -le 1 ]
 rm -f "$base/bin/ps"
 
-# Nothing is kept, nothing is blocked.
-afresh
+part 'nothing is kept, nothing is blocked'
 for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
   check "no history: $event says nothing" is "$(CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 event h "$event")" ''
 done
@@ -223,8 +209,7 @@ for act in '' fly; do
   as g $act >/dev/null 2>&1 || status=$?
   check "bare or unknown is refused, and blocks no agent: '$act'" is "$status" 1
 done
-# The hook lines of 0.5.0, which a conversation open during an update still runs, name no agent.
-afresh
+part 'the hook lines of 0.5.0, which a conversation open during an update still runs, name no agent'
 for event in SessionStart SessionEnd UserPromptSubmit Stop StopFailure PreCompact PostCompact; do
   check "a line of before the update, $event, says what to type" is "$(echo '{}' | as a hook "$event" 2>&1)" '{"systemMessage":"Ligamen was updated: type /reload-plugins"}'
 done
@@ -232,8 +217,7 @@ check 'nor is a part of a name an agent' holds "$(echo '{}' | as a hook claud Se
 check 'nor is a pattern that would match one' holds "$(echo '{}' | as a hook '*' SessionStart 2>&1)" 'Ligamen was updated'
 check 'and keeps nothing' [ ! -e "$store" ]
 
-# Said until something was kept, by those that start before that, and only of what was written.
-afresh
+part 'said until something was kept, by those that start before that, and only of what was written'
 told_of=$(for one in 1 2 3 4 5 6 7 8; do start "w$one" & done; wait)
 check 'of the windows that open together, one at least is told' holds "$told_of" 'Ligamen is on'
 check 'and none that comes after' is "$(start w9)" ''
@@ -245,8 +229,7 @@ rm "$base/bin/mv"
 check 'nothing is said of what was not written' is "$silent" ''
 check 'and it is said by the next one that is kept' is "$(start b)" "$hello"
 
-# A hook gives one object. Another window can be kept between the first look of this one and its last.
-afresh
+part 'a hook gives one object. Another window can be kept between the first look of this one and its last'
 offers=$(
   . "$root/lib/store.sh"
   . "$root/lib/hooks.sh"

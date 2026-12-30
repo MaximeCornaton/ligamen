@@ -2,8 +2,6 @@
 # What a long time without a word removes.
 . "$(dirname "$0")/lib.sh"
 
-afresh
-days_ago() { date -v-"$1"d +%Y%m%d0000 2>/dev/null || date -d "$1 days ago" +%Y%m%d0000; }
 pause f OLD >/dev/null
 touch -t "$(days_ago 29)" "$store/f"
 check 'what is kept is offered' is "$(offered)" 'f|paused|Name: OLD'

@@ -2,7 +2,7 @@
 # The same conversations opened again, by their id.
 . "$(dirname "$0")/lib.sh"
 
-links_kept
+gaps_counted
 # closing <id>: the same of one that is not known to be closed.
 closing() { printf '  once it is closed, in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 # asked <id>: the same of one that was asked to open, which two windows would open twice.
@@ -14,14 +14,12 @@ reopened() { as d reopen "${1:-vscode}" 2>/dev/null | sed 's/, last written [^)]
 # line <id>: what is typed to open it, under what is said of it.
 line() { printf '  in a terminal, from %s:\n    claude --resume %s "go on"' "$base/project" "$1"; }
 
-afresh
-git -C "$base/project" init -q
-git -C "$base/project" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m one
-git -C "$base/project" worktree add -q "$base/tree"
+part 'two that were paused'
+add_worktree "$base/tree"
 ended pause a POEMS >/dev/null
 ended pause p NEWS >/dev/null
 start d >/dev/null
-touch -t 202612010000 "$store/a"
+touch -t "$(days_ago 1)" "$store/a"
 check 'the last one written is the first of the list' is "$(as d list 2>/dev/null | cut -f1)" 'p
 a'
 both="Name: NEWS (paused): asked to open: send \"go on\" there
@@ -83,8 +81,7 @@ check 'and says by whom' holds "$(within "$base/tree" as t reopen vscode 2>/dev/
 check 'and its line does not ask it to go on, which would take the work back' is "$(within "$base/tree" as t reopen vscode 2>/dev/null | tail -1)" '    claude --resume a'
 check 'and nothing opens' is "$(opened)" ''
 
-# A conversation cut, opened again, cut again, then answered.
-afresh
+part 'a conversation cut, opened again, cut again, then answered'
 ended ask c >/dev/null
 start d >/dev/null
 check 'one that was cut is opened' holds "$(reopened)" 'cut in the middle of a turn): asked to open'
@@ -103,8 +100,7 @@ event c SessionEnd
 check 'and once it has answered, no more' is "$(reopened)" ''
 rm -f "$base/links"
 
-# What cannot be told of a process is unknown, never ended: who asks does not see its own agent, as in a sandbox.
-afresh
+part 'what cannot be told of a process is unknown, never ended: who asks does not see its own agent, as in a sandbox'
 ended ask c >/dev/null
 unseeing() (PID=999999 && as d "$@" 2>/dev/null)
 check 'one that may still be at work is not said to be cut' holds "$(unseeing reopen vscode)" '(cut, or still at work, last written '
@@ -117,11 +113,10 @@ echo >"$store/c/process.$$"
 check 'a start that could not be written proves nothing: the number can be of another program' is "$(offered)" 'c|cut, or still at work|'
 check 'and is read as such' is "$(as d read c | sed -n 's/^still open: //p')" unknown
 
-# One that is opened while the others are: the second has started when its turn comes.
-afresh
+part 'one that is opened while the others are: the second has started when its turn comes'
 ended pause a POEMS >/dev/null
 ended pause p NEWS >/dev/null
-touch -t 202612010000 "$store/a"
+touch -t "$(days_ago 1)" "$store/a"
 start d >/dev/null
 cp "$base/bin/$opener" "$base/$opener"
 printf '#!/bin/sh\nprintf "{}" | CLAUDE_CODE_SESSION_ID=a CLAUDE_PID=%s "$SH" "$ROOT/bin/ligamen" hook claude SessionStart\n' "$$" >"$base/bin/$opener"
