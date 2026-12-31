@@ -76,7 +76,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   and last the note, whole or by its name, since no line in it may pass for another part. It has a bound. What it does
   not hold stays in the folder that it names. What cannot be read is said so, never to be empty.
 - **An open conversation is not taken.** `may_take` decides from the state, whether a process has it open and the word of
-  the person that it has stopped. A success that could be followed by a second writer of one work is a defect.
+  the person that it has stopped. A success that could be followed by a second writer of one work is a defect. So on
+  that word an open one is taken only at rest, its turn over and nothing to wake it. A paused one is as any other: a
+  change of account leaves windows open, and theirs are the works that matter.
 - **A shape counts a message, and names nobody.** No field of a hook input says who sent one. Those that begin as a
   relay does are not shown, only counted, so that the orders of a person are not crowded out by reports. The adapters
   say the beginnings, and those of all are used: a message does not say which agent it was sent to. One of an unknown
@@ -116,7 +118,9 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **What an editor writes before a message is no word of the person.** A name starts after it, and `only_opens` judges
   what follows it (`typed`). The adapters say the tags, and the message stays kept as sent. A block that is not closed,
   or of another tag, is left as it is, and so is one in the middle of a message. A block ends at the first closing tag
-  of its name: a selection that holds that tag leaves the rest of itself as words.
+  of its name: a selection that holds that tag leaves the rest of itself as words. A long paste is put under a line that
+  is only an opening tag, `pasted_content` in Claude Code, seen in 2.1.358 and said by no page. It holds words of the
+  person, so it is no block to skip: a name passes over a line that is only a tag, and its first words name.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
   project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of
@@ -146,8 +150,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   open, is said under it too. The new one is given the skill that takes the work, written and not sent: the Enter is the
   person's word. The adapter says that prompt, and an agent that has none opens no new one.
 - **`reopen` ends by naming what it does not open.** Those that ended with an answer are not offered, so at a change of
-  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. What its
-  lines have alike is said once, over them.
+  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. With `new`,
+  what is typed to go on with one is the prompt that a tab would hold, so no refusal comes before the person's word.
+  What its lines have alike is said once, over them.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows. One that is no terminal and that no agent has a link for is refused.
 

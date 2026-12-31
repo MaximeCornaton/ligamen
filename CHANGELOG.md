@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+- A conversation whose window stayed open after it was paused, or after an answer, is now taken over on your word that
+  it stopped, as one after a failed turn: `/ligamen:reopen new` opens it too, and says to close the old one. It refused
+  the very conversations that had been paused. One that works, or waits for a task or a job, is still not taken.
+- With `new`, the conversations that ended with an answer are named with `stopped`, so no refusal comes before your word.
+- A message that begins with a long paste names its work by the first words pasted, not by `<pasted_content id="…">`.
+- The note of a pause keeps the questions put to you that you have not answered yet.
+- The three skills are shorter: 1,156 words in place of 1,586, their headers included.
+
 ## 0.13.2
 
 - What VS Code writes before a message, as for the file it shows, the lines selected there or a connected browser, is no

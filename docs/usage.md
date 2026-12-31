@@ -17,7 +17,7 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
   relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
   too. What VS Code writes before a message, as for the file it shows or the lines selected there, is left out of the
-  name. Of a work that took others over, what it took names it, the first taken first. A name can be older than
+  name. Of a message that begins with a long paste, the name is the first words pasted. Of a work that took others over, what it took names it, the first taken first. A name can be older than
   the last message: before you forget another work, the agent tells you what it was last asked.
 - To mark the work of a conversation finished, ask its agent to run `ligamen forget`: the note and the folders of the
   work it took over go, with their messages, and its own messages stay. Ask the agent to run `ligamen forget <id>` to
@@ -86,9 +86,10 @@ account](#after-a-change-of-account), the unfinished ones open as new ones inste
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
 A conversation that is open is not taken over: close it first, or, if it stays open after a `/clear`, close that window
-too and go on from another. After a turn that failed, or where it cannot be told whether it is open, the agent takes the
-work only on your word that the conversation has stopped. One that is open at a usage limit goes on by itself at the
-reset: close it first.
+too and go on from another. Where it is at rest, after an answer or a failed turn with no task or scheduled job to
+wake it, paused or not, or where it cannot be told whether it is open, the agent takes the work only on your word that
+the conversation has stopped. Close it first: what is typed there starts it again, and one at a usage limit goes on by
+itself at the reset.
 
 ## After a change of account
 
@@ -105,11 +106,13 @@ the tabs of a window at once):
 Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
 written there and not sent, and your Enter is your word that the old one goes on no more. Where no tab opens, paste the
 line given for it in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once. Conversations
-that ended with an answer are not opened: the reply ends by naming them, the newest first.
+that ended with an answer are not opened: the reply ends by naming them, the newest first, each with that same line to
+type in a new window.
 
-- One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
-  before you press Enter. At a usage limit it goes on by itself at the reset.
-- One that is open otherwise is not opened: close it, then use its line.
+- One that may still be open, as Ligamen cannot tell, or that is open and at rest, paused or not, is opened too, and
+  said so: close it before you press Enter. What is typed there starts it again, and at a usage limit it goes on by
+  itself at the reset.
+- One that is open and at work, or waits for a task or a scheduled job, is not opened: close it, then use its line.
 - One whose earlier work another conversation took has no new one: that other is named. For what the first did since,
   type `/ligamen:continue` with its own id in a new window.
 - A conversation of Codex gets its own line only.

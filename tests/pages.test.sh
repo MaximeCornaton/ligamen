@@ -62,8 +62,8 @@ docs/usage.md|is written there and not sent
 docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter
 docs/usage.fr.md|est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée
-docs/usage.md|One that is open otherwise is not opened
-docs/usage.fr.md|Celle qui est encore ouverte pour une autre raison n’a pas d’onglet
+docs/usage.md|One that is open and at work, or waits for a task or a scheduled job, is not opened
+docs/usage.fr.md|Celle qui est ouverte et au travail, ou qui attend une tâche ou une tâche planifiée, n’a pas d’onglet
 docs/usage.md|One whose earlier work another conversation took has no new one
 docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
 docs/usage.md|For what the first did since, type \`/ligamen:continue\` with its own id

@@ -1,6 +1,6 @@
 {
   "name": "ligamen",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Changing account at a usage limit, a window closed mid-task, or a crash? A new conversation takes the work over.",
   "author": { "name": "The Ligamen Authors" },
   "license": "Apache-2.0"

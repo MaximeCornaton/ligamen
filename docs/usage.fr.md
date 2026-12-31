@@ -18,7 +18,8 @@ dossiers du travail qu’elle a repris.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
   qu’aucun relais n’a envoyé, parmi ses 20 premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
   écrit là apparaît aussi dans la liste. Ce que VS Code écrit avant un message, comme pour le fichier qu’il montre ou les
-  lignes qui y sont sélectionnées, ne fait pas partie du nom. Un travail qui en a repris d’autres est nommé par ce qu’il
+  lignes qui y sont sélectionnées, ne fait pas partie du nom. D’un message qui commence par un long
+  collage, le nom est fait des premiers mots collés. Un travail qui en a repris d’autres est nommé par ce qu’il
   a repris, le premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
   autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
 - Pour marquer fini le travail d’une conversation, demandez à son agent de lancer `ligamen forget` : la note et les
@@ -93,9 +94,10 @@ Une seule conversation peut reprendre un travail, et chacune n’en continue qu�
 conversation.
 
 Une conversation ouverte n’est pas reprise : fermez-la d’abord, ou, si elle reste ouverte après un `/clear`, fermez
-aussi cette fenêtre-là et continuez depuis une autre. Après un tour qui a échoué, ou quand on ne peut pas savoir si elle
-est ouverte, l’agent ne reprend le travail que sur votre parole qu’elle est arrêtée. Une conversation ouverte à une
-limite d’usage continue toute seule quand la limite est levée : fermez-la d’abord.
+aussi cette fenêtre-là et continuez depuis une autre. Quand elle est au repos, après une réponse ou un tour qui a échoué
+et sans tâche ni tâche planifiée pour la réveiller, en pause ou non, ou quand on ne peut pas savoir si elle est ouverte,
+l’agent ne reprend le travail que sur votre parole qu’elle est arrêtée. Fermez-la d’abord : ce qu’on y tape la relance,
+et celle qui est à une limite d’usage continue toute seule quand la limite est levée.
 
 ## Après un changement de compte
 
@@ -113,12 +115,14 @@ Chaque onglet est une conversation neuve qui doit reprendre le travail d’une i
 `/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
 plus. Là où aucun onglet ne s’ouvre, collez dans un terminal la ligne donnée pour elle,
 `claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt. Les conversations qui ont fini sur une réponse ne
-sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord.
+sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord, chacune avec cette même ligne à taper
+dans une nouvelle fenêtre.
 
-- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
-  ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
-  quand la limite est levée.
-- Celle qui est encore ouverte pour une autre raison n’a pas d’onglet : fermez-la, puis servez-vous de sa ligne.
+- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir, ou qui est ouverte et au repos, en pause
+  ou non, est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. Ce qu’on y tape la relance, et à une
+  limite d’usage elle continue toute seule quand la limite est levée.
+- Celle qui est ouverte et au travail, ou qui attend une tâche ou une tâche planifiée, n’a pas d’onglet : fermez-la,
+  puis servez-vous de sa ligne.
 - Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée. Pour ce
   que la première a fait depuis, tapez `/ligamen:continue` avec son propre identifiant dans une nouvelle fenêtre.
 - Une conversation de Codex n’a que sa propre ligne.
@@ -242,4 +246,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 045966b2f660 -->
+<!-- From docs/usage.md, 43f3a619d2f4 -->
