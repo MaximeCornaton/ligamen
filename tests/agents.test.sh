@@ -111,6 +111,9 @@ check 'to open it as a new one, its line is all' is "$(as d reopen vscode new 2>
 check 'nor in the Codex app, which is told why' is "$(codex_start k >/dev/null && in_codex k reopen app new 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Not opened: Ligamen starts no new one of its agent; paste each line in its own terminal:
   Name: VERSES (paused)
 ${there}codex resume x"
+ended codex_ask z >/dev/null && codex_finish z >/dev/null
+check 'with new, one of Codex that ended with an answer is named by its skill, with which no word of the person goes' is "$(in_codex k reopen new 2>/dev/null | tail -1)" '    the skill ligamen:continue z'
+rm -r "$store/z"
 codex_start k >/dev/null
 in_codex k reopen app >/dev/null 2>&1
 check 'the Codex app opens it' is "$(opened)" 'codex://threads/x'
