@@ -82,6 +82,20 @@ unfinished() {
     LC_ALL=C awk -v since="${2:-0}" "$AWK_PATH"'!set_aside($0) && age($0) + 0 >= since + 0'
 }
 
+# all_said <id> <test>: whether it keeps messages of its own that no `finish` set aside, and the test holds for every
+# one. It starts no process and stops at the first that fails it: a list asks for each conversation.
+all_said() {
+  all=1
+  for file in "$STORE/$1/$ASKED"/* "$STORE/$1/$ASKED_BEFORE"; do
+    [ -f "$file" ] || continue
+    said=
+    IFS= read -r said 2>/dev/null <"$file"
+    "$2" "$said" || return
+    all=0
+  done
+  return "$all"
+}
+
 # What an awk program reads of a message: every line of its file, a space before each, or that it cannot be read.
 # getline, since an awk that is given a file it cannot open may stop.
 AWK_SAID='
@@ -98,10 +112,11 @@ told() (
     BEGIN { for (at = 1; at < ARGC; at++) print ARGV[at] ":" said(ARGV[at], unread) }'
 )
 
-# named_by <id> <field> <bytes> <starts> <tries>: the name that a message of that work gives it, see name_in, or
-# nothing. Those set aside name nothing. The others are tried in the order that names a work, <tries> at most and none
-# after the one that names: of what it took over first, the first taken first, then of its own. In each, the oldest
-# first, and that of before 0.8.0 last: a `forget` of 0.7.0 left it where it was, beside the messages of a later work.
+# named_by <id> <field> <bytes> <starts> <tries>: of each of its messages that gives its work a name, see name_in, a
+# line with its text, cut to twice <bytes>, more than a command of Ligamen takes, and a line with that name. Those set
+# aside name nothing. The others come in the order that names a work, <tries> of them at most: of what it took over
+# first, the first taken first, then of its own. In each, the oldest first, and that of before 0.8.0 last: a `forget`
+# of 0.7.0 left it where it was, beside the messages of a later work.
 # A list asks for each work: one find and one awk, however many messages there are.
 named_by() (
   cd "${STORE:?}/${1:?}" || exit 0
@@ -128,11 +143,9 @@ named_by() (
           next_one = ""
           for (one in rank) if (next_one == "" || rank[one] < rank[next_one]) next_one = one
           delete rank[next_one]
-          name = name_in(said(file[next_one], unread), field, bytes, start)
-          if (name != "") {
-            print name
-            exit
-          }
+          message = said(file[next_one], unread)
+          name = name_in(message, field, bytes, start)
+          if (name != "") print substr(unblanked(string_of(message, field)), 1, 2 * bytes) "\n" name
         }
       }'
 )

@@ -11,7 +11,7 @@ deux sont derrière un seul port.
 | `bin/ligamen` | la seule entrée, pour les hooks et les skills | façade |
 | `lib/basics.sh` | ce que toutes les couches utilisent : dire non, lire une entrée, couper, choisir et borner ce qui est montré | simples fonctions, filtres purs |
 | `lib/store.sh` | où les choses sont gardées ; le seul code qui y lit, écrit, déplace ou supprime | dépôt (repository) |
-| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`, `may_take`, `may_open`) sur les faits du dépôt |
+| `lib/conversation.sh` | ce qu’est une conversation : où elle tourne, si son travail a été laissé | règles pures (`state_after`, `left_as`, `may_take`, `may_open`, `bare_command`) sur les faits du dépôt |
 | `lib/programs.sh` | quels programmes de la machine une conversation a laissés | règle pure (`left_roots`) sur un adaptateur par système |
 | `lib/agents.sh` et `lib/agents/` | quel agent est aux commandes, ce qu’il sait dire et comment ses conversations s’ouvrent | port, un adaptateur par agent |
 | `lib/hooks.sh` | ce que fait chaque événement | répartiteur |
@@ -121,6 +121,12 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   mots d’un message : de ce qui a été repris avant ceux de qui reprend, qui peuvent n’être qu’une question à laquelle
   elle avait répondu. Aucun ordre ne peut dire tout ce qu’une conversation contient : qui supprime le travail d’une
   autre dit donc d’abord ce qui lui a été demandé en dernier.
+- **Une commande de Ligamen n’est pas un travail.** Une conversation à qui n’ont été envoyés que `reopen` ou
+  `continue`, avec ce qu’ils prennent, qui n’a pas de note et ne tient rien de repris, n’est dans aucune liste, et un tel
+  message ne nomme aucun travail (`bare_command`, sur la forme que connaît chaque adaptateur). Dans le doute, c’est un
+  travail : tout ce qui est en plus ou écrit autrement, `pause`, qui demande de garder un travail, et une conversation
+  dont aucun message n’est gardé. Le hook garde le message comme un autre : ce qui est déjà gardé doit de toute façon
+  être bien lu, et l’état est celui du dernier tour, quoi qu’on ait tapé.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -241,4 +247,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 28c836b81fb0 -->
+<!-- From docs/architecture.md, 0c1cea5f506c -->

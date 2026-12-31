@@ -153,6 +153,46 @@ check 'no is the answer of what is not a way to open' not may_open other asked n
 check 'and of processes that were not asked' not may_open same asked '' ''
 check 'for a new one too' not may_open new asked '' ''
 
+# Which message brings no work: a command of Ligamen and nothing else, as JSON writes its text.
+while IFS='|' read -r is text; do
+  if bare_command "$text"; then got=bare; else got=work; fi
+  check "$is: $text" is "$got" "$is"
+done <<'TABLE'
+bare|/ligamen:reopen
+bare|/ligamen:reopen new
+bare|/ligamen:reopen vscode new
+bare|/ligamen:reopen app
+bare|/ligamen:reopen terminal 
+bare|/ligamen:continue
+bare|/ligamen:continue 8c0fbfa5-05bd-4a1e-9d55-2f6b7c1a9e10 stopped
+bare|/ligamen:continue 8c0fbfa5-05bd
+bare|/ligamen:continue stopped
+bare|$ligamen:reopen
+bare|$ligamen:continue 8c0fbfa5-05bd
+work|/ligamen:pause
+work|/ligamen:pause and keep the branch
+work|/ligamen:reopen and fix the cart
+work|/ligamen:reopen chrome
+work|/ligamen:reopen\nfix the cart
+work|/ligamen:reopen *
+work|/ligamen:continue the checkout
+work|/ligamen:continue 8c0fbfa5 then deploy
+work|/ligamen:continue \"the cart\"
+work|/ligamen:reopened
+work|/ligamen:other
+work|/other:reopen
+work|ligamen:reopen
+work|run /ligamen:reopen
+work|ligamen reopen
+work|
+TABLE
+check 'the message of an input is read to its closing quote' bare_input '{"prompt":"/ligamen:reopen","cwd":"x"}'
+check 'an input without a message is work' not bare_input '{"a":"/ligamen:reopen"}'
+for agent in $AGENTS; do
+  # Codex says its command by name, and it is typed after its sign.
+  check "what $agent types is known as its command" bare_input "{\"prompt\":\"$("${agent}_typed" reopen | sed 's/^the skill /$/')\"}"
+done
+
 # Which programs are left: pid, parent, terminal, age. 10 is a live agent. 20 and 22 carry the id and
 # have one tree, 30 has a terminal below, 60 has a live agent below, 40 and 41 go round, as a list read while pids are given again can.
 listing='    1     0 ??  9

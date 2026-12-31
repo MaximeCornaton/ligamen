@@ -32,7 +32,11 @@ claude_resume() {
 }
 
 # https://code.claude.com/docs/en/skills: that of a plugin is named after it.
-claude_typed() { printf '/ligamen:%s\n' "$1"; }
+CLAUDE_COMMAND=/ligamen:
+claude_typed() { printf '%s%s\n' "$CLAUDE_COMMAND" "$1"; }
+claude_skill() {
+  case $1 in "$CLAUDE_COMMAND"*) SKILL=${1#"$CLAUDE_COMMAND"} ;; *) return 1 ;; esac
+}
 
 # The skill that takes that work, with the word of the person that it has stopped.
 claude_successor() {

@@ -12,6 +12,41 @@ is_id() {
   esac
 }
 
+# What the text of a message follows in the input of the hook.
+PROMPT_FIELD='"prompt":"'
+
+# bare_command <text of a message, as JSON writes it>: whether it is a command of Ligamen that brings no work, and
+# nothing else: reopen with a place and new, continue with an id and stopped. pause is none: it asks to keep a work.
+# Anything more, or written otherwise, is work.
+bare_command() {
+  set -f
+  # shellcheck disable=SC2086 # cut into its words
+  set -- $1
+  set +f
+  [ "$#" -gt 0 ] && skill_of "$1" || return
+  shift
+  case $SKILL in
+    reopen)
+      for word; do
+        case $word in new | terminal) ;; *) is_surface "$word" || return ;; esac
+      done
+      ;;
+    continue)
+      [ "$#" -eq 0 ] || is_id "$1" || return
+      [ "$#" -lt 2 ] || [ "$#:$2" = 2:stopped ]
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# The same of a message as the agent sent it.
+bare_input() {
+  # Looked for first: a shell is slow to cut a long message at its quote, and every command begins so.
+  case $1 in *"$PROMPT_FIELD"?ligamen:*) ;; *) return 1 ;; esac
+  text=${1#*"$PROMPT_FIELD"}
+  bare_command "${text%%\"*}"
+}
+
 # state_after <event> <something will wake it: yes or no>: what happened last, in one word. Empty for
 # an event that changes nothing.
 state_after() {
@@ -302,16 +337,22 @@ here() {
   done
 }
 
+# only_commands <id>: whether the conversation looked at holds no work: no note, nothing taken over, and of all it was
+# sent, only such commands. One of which no message is kept may hold some.
+only_commands() {
+  [ "$PROMISE" = none ] && all_said "$1" bare_input
+}
+
 was_left() {
   how_left "$1"
-  [ -n "$HOW" ]
+  [ -n "$HOW" ] && ! only_commands "$1"
 }
 
 # Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds
 # cannot be taken, so it is not one of them. It starts no process: whether it is still open is asked by who shows it.
 was_finished() {
   left_as "$STATE" no "$PROMISE"
-  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
+  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" && ! only_commands "$1" || return
   holder_of "$1"
   [ -z "$HOLDER" ] && HOW=answered
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1
+
+- A conversation in which only `/ligamen:reopen` or `/ligamen:continue` was typed is no work: it is neither offered nor
+  listed, and `ligamen reopen` no longer names it among those that ended with an answer, where it took the place of one
+  that holds work. What was kept before is read the same way.
+- Such a command no longer names a work: the next message does.
+
 ## 0.13.0
 
 - With more than one unfinished work, a new conversation also names `/ligamen:reopen`, with `new` after a change of
