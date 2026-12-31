@@ -43,10 +43,15 @@ for act in list 'list finished' 'reopen vscode' 'read e' 'take e' 'forget e' 'fo
   check "$act: what cannot be read is not said to be nothing" is "$(refused a $act)" "$unread"
 done
 check 'nor is it paused there' is "$(pause a NOWHERE 2>&1)" "${unread#??}"
+chmod 600 "$store"
+check 'nor what can be read but not entered' is "$(refused a list)" "$unread"
 chmod 700 "$store"
-before=$(as a list 2>/dev/null; offered)
+mv "$store" "$base/aside" && : >"$store" && chmod 700 "$store"
+check 'nor a plain file in its place' is "$(refused a list)" "$unread"
+rm "$store" && mv "$base/aside" "$store"
+before=$(as a list 2>&1; offered)
 printf '#!/bin/sh\n/bin/ls "$@"\n[ "$1" != -t ] || exit 1\n' >"$base/bin/ls" && chmod +x "$base/bin/ls"
-check 'one that goes while they are listed takes nothing from the list' is "$(as a list 2>/dev/null; offered)" "$before"
+check 'one that goes while they are listed takes nothing from the list' is "$(as a list 2>&1; offered)" "$before"
 rm "$base/bin/ls"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
