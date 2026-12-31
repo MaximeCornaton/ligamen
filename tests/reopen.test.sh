@@ -177,9 +177,16 @@ $(successor p)
 $(successor a)"
 rm -r "$store/p" "$store/a/process.none"
 start a resume >/dev/null
-check 'one that is open and waits for the person is named' is "$(anew vscode new)$(opened)" "Not opened: it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another; $then_pasted
+check 'one that was paused, still open and at rest, is opened too, and said to be open' is "$(anew vscode new)" "Asked to open: press Enter in each tab: the old one is still open, and is to be closed first: what is typed there starts it again; only where no tab opened, paste its line in a terminal, $at_once:
   Name: POEMS (paused)
 $(successor a)"
+check 'by a tab that names no conversation' is "$(opened)" "$(tab a)"
+event a Stop '{"background_tasks":[{}]}'
+check 'one that is open and something is to wake is named' is "$(anew vscode new)$(opened)" "Not opened: it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another; $then_pasted
+  Name: POEMS (paused)
+$(successor a)"
+ask a >/dev/null
+check 'and so is one that was typed in since its pause, at its turn' is "$(anew vscode new | sed -n 1p | cut -d: -f1,2)$(opened)" 'Not opened: it is still open'
 fail_at a
 check 'one that is open after a turn that failed is opened, and said to be open' is "$(anew vscode new)" "Asked to open: press Enter in each tab: the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset; only where no tab opened, paste its line in a terminal, $at_once:
   Name: POEMS (stopped by an error)

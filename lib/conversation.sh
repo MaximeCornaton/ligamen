@@ -64,23 +64,33 @@ left_as() {
 }
 
 # may_take <state> <runs: yes, no or unknown> <stopped, on the word of the person, or nothing>: whether that work can
-# be taken over. Sets WORD: why not, or what still has to be said of one that can, else empty.
+# be taken over. Sets WORD: why not, or what still has to be said of one that can, else empty. On that word an open one
+# is taken only when it is at rest, its turn over and nothing to wake it: answered or failed, a paused one like any
+# other. One that works or waits writes on by itself.
 may_take() {
   WORD=
-  case $2:$1:$3 in
+  case $2:$1 in
     no:*) return 0 ;;
-    unknown:*:stopped)
-      WORD='the old one may still be open, and is to be closed first'
-      return 0
+    unknown:*)
+      if [ "$3" = stopped ]; then
+        WORD='the old one may still be open, and is to be closed first'
+        return 0
+      fi
+      WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id'
+      return 1
       ;;
-    yes:failed:stopped)
-      WORD='the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset'
-      return 0
+    yes:failed) after='a turn that failed' risk='at a usage limit it goes on by itself at the reset' ;;
+    yes:answered) after='an answer' risk='what is typed there starts it again' ;;
+    *)
+      WORD='it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another'
+      return 1
       ;;
-    unknown:*) WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id' ;;
-    yes:failed:*) WORD='it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id' ;;
-    *) WORD='it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another' ;;
   esac
+  if [ "$3" = stopped ]; then
+    WORD="the old one is still open, and is to be closed first: $risk"
+    return 0
+  fi
+  WORD="it is still open after $after, and $risk: ask the person to close it, or on their word that it has stopped, add stopped after the id"
   return 1
 }
 

@@ -35,6 +35,18 @@ pause a VERSES >/dev/null
 check 'a new note speaks for the whole line' is "$(offered)" 'a|paused|Name: VERSES'
 check 'and nothing of the line is removed' is "$(grep -rl POEMS "$store/a" | wc -l | tr -d ' ')" 1
 
+part 'a paused conversation whose window stayed open'
+pause a POEMS >/dev/null
+check 'is not taken without the word of the person' holds "$(as b take a 2>&1)" 'on their word that it has stopped, add stopped after the id'
+ask a >/dev/null
+check 'nor on it once something was typed there again, during that turn' holds "$(as b take a stopped 2>&1)" 'is not taken: it is still open'
+finish a
+taken=$(as b take a stopped)
+check 'and at rest it is taken on that word' is "$(printf '%s\n' "$taken" | sed -n 1,2p)" 'taken over: a
+Ligamen: the old one is still open, and is to be closed first: what is typed there starts it again'
+check 'and only once' holds "$(as c take a stopped 2>&1)" 'taken over by b'
+check 'the old window is told so when it is typed in' holds "$(ask a)" 'conversation b took over the earlier work'
+
 part 'what the old conversation does later is new work'
 ended pause a FIRST >/dev/null
 as b take a >/dev/null

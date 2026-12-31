@@ -84,6 +84,8 @@ said_of() {
     [ "$name" != "$1" ] || printf '%s\n' "$sentence"
   done <<'TABLE'
 LIMIT|the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset
+IDLE|the old one is still open, and is to be closed first: what is typed there starts it again
+RESTING|it is still open after an answer, and what is typed there starts it again: ask the person to close it, or on their word that it has stopped, add stopped after the id
 FAILED|it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id
 UNKNOWN|it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id
 MAYBE|the old one may still be open, and is to be closed first
@@ -117,8 +119,8 @@ failed|unknown|stopped|yes|MAYBE
 |unknown|stopped|yes|MAYBE
 asked|yes||no|OPEN
 asked|yes|stopped|no|OPEN
-answered|yes||no|OPEN
-answered|yes|stopped|no|OPEN
+answered|yes||no|RESTING
+answered|yes|stopped|yes|IDLE
 waiting|yes||no|OPEN
 waiting|yes|stopped|no|OPEN
 failed|yes||no|FAILED
@@ -131,7 +133,10 @@ TABLE
 # is said of a refusal stands in FATE, what may_take has to say of the work in WORD.
 for state in asked answered waiting failed ''; do
   while IFS='|' read -r opens runs got fate name; do
-    [ "$opens:$state:$runs" != new:failed:yes ] || got=yes fate='' name=LIMIT
+    case $opens:$state:$runs in
+      new:failed:yes) got=yes fate='' name=LIMIT ;;
+      new:answered:yes) got=yes fate='' name=IDLE ;;
+    esac
     if may_open "$opens" "$state" "$runs" ''; then opened=yes; else opened=no; fi
     check "may open, $opens, $state, running $runs" is "$opened" "$got"
     check "and why not, $opens, $state, running $runs" is "$FATE" "$fate"
