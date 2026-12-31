@@ -10,7 +10,7 @@ export const fr: Words = {
   meta: {
     title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
     description:
-      "Changez de compte à une limite d’usage, ou perdez une fenêtre\u00a0: une nouvelle conversation de Claude Code reprend le travail. Libre, sur macOS et Linux.",
+      "Changez de compte à une limite d’usage, ou perdez une fenêtre\u00a0: une nouvelle conversation de Claude Code reprend le travail. Gratuit, sur macOS et Linux.",
     imageAlt:
       "Carte Ligamen : « Conversations stop. Work goes on. » Trois conversations s’emboîtent comme des pièces, et une bille, le travail, se tient sur la dernière.",
   },
@@ -28,7 +28,7 @@ export const fr: Words = {
   quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: `Un plugin qui garde votre travail, à installer avant la limite. Puis /login, fermez tout, ouvrez une fenêtre, ${REOPEN} new, Entrée.`,
+    lead: "Limite d’usage atteinte\u00a0? Changez de compte\u00a0: une nouvelle conversation reprend le travail. À installer avant d’en avoir besoin.",
     on: "Pour *Claude Code*, sur macOS et Linux.",
   },
   how: {
@@ -114,9 +114,9 @@ export const fr: Words = {
     from: "Je m’arrête dans",
     to: "Je reprends dans",
     reopen: {
-      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} rouvre chacune dans un onglet.`,
-      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} donne la ligne qui rouvre chacune.`,
-      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} donne la ligne qui rouvre chacune.`,
+      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} rouvre chacune dans un onglet. Après un changement de compte, ${REOPEN} new.`,
+      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} donne la ligne qui rouvre chacune. Après un changement de compte, ${REOPEN} new.`,
+      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} donne la ligne qui rouvre chacune. Après un changement de compte, ${REOPEN} new.`,
     },
     more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
   },

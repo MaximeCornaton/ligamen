@@ -121,7 +121,9 @@ odd=$base/$(printf 'od\033d')
 mkdir "$odd"
 git -C "$odd" init -q && mkdir "$odd/in"
 within "$odd" ended pause o ODD >/dev/null
-check 'a line goes to no folder but that written, which without what moves a cursor is not there' is "$(within "$odd/in" as n reopen 2>/dev/null | tail -1)" '    claude --resume o "go on"'
+# What is shown of it is the name of another folder.
+mkdir "$base/odd"
+check 'a line goes to no folder whose name cannot be written as it is' is "$(within "$odd/in" as n reopen 2>/dev/null | tail -1)" '    claude --resume o "go on"'
 check 'a folder is shown without what moves a cursor' holds "$(as n read o)" "folder: $base/odd"
 
 part 'listed with when it was written, whatever a look did to its folder'

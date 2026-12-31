@@ -379,9 +379,10 @@ reopen_one() {
     [ -n "$WORD" ] || [ "$RUNS" = no ] || how="once it is closed, $how"
     [ -z "$new" ] || how="$how, where it starts work at once"
     if [ -n "$new" ]; then line=$("${owner}_resume" '' "$new"); else line=$("${owner}_resume" "$1" "$again"); fi
-    # A new terminal opens anywhere, and a work is taken and kept where it is pasted. What is tested is what is written.
-    folder=$(shown_folder)
-    [ ! -d "$folder" ] || line="cd $(quoted "$folder") && $line"
+    # A new terminal opens anywhere, and a work is taken and kept where it is pasted. A folder that cannot be shown as
+    # it is gets no cd: what is written would be another one. `folder` is that of who asks (`here`).
+    there=$(shown_folder)
+    [ "$there" != "$FOLDER" ] || [ ! -d "$there" ] || line="cd $(quoted "$there") && $line"
   fi
   said=${FATE:+$FATE${WORD:+: }}$WORD
   heading=${said:+$said; }$how

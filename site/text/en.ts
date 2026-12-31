@@ -23,7 +23,7 @@ export const en: Words = {
   quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: `A plugin that keeps your work: install it before the limit. Then /login, close all, open one, ${REOPEN} new, Enter.`,
+    lead: "Usage limit reached? Change account: a new conversation takes the work over. Install it before you need it.",
     on: "For *Claude Code*, on macOS and Linux.",
   },
   how: {
@@ -109,9 +109,9 @@ export const en: Words = {
     from: "I stop in",
     to: "I go on in",
     reopen: {
-      vscode: `Several unfinished conversations? ${REOPEN} opens each again in a tab.`,
-      terminal: `Several unfinished conversations? ${REOPEN} gives the line that opens each again.`,
-      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} gives the line that opens each again.`,
+      vscode: `Several unfinished conversations? ${REOPEN} opens each again in a tab. After a change of account, ${REOPEN} new.`,
+      terminal: `Several unfinished conversations? ${REOPEN} gives the line that opens each again. After a change of account, ${REOPEN} new.`,
+      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} gives the line that opens each again. After a change of account, ${REOPEN} new.`,
     },
     more: "Not on Windows yet, nor in web sessions, which cannot see your machine.",
   },

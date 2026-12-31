@@ -26,8 +26,8 @@ rm "$base/released"
 sed -i.bak 's/1\.2\.0/1.3.0/' "$base/project/.claude-plugin/plugin.json"
 check 'a version that the changelog lacks fails' not release 2>/dev/null
 check 'and releases nothing' [ ! -e "$base/made" ]
-# The job of the workflow that runs it, the last one there.
-job=$(sed -n '/^  release:$/,$p' "$root/.github/workflows/check.yml")
+# The job of the workflow that runs it, up to the next one.
+job=$(sed -n '/^  release:$/,/^  [a-z]/p' "$root/.github/workflows/check.yml")
 check 'the release waits for the tests' holds "$job" '
     needs: test
 '

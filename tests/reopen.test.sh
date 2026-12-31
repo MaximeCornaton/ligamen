@@ -134,6 +134,12 @@ printf '#!/bin/sh\nprintf "{}" | CLAUDE_CODE_SESSION_ID=a CLAUDE_PID=%s "$SH" "$
 check 'is not opened then' holds "$(export SH ROOT="$root" && reopened)" 'Still open; once it is closed, paste each line'
 mv "$base/$opener" "$base/bin/$opener"
 
+part 'the folder of the window stays its own, whatever was listed before'
+within "$base/tree" ended pause a POEMS >/dev/null
+within "$base/tree" ended pause p NEWS >/dev/null
+start d >/dev/null
+check 'two works of another folder: a tab for neither' is "$(reopened >/dev/null && opened)" ''
+
 part 'after a change of account: each opens as a new one that takes its work'
 # successor <id>: the line that starts it. percent <text>: as a link holds it, written by another hand than the program's.
 successor() { printf '    %sclaude "/ligamen:continue %s stopped"' "$(into "$base/project")" "$1"; }
