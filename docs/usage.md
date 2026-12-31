@@ -15,8 +15,8 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   the same text on the same disk. A message that cannot be written, on a full disk for example, is not kept, and the
   conversation goes on.
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
-  relay sent and that is no command of Ligamen typed alone, among its first 20, as sent, on one line of 60 bytes: a
-  password written there shows in the list too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
+  relay sent and that is not `/ligamen:reopen`, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
+  too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
   the last message: before you forget another work, the agent tells you what it was last asked.
 - To mark the work of a conversation finished, ask its agent to run `ligamen forget`: the note and the folders of the
   work it took over go, with their messages, and its own messages stay. Ask the agent to run `ligamen forget <id>` to
@@ -55,8 +55,7 @@ A conversation that ended with an answer is read as finished and is not offered,
 Pause it before you close it. If you did not, ask the new one to continue it: asked to, its agent runs
 `ligamen list finished`, which shows the 20 last written and says how many more there are, and
 `/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, nor is one that
-was sent nothing but `/ligamen:reopen` or `/ligamen:continue`, with what they take, and holds no note and no work taken
-over. One whose work another conversation took is not among the finished.
+was sent nothing but `/ligamen:reopen`, and one whose work another conversation took is not among the finished.
 
 ## Opening them again
 

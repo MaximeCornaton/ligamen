@@ -14,37 +14,24 @@ is_id() {
 
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
+# What `reopens` says, asked once.
+REOPENS=
 
-# bare_command <text of a message, as JSON writes it>: whether it is a command of Ligamen that brings no work, and
-# nothing else: reopen with a place and new, continue with an id and stopped. pause is none: it asks to keep a work.
-# Anything more, or written otherwise, is work.
-bare_command() {
-  set -f
-  # shellcheck disable=SC2086 # cut into its words
-  set -- $1
-  set +f
-  [ "$#" -gt 0 ] && skill_of "$1" || return
-  shift
-  case $SKILL in
-    reopen)
-      for word; do
-        case $word in new | terminal) ;; *) is_surface "$word" || return ;; esac
-      done
-      ;;
-    continue)
-      [ "$#" -eq 0 ] || is_id "$1" || return
-      [ "$#" -lt 2 ] || [ "$#:$2" = 2:stopped ]
-      ;;
-    *) return 1 ;;
-  esac
-}
-
-# The same of a message as the agent sent it.
-bare_input() {
-  # Looked for first: a shell is slow to cut a long message at its quote, and every command begins so.
-  case $1 in *"$PROMPT_FIELD"?ligamen:*) ;; *) return 1 ;; esac
-  text=${1#*"$PROMPT_FIELD"}
-  bare_command "${text%%\"*}"
+# only_reopens <input of a message>: whether the person only asked there to have conversations opened again: that
+# command, with one word for the place and new at most. Anything more, or written otherwise, is work.
+only_reopens() {
+  : "${REOPENS:=$(reopens)}"
+  for typed in $REOPENS; do
+    case $1 in *"$PROMPT_FIELD$typed"*) ;; *) continue ;; esac
+    rest=${1#*"$PROMPT_FIELD$typed"}
+    rest=${rest%%\"*}
+    case ${rest% new} in
+      '') return 0 ;;
+      ' '*[!a-z]*) ;;
+      ' '?*) return 0 ;;
+    esac
+  done
+  return 1
 }
 
 # state_after <event> <something will wake it: yes or no>: what happened last, in one word. Empty for
@@ -337,22 +324,22 @@ here() {
   done
 }
 
-# only_commands <id>: whether the conversation looked at holds no work: no note, nothing taken over, and of all it was
-# sent, only such commands. One of which no message is kept may hold some.
-only_commands() {
-  [ "$PROMISE" = none ] && all_said "$1" bare_input
+# holds_no_work <id>: whether of the conversation looked at nothing is left but that it opened others: no note, nothing
+# taken over, nothing it waits for, and no other message.
+holds_no_work() {
+  [ "$PROMISE" = none ] && [ "$STATE" != waiting ] && all_said "$1" only_reopens
 }
 
 was_left() {
   how_left "$1"
-  [ -n "$HOW" ] && ! only_commands "$1"
+  [ -n "$HOW" ] && ! holds_no_work "$1"
 }
 
 # Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds
 # cannot be taken, so it is not one of them. It starts no process: whether it is still open is asked by who shows it.
 was_finished() {
   left_as "$STATE" no "$PROMISE"
-  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" && ! only_commands "$1" || return
+  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" && ! holds_no_work "$1" || return
   holder_of "$1"
   [ -z "$HOLDER" ] && HOW=answered
 }

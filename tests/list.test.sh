@@ -261,17 +261,13 @@ check 'a cut leaves no half of a character' is "$(as c list 2>/dev/null | grep '
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
-part 'a conversation that was only typed a command of Ligamen holds no work, however it was left'
+part 'a conversation that only opened others again holds no work, however it was left'
 say answered '/ligamen:reopen'
 finish answered
 ended say cut '/ligamen:reopen new'
-say failed '/ligamen:continue gone stopped'
+say failed '/ligamen:reopen'
+say failed '/ligamen:reopen terminal new'
 event failed StopFailure
-say codex '$ligamen:reopen'
-event codex StopFailure
-say two '/ligamen:reopen vscode'
-say two '/ligamen:continue gone'
-finish two
 check 'it is not offered' is "$(offered)" ''
 check 'nor counted at a start' lacks "$(start z)" 'unfinished'
 check 'nor among the finished' is "$(as z list finished 2>&1)" "$(program NONE_FINISHED)"
@@ -279,48 +275,36 @@ check 'nor named or opened by reopen' is "$(as z reopen 2>&1)" "$(program NONE_L
 event failed SessionEnd
 check 'and can still be taken by who names it' is "$(took z take failed)" 'taken over: failed'
 
-part 'with anything more, it is work, and a command does not name it'
-say a '/ligamen:continue 8c0fbfa5-05bd-4a1e-9d55-2f6b7c1a9e10 stopped'
-say a '/ligamen:reopen'
+part 'with anything more, before or after, it is work, and that command does not name it'
 say a 'Fix the checkout page'
+say a '/ligamen:reopen'
 event a StopFailure
-say b '/ligamen:reopen and fix the cart'
-finish b
-say p '/ligamen:pause'
-event p StopFailure
-pause n NOTED >/dev/null
+say b '/ligamen:reopen'
+say b 'Fix the cart'
+event b StopFailure
+say c '/ligamen:continue gone'
+event c StopFailure
 say n '/ligamen:reopen'
+echo 'Name: NOTED' | as n pause >/dev/null
 finish n
-say t '/ligamen:continue a stopped'
-as t take a stopped >/dev/null
-finish t
-event t SessionEnd
-check 'a pause, a note and work taken over are kept in sight' is "$(offered)" 'n|paused|Name: NOTED
-p|stopped by an error|first words: /ligamen:pause
-t|ended with work it had taken over|first words: Fix the checkout page'
-check 'so is a command with more, under the words it was sent' is "$(as z list finished 2>/dev/null | cut -f1,5)" 'b	first words: /ligamen:reopen and fix the cart'
-
-part 'once its work is finished, a command brings none back'
-say a 'Fix the checkout page'
-finish a
-as a forget >/dev/null
-say a '/ligamen:reopen'
-finish a
-check 'after a forget, it holds none' is "$(as z list finished 2>&1)" "$(program NONE_FINISHED)"
+say w '/ligamen:reopen'
+event w Stop '{"background_tasks":[{"id":"1"}]}'
+event w SessionEnd
+check 'each is offered, under its own words' is "$(offered | cut -d'|' -f1,3)" 'a|first words: Fix the checkout page
+b|first words: Fix the cart
+c|first words: /ligamen:continue gone
+n|Name: NOTED
+w|'
 
 part 'in doubt it is work: no message kept, or one that cannot be read'
 event a StopFailure >/dev/null
-mkdir -p "$store/b/asked" && cp "$store/a/where" "$store/b/where" && echo answered >"$store/b/state"
 say c '/ligamen:reopen'
 event c StopFailure
 chmod 000 "$store/c/asked"/*
-check 'none kept' is "$(offered | cut -d'|' -f1 | tr '\n' ' ')" 'a c '
-check 'nor among the finished' is "$(as z list finished 2>/dev/null | cut -f1)" b
+check 'both are offered' is "$(offered | cut -d'|' -f1 | tr '\n' ' ')" 'a c '
 chmod 600 "$store/c/asked"/*
 
 part 'before 0.8.0 the one message kept was beside the others'
-check 'a command there brings no work either' is "$(say a '/ligamen:reopen'; event a StopFailure; mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json"; rmdir "$store/a/asked"; offered)" ''
-afresh
 say a 'old'
 finish a
 event a SessionEnd

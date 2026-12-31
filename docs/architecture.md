@@ -10,7 +10,7 @@ happened, skills read it back. The core names no agent and no software: both are
 | `bin/ligamen` | the only entry, for hooks and skills | facade |
 | `lib/basics.sh` | what every layer uses: saying no, reading an input, cutting, picking and bounding what is shown | plain functions, pure filters |
 | `lib/store.sh` | where things are kept; the only code that reads, writes, moves or removes there | repository |
-| `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`, `may_take`, `may_open`, `bare_command`) over the facts of the store |
+| `lib/conversation.sh` | what a conversation is: where it runs, whether its work was left | pure rules (`state_after`, `left_as`, `may_take`, `may_open`) over the facts of the store |
 | `lib/programs.sh` | which programs of the machine a conversation left | pure rule (`left_roots`) over one adapter for each system |
 | `lib/agents.sh` and `lib/agents/` | which agent runs this, what it can tell and how its conversations open | port, one adapter for each agent |
 | `lib/hooks.sh` | what each event does | dispatcher |
@@ -109,11 +109,10 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **A name is what a person knows a work by, not what it holds.** Without a note, it is the first words of a message:
   of what was taken over before the taker's own, which may only be a question it had answered. No order can tell all
   that a conversation holds, so whoever deletes another's work says first what it was last asked.
-- **A command of Ligamen is no work.** A conversation that was sent nothing but `reopen` or `continue`, with what they
-  take, and that has no note and holds nothing taken over, is in no list, and such a message names no work
-  (`bare_command`, over the form that each adapter knows). In doubt it is work: anything more or written otherwise,
-  `pause`, which asks to keep a work, and a conversation of which no message is kept. The hook keeps the message like any
-  other: what is kept already has to be read right, and the state is that of the last turn, whatever was typed.
+- **Opening others again is no work.** A conversation that was sent nothing but `reopen` is in no list, unless it has a
+  note, holds work taken over or waits for a task (`holds_no_work`). In doubt it is work: a message with anything more, a
+  `continue`, whose agent may have worked without taking, and a conversation of which no message is kept. The hook keeps
+  that message like any other, so what was kept before is read right too.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
   project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of

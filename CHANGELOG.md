@@ -2,10 +2,9 @@
 
 ## 0.13.1
 
-- A conversation in which only `/ligamen:reopen` or `/ligamen:continue` was typed is no work: it is neither offered nor
-  listed, and `ligamen reopen` no longer names it among those that ended with an answer, where it took the place of one
-  that holds work. What was kept before is read the same way.
-- Such a command no longer names a work: the next message does.
+- A conversation in which only `/ligamen:reopen` was typed holds no work: it is neither offered nor listed, and no longer
+  takes, among those that ended with an answer, the place of one that does. What was kept before is read the same way.
+- That command no longer names a work: the next message does.
 
 ## 0.13.0
 

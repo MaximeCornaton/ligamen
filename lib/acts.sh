@@ -70,23 +70,13 @@ act_pause() {
   echo 'paused, safe to close'
 }
 
-# Of what named_by gives, the first name whose message is no bare command: that says nothing of the work.
-first_name() {
-  while IFS= read -r text && IFS= read -r name; do
-    bare_command "$text" || {
-      printf '%s\n' "$name"
-      return
-    }
-  done
-}
-
 # work_name <id>: that of the work looked at, the first line of its note, else the first words of a message of it,
 # said to be so. What moves a cursor or makes a column stays out of it.
 work_name() {
   if [ -n "$NOTED" ]; then
     from "$NOTED" note.md head -n 1
   else
-    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(relayed)" "$NAME_TRIES" 2>/dev/null | first_name)
+    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(relayed; reopens)" "$NAME_TRIES" 2>/dev/null)
     [ -z "$words" ] || printf 'first words: %s\n' "$words"
   fi | plain
 }
