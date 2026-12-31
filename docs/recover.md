@@ -11,6 +11,9 @@ reset, then goes on by itself. `Esc` on an empty prompt ends that wait, and so d
 again as below, and send a message after the reset. If your computer was asleep at the reset, press `Enter` when Claude
 Code says that the limit has reset.
 
+With another account to go on with, and [Ligamen](#next-time-with-ligamen) installed before the limit, you need not
+wait.
+
 - `/usage` shows your limits and when each resets.
 - `/rate-limit-options` shows how to go on: wait, buy more usage, or take a larger plan. When the reset is more than 24
   hours away, Claude Code does not wait by itself: ask for it here.
@@ -70,5 +73,6 @@ Documentation: [status](https://git-scm.com/docs/git-status), [worktree](https:/
 
 This page is written by the author of Ligamen, a free plugin of Claude Code. It opens again the conversations left
 unfinished, or lets a new one take the work over without loading all of it again. At a limit, that helps only from
-another account that you signed in to. It knows only the conversations that ran with it, so it cannot bring back one
+another account: sign in to it, close the old windows, open one, type `/ligamen:reopen new`, as
+[told here](usage.md#after-a-change-of-account). It knows only the conversations that ran with it, so it cannot bring back one
 from before you [installed it](../README.md#install).

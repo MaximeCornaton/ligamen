@@ -10,6 +10,7 @@
 #   <name>_resume <id> [prompt]  the line typed in a terminal to open that same conversation, the prompt in it
 #                            where the agent documents that. An empty id, given only where _successor answers,
 #                            is for the line that starts a new one
+#   <name>_typed <skill>     what a person types to run that skill of Ligamen there
 #   <name>_successor <id>    the prompt that a new conversation is given to take that work. False when none can be
 #   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
 #                            not sent where the link can. An empty id, given only where _successor answers, is
@@ -33,6 +34,15 @@ done
 is_agent() {
   for one in $AGENTS; do
     [ "$one" != "$1" ] || return 0
+  done
+  return 1
+}
+
+# None, or one that an agent has a link for.
+is_surface() {
+  [ -n "$1" ] || return 0
+  for one in $AGENTS; do
+    ! "${one}_link" "$1" id prompt >/dev/null || return 0
   done
   return 1
 }

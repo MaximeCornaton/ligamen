@@ -10,7 +10,7 @@ export const fr: Words = {
   meta: {
     title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
     description:
-      "Ligamen garde où en est chaque conversation de Claude Code. Quand l’une s’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
+      "Changez de compte à une limite d’usage, ou perdez une fenêtre\u00a0: une nouvelle conversation de Claude Code reprend le travail. Gratuit, sur macOS et Linux.",
     imageAlt:
       "Carte Ligamen : « Conversations stop. Work goes on. » Trois conversations s’emboîtent comme des pièces, et une bille, le travail, se tient sur la dernière.",
   },
@@ -28,7 +28,7 @@ export const fr: Words = {
   quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: "Garde où en était votre agent, pour que la conversation suivante prenne le relais.",
+    lead: "Limite d’usage atteinte\u00a0? Changez de compte\u00a0: une nouvelle conversation reprend le travail. À installer avant d’en avoir besoin.",
     on: "Pour *Claude Code*, sur macOS et Linux.",
   },
   how: {
@@ -68,7 +68,7 @@ export const fr: Words = {
       ],
       [
         "Il vous prévient",
-        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Une conversation fermée après sa réponse n’est pas proposée, mais peut être demandée.",
+        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Celle qui a fini sur une réponse n’est pas proposée, mais peut être demandée.",
       ],
       [
         "Ça repart",
@@ -114,9 +114,9 @@ export const fr: Words = {
     from: "Je m’arrête dans",
     to: "Je reprends dans",
     reopen: {
-      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} rouvre chacune dans un onglet.`,
-      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} donne la ligne qui rouvre chacune.`,
-      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} donne la ligne qui rouvre chacune.`,
+      vscode: `Plusieurs conversations inachevées\u00a0? ${REOPEN} rouvre chacune dans un onglet. Après un changement de compte, ${REOPEN} new.`,
+      terminal: `Plusieurs conversations inachevées\u00a0? ${REOPEN} donne la ligne qui rouvre chacune. Après un changement de compte, ${REOPEN} new.`,
+      jetbrains: `Plusieurs conversations inachevées\u00a0? Dans son terminal, ${REOPEN} donne la ligne qui rouvre chacune. Après un changement de compte, ${REOPEN} new.`,
     },
     more: "Pas encore sur Windows, ni dans les sessions web, qui ne voient pas votre machine.",
   },

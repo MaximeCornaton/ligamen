@@ -128,7 +128,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The same conversation is opened again**, by its id and its own agent, which `where` holds. It keeps its history, so
-  nothing is taken over. Its line is always said: a link that misses starts a fresh one. One not known to be closed, or
+  nothing is taken over. Its line is always said, since a link that misses starts a fresh one, and goes to its
+  folder first: a work is taken and kept where it is pasted. One not known to be closed, or
   whose work another holds, is not opened. No claim is written while a window starts: VS Code shows the tab that is
   there, and SessionStart records the process.
 - **After a change of account, a new conversation takes each work, on the person's word.** Claude Code may then not go
@@ -136,8 +137,11 @@ holds its table. What ended with an answer and promised nothing is what the same
   `new`. What opens is `may_take` with `stopped`, and what it still says of one that it lets through, as that it may be
   open, is said under it too. The new one is given the skill that takes the work, written and not sent: the Enter is the
   person's word. The adapter says that prompt, and an agent that has none opens no new one.
+- **`reopen` ends by naming what it does not open.** Those that ended with an answer are not offered, so at a change of
+  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. What its
+  lines have alike is said once, over them.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
-  agent knows.
+  agent knows. One that is no terminal and that no agent has a link for is refused.
 
 ## Tests
 
@@ -146,7 +150,8 @@ holds its table. What ended with an answer and promised nothing is what the same
 It runs each test with the program in `sh`, `dash` and `bash`; a test run alone takes its shell from `SH`. `rules.test.sh` holds the pure rules and the shape of the code,
 `states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh`, `asked.test.sh` and `age.test.sh` whole
 conversations through the facade, in a throwaway home, each part with nothing kept at first,
-`running.test.sh` what they leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents, and
+`running.test.sh` what they leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents,
+`release.test.sh` the release that `.github/release.sh` makes when a version reaches main, and
 `pages.test.sh` what the pages say of the code.
 
 ## The site

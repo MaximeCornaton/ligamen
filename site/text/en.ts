@@ -10,7 +10,7 @@ export const en: Words = {
   meta: {
     title: "Ligamen: your conversation stopped, its work goes on",
     description:
-      "Ligamen keeps where each Claude Code conversation is. When one stops, a new one takes its work over. Free, on macOS and Linux.",
+      "Change account at a usage limit, or lose a window: a new Claude Code conversation takes the work over. Free, on macOS and Linux.",
     imageAlt:
       "Ligamen. Conversations stop. Work goes on. Three conversations fit together like pieces, and a ball, the work, stands on the last one.",
   },
@@ -23,7 +23,7 @@ export const en: Words = {
   quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: "Keeps where your coding agent was, so that the next conversation takes over.",
+    lead: "Usage limit reached? Change account: a new conversation takes the work over. Install it before you need it.",
     on: "For *Claude Code*, on macOS and Linux.",
   },
   how: {
@@ -63,7 +63,7 @@ export const en: Words = {
       ],
       [
         "It tells you",
-        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One closed after its answer is not offered, but can be asked for.",
+        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One that ended with an answer is not offered, but can be asked for.",
       ],
       [
         "It goes on",
@@ -109,9 +109,9 @@ export const en: Words = {
     from: "I stop in",
     to: "I go on in",
     reopen: {
-      vscode: `Several unfinished conversations? ${REOPEN} opens each again in a tab.`,
-      terminal: `Several unfinished conversations? ${REOPEN} gives the line that opens each again.`,
-      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} gives the line that opens each again.`,
+      vscode: `Several unfinished conversations? ${REOPEN} opens each again in a tab. After a change of account, ${REOPEN} new.`,
+      terminal: `Several unfinished conversations? ${REOPEN} gives the line that opens each again. After a change of account, ${REOPEN} new.`,
+      jetbrains: `Several unfinished conversations? In its terminal, ${REOPEN} gives the line that opens each again. After a change of account, ${REOPEN} new.`,
     },
     more: "Not on Windows yet, nor in web sessions, which cannot see your machine.",
   },

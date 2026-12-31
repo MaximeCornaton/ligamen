@@ -20,11 +20,11 @@ dossiers du travail qu’elle a repris.
   écrit là apparaît aussi dans la liste. Un travail qui en a repris d’autres est nommé par ce qu’il a repris, le
   premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
   autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
-- `ligamen forget` dans une conversation marque son travail comme terminé : la note et les dossiers du travail qu’elle a
-  repris partent, avec leurs messages, et ses propres messages restent. `ligamen forget <id>` enlève tout ce qui est
-  gardé d’une autre conversation, sauf le travail qui lui a été repris : il reste dans chaque conversation qui en a
-  repris une partie, et la commande nomme la dernière. Pour enlever un message tout de suite, supprimez le dossier, ou
-  `~/.ligamen`.
+- Pour marquer fini le travail d’une conversation, demandez à son agent de lancer `ligamen forget` : la note et les
+  dossiers du travail qu’elle a repris disparaissent, avec leurs messages, et ses propres messages restent. Demandez à
+  l’agent de lancer `ligamen forget <id>` pour supprimer tout ce qui est gardé d’une autre, sauf le travail qui lui a
+  été repris : il reste chez chaque conversation qui en a pris, et la commande nomme la dernière. Pour supprimer un
+  message tout de suite, effacez le dossier, ou `~/.ligamen`.
 - Un agent qui reprend un travail reçoit, du même geste, une fiche de 28 Ko au plus : comment le travail a été laissé ;
   ce qui lui a été envoyé depuis 10 minutes avant sa note, le temps d’en écrire une, jusqu’à 7 Ko de messages, les plus
   récents qui tiennent, les deux bouts d’un long message ; le nom du résumé et des entrées de hook écrits depuis lors ;
@@ -52,23 +52,26 @@ dossiers du travail qu’elle a repris.
 ## Ce qui est proposé
 
 Une nouvelle conversation du même projet entend parler du travail qui a été laissé : coupé avant sa réponse, arrêté par
-une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé. Une conversation que vous
-reprenez depuis un autre dossier est proposée dans les deux projets.
+une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repris et pas terminé. S’il y en a plusieurs, elle
+nomme aussi `/ligamen:reopen`. Une conversation que vous reprenez depuis un autre dossier est proposée dans les deux
+projets.
 
-Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
-fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer :
-`ligamen list` dit combien ont fini sur une réponse, `ligamen list finished` montre les 20 écrites en dernier et
-dit combien il y en a d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
+Une conversation qui a fini sur une réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
+fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : à votre
+demande, son agent lance `ligamen list finished`, qui montre les 20 écrites en dernier et dit combien il y en a
+d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
 n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
 ## Les rouvrir
 
-`/ligamen:reopen` rouvre les mêmes conversations, par leur identifiant. De chacune, il donne la ligne qui le fait dans
-un terminal, `claude --resume <id> "go on"`. Dans VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui
-est fermée et du dossier de la fenêtre. La ligne demande la commande `claude`, que l’extension VS Code n’ajoute pas :
-voir [son installation](https://code.claude.com/docs/en/setup). `/ligamen:continue` est pour celle qui est trop grosse
-pour être relue, ou refusée. [Après un changement de compte](#après-un-changement-de-compte), les inachevées s’ouvrent
-plutôt comme des neuves.
+`/ligamen:reopen` rouvre les mêmes conversations, par leur identifiant. De chacune, il donne son nom et la ligne à coller
+dans un terminal, `claude --resume <id> "go on"`, après un `cd` vers son dossier. Dans
+VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui est fermée et du dossier de la fenêtre. La ligne
+demande la commande `claude`, que l’extension VS Code n’ajoute pas : voir
+[son installation](https://code.claude.com/docs/en/setup). Il finit en nommant les conversations qui ont fini sur une
+réponse, les 5 écrites en dernier, chacune avec quoi taper pour la continuer. `/ligamen:continue` est pour celle qui est
+trop grosse pour être relue, ou refusée. [Après un changement de compte](#après-un-changement-de-compte), les inachevées
+s’ouvrent plutôt comme des neuves.
 
 - La même conversation n’est pas rouverte tant qu’elle est ouverte, ou peut l’être : deux fenêtres sur une
   conversation peuvent perdre des messages. Fermez-la avant de taper sa ligne.
@@ -97,6 +100,8 @@ limite d’usage continue toute seule quand la limite est levée : fermez-la d�
 
 Après un changement de compte, Claude Code peut ne pas continuer une conversation de l’ancien : il s’arrête et demande
 comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes : c’est vous qui le dites, avec `new`.
+Connectez-vous d’abord à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code. Puis, pour
+chaque projet (dans VS Code, « Close All Editors » ferme d’un coup les onglets d’une fenêtre) :
 
 1. Fermez les anciennes fenêtres.
 2. Ouvrez une seule nouvelle fenêtre sur votre projet.
@@ -105,8 +110,9 @@ comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes
 
 Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
 `/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
-plus. La ligne qui démarre une telle neuve dans un terminal est donnée aussi,
-`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt : servez-vous-en là où aucun onglet ne s’ouvre.
+plus. Là où aucun onglet ne s’ouvre, collez dans un terminal la ligne donnée pour elle,
+`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt. Les conversations qui ont fini sur une réponse ne
+sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord.
 
 - Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
   ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
@@ -116,9 +122,11 @@ plus. La ligne qui démarre une telle neuve dans un terminal est donnée aussi,
   que la première a fait depuis, tapez `/ligamen:continue` avec son propre identifiant dans une nouvelle fenêtre.
 - Une conversation de Codex n’a que sa propre ligne.
 
-Pour une conversation dont tout l’historique compte, il y a une autre voie : « Continue in a copy » de Claude Code. La
-copie est une autre conversation, qui n’a pas les messages de celle dont elle vient : lancez
-`/ligamen:continue <old id>` dans la copie, ou oubliez l’ancienne, sinon elle reste proposée.
+Pour une conversation dont tout l’historique compte, « Continue in a copy » de Claude Code est une autre voie : lancez
+alors `/ligamen:continue <old id>` dans la copie, ou oubliez l’ancienne.
+
+Avec un dossier de configuration de Claude Code par compte (`CLAUDE_CONFIG_DIR`), installez Ligamen dans chacun : ils
+lisent alors le même `~/.ligamen`.
 
 ## Ce qui tourne encore
 
@@ -215,7 +223,7 @@ Pour l’y retirer :
   avec 2.1.355.
 - Un fork n’a pas les messages de la conversation dont il vient.
 - Une fenêtre qui meurt pendant le tour d’un message en attente laisse son travail passer pour répondu : il n’est donc
-  pas proposé. `ligamen list finished` le montre.
+  pas proposé. Demandez à un agent de lancer `ligamen list finished` pour la voir.
 - Une conversation fermée après un tour que vous avez interrompu passe pour coupée.
 - Il ne peut pas savoir qu’un travail est fini : une fois mis en pause ou repris, il est proposé jusqu’à ce qu’un agent
   ou vous le disiez, ou que son dossier soit supprimé.
@@ -233,4 +241,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 4261ad8dc0f2 -->
+<!-- From docs/usage.md, ff0d5069673c -->

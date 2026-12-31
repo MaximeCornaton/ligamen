@@ -11,6 +11,9 @@ attend que la limite soit levée, puis continue tout seul. `Esc`, quand rien n�
 la conversation aussi : rouvrez-la comme expliqué plus bas, et envoyez un message une fois la limite levée. Si la
 limite a été levée pendant que l’ordinateur était en veille, appuyez sur `Enter` quand Claude Code l’annonce.
 
+Avec un autre compte pour continuer, et [Ligamen](#la-prochaine-fois-avec-ligamen) installé avant la limite, pas besoin
+d’attendre.
+
 - `/usage` montre vos limites et l’heure où chacune sera levée.
 - `/rate-limit-options` montre comment continuer : attendre, acheter de l’usage en plus ou passer à un abonnement
   supérieur. Si la limite n’est levée que dans plus de 24 heures, Claude Code n’attend pas de lui-même : demandez-le-lui
@@ -74,8 +77,9 @@ Documentation : [status](https://git-scm.com/docs/git-status), [worktree](https
 ## La prochaine fois, avec Ligamen
 
 Cette page est écrite par l’auteur de Ligamen, un plugin gratuit de Claude Code. Il rouvre les conversations pas finies,
-ou laisse une nouvelle reprendre le travail sans tout recharger. À une limite, cela n’aide que depuis un autre compte
-auquel vous vous êtes connecté. Il ne connaît que les conversations qui ont tourné avec lui : il ne peut pas en
+ou laisse une nouvelle reprendre le travail sans tout recharger. À une limite, cela n’aide que depuis un autre compte :
+connectez-vous-y, fermez les anciennes fenêtres, ouvrez-en une, tapez `/ligamen:reopen new`, comme
+[expliqué ici](usage.fr.md#après-un-changement-de-compte). Il ne connaît que les conversations qui ont tourné avec lui : il ne peut pas en
 retrouver une d’avant [son installation](../README.fr.md#installer).
 
-<!-- From docs/recover.md, a3c130e3ed19 -->
+<!-- From docs/recover.md, bdd95357b27f -->

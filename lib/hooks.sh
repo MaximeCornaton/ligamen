@@ -34,7 +34,14 @@ tell_what_was_left() {
   left=$(($(left_here one_id | wc -l)))
   [ "$left" -ne 0 ] || return 0
   said="Ligamen: unfinished work of earlier conversations in this project: $left."
-  printf '{"systemMessage":"%s Say: %s, or say that it is finished.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$GO_ON" "$said"
+  offer="Say: $GO_ON, or say that it is finished."
+  # "go on" takes one work: with more, the road for all of them is named too.
+  if [ "$left" -gt 1 ]; then
+    all=$("${AGENT}_typed" reopen)
+    ! "${AGENT}_successor" any >/dev/null || all="$all, with new after a change of account"
+    offer="Say: $GO_ON for one, or say that it is finished. For all: $all."
+  fi
+  printf '{"systemMessage":"%s %s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$offer" "$said"
 }
 
 tell_who_took_over() {

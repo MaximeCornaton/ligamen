@@ -1,6 +1,7 @@
 name: check
-# A pull request, and main after it, are checked on Linux. Both systems are checked for a tag, and when somebody asks for
-# it, as before a merge: GitHub often has no Mac for a while, and calls that a failure.
+# A pull request, and main after it, are checked on Linux. Both systems are checked for a tag pushed by hand, and when
+# somebody asks for it, as before a merge: GitHub often has no Mac for a while, and calls that a failure. A version that
+# reaches main is then released here: GitHub starts nothing for the tag that a workflow makes.
 on:
   pull_request:
   push:
@@ -23,4 +24,16 @@ jobs:
       - run: sh tests/run.sh
       - if: runner.os == 'Linux'
         # The program is one, its parts set what another reads. SC1090: the facade finds them from its own path.
-        run: cat bin/ligamen lib/*.sh lib/agents/*.sh | shellcheck -s sh -e SC1090 - && shellcheck -s sh -S error tests/*.sh
+        run: cat bin/ligamen lib/*.sh lib/agents/*.sh | shellcheck -s sh -e SC1090 - && shellcheck -s sh -S error tests/*.sh && shellcheck -s sh .github/release.sh
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh .github/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

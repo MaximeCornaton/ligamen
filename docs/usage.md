@@ -18,10 +18,10 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
   too. Of a work that took others over, what it took names it, the first taken first. A name can be older than
   the last message: before you forget another work, the agent tells you what it was last asked.
-- `ligamen forget` in a conversation marks its work finished: the note and the folders of the work it took over go, with
-  their messages, and its own messages stay. `ligamen forget <id>` removes all that is kept of another, except the work
-  that was taken over from it: that stays with each conversation that took some, and the command names the last one. To
-  remove a message now, delete the folder, or `~/.ligamen`.
+- To mark the work of a conversation finished, ask its agent to run `ligamen forget`: the note and the folders of the
+  work it took over go, with their messages, and its own messages stay. Ask the agent to run `ligamen forget <id>` to
+  remove all that is kept of another, except the work that was taken over from it: that stays with each conversation
+  that took some, and the command names the last one. To remove a message now, delete the folder, or `~/.ligamen`.
 - An agent that takes work over is given, in the same act, a brief of 28 KB at most: how the work was left; what was
   sent to it since 10 minutes before its note, the time it takes to write one, up to 7 KB of messages, the newest that
   fit, both ends of a long one; the names of the summary and of the hook inputs written since then; and, last, the note,
@@ -48,22 +48,24 @@ error and summary, the note of a pause, where the conversation runs, and the fol
 ## What is offered
 
 A new conversation of the same project is told of the work that was left: cut before its answer, stopped by an error,
-waiting for a task or a scheduled job, paused, or taken over and not ended. A conversation that you resume from another
-folder is offered in both projects.
+waiting for a task or a scheduled job, paused, or taken over and not ended. With more than one, it also names
+`/ligamen:reopen`. A conversation that you resume from another folder is offered in both projects.
 
-A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
-Pause it before you close it. If you did not, ask the new one to continue it: `ligamen list` says how many ended with
-an answer, `ligamen list finished` shows the 20 last written and says how many more there are, and
+A conversation that ended with an answer is read as finished and is not offered, or every one you ever closed would be.
+Pause it before you close it. If you did not, ask the new one to continue it: asked to, its agent runs
+`ligamen list finished`, which shows the 20 last written and says how many more there are, and
 `/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
 work another conversation took is not among the finished.
 
 ## Opening them again
 
-`/ligamen:reopen` opens again the same conversations, by their id. Of each it gives the line that does so in a terminal,
-`claude --resume <id> "go on"`. In VS Code it also opens a tab, with `go on` written, for one that is closed and of the
-folder of the window. The line needs the `claude` command, which the VS Code extension does not add: see [its
-setup](https://code.claude.com/docs/en/setup). `/ligamen:continue` is for one too large to read again, or refused. [After
-a change of account](#after-a-change-of-account), the unfinished ones open as new ones instead.
+`/ligamen:reopen` opens again the same conversations, by their id. Of each it gives its name and the line to paste in a
+terminal, `claude --resume <id> "go on"`, after a `cd` to its folder. In VS Code it also
+opens a tab, with `go on` written, for one that is closed and of the folder of the window. The line needs the `claude`
+command, which the VS Code extension does not add: see [its setup](https://code.claude.com/docs/en/setup). It ends by
+naming the conversations that ended with an answer, the 5 last written, each with what to type to go on with it.
+`/ligamen:continue` is for one too large to read again, or refused. [After a change of
+account](#after-a-change-of-account), the unfinished ones open as new ones instead.
 
 - The same conversation is not opened while it is open, or may be: two windows on one can lose messages. Close it
   before you type its line.
@@ -90,7 +92,9 @@ reset: close it first.
 ## After a change of account
 
 After a change of account, Claude Code may not go on with a conversation of the old one: it stops and asks how, or says
-that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`:
+that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`. Sign in to the other account first, with
+`/login`, or "Switch account" in the `/` menu of VS Code. Then, for each project (in VS Code, "Close All Editors" closes
+the tabs of a window at once):
 
 1. Close the old windows.
 2. Open one new window on your project.
@@ -98,9 +102,9 @@ that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`:
 4. Press Enter in each tab that opens.
 
 Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
-written there and not sent, and your Enter is your word that the old one goes on no more. The line that starts such a
-new one in a terminal is given too, `claude "/ligamen:continue <id> stopped"`, which starts work at once: use it where no
-tab opens.
+written there and not sent, and your Enter is your word that the old one goes on no more. Where no tab opens, paste the
+line given for it in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once. Conversations
+that ended with an answer are not opened: the reply ends by naming them, the newest first.
 
 - One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
   before you press Enter. At a usage limit it goes on by itself at the reset.
@@ -109,9 +113,11 @@ tab opens.
   type `/ligamen:continue` with its own id in a new window.
 - A conversation of Codex gets its own line only.
 
-For one conversation whose whole history matters, there is another way: "Continue in a copy" of Claude Code. The copy is
-another conversation that does not have the messages of the one it comes from: run `/ligamen:continue <old id>` in the
-copy, or forget the old one, else it stays offered.
+For one conversation whose whole history matters, "Continue in a copy" of Claude Code is another way: then run
+`/ligamen:continue <old id>` in the copy, or forget the old one.
+
+With a configuration folder of Claude Code for each account (`CLAUDE_CONFIG_DIR`), install Ligamen in each: both then
+read the same `~/.ligamen`.
 
 ## What still runs
 
@@ -202,7 +208,7 @@ To remove it there:
   2.1.355.
 - A fork does not have the messages of the conversation it comes from.
 - A window that dies during the turn of a queued message leaves its work reading as answered, so it is not offered.
-  `ligamen list finished` shows it.
+  Ask an agent to run `ligamen list finished` to see it.
 - A conversation closed after a turn you interrupted reads as cut.
 - It cannot tell that work was finished: once paused or taken over, it is offered until an agent or
   you say so, or its folder is deleted.

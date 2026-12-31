@@ -143,7 +143,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   supprimé, est la ligne qui finit chaque réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
 - **C’est la même conversation qui est rouverte**, par son identifiant et par son propre agent, que `where` garde. Elle
-  a son historique : rien n’est repris. Sa ligne est toujours dite : un lien qui manque sa cible en démarre une neuve.
+  a son historique : rien n’est repris. Sa ligne est toujours dite, car un lien qui manque sa cible en démarre une neuve,
+  et passe d’abord dans son dossier : un travail est repris et gardé là où elle est collée.
   Celle qu’on ne sait pas fermée, ou dont une autre tient le travail, n’est pas rouverte. Aucune réservation n’est
   écrite pendant qu’une fenêtre démarre : VS Code montre l’onglet qui est là, et SessionStart note le processus.
 - **Après un changement de compte, une nouvelle conversation reprend chaque travail, sur la parole de la personne.**
@@ -152,8 +153,11 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   celle qu’il laisse passer, comme qu’elle peut être ouverte, est dit sous elle aussi. La neuve reçoit le skill qui
   reprend le travail, écrit et pas envoyé : l’Entrée est la parole de la personne. L’adaptateur dit ce prompt, et un agent
   qui n’en a pas n’en ouvre pas de neuve.
+- **`reopen` finit en nommant ce qu’il n’ouvre pas.** Celles qui ont fini sur une réponse ne sont pas proposées : à un
+  changement de compte, on en perdrait sans un mot. Les plus récentes sont nommées, par le même parcours que
+  `list finished`. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
-  lui, le sait.
+  lui, le sait. Celui qui n’est pas un terminal et pour lequel aucun agent n’a de lien est refusé.
 
 ## Les tests
 
@@ -163,7 +167,7 @@ La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un
 `states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh`, `asked.test.sh` et `age.test.sh` des
 conversations entières à travers la façade, dans un dossier personnel jetable, chaque partie sans rien de gardé au départ,
 `running.test.sh` ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
-l’autre, et `pages.test.sh` ce que les pages disent du code.
+l’autre, `release.test.sh` la version que publie `.github/release.sh` quand elle arrive sur main, et `pages.test.sh` ce que les pages disent du code.
 
 ## Le site
 
@@ -237,4 +241,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ee9f5d0fc31c -->
+<!-- From docs/architecture.md, 28c836b81fb0 -->
