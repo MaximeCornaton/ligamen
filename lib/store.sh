@@ -153,7 +153,7 @@ finish() {
   # The one of before 0.8.0 goes with them.
   [ ! -f "$work/$ASKED_BEFORE" ] || { make_asked "$1" && mv "$work/$ASKED_BEFORE" "$work/$ASKED/"; } || return
   [ ! -d "$work/$ASKED" ] || mv "$work/$ASKED" "$work/$FINISHED.$(date +%s).$$" || return
-  rm -rf "$work/note.md" "$work/$OPENER" "$work"/from.*
+  rm -rf "$work/note.md" "${work:?}/$OPENER" "$work"/from.*
 }
 
 # drop_all <id>: with the half files of its writes. Its folder goes last: while it is there, a second one can end this.
