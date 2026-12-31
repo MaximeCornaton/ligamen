@@ -166,7 +166,7 @@ La commande lance chaque test avec le programme dans `sh`, `dash` et `bash` ; un
 `states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh`, `asked.test.sh` et `age.test.sh` des
 conversations entières à travers la façade, dans un dossier personnel jetable, chaque partie sans rien de gardé au départ,
 `running.test.sh` ce qu’elles laissent en marche, avec ses propres programmes, `agents.test.sh` Codex et le travail qui passe d’un agent à
-l’autre, et `pages.test.sh` ce que les pages disent du code.
+l’autre, `release.test.sh` la version que publie `.github/release.sh` quand elle arrive sur main, et `pages.test.sh` ce que les pages disent du code.
 
 ## Le site
 
@@ -240,4 +240,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 802e4d8fb1ac -->
+<!-- From docs/architecture.md, ecc91eadd7cb -->

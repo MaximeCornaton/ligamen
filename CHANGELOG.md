@@ -12,6 +12,7 @@
 - A surface that no agent has a link for, as `chrome`, is refused. It was read as a terminal.
 - The usage line shows `pause < note`.
 - The pages say how to [change account at a usage limit](docs/usage.md#after-a-change-of-account), the sign-in first.
+- A version that reaches main is released by the workflow, with its section of this file.
 
 ## 0.12.2
 

@@ -149,7 +149,8 @@ holds its table. What ended with an answer and promised nothing is what the same
 It runs each test with the program in `sh`, `dash` and `bash`; a test run alone takes its shell from `SH`. `rules.test.sh` holds the pure rules and the shape of the code,
 `states.test.sh`, `take.test.sh`, `list.test.sh`, `reopen.test.sh`, `brief.test.sh`, `asked.test.sh` and `age.test.sh` whole
 conversations through the facade, in a throwaway home, each part with nothing kept at first,
-`running.test.sh` what they leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents, and
+`running.test.sh` what they leave running, with programs of its own, `agents.test.sh` Codex and work that goes between agents,
+`release.test.sh` the release that `.github/release.sh` makes when a version reaches main, and
 `pages.test.sh` what the pages say of the code.
 
 ## The site
