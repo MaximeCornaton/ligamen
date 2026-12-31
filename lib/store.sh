@@ -195,6 +195,11 @@ shown_store() {
   printf '%s/%s\n' '~' "${STORE##*/}"
 }
 
+# Asked before anything is read: what cannot be read would look the same as nothing kept. It starts no process.
+can_be_read() {
+  [ ! -e "$STORE" ] || { [ -d "$STORE" ] && [ -r "$STORE" ] && [ -x "$STORE" ]; } || fail "$(shown_store) cannot be read"
+}
+
 # Whether any conversation is kept with the place of its work. It starts no process.
 holds_work() {
   for one in "$STORE"/*/where; do
@@ -271,9 +276,9 @@ written() {
   LC_ALL=C date -r "$last" '+%d %b %H:%M'
 }
 
-# Every conversation, the last one written first. False, and says so, when they cannot be read: that is not to have none.
+# Every conversation, the last one written first.
 ids() {
-  [ ! -d "$STORE" ] || ls -t "$STORE" 2>/dev/null || fail "$(shown_store) cannot be read"
+  ls -t "$STORE" 2>/dev/null
 }
 
 # What nothing wrote to for KEPT_DAYS goes: a folder, or the half file of a write that died.
