@@ -72,25 +72,20 @@ may_take() {
   case $2:$1 in
     no:*) return 0 ;;
     unknown:*)
-      if [ "$3" = stopped ]; then
-        WORD='the old one may still be open, and is to be closed first'
-        return 0
-      fi
-      WORD='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id'
-      return 1
-      ;;
+      said='the old one may still be open, and is to be closed first'
+      why='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped' ;;
     yes:failed) after='a turn that failed' risk='at a usage limit it goes on by itself at the reset' ;;
     yes:answered) after='an answer' risk='what is typed there starts it again' ;;
     *)
       WORD='it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another'
-      return 1
-      ;;
+      return 1 ;;
   esac
-  if [ "$3" = stopped ]; then
-    WORD="the old one is still open, and is to be closed first: $risk"
-    return 0
-  fi
-  WORD="it is still open after $after, and $risk: ask the person to close it, or on their word that it has stopped, add stopped after the id"
+  [ "$2" = unknown ] || {
+    said="the old one is still open, and is to be closed first: $risk"
+    why="it is still open after $after, and $risk: ask the person to close it, or on their word that it has stopped"
+  }
+  [ "$3" != stopped ] || { WORD=$said && return 0; }
+  WORD="$why, add stopped after the id"
   return 1
 }
 
@@ -310,9 +305,9 @@ how_left() {
   left_as "$STATE" "$RUNS" "$PROMISE"
 }
 
-# here <filter> <act>: looks at every other conversation whose work, all or a part of it, was done in this project or
-# in this folder. For each that the filter keeps, told its id, the act is given its id and this folder, as recorded:
-# the agent can stand in another one.
+# here <filter: was_left or was_finished> <act>: looks at every other conversation whose work, all or a part of it, was
+# done in this project or in this folder. For each that the filter keeps, told its id, which leaves HOW set, and RUNS
+# for one that was left, the act is given its id and this folder, as recorded: the agent can stand in another one.
 here() {
   look_at "$ME"
   project=$PROJECT
@@ -350,16 +345,6 @@ was_finished() {
   [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
   holder_of "$1"
   [ -z "$HOLDER" ] && HOW=answered
-}
-
-# left_here <act>: on each whose work was left. finished_here <act>: on each that ended with an answer. Once it is
-# looked at, HOW is set, and RUNS for one that was left.
-left_here() {
-  here was_left "$1"
-}
-
-finished_here() {
-  here was_finished "$1"
 }
 
 # The id it is given, a line: to count conversations, or to list them.

@@ -118,7 +118,7 @@ say_names() {
 
 # Said after the list, to who reads it: there is more than what is offered.
 tell_finished() {
-  finished=$(($(finished_here one_id | wc -l)))
+  finished=$(($(here was_finished one_id | wc -l)))
   # shellcheck disable=SC2059 # the format is that sentence
   [ "$finished" -eq 0 ] || printf "$FINISHED_TOO" "$finished" >&2
 }
@@ -130,7 +130,7 @@ list_finished_one() {
 
 # newest_finished <most> <act> <line for how many more>: the act on the <most> last written that ended with an answer.
 newest_finished() {
-  found=$(finished_here one_id) || return
+  found=$(here was_finished one_id) || return
   [ -n "$found" ] || return 0
   printf '%s\n' "$found" | head -n "$1" | while IFS= read -r id; do
     look_at "$id"
@@ -141,14 +141,16 @@ newest_finished() {
   [ "$older" -le 0 ] || printf "$3\n" "$older"
 }
 
+# With new, what is typed is what an opened tab holds: the word of the person goes with it.
 name_answered() {
-  printf '  %s\n    %s %s\n' "$(shown_name "$1")" "$("${AGENT}_typed" continue)" "$1"
+  line=$([ "$opens" = new ] && "${AGENT}_successor" "$1") || line="$("${AGENT}_typed" continue) $1"
+  printf '  %s\n    %s\n' "$(shown_name "$1")" "$line"
 }
 
 # act_list [finished]
 act_list() {
   case $#:${1:-} in
-    0:) in_a_conversation && say_names say_or "$NONE_LEFT" left_here list_one && tell_finished ;;
+    0:) in_a_conversation && say_names say_or "$NONE_LEFT" here was_left list_one && tell_finished ;;
     1:finished)
       in_a_conversation && say_names say_or "$NONE_FINISHED" newest_finished "$LISTED_FINISHED" list_finished_one \
         'ended with an answer before these and not shown: %s'
@@ -389,7 +391,7 @@ reopen_one() {
 
 # Nothing offers those that ended with an answer: at a change of account they would be lost without a word.
 reopen_listed() {
-  listed=$(say_or "$NONE_LEFT" left_here reopen_one) || return
+  listed=$(say_or "$NONE_LEFT" here was_left reopen_one) || return
   [ -z "$listed" ] || printf '%s\n' "$listed" | grouped
   answered=$(newest_finished "$NAMED_ANSWERED" name_answered '  and %s more: ask to list them') || return
   [ -z "$answered" ] ||

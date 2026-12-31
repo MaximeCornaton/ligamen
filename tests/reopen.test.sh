@@ -228,13 +228,14 @@ check 'one is named after what is opened, by its name and its id' is "$(anew new
 $(successor a)
 $heading
   first words: Step one done
-    /ligamen:continue b"
+    /ligamen:continue b stopped"
+check 'without new, with no word of the person' is "$(anew | tail -1)" '    /ligamen:continue b'
 check 'and nothing of it opens' lacks "$(anew vscode new >/dev/null; opened)" "$(tab b)"
 rm -r "$store/a"
 check 'named too when nothing has unfinished work, and said to be data' is "$(as d reopen new 2>&1)" "$(program NONE_LEFT)
 $heading
   first words: Step one done
-    /ligamen:continue b
+    /ligamen:continue b stopped
 $(program NAME_RULE)"
 n=3
 for id in c e f g h i; do
@@ -243,17 +244,19 @@ for id in c e f g h i; do
 done
 check 'the newest few, and how many more there are' is "$(anew new)" "$heading
   first words: Step one done
-    /ligamen:continue b
+    /ligamen:continue b stopped
   first words: work c
-    /ligamen:continue c
+    /ligamen:continue c stopped
   first words: work e
-    /ligamen:continue e
+    /ligamen:continue e stopped
   first words: work f
-    /ligamen:continue f
+    /ligamen:continue f stopped
   first words: work g
-    /ligamen:continue g
+    /ligamen:continue g stopped
   and 2 more: ask to list them"
 as d take b >/dev/null
+PID=$$ turn i 'still open here'
+check 'so one still open and at rest is taken by what is named, at once' is "$(took j take i stopped)" 'taken over: i'
 check 'one whose work another holds is not named' lacks "$(as z reopen new 2>/dev/null)" 'continue b'
 
 done_testing
