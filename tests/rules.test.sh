@@ -444,6 +444,10 @@ typed() { printf '{"prompt":"%s"}' "$1"; }
 check 'the first line of the first message that no relay sent' is "$(first "$(typed '<x 1')" "$(typed '\n <y 2')" "$(typed ' \t\n  ')" "$(typed 'a\\nb \"c\"\td\nrest')" "$(typed later)")" 'a\nb "c" d'
 check 'none when every one is a relay' is "$(first "$(typed '<x 1')" "$(typed '<y 2')")" ''
 check 'nor of a message without the field' is "$(first '{"error":"<x"}')" ''
+check 'a line that is only a tag holds no word' is "$(first "$(typed '<p id=\"1\">\n<q>\r\n words\n</p>')")" 'words'
+check 'a tag with words on its line does' is "$(first "$(typed '<p>words</p>\nrest')")" '<p>words</p>'
+check 'and so does a line that only starts as a tag' is "$(first "$(typed '<p> and <q>\nrest')")" '<p> and <q>'
+check 'a relay is told by its tag before that' is "$(first "$(typed '<x>\nreport')" "$(typed mine)")" 'mine'
 # typed_as <text>: what was typed, of a message that holds it, by two tags.
 typed_as() { typed_in "$(typed "$1")" '"prompt":"' 'a b '; }
 while IFS='|' read -r text left; do

@@ -28,8 +28,8 @@ plain() {
 # that an editor writes before it, whether it begins with one of <starts>, as a relay does, and where it can be cut.
 AWK_MESSAGE='
   function unblanked(text) { sub(/^( |\\[nrt])+/, "", text); return text }
-  # Without the blocks <tag>...</tag> at its start, one of each <tag>, with attributes or not, and the blanks after each.
-  # One that is not closed stays.
+  # Without the blocks <tag>...</tag> at its start, every one of them, with attributes or not, and the blanks after
+  # each. One that is not closed stays.
   function typed(text, tag,   one, end, at, cut) {
     do {
       cut = 0
@@ -69,16 +69,18 @@ AWK_MESSAGE='
     return length(cut)
   }'
 
-# What a message, as the agent sent it, names a work by: the first line of the text after <field>, its blank start and
-# the blocks of <tag> apart, cut to <bytes>. Empty when it has no such field, and when it begins with one of <start>, as
-# a relay does. What JSON escapes is written back, but a character written by its number stays so: it cannot move a
-# cursor. What turns a line around, U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069, is taken out.
+# What a message, as the agent sent it, names a work by: the first line of the text after <field>, its blank start, the
+# blocks of <tag> and the lines that are only an opening tag apart (a long paste is put under one), cut to <bytes>. Empty
+# without such a field, or when it begins with one of <start>, as a relay does. What JSON escapes is written back, but a
+# character written by its number stays so: it cannot move a cursor. What turns a line around, U+061C, U+200E, U+200F,
+# U+202A to U+202E and U+2066 to U+2069, is taken out.
 AWK_NAME='
   function name_in(message, field, bytes, start, tag,   text, name, escaped) {
     if (!index(message, field)) return ""
     text = typed(unblanked(string_of(message, field)), tag)
-    if (length(text) > bytes) text = substr(text, 1, whole(text, bytes)) "..."
     if (relayed(text, start)) return ""
+    while (match(text, /^<[A-Za-z][A-Za-z0-9_-]*( ([^>\\]|\\.)*)?>\\[nr]/)) text = unblanked(substr(text, RLENGTH + 1))
+    if (length(text) > bytes) text = substr(text, 1, whole(text, bytes)) "..."
     while (match(text, /\\./)) {
       escaped = substr(text, RSTART + 1, 1)
       name = name substr(text, 1, RSTART - 1)
