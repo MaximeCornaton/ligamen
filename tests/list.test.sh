@@ -200,6 +200,24 @@ as b take a >/dev/null
 event b SessionEnd
 check 'and once taken over' is "$(as c list 2>/dev/null | cut -f5)" "$now"
 
+part 'the name of a work never depends on the order its folders are read in, nor on what an id holds'
+say a 'go on'
+event a StopFailure
+# brought <second> <id> <text>: a work taken over at that second, with one message, of the same second and pid for all.
+brought() {
+  mkdir -p "$store/a/from.$1.$2/asked" && printf '{"prompt":"%s"}\n' "$3" >"$store/a/from.$1.$2/asked/7.1"
+}
+for one in f b e c g d h; do brought 5 "$one" "words of $one"; done
+# Read by name, then the other way round: no order of a file system, nor of awk, gives b twice by chance.
+find=$(command -v find)
+for order in '' -r; do
+  printf '#!/bin/sh\n"%s" "$@" | LC_ALL=C sort %s\n' "$find" "$order" >"$base/bin/find" && chmod +x "$base/bin/find"
+  check "of messages that nothing else tells apart, the first by its path names it (sort $order)" is "$(offered | cut -d'|' -f3)" 'first words: words of b'
+done
+rm "$base/bin/find"
+brought 4 unfinished 'words of an id'
+check 'an id that holds the word of what is finished sets nothing aside' is "$(offered | cut -d'|' -f3)" 'first words: words of an id'
+
 part 'a name costs no program more for a message that is tried and names nothing'
 say a 'Fix the checkout page'
 event a StopFailure
