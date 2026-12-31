@@ -50,36 +50,36 @@ add() {
   put "$1" "$ASKED/$(date +%s).$$" "$2"
 }
 
-# found [more of find]: in the folder of a work, each file of a message it keeps and of those it took over, those set
-# aside by `finish` apart, unless asked for.
-found() {
-  find . \( -path "*/$ASKED/*" "$@" -o -name "$ASKED_BEFORE" \) -type f
-}
-
-# How old a message is, from its path: its seconds then its pid, as a text that sorts. The one of before 0.8.0 has
-# neither: it counts as of 0.
-AWK_AGE='
+# What an awk program knows of a message from its path in the folder of a work: how old it is, its seconds then its
+# pid, as a text that sorts, and whether `finish` set it aside. The one of before 0.8.0 has neither second nor pid: it
+# counts as of 0. This is the one place that tells which messages are of a finished work.
+AWK_PATH='
   function age(path,   part) {
     sub(/.*\//, "", path)
     split(path, part, ".")
     return sprintf("%012d %012d", part[1], part[2])
-  }'
+  }
+  function set_aside(path) { return index("/" path, "/'"$FINISHED"'.") > 0 }'
+
+# messages: in the folder of a work, the path of each message it keeps and of those it took over.
+messages() {
+  find . \( -path "*/$ASKED/*" -o -path "*/$FINISHED.*/*" -o -name "$ASKED_BEFORE" \) -type f
+}
 
 # asked <id>: the name of each message kept of that work and of those it took over, a path in its folder, the
 # oldest first. False when a folder cannot be read.
 asked() (
   cd "${STORE:?}/${1:?}" || exit
-  names=$(found -o -path "*/$FINISHED.*/*") || exit
+  names=$(messages) || exit
   [ -z "$names" ] || printf '%s\n' "$names" |
-    LC_ALL=C awk "$AWK_AGE"'{ sub(/^\.\//, ""); print age($0), $0 }' | LC_ALL=C sort | cut -d ' ' -f 3-
+    LC_ALL=C awk "$AWK_PATH"'{ sub(/^\.\//, ""); print age($0), $0 }' | LC_ALL=C sort | cut -d ' ' -f 3-
 )
 
-# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after. The one of before
-# 0.8.0 has no time: it counts as of 0.
+# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after.
 unfinished() {
   names=$(asked "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
-    awk -v since="${2:-0}" '{ name = $0; sub(/.*\//, "", name) } name + 0 >= since + 0'
+  [ -z "$names" ] || printf '%s\n' "$names" |
+    LC_ALL=C awk -v since="${2:-0}" "$AWK_PATH"'!set_aside($0) && age($0) + 0 >= since + 0'
 }
 
 # What an awk program reads of a message: every line of its file, a space before each, or that it cannot be read.
@@ -99,16 +99,17 @@ told() (
 )
 
 # named_by <id> <field> <bytes> <starts> <tries>: the name that a message of that work gives it, see name_in, or
-# nothing. They are tried in the order that names a work, <tries> at most and none after the one that names: of what
-# it took over first, the first taken first, then of its own. In each, the oldest first, and that of before 0.8.0 last:
-# a `forget` of 0.7.0 left it where it was, beside the messages of a later work. A list asks for each work: one find
-# and one awk, however many messages there are.
+# nothing. Those set aside name nothing. The others are tried in the order that names a work, <tries> at most and none
+# after the one that names: of what it took over first, the first taken first, then of its own. In each, the oldest
+# first, and that of before 0.8.0 last: a `forget` of 0.7.0 left it where it was, beside the messages of a later work.
+# A list asks for each work: one find and one awk, however many messages there are.
 named_by() (
   cd "${STORE:?}/${1:?}" || exit 0
-  names=$(found) || exit 0
+  names=$(messages) || exit 0
   [ -n "$names" ] || exit 0
   printf '%s\n' "$names" | LC_ALL=C awk -v field="$2" -v bytes="$3" -v starts="$4" -v tries="$5" \
-    -v before="$ASKED_BEFORE" -v unread="$UNREAD" "$AWK_AGE$AWK_SAID$AWK_MESSAGE$AWK_NAME"'
+    -v before="$ASKED_BEFORE" -v unread="$UNREAD" "$AWK_PATH$AWK_SAID$AWK_MESSAGE$AWK_NAME"'
+      set_aside($0) { next }
       {
         sub(/^\.\//, "")
         own = 1
@@ -118,12 +119,12 @@ named_by() (
           split($0, part, ".")
           taken = part[2]
         }
-        file[NR] = $0
-        rank[NR] = sprintf("%d %012d %d %s", own, taken, index($0, before) > 0, age($0))
+        file[++kept] = $0
+        rank[kept] = sprintf("%d %012d %d %s %s", own, taken, index($0, before) > 0, age($0), $0)
       }
       END {
         split(starts, start, " ")
-        for (try = 1; try <= tries && try <= NR; try++) {
+        for (try = 1; try <= tries && try <= kept; try++) {
           next_one = ""
           for (one in rank) if (next_one == "" || rank[one] < rank[next_one]) next_one = one
           delete rank[next_one]

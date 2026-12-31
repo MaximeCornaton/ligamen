@@ -232,6 +232,12 @@ say a "$(printf '%70s' '')Fix it"
 event a StopFailure
 say b "$(printf 'one\177two\302\233three\342\200\256four\342\201\247five')"
 event b StopFailure
+say d "$(printf 'one\330\234two\342\200\216three\342\200\217four')"
+event d StopFailure
+say e "$(printf '%59s' '' | tr ' ' x)$(printf '\303\251')$(printf '%9s' '' | tr ' ' y)"
+event e StopFailure
+check 'nor a mark that says which way to read' is "$(as c list 2>/dev/null | grep '^d' | cut -f5)" 'first words: onetwothreefour'
+check 'a cut leaves no half of a character' is "$(as c list 2>/dev/null | grep '^e' | cut -f5)" "first words: $(printf '%59s' '' | tr ' ' x)..."
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
@@ -241,6 +247,18 @@ finish a
 event a SessionEnd
 mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
 check 'a finished conversation of before 0.8.0 is listed too' is "$(as b list finished 2>/dev/null | cut -f1,5)" 'a	first words: old'
+
+part 'that one names nothing either once its work is finished, here or in the hands of another'
+say a 'old'
+mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
+as a forget >/dev/null
+say a '<task-notification>a report</task-notification>'
+event a StopFailure
+check 'a work that only a relay began has no name' is "$(offered)" 'a|stopped by an error|'
+say b 'My own question'
+as b take a stopped >/dev/null
+event b StopFailure
+check 'nor does the old one name its taker' is "$(as c list 2>/dev/null | cut -f5)" 'first words: My own question'
 
 part 'the finished ones are bounded'
 for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
