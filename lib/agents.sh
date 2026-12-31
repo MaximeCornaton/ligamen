@@ -7,8 +7,8 @@
 #   <name>_wakes <input>     whether something will wake the conversation
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
-#   <name>_editor_tags       the tags of the blocks that an editor writes before what a person typed, <tag>...</tag>:
-#                            words, each followed by a space, none when none is known
+#   <name>_editor_tags       the tags of the blocks that an editor writes before what a person typed, <tag>...</tag>,
+#                            with attributes or not: words, each followed by a space, none when none is known
 #   <name>_resume <id> [prompt]  the line typed in a terminal to open that same conversation, the prompt in it
 #                            where the agent documents that. An empty id, given only where _successor answers,
 #                            is for the line that starts a new one

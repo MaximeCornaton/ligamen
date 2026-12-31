@@ -16,7 +16,7 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   conversation goes on.
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
   relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
-  too. What VS Code writes before a message, for the file it shows or the lines selected there, is left out of the
+  too. What VS Code writes before a message, as for the file it shows or the lines selected there, is left out of the
   name. Of a work that took others over, what it took names it, the first taken first. A name can be older than
   the last message: before you forget another work, the agent tells you what it was last asked.
 - To mark the work of a conversation finished, ask its agent to run `ligamen forget`: the note and the folders of the

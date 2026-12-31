@@ -197,12 +197,17 @@ say j "$opened_file"
 say j 'Fix what came next'
 say k '<ide_selection>never closed\nFix it'
 say l "Why does it write ${opened_file}first?"
-for id in g h i j k l; do event "$id" StopFailure; done
+say n "$opened_file<browser_instruction>Browser tools are here.</browser_instruction>\\n<terminal name=\\\"zsh\\\">\\nls\\n</terminal>\\nFix the page"
+say o "$opened_file<task-notification>done</task-notification>"
+say o 'Fix what the person asked'
+for id in g h i j k l n o; do event "$id" StopFailure; done
 # named_as <id>: its name, said by the list to another.
 named_as() { offered | grep "^$1|" | cut -d'|' -f3; }
 check 'the name starts after the block' is "$(named_as g)" 'first words: Fix the file'
 check 'after a selection, whatever it holds' is "$(named_as h)" 'first words: Fix the selection'
 check 'after two blocks' is "$(named_as i)" 'first words: Fix both'
+check 'after a browser and a terminal' is "$(named_as n)" 'first words: Fix the page'
+check 'a relay after a block names nothing' is "$(named_as o)" 'first words: Fix what the person asked'
 check 'a block alone names nothing: the next message does' is "$(named_as j)" 'first words: Fix what came next'
 check 'one that is not closed is left as it is' is "$(named_as k)" 'first words: <ide_selection>never closed'
 check 'a tag pasted later in the text is a word of the person' holds "$(named_as l)" 'first words: Why does it write <ide_opened_file>'
@@ -211,7 +216,7 @@ say m "$opened_file/ligamen:reopen"
 finish m
 check 'a lone reopen after a block holds no work' is "$(named_as m)|$(cat "$store/m/opener" | grep -c ide_opened_file)|$(ls "$store/m" | grep -c '^asked$')" '|1|0'
 check 'nor is it listed once it ended' lacks "$(as z list finished 2>/dev/null)" 'm	'
-rm -r "$store/g" "$store/h" "$store/i" "$store/j" "$store/k" "$store/l" "$store/m"
+rm -r "$store/g" "$store/h" "$store/i" "$store/j" "$store/k" "$store/l" "$store/m" "$store/n" "$store/o"
 
 part 'a work is named by what it holds, never by what was said finished, its own nor what it took over'
 say a 'Fix the checkout page'

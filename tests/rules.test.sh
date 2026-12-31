@@ -404,6 +404,8 @@ done <<'TABLE'
 x|x
 <a>1</a>\nx \"y\"\nz|x \"y\"\nz
 <a>1</a>\n<b>2</b>\n <a>3</a>x|x
+<a k=\"1\" l=\"2\">1</a>\nx|x
+<ab>1</ab>\nx|<ab>1</ab>\nx
 <a></b> </a>\nx|x
 <a>1</a>|
 <a>1</b>\nx|<a>1</b>\nx
@@ -411,7 +413,7 @@ x|x
 <c>1</c>\nx|<c>1</c>\nx
 x <a>1</a>|x <a>1</a>
 TABLE
-check 'an editor writes these before a message in Claude Code' is "$(of_all editor_tags)" 'ide_opened_file ide_selection '
+check 'an editor writes these before a message in Claude Code' is "$(of_all editor_tags)" 'ide_opened_file ide_selection terminal browser browser_instruction '
 check 'a message is known as a relay by how Claude Code begins it' is "$(of_all relayed)" '<agent-message <cross-session-message <task-notification '
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
