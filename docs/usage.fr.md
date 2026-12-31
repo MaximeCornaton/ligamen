@@ -103,13 +103,18 @@ limite d’usage continue toute seule quand la limite est levée : fermez-la d�
 
 Après un changement de compte, Claude Code peut ne pas continuer une conversation de l’ancien : il s’arrête et demande
 comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes : c’est vous qui le dites, avec `new`.
-Connectez-vous d’abord à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code. Puis, pour
-chaque projet (dans VS Code, « Close All Editors » ferme d’un coup les onglets d’une fenêtre) :
 
-1. Quittez VS Code, ou fermez les anciennes conversations.
-2. Ouvrez une seule nouvelle fenêtre sur votre projet.
-3. Tapez-y `/ligamen:reopen new`.
-4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+Une seule fois, quel que soit le nombre de projets :
+
+1. Connectez-vous à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code.
+2. Quittez VS Code, ou fermez les anciennes conversations (« Close All Editors » ferme d’un coup les onglets d’une
+   fenêtre).
+
+Puis pour chaque projet, en laissant ouvertes les fenêtres des autres :
+
+1. Ouvrez-y une seule nouvelle fenêtre.
+2. Tapez-y `/ligamen:reopen new`.
+3. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 
 Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
 `/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
@@ -246,4 +251,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 55a74ce9783d -->
+<!-- From docs/usage.md, 9c9772308245 -->

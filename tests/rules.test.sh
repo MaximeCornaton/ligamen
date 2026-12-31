@@ -344,7 +344,13 @@ done <<'TABLE'
 continue|stopped only on the word of the person|`stopped` only on their word
 continue|another work is forgotten only with their yes|with their yes, `ligamen forget <id>`
 continue|in doubt nothing is forgotten|any doubt: do not
+continue|a transcript is read only if the person agrees|Read no transcript unless the person agrees
+continue|the questions that wait are put first|Put the open questions of the note to the person first, one at a time
+continue|what must not happen twice is asked|before what must not happen twice, as a deploy, ask
+pause|a command that would do harm is waited for|Wait for a command that would do harm cut halfway
 pause|only what was allowed is committed|Commit only what you were already allowed
+pause|no secret is kept|"none" where there is nothing, no secret
+pause|the questions that wait are kept|Open questions: <each put to the person and not answered
 pause|in doubt files are kept|In doubt, keep
 pause|nothing is ended when the save failed|Anything but `paused, safe to close`: end nothing
 reopen|new only when the person says so, or a change of account|Add `new` only when they typed it, or say that they changed account

@@ -56,8 +56,10 @@ said_in() { tr '\n' ' ' <"$1" | tr -s ' ' | grep -qF -e "$2"; }
 while IFS='|' read -r page words; do
   check "$page says what the code does: $words" said_in "$page" "$words"
 done <<TABLE
-docs/usage.md|1. Quit VS Code, or close the old conversations. 2. Open one new window on your project. 3. Type \`/ligamen:reopen new\` there. 4. Press Enter in each tab that opens.
-docs/usage.fr.md|1. Quittez VS Code, ou fermez les anciennes conversations. 2. Ouvrez une seule nouvelle fenêtre sur votre projet. 3. Tapez-y \`/ligamen:reopen new\`. 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+docs/usage.md|Once, whatever the number of projects: 1. Sign in to the other account
+docs/usage.fr.md|Une seule fois, quel que soit le nombre de projets : 1. Connectez-vous à l’autre compte
+docs/usage.md|2. Quit VS Code, or close the old conversations ("Close All Editors" closes the tabs of a window at once). Then for each project, leaving the windows of the others open: 1. Open one new window on it. 2. Type \`/ligamen:reopen new\` there. 3. Press Enter in each tab that opens.
+docs/usage.fr.md|2. Quittez VS Code, ou fermez les anciennes conversations (« Close All Editors » ferme d’un coup les onglets d’une fenêtre). Puis pour chaque projet, en laissant ouvertes les fenêtres des autres : 1. Ouvrez-y une seule nouvelle fenêtre. 2. Tapez-y \`/ligamen:reopen new\`. 3. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 docs/usage.md|is written there and not sent
 docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter

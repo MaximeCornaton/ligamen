@@ -2,9 +2,10 @@
 
 ## 0.14.0
 
-- `/ligamen:reopen new` now names each open conversation that it does not move, a paused one too, under `Still open`:
-  close one of the old account, then run it again. It said that no other conversation had unfinished work, or gave a
-  paused one a line that was refused. At a change of account, first quit VS Code or close the conversations.
+- `/ligamen:reopen new` now names, under `Still open`, each open conversation with unfinished work that it does not move,
+  a paused one too: close one of the old account, then run it again. It said that no other conversation had unfinished
+  work, or gave a paused one a line that was refused. At a change of account, first quit VS Code or close the
+  conversations, once for all projects.
 - `ligamen list` and `/ligamen:reopen` now say that no closed conversation has unfinished work. They said that no other
   had, while an open one could be at work.
 - A message that begins with a long paste names its work by the first words pasted, not by `<pasted_content id="…">`.

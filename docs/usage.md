@@ -94,14 +94,18 @@ reset: close it first.
 ## After a change of account
 
 After a change of account, Claude Code may not go on with a conversation of the old one: it stops and asks how, or says
-that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`. Sign in to the other account first, with
-`/login`, or "Switch account" in the `/` menu of VS Code. Then, for each project (in VS Code, "Close All Editors" closes
-the tabs of a window at once):
+that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`.
 
-1. Quit VS Code, or close the old conversations.
-2. Open one new window on your project.
-3. Type `/ligamen:reopen new` there.
-4. Press Enter in each tab that opens.
+Once, whatever the number of projects:
+
+1. Sign in to the other account, with `/login`, or "Switch account" in the `/` menu of VS Code.
+2. Quit VS Code, or close the old conversations ("Close All Editors" closes the tabs of a window at once).
+
+Then for each project, leaving the windows of the others open:
+
+1. Open one new window on it.
+2. Type `/ligamen:reopen new` there.
+3. Press Enter in each tab that opens.
 
 Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
 written there and not sent, and your Enter is your word that the old one goes on no more. Where no tab opens, paste the
