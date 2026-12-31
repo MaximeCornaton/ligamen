@@ -261,6 +261,54 @@ check 'a cut leaves no half of a character' is "$(as c list 2>/dev/null | grep '
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
+part 'a conversation that only opened others again holds no work, however it was left'
+say answered '/ligamen:reopen'
+finish answered
+ended say cut '/ligamen:reopen new'
+say failed '/ligamen:reopen'
+say failed '/ligamen:reopen terminal new'
+event failed StopFailure
+check 'it is not offered' is "$(offered)" ''
+check 'nor counted at a start' lacks "$(start z)" 'unfinished'
+check 'nor among the finished' is "$(as z list finished 2>&1)" "$(program NONE_FINISHED)"
+check 'nor named or opened by reopen' is "$(as z reopen 2>&1)" "$(program NONE_LEFT)"
+
+part 'with anything more, before or after, it is work, and that command does not name it'
+say a 'Fix the checkout page'
+say a '/ligamen:reopen'
+event a StopFailure
+say b '/ligamen:reopen'
+say b 'Fix the cart'
+event b StopFailure
+say c '/ligamen:reopen and fix the cart'
+event c StopFailure
+say d '/ligamen:continue gone'
+event d StopFailure
+say n '/ligamen:reopen'
+echo 'Name: NOTED' | as n pause >/dev/null
+finish n
+say t '/ligamen:reopen'
+as t take b stopped >/dev/null
+event t StopFailure
+say w '/ligamen:reopen'
+event w Stop '{"background_tasks":[{"id":"1"}]}'
+event w SessionEnd
+event x StopFailure
+check 'each is offered, under its own words' is "$(offered | cut -d'|' -f1,3)" 'a|first words: Fix the checkout page
+c|first words: /ligamen:reopen and fix the cart
+d|first words: /ligamen:continue gone
+n|Name: NOTED
+t|first words: Fix the cart
+w|
+x|'
+
+part 'what comes after a finished work is work, whatever opened others before'
+say a '/ligamen:reopen'
+say a 'That one is done, forget it, and fix the checkout page'
+as a forget >/dev/null
+event a StopFailure
+check 'it is offered' is "$(offered | cut -d'|' -f1,2)" 'a|stopped by an error'
+
 part 'before 0.8.0 the one message kept was beside the others'
 say a 'old'
 finish a

@@ -153,6 +153,29 @@ check 'no is the answer of what is not a way to open' not may_open other asked n
 check 'and of processes that were not asked' not may_open same asked '' ''
 check 'for a new one too' not may_open new asked '' ''
 
+# Which message only opens others again, as JSON writes its text.
+while IFS='|' read -r is text; do
+  if only_opens "{\"a\":\"b\",\"prompt\":\"$text\",\"cwd\":\"x\"}" /ligamen:reopen; then got=opens; else got=work; fi
+  check "$is: $text" is "$got" "$is"
+done <<'TABLE'
+opens|/ligamen:reopen
+opens|/ligamen:reopen 
+opens|/ligamen:reopen new
+opens|/ligamen:reopen vscode
+opens|/ligamen:reopen terminal new
+work|/ligamen:reopen and fix the cart
+work|/ligamen:reopen new and fix the cart
+work|/ligamen:reopen\nfix
+work|/ligamen:reopen vscode\nfix
+work|/ligamen:reopen \"cart\"
+work|/ligamen:reopened
+work|/ligamen:continue
+work|/ligamen:pause
+work|run /ligamen:reopen
+work|
+TABLE
+check 'what is no message is work' not only_opens '{"a":"/ligamen:reopen"}' /ligamen:reopen
+
 # Which programs are left: pid, parent, terminal, age. 10 is a live agent. 20 and 22 carry the id and
 # have one tree, 30 has a terminal below, 60 has a live agent below, 40 and 41 go round, as a list read while pids are given again can.
 listing='    1     0 ??  9

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1
+
+- A conversation in which only `/ligamen:reopen` was typed holds no work: it is neither offered nor listed, and no longer
+  takes, among those that ended with an answer, the place of one that does. Nor does that command name a work any more:
+  the next message does. This holds for what is typed from this version on, and not where VS Code writes the file it
+  shows before the message.
+
 ## 0.13.0
 
 - With more than one unfinished work, a new conversation also names `/ligamen:reopen`, with `new` after a change of

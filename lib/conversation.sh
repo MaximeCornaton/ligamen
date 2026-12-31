@@ -12,6 +12,25 @@ is_id() {
   esac
 }
 
+# What the text of a message follows in the input of the hook.
+PROMPT_FIELD='"prompt":"'
+
+# only_opens <input of a message> <the command that opens others again>: whether the message is that command, with one
+# word for the place and new at most. Anything more, or written otherwise, is work.
+only_opens() {
+  case $1 in *"$PROMPT_FIELD$2"*) ;; *) return 1 ;; esac
+  rest=${1#*"$PROMPT_FIELD$2"}
+  rest=${rest%%\"*}
+  # A menu that completes a command leaves a space after it.
+  rest=${rest% }
+  case ${rest% new} in
+    '') return 0 ;;
+    ' '*[!a-z]*) return 1 ;;
+    ' '?*) return 0 ;;
+  esac
+  return 1
+}
+
 # state_after <event> <something will wake it: yes or no>: what happened last, in one word. Empty for
 # an event that changes nothing.
 state_after() {
@@ -302,9 +321,15 @@ here() {
   done
 }
 
+# Whether the conversation looked at only opened others again: it holds no message of work, no note and nothing taken
+# over, and waits for nothing.
+only_opened() {
+  has "$1" "$OPENER" && ! has_messages "$1" && [ "$PROMISE" = none ] && [ "$STATE" != waiting ]
+}
+
 was_left() {
   how_left "$1"
-  [ -n "$HOW" ]
+  [ -n "$HOW" ] && ! only_opened "$1"
 }
 
 # Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds

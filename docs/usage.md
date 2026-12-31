@@ -54,8 +54,8 @@ waiting for a task or a scheduled job, paused, or taken over and not ended. With
 A conversation that ended with an answer is read as finished and is not offered, or every one you ever closed would be.
 Pause it before you close it. If you did not, ask the new one to continue it: asked to, its agent runs
 `ligamen list finished`, which shows the 20 last written and says how many more there are, and
-`/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
-work another conversation took is not among the finished.
+`/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, nor is one that
+was sent nothing but `/ligamen:reopen`, and one whose work another conversation took is not among the finished.
 
 ## Opening them again
 

@@ -19,7 +19,13 @@ keep() {
   if "${AGENT}_wakes" "$2"; then wakes=yes; else wakes=no; fi
   state=$(state_after "$1" "$wakes")
   case $1 in
-    UserPromptSubmit) write_kept add "$ME" "$2" ;;
+    UserPromptSubmit)
+      if only_opens "$2" "$("${AGENT}_typed" reopen)"; then
+        write_kept put "$ME" "$OPENER" "$2"
+      else
+        write_kept add "$ME" "$2"
+      fi
+      ;;
     *) write_kept put "$ME" "$1.json" "$2" ;;
   esac
   [ -z "$state" ] || write_kept put "$ME" state "$state"

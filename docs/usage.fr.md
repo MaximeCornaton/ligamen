@@ -60,7 +60,7 @@ Une conversation qui a fini sur une réponse passe pour finie et n’est pas pro
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : à votre
 demande, son agent lance `ligamen list finished`, qui montre les 20 écrites en dernier et dit combien il y en a
 d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
-n’est dans aucune des deux listes, et celle dont une autre a repris le travail n’est pas parmi les finies.
+n’est dans aucune des deux listes, ni celle à qui n’a été envoyé que `/ligamen:reopen`, et celle dont une autre a repris le travail n’est pas parmi les finies.
 
 ## Les rouvrir
 
@@ -241,4 +241,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, ff0d5069673c -->
+<!-- From docs/usage.md, 80e238a93fcc -->
