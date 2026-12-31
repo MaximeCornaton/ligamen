@@ -175,7 +175,8 @@ check 'and so is it told where no tab opens, once for all that share it' is "$(a
 $(successor p)
   Name: POEMS (paused)
 $(successor a)"
-rm -r "$store/p" "$store/a/process.none"
+rm -r "$store/p" "$store/a"
+rested a POEMS >/dev/null
 start a resume >/dev/null
 check 'one that was paused, still open and at rest, is opened too, and said to be open' is "$(anew vscode new)" "Asked to open: press Enter in each tab: the old one is still open, and is to be closed first: what is typed there starts it again; only where no tab opened, paste its line in a terminal, $at_once:
   Name: POEMS (paused)
@@ -228,14 +229,13 @@ check 'one is named after what is opened, by its name and its id' is "$(anew new
 $(successor a)
 $heading
   first words: Step one done
-    /ligamen:continue b stopped"
-check 'without new, with no word of the person' is "$(anew | tail -1)" '    /ligamen:continue b'
+    /ligamen:continue b"
 check 'and nothing of it opens' lacks "$(anew vscode new >/dev/null; opened)" "$(tab b)"
 rm -r "$store/a"
 check 'named too when nothing has unfinished work, and said to be data' is "$(as d reopen new 2>&1)" "$(program NONE_LEFT)
 $heading
   first words: Step one done
-    /ligamen:continue b stopped
+    /ligamen:continue b
 $(program NAME_RULE)"
 n=3
 for id in c e f g h i; do
@@ -244,19 +244,34 @@ for id in c e f g h i; do
 done
 check 'the newest few, and how many more there are' is "$(anew new)" "$heading
   first words: Step one done
-    /ligamen:continue b stopped
+    /ligamen:continue b
   first words: work c
-    /ligamen:continue c stopped
+    /ligamen:continue c
   first words: work e
-    /ligamen:continue e stopped
+    /ligamen:continue e
   first words: work f
-    /ligamen:continue f stopped
+    /ligamen:continue f
   first words: work g
-    /ligamen:continue g stopped
+    /ligamen:continue g
   and 2 more: ask to list them"
 as d take b >/dev/null
-PID=$$ turn i 'still open here'
-check 'so one still open and at rest is taken by what is named, at once' is "$(took j take i stopped)" 'taken over: i'
 check 'one whose work another holds is not named' lacks "$(as z reopen new 2>/dev/null)" 'continue b'
+
+part 'with new, what is open and would be lost once closed is named, though it cannot be taken'
+start d >/dev/null
+say d 'the one that asks'
+say a 'refactor the cart'
+later='Still open: close it, then run this again:'
+check 'one at its turn' is "$(anew vscode new)$(opened)" "$later
+  first words: refactor the cart"
+check 'not without new' is "$(anew)" ''
+event a Stop '{"session_crons":[{"id":"1"}]}'
+check 'one that waits for a job' is "$(anew new)" "$later
+  first words: refactor the cart"
+finish a
+check 'not one that only answered, which is named with those' lacks "$(anew new)" "$later"
+afresh
+say a /ligamen:reopen
+check 'nor one that was only asked to open others' is "$(anew new)" ''
 
 done_testing

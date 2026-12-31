@@ -85,71 +85,88 @@ said_of() {
   done <<'TABLE'
 LIMIT|the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset
 IDLE|the old one is still open, and is to be closed first: what is typed there starts it again
-RESTING|it is still open after an answer, and what is typed there starts it again: ask the person to close it, or on their word that it has stopped, add stopped after the id
+RESTING|it is still open after its pause, and what is typed there starts it again: ask the person to close it, or on their word that it has stopped, add stopped after the id
 FAILED|it is still open after a turn that failed, and at a usage limit it goes on by itself at the reset: ask the person to close it, or on their word that it has stopped, add stopped after the id
 UNKNOWN|it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped, add stopped after the id
 MAYBE|the old one may still be open, and is to be closed first
 OPEN|it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another
 TABLE
 }
-while IFS='|' read -r state runs stopped taken name; do
-  if may_take "$state" "$runs" "$stopped"; then got=yes; else got=no; fi
-  check "may take, $state, running $runs, $stopped: $taken" is "$got" "$taken"
-  check "and what is said, $state, running $runs, $stopped" is "$WORD" "$(said_of "$name")"
+while IFS='|' read -r state runs stopped rest taken name; do
+  if may_take "$state" "$runs" "$stopped" "$rest"; then got=yes; else got=no; fi
+  check "may take, $state, running $runs, $stopped, at rest $rest: $taken" is "$got" "$taken"
+  check "and what is said, $state, running $runs, $stopped, at rest $rest" is "$WORD" "$(said_of "$name")"
 done <<'TABLE'
-asked|no||yes|
-asked|no|stopped|yes|
-answered|no||yes|
-answered|no|stopped|yes|
-waiting|no||yes|
-waiting|no|stopped|yes|
-failed|no||yes|
-failed|no|stopped|yes|
-|no||yes|
-|no|stopped|yes|
-asked|unknown||no|UNKNOWN
-asked|unknown|stopped|yes|MAYBE
-answered|unknown||no|UNKNOWN
-answered|unknown|stopped|yes|MAYBE
-waiting|unknown||no|UNKNOWN
-waiting|unknown|stopped|yes|MAYBE
-failed|unknown||no|UNKNOWN
-failed|unknown|stopped|yes|MAYBE
-|unknown||no|UNKNOWN
-|unknown|stopped|yes|MAYBE
-asked|yes||no|OPEN
-asked|yes|stopped|no|OPEN
-answered|yes||no|RESTING
-answered|yes|stopped|yes|IDLE
-waiting|yes||no|OPEN
-waiting|yes|stopped|no|OPEN
-failed|yes||no|FAILED
-failed|yes|stopped|yes|LIMIT
-|yes||no|OPEN
-|yes|stopped|no|OPEN
+asked|no|||yes|
+asked|no|stopped||yes|
+answered|no|||yes|
+answered|no|stopped||yes|
+waiting|no|||yes|
+waiting|no|stopped||yes|
+failed|no|||yes|
+failed|no|stopped||yes|
+|no|||yes|
+|no|stopped||yes|
+asked|unknown|||no|UNKNOWN
+asked|unknown|stopped||yes|MAYBE
+answered|unknown|||no|UNKNOWN
+answered|unknown|stopped||yes|MAYBE
+waiting|unknown|||no|UNKNOWN
+waiting|unknown|stopped||yes|MAYBE
+failed|unknown|||no|UNKNOWN
+failed|unknown|stopped||yes|MAYBE
+|unknown|||no|UNKNOWN
+|unknown|stopped||yes|MAYBE
+asked|yes|||no|OPEN
+asked|yes|stopped||no|OPEN
+answered|yes|||no|OPEN
+answered|yes|stopped||no|OPEN
+answered|yes||yes|no|RESTING
+answered|yes|stopped|yes|yes|IDLE
+waiting|yes|||no|OPEN
+waiting|yes|stopped||no|OPEN
+failed|yes|||no|FAILED
+failed|yes|stopped||yes|LIMIT
+|yes|||no|OPEN
+|yes|stopped||no|OPEN
+TABLE
+
+# Paused at rest: state, second of the note, second of the state, messages of the note's second or after.
+while IFS='|' read -r state noted stated since rest; do
+  if paused_at_rest "$state" "$noted" "$stated" "$since"; then got=yes; else got=no; fi
+  check "at rest, $state, note $noted, state $stated, since: $since" is "$got" "$rest"
+done <<'TABLE'
+answered|5|6||yes
+answered|5|5||no
+answered|5|4||no
+answered|5|6|asked/5.1|no
+asked|5|6||no
+waiting|5|6||no
+failed|5|6||no
+|5|6||no
 TABLE
 
 # How one is opened: as the same conversation or a new one, every state with its processes seen, gone or not told. What
 # is said of a refusal stands in FATE, what may_take has to say of the work in WORD.
 for state in asked answered waiting failed ''; do
-  while IFS='|' read -r opens runs got fate name; do
-    case $opens:$state:$runs in
-      new:failed:yes) got=yes fate='' name=LIMIT ;;
-      new:answered:yes) got=yes fate='' name=IDLE ;;
-    esac
-    if may_open "$opens" "$state" "$runs" ''; then opened=yes; else opened=no; fi
-    check "may open, $opens, $state, running $runs" is "$opened" "$got"
-    check "and why not, $opens, $state, running $runs" is "$FATE" "$fate"
-    check "and what is said of its work, $opens, $state, running $runs" is "$WORD" "$(said_of "$name")"
+  while IFS='|' read -r opens runs rest got fate name; do
+    [ "$opens:$state:$runs" != new:failed:yes ] || got=yes fate='' name=LIMIT
+    if may_open "$opens" "$state" "$runs" '' "$rest"; then opened=yes; else opened=no; fi
+    check "may open, $opens, $state, running $runs, at rest $rest" is "$opened" "$got"
+    check "and why not, $opens, $state, running $runs, at rest $rest" is "$FATE" "$fate"
+    check "and what is said of its work, $opens, $state, running $runs, at rest $rest" is "$WORD" "$(said_of "$name")"
   done <<'TABLE'
-same|no|yes||
-same|yes|no|still open|
-same|unknown|no|not opened: it may still be open|
-new|no|yes||
-new|yes|no|not opened|OPEN
-new|unknown|yes||MAYBE
+same|no||yes||
+same|yes||no|still open|
+same|unknown||no|not opened: it may still be open|
+new|no||yes||
+new|yes||no|not opened|OPEN
+new|unknown||yes||MAYBE
 TABLE
 done
+# Only one that answered can be at rest since its pause.
+check 'a new one for a paused one at rest, still open' may_open new answered yes '' yes
+check 'which is said to be open' is "$FATE|$WORD" "|$(said_of IDLE)"
 for opens in same new; do
   check "one whose work another holds is not opened, $opens" not may_open "$opens" asked no d
   check "and by whom is said, $opens" is "$FATE|$WORD" 'not opened: its earlier work was taken over by d|'
@@ -340,6 +357,21 @@ for name in continue pause reopen; do
   [ "$name" = continue ] || check "$name takes no work over" not may "$name" 'take other'
 done
 check 'and reopen with new is a form' accepted 'reopen terminal new'
+
+# What keeps a person's work safe in a skill, by its key words: who drops or turns one around fails here.
+said_by() { skill "$1" | grep -qF -e "$2"; }
+while IFS='|' read -r name what words; do
+  check "$name keeps: $what" said_by "$name" "$words"
+done <<'TABLE'
+continue|stopped only on the word of the person|`stopped` only on their word
+continue|another work is forgotten only with their yes|with their yes, `ligamen forget <id>`
+continue|in doubt nothing is forgotten|any doubt: do not
+pause|only what was allowed is committed|Commit only what you were already allowed
+pause|in doubt files are kept|In doubt, keep
+pause|nothing is ended when the save failed|Anything but `paused, safe to close`: end nothing
+reopen|new only when the person says so, or a change of account|Add `new` only when they typed it, or say that they changed account
+reopen|a work is taken over by the program only|Take no work over yourself
+TABLE
 
 # The note of the pause skill, run as it is written there, with what a shell would expand: it must reach the store as
 # typed, begin by the line that names the work, and be answered by the sentence that the skill waits for.

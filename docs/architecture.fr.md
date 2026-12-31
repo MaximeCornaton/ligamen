@@ -81,11 +81,16 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   messages, le nom des fichiers écrits, et à la fin la note, entière ou par son nom, puisqu’aucune de ses lignes ne doit
   passer pour une autre partie. Elle a une limite. Ce qu’elle ne contient pas reste dans le dossier qu’elle nomme. Ce
   qui ne peut pas être lu est dit tel, jamais vide.
-- **Une conversation ouverte n’est pas reprise.** `may_take` décide d’après l’état, si un processus la garde ouverte et
-  la parole de la personne qu’elle est arrêtée. Une réussite qui pourrait être suivie d’un deuxième qui écrit sur le
-  même travail est un défaut. Sur cette parole, une conversation ouverte n’est donc reprise qu’au repos, son tour fini
-  et rien pour la réveiller. Une conversation en pause est comme une autre : un changement de compte laisse des fenêtres
-  ouvertes, et les leurs sont les travaux qui comptent.
+- **Une conversation ouverte n’est reprise que dans deux cas.** `may_take` décide d’après l’état, si un processus la garde
+  ouverte, la parole de la personne qu’elle est arrêtée, et si elle est en pause et au repos. Une réussite qui pourrait
+  être suivie d’un deuxième qui écrit sur le même travail est un défaut. UserPromptSubmit tourne quand un message est
+  tapé, un Stop peut donc être celui du tour qui précède un message en attente : une réponse ne prouve pas le repos, et
+  aucun événement ne dit que rien n’attend. Sur cette parole, une conversation ouverte n’est donc reprise que si son tour
+  a échoué, comme avant, ou si elle est en pause et au repos (`paused_at_rest`) : une note, un état `answered` écrit après
+  elle, et aucun message depuis. La note est alors la dernière chose que la personne a demandée. Dans une même seconde
+  l’ordre n’est pas connu, et ce n’est pas un repos. Après un tour qui a échoué, on ne sait pas non plus que rien ne la
+  réveillera, et la parole de la personne est tout ce qu’on a. Un message mis en attente avant l’écriture de la note ne
+  se voit pas : on dit toujours à la personne de fermer l’ancienne.
 - **Une forme compte un message, et ne désigne personne.** Aucun champ de l’entrée d’un hook ne dit qui l’a envoyé. Ceux
   qui commencent comme un relais ne sont pas montrés, seulement comptés, pour que les consignes d’une personne ne soient
   pas chassées par des comptes rendus. Les adaptateurs disent ces débuts, et ceux de tous servent : un message ne dit
@@ -133,7 +138,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   Un bloc finit à la première balise fermante de son nom : une sélection qui contient cette balise laisse le reste
   d’elle-même comme des mots. Un long collage est mis sous une ligne qui n’est qu’une balise ouvrante, `pasted_content`
   dans Claude Code, vu dans la 2.1.358 et dit par aucune page. Il porte les mots de la personne, ce n’est donc pas un
-  bloc à sauter : un nom passe une ligne qui n’est qu’une balise, et ses premiers mots nomment.
+  bloc à sauter : un nom passe une ligne qui n’est qu’une balise, et ses premiers mots nomment. Une telle balise tient sur
+  une ligne, peu sont passées (`TAG_LINES`), et jamais la dernière ligne d’un message.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -168,8 +174,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   qui n’en a pas n’en ouvre pas de neuve.
 - **`reopen` finit en nommant ce qu’il n’ouvre pas.** Celles qui ont fini sur une réponse ne sont pas proposées : à un
   changement de compte, on en perdrait sans un mot. Les plus récentes sont nommées, par le même parcours que
-  `list finished`. Avec `new`, ce qu’on tape pour en continuer une est le prompt qu’un onglet porterait : aucun refus
-  ne précède la parole de la personne. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles.
+  `list finished`. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles. Avec `new`, une conversation
+  ouverte qui serait laissée une fois fermée et qui n’est pas listée autrement est nommée aussi (`to_reopen`) : elle ne
+  peut pas être reprise en l’état, et on dit à la personne de la fermer et de relancer.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait. Celui qui n’est pas un terminal et pour lequel aucun agent n’a de lien est refusé.
 
@@ -255,4 +262,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 68d2e5fd2841 -->
+<!-- From docs/architecture.md, 4df57cc61b31 -->

@@ -2,13 +2,17 @@
 
 ## 0.14.0
 
-- A conversation whose window stayed open after it was paused, or after an answer, is now taken over on your word that
-  it stopped, as one after a failed turn: `/ligamen:reopen new` opens it too, and says to close the old one. It refused
-  the very conversations that had been paused. One that works, or waits for a task or a job, is still not taken.
-- With `new`, the conversations that ended with an answer are named with `stopped`, so no refusal comes before your word.
+- A paused conversation whose window stayed open is now taken over on your word that it stopped, once the turn that
+  wrote its note is over and nothing was typed there since: `/ligamen:reopen new` opens it too, and says to close the old
+  one. Before, of the open ones only one whose turn had failed was. One that only answered, works, or waits for a task or
+  a job is still refused: close it first. A message queued before the note was written does not show, so close the old
+  one all the same.
+- `/ligamen:reopen new` now names an open conversation whose work would be left if it closed and that cannot be taken as
+  it stands, and says to close it and run this again. It said that no other conversation had unfinished work.
 - A message that begins with a long paste names its work by the first words pasted, not by `<pasted_content id="…">`.
-- The note of a pause keeps the questions put to you that you have not answered yet.
-- The three skills are shorter: 1,156 words in place of 1,586, their headers included.
+- The note of a pause keeps the questions put to you that you have not answered yet, and the agent that goes on puts them
+  to you first, one at a time.
+- The three skills are shorter: 1,174 words in place of 1,586, their headers included.
 
 ## 0.13.2
 

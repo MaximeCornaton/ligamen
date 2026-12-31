@@ -35,8 +35,8 @@ Usage may be short: group the calls in one reply, and look up nothing the next c
        Next step: <the first thing to do>
        END_OF_LIGAMEN_NOTE
 
-4. Anything but `paused, safe to close`: end nothing, say what, say it is not saved, stop. Else delete the jobs and
-   stop the agents and commands you started, unless the person wants one left. Programs: follow what
+4. Anything but `paused, safe to close`: end nothing, say what, say it is not saved, and go no further. Else delete the
+   jobs and stop the agents and commands you started, unless the person wants one left. Programs: follow what
    `ligamen running` says, for those the note names only.
 5. From your temporary folder, remove the copies, packages and builds that the next conversation does not need, by
    what `ligamen running` says of data. In doubt, keep.

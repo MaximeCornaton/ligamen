@@ -62,8 +62,8 @@ docs/usage.md|is written there and not sent
 docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter
 docs/usage.fr.md|est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée
-docs/usage.md|One that is open and at work, or waits for a task or a scheduled job, is not opened
-docs/usage.fr.md|Celle qui est ouverte et au travail, ou qui attend une tâche ou une tâche planifiée, n’a pas d’onglet
+docs/usage.md|Any other one that is open and holds unfinished work has no tab
+docs/usage.fr.md|Toute autre conversation ouverte dont le travail n’est pas fini n’a pas d’onglet
 docs/usage.md|One whose earlier work another conversation took has no new one
 docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
 docs/usage.md|For what the first did since, type \`/ligamen:continue\` with its own id
@@ -89,6 +89,8 @@ docs/usage.fr.md|depuis $((NOTE_WRITING_SECONDS / 60)) minutes avant sa note
 docs/usage.md|among its first $NAME_TRIES,
 docs/usage.fr.md|parmi ses $NAME_TRIES premiers
 docs/usage.md|one line of $NAME_BYTES bytes
+docs/usage.md|up to $TAG_LINES lines that are only an opening tag
+docs/usage.fr.md|balise ouvrante, $TAG_LINES au plus
 docs/usage.fr.md|une ligne de $NAME_BYTES octets
 docs/usage.md|the $LISTED_FINISHED last written
 docs/usage.fr.md|les $LISTED_FINISHED écrites en dernier

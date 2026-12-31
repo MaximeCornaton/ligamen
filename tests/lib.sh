@@ -91,6 +91,11 @@ ask() { event "$1" UserPromptSubmit; }
 finish() { event "$1" Stop >/dev/null; }
 fail_at() { ask "$1" >/dev/null && event "$1" StopFailure '{"error":"rate_limit"}'; }
 pause() { ask "$1" >/dev/null && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && finish "$1"; }
+# rested <id> <name>: paused, then its turn over, each in a second of its own, as a real pause is: within one second
+# the order is not known. /bin/sleep, since a test may count the gaps of the one on the path.
+rested() {
+  ask "$1" >/dev/null && /bin/sleep 1 && printf 'Name: %s\nthe goal\n' "$2" | as "$1" pause && /bin/sleep 1 && finish "$1"
+}
 # offered [in folder]: what a new conversation finds there: the id, how it was left and the name, a line each.
 offered() {
   within "${1:-$base/project}" start new >/dev/null

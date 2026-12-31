@@ -24,7 +24,8 @@ Run each `ligamen` command alone, as written here.
    take the one before. Read no transcript unless the person agrees. `ligamen read <your own id>` prints the brief
    again.
 4. Check the files and git in its folder. Say where the work stands. Rename this conversation after the name in its
-   note, or give `/rename <name>`. Run `ligamen running` and follow its last line. Then go on there without asking.
+   note, or give `/rename <name>`. Run `ligamen running` and follow its last line. Put the open
+   questions of the note to the person first, one at a time. Then go on there without asking.
 5. Start again each agent, command and job that is still needed, that the person did not end, and that neither runs
    nor had finished (look in the `asked` folders): what the note says it stopped still counts. Say which. In doubt, or
    before what must not happen twice, as a deploy, ask.

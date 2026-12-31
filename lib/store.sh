@@ -296,6 +296,11 @@ noted_at() {
   second_of "$STORE/$1/note.md"
 }
 
+# stated_at <id>: the second its state was.
+stated_at() {
+  second_of "$STORE/$1/state"
+}
+
 # kept_files <id> <second>: the name of each note and hook input of its work written in that second or after it, the
 # last written first, in its folder and in those it took over. False when its folder cannot be read.
 kept_files() (

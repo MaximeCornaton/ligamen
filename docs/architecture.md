@@ -75,10 +75,15 @@ holds its table. What ended with an answer and promised nothing is what the same
   what came since shortly before it, since a note takes a while to write: the messages, the names of the files written,
   and last the note, whole or by its name, since no line in it may pass for another part. It has a bound. What it does
   not hold stays in the folder that it names. What cannot be read is said so, never to be empty.
-- **An open conversation is not taken.** `may_take` decides from the state, whether a process has it open and the word of
-  the person that it has stopped. A success that could be followed by a second writer of one work is a defect. So on
-  that word an open one is taken only at rest, its turn over and nothing to wake it. A paused one is as any other: a
-  change of account leaves windows open, and theirs are the works that matter.
+- **An open conversation is taken in two cases only.** `may_take` decides from the state, whether a process has it open,
+  the word of the person that it has stopped, and whether it is paused at rest. A success that could be followed by a
+  second writer of one work is a defect. UserPromptSubmit runs when a message is typed, so a Stop can be that of the turn
+  before a queued one: an answer is no proof of rest, and no event says that nothing is queued. So on that word an open
+  one is taken only when its turn failed, as it was before, or when it is paused at rest (`paused_at_rest`): a note, a
+  state `answered` written after it, and no message since. The note is then the last thing the person asked for. In one
+  second the order is not known, and that is no rest. After a failed turn it is not known either that nothing will wake
+  it, and the word of the person is all there is. A message queued before the note was written is not seen: the person is
+  still told to close the old one.
 - **A shape counts a message, and names nobody.** No field of a hook input says who sent one. Those that begin as a
   relay does are not shown, only counted, so that the orders of a person are not crowded out by reports. The adapters
   say the beginnings, and those of all are used: a message does not say which agent it was sent to. One of an unknown
@@ -120,7 +125,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   or of another tag, is left as it is, and so is one in the middle of a message. A block ends at the first closing tag
   of its name: a selection that holds that tag leaves the rest of itself as words. A long paste is put under a line that
   is only an opening tag, `pasted_content` in Claude Code, seen in 2.1.358 and said by no page. It holds words of the
-  person, so it is no block to skip: a name passes over a line that is only a tag, and its first words name.
+  person, so it is no block to skip: a name passes over a line that is only a tag, and its first words name. Such a tag
+  stands on one line, few are passed over (`TAG_LINES`), and never the last line of a message.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
   project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of
@@ -150,9 +156,10 @@ holds its table. What ended with an answer and promised nothing is what the same
   open, is said under it too. The new one is given the skill that takes the work, written and not sent: the Enter is the
   person's word. The adapter says that prompt, and an agent that has none opens no new one.
 - **`reopen` ends by naming what it does not open.** Those that ended with an answer are not offered, so at a change of
-  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. With `new`,
-  what is typed to go on with one is the prompt that a tab would hold, so no refusal comes before the person's word.
-  What its lines have alike is said once, over them.
+  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. What its
+  lines have alike is said once, over them. With `new`, an open one that would be left once closed and is not otherwise
+  listed is named too (`to_reopen`): it cannot be taken as it stands, and the person is told to close it and run this
+  again.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows. One that is no terminal and that no agent has a link for is refused.
 

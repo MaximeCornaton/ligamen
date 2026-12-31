@@ -63,19 +63,26 @@ left_as() {
   esac
 }
 
-# may_take <state> <runs: yes, no or unknown> <stopped, on the word of the person, or nothing>: whether that work can
-# be taken over. Sets WORD: why not, or what still has to be said of one that can, else empty. On that word an open one
-# is taken only when it is at rest, its turn over and nothing to wake it: answered or failed, a paused one like any
-# other. One that works or waits writes on by itself.
+# paused_at_rest <state> <second its own note was written> <second of that state> <its messages of the second of the
+# note or after>: whether the note is the last thing the person asked for and the turn that wrote it is over. Within one
+# second the order is not known: it is not.
+paused_at_rest() {
+  [ "$1" = answered ] && [ "$3" -gt "$2" ] && [ -z "$4" ]
+}
+
+# may_take <state> <runs: yes, no or unknown> <stopped, on the word of the person, or nothing> <yes when paused at rest,
+# else nothing>: whether that work can be taken over. Sets WORD: why not, or what still has to be said of one that can,
+# else empty. On that word an open one is taken when its turn failed, or when it is paused at rest, the one rest that
+# can be told: an answer does not, since a message typed during the turn can still be to play.
 may_take() {
   WORD=
-  case $2:$1 in
+  case $2:$1:$4 in
     no:*) return 0 ;;
     unknown:*)
       said='the old one may still be open, and is to be closed first'
       why='it cannot be told whether it is still open: ask the person, and on their word that it is closed or stopped' ;;
-    yes:failed) after='a turn that failed' risk='at a usage limit it goes on by itself at the reset' ;;
-    yes:answered) after='an answer' risk='what is typed there starts it again' ;;
+    yes:failed:*) after='a turn that failed' risk='at a usage limit it goes on by itself at the reset' ;;
+    yes:*:yes) after='its pause' risk='what is typed there starts it again' ;;
     *)
       WORD='it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another'
       return 1 ;;
@@ -89,10 +96,11 @@ may_take() {
   return 1
 }
 
-# may_open <same or new> <state> <runs: yes, no or unknown> <who took its earlier work over, or nothing>: whether it is
-# opened, as that conversation or as a new one that takes its work. Sets FATE, why not, and WORD, what may_take has to
-# say of the work, each else empty. Two windows on one conversation can lose messages, so that one opens only when known
-# to be closed. Who asks for new ones says that the old go on no more: may_take has the rest.
+# may_open <same or new> <state> <runs: yes, no or unknown> <who took its earlier work over, or nothing> <yes when paused
+# at rest, else nothing>: whether it is opened, as that conversation or as a new one that takes its work. Sets FATE, why
+# not, and WORD, what may_take has to say of the work, each else empty. Two windows on one conversation can lose messages,
+# so that one opens only when known to be closed. Who asks for new ones says that the old go on no more: may_take has the
+# rest.
 may_open() {
   FATE='' WORD=''
   case $4:$1:$3 in
@@ -100,7 +108,7 @@ may_open() {
     :same:yes) FATE='still open' ;;
     :same:unknown) FATE='not opened: it may still be open' ;;
     :new:*)
-      ! may_take "$2" "$3" stopped || return 0
+      ! may_take "$2" "$3" stopped "$5" || return 0
       FATE='not opened'
       ;;
     :*) FATE='not opened' ;;
@@ -305,9 +313,19 @@ how_left() {
   left_as "$STATE" "$RUNS" "$PROMISE"
 }
 
-# here <filter: was_left or was_finished> <act>: looks at every other conversation whose work, all or a part of it, was
-# done in this project or in this folder. For each that the filter keeps, told its id, which leaves HOW set, and RUNS
-# for one that was left, the act is given its id and this folder, as recorded: the agent can stand in another one.
+# look_at_rest <id>: sets REST, yes when the conversation looked at is paused at rest, else empty. What cannot be read
+# proves nothing.
+look_at_rest() {
+  REST=
+  [ "$PROMISE" = note ] || return 0
+  noted=$(noted_at "$1") && stated=$(stated_at "$1") && since=$(unfinished "$1" "$noted") || return 0
+  ! paused_at_rest "$STATE" "$noted" "$stated" "$since" || REST=yes
+}
+
+# here <filter: was_left, to_reopen or was_finished> <act>: looks at every other conversation whose work, all or a part
+# of it, was done in this project or in this folder. For each that the filter keeps, told its id, which leaves HOW set
+# (empty: see to_reopen), and RUNS for one that was left, the act is given its id and this folder, as recorded: the agent
+# can stand in another one.
 here() {
   look_at "$ME"
   project=$PROJECT

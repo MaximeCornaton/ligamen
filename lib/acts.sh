@@ -141,10 +141,8 @@ newest_finished() {
   [ "$older" -le 0 ] || printf "$3\n" "$older"
 }
 
-# With new, what is typed is what an opened tab holds: the word of the person goes with it.
 name_answered() {
-  line=$([ "$opens" = new ] && "${AGENT}_successor" "$1") || line="$("${AGENT}_typed" continue) $1"
-  printf '  %s\n    %s\n' "$(shown_name "$1")" "$line"
+  printf '  %s\n    %s %s\n' "$(shown_name "$1")" "$("${AGENT}_typed" continue)" "$1"
 }
 
 # act_list [finished]
@@ -263,7 +261,8 @@ act_take() {
   how_left "$1"
   [ -n "$HOW" ] || is_free "$1" || return
   is_running "$1"
-  may_take "$STATE" "$RUNS" "${2:-}" || fail "$1 is not taken: $WORD" || return
+  look_at_rest "$1"
+  may_take "$STATE" "$RUNS" "${2:-}" "$REST" || fail "$1 is not taken: $WORD" || return
   # Said of the work as it was: once moved, it is read in the folder of this conversation. Said before this one is
   # recorded, which would put its own folder in the place of that of the work.
   head=$(
@@ -355,11 +354,24 @@ open_tab() {
   return 1
 }
 
+# What reopen says something of: what was left, and with new also one that is open and would be left once it closed,
+# with HOW empty: it cannot be taken as it stands.
+to_reopen() {
+  was_left "$1" && return
+  [ "$opens" = new ] && [ -z "$HOW" ] && ! only_opened "$1" || return
+  left_as "$STATE" no "$PROMISE"
+  [ -n "$HOW" ] && HOW=
+}
+
 # A conversation is opened again by its own agent: before 0.10.0 none was written, so it is taken for that of who asks.
 # Whether it is open was asked by how_left just before. Of each, its name and the line to paste, under a heading that
 # `grouped` says once. Where another holds the work it had, its line says nothing for the person: sent "go on", it
 # would take that work back.
 reopen_one() {
+  [ -n "$HOW" ] || {
+    printf 'still open: close it, then run this again\t  %s\n' "$(shown_name "$1")"
+    return
+  }
   owner=$OWNER
   is_agent "$owner" || owner=$AGENT
   holder_of "$1"
@@ -370,7 +382,8 @@ reopen_one() {
     :new) tab='' new=$("${owner}_successor" "$1") again='' todo='press Enter' ;;
   esac
   how='paste each line in its own terminal'
-  ! may_open "$opens" "$STATE" "$RUNS" "$HOLDER" || ! open_tab "$owner" "$tab" "${new:-$again}" "$2" "$todo" ||
+  look_at_rest "$1"
+  ! may_open "$opens" "$STATE" "$RUNS" "$HOLDER" "$REST" || ! open_tab "$owner" "$tab" "${new:-$again}" "$2" "$todo" ||
     how='only where no tab opened, paste its line in a terminal'
   if [ -n "$HOLDER" ] && [ "$opens" = new ]; then
     how='for what it did since, type in a new window'
@@ -391,7 +404,7 @@ reopen_one() {
 
 # Nothing offers those that ended with an answer: at a change of account they would be lost without a word.
 reopen_listed() {
-  listed=$(say_or "$NONE_LEFT" here was_left reopen_one) || return
+  listed=$(say_or "$NONE_LEFT" here to_reopen reopen_one) || return
   [ -z "$listed" ] || printf '%s\n' "$listed" | grouped
   answered=$(newest_finished "$NAMED_ANSWERED" name_answered '  and %s more: ask to list them') || return
   [ -z "$answered" ] ||
