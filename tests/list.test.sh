@@ -302,6 +302,13 @@ t|first words: Fix the cart
 w|
 x|'
 
+part 'what comes after a finished work is work, whatever opened others before'
+say a '/ligamen:reopen'
+say a 'That one is done, forget it, and fix the checkout page'
+as a forget >/dev/null
+event a StopFailure
+check 'it is offered' is "$(offered | cut -d'|' -f1,2)" 'a|stopped by an error'
+
 part 'before 0.8.0 the one message kept was beside the others'
 say a 'old'
 finish a

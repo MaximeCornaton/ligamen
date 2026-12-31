@@ -145,15 +145,15 @@ drop() {
 }
 
 # finish <id>: its work is over. Its own messages stay, and their place says that they are of a finished work: one
-# rename, so a message that comes meanwhile is before it or in a new asked/. Its note and what it took over go, last:
-# refused at any step, it is false and what is left is still offered, so that a second one ends the work.
+# rename, so a message that comes meanwhile is before it or in a new asked/. Its note, its opener and what it took over
+# go, last: refused at any step, it is false and what is left is still offered, so that a second one ends the work.
 finish() {
   unset TAKEN
   work=${STORE:?}/${1:?}
   # The one of before 0.8.0 goes with them.
   [ ! -f "$work/$ASKED_BEFORE" ] || { make_asked "$1" && mv "$work/$ASKED_BEFORE" "$work/$ASKED/"; } || return
   [ ! -d "$work/$ASKED" ] || mv "$work/$ASKED" "$work/$FINISHED.$(date +%s).$$" || return
-  rm -rf "$work/note.md" "$work"/from.*
+  rm -rf "$work/note.md" "$work/$OPENER" "$work"/from.*
 }
 
 # drop_all <id>: with the half files of its writes. Its folder goes last: while it is there, a second one can end this.

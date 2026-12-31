@@ -111,8 +111,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   that a conversation holds, so whoever deletes another's work says first what it was last asked.
 - **Opening others again is no work.** The hook keeps a message that is `reopen`, with its place and `new` at most, apart
   from the others (`only_opens`), so it names no work, and a conversation that was sent nothing else is in no list,
-  unless it has a note, holds work taken over or waits for a task (`only_opened`). Anything more is work, and so is
-  `continue`, whose agent may have worked without taking.
+  unless it has a note, holds work taken over or waits for a task (`only_opened`). Anything more is work, what an
+  editor writes before the message too, and so is `continue`, whose agent may have worked without taking.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
   project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of

@@ -21,6 +21,8 @@ only_opens() {
   case $1 in *"$PROMPT_FIELD$2"*) ;; *) return 1 ;; esac
   rest=${1#*"$PROMPT_FIELD$2"}
   rest=${rest%%\"*}
+  # A menu that completes a command leaves a space after it.
+  rest=${rest% }
   case ${rest% new} in
     '') return 0 ;;
     ' '*[!a-z]*) return 1 ;;

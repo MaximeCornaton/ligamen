@@ -159,6 +159,7 @@ while IFS='|' read -r is text; do
   check "$is: $text" is "$got" "$is"
 done <<'TABLE'
 opens|/ligamen:reopen
+opens|/ligamen:reopen 
 opens|/ligamen:reopen new
 opens|/ligamen:reopen vscode
 opens|/ligamen:reopen terminal new
