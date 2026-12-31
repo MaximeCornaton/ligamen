@@ -2,17 +2,15 @@
 
 ## 0.14.0
 
-- A paused conversation whose window stayed open is now taken over on your word that it stopped, once the turn that
-  wrote its note is over and nothing was typed there since: `/ligamen:reopen new` opens it too, and says to close the old
-  one. Before, of the open ones only one whose turn had failed was. One that only answered, works, or waits for a task or
-  a job is still refused: close it first. A message queued before the note was written does not show, so close the old
-  one all the same.
-- `/ligamen:reopen new` now names an open conversation whose work would be left if it closed and that cannot be taken as
-  it stands, and says to close it and run this again. It said that no other conversation had unfinished work.
+- `/ligamen:reopen new` now names each open conversation that it does not move, a paused one too, under `Still open`:
+  close one of the old account, then run it again. It said that no other conversation had unfinished work, or gave a
+  paused one a line that was refused. At a change of account, first quit VS Code or close the conversations.
+- `ligamen list` and `/ligamen:reopen` now say that no closed conversation has unfinished work. They said that no other
+  had, while an open one could be at work.
 - A message that begins with a long paste names its work by the first words pasted, not by `<pasted_content id="…">`.
 - The note of a pause keeps the questions put to you that you have not answered yet, and the agent that goes on puts them
   to you first, one at a time.
-- The three skills are shorter: 1,174 words in place of 1,586, their headers included.
+- The three skills are shorter: 1,198 words in place of 1,586, their headers included.
 
 ## 0.13.2
 

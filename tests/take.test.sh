@@ -35,63 +35,6 @@ pause a VERSES >/dev/null
 check 'a new note speaks for the whole line' is "$(offered)" 'a|paused|Name: VERSES'
 check 'and nothing of the line is removed' is "$(grep -rl POEMS "$store/a" | wc -l | tr -d ' ')" 1
 
-# The window of each stays open: the process of this test.
-kept_open='is not taken: it is still open'
-part 'a paused conversation whose window stayed open'
-rested a POEMS >/dev/null
-check 'is not taken without the word of the person' holds "$(as b take a 2>&1)" 'it is still open after its pause, and what is typed there starts it again: ask the person to close it, or on their word that it has stopped, add stopped after the id'
-taken=$(as b take a stopped)
-check 'and is taken on that word' is "$(printf '%s\n' "$taken" | sed -n 1,2p)" 'taken over: a
-Ligamen: the old one is still open, and is to be closed first: what is typed there starts it again'
-check 'and only once' holds "$(as c take a stopped 2>&1)" 'taken over by b'
-check 'the old window is told so when it is typed in' holds "$(ask a)" 'conversation b took over the earlier work'
-
-part 'a message queued during a turn, whose Stop then comes'
-say a 'first task'
-say a 'second task'
-finish a
-check 'an answer is no rest: it is not taken, whatever the person says' holds "$(as b take a stopped 2>&1)" "$kept_open"
-
-part 'a pause queued during a turn, the note written, its turn not over'
-say a 'first task'
-say a '/ligamen:pause'
-finish a
-/bin/sleep 1
-printf 'Name: POEMS\n' | as a pause >/dev/null
-check 'the Stop of the turn before is older than the note' holds "$(as b take a stopped 2>&1)" "$kept_open"
-
-part 'a message typed after the pause'
-rested a POEMS >/dev/null
-say a more
-check 'at its turn it is not taken' holds "$(as b take a stopped 2>&1)" "$kept_open"
-/bin/sleep 1
-finish a
-check 'nor once that turn is over: it may have set another one going' holds "$(as b take a stopped 2>&1)" "$kept_open"
-
-part 'a pause that left a job to wake it'
-rested a POEMS >/dev/null
-event a Stop '{"session_crons":[{"id":"1"}]}'
-check 'is not taken' holds "$(as b take a stopped 2>&1)" "$kept_open"
-
-part 'two notes in one pause'
-ask a >/dev/null
-/bin/sleep 1
-printf 'Name: POEMS\n' | as a pause >/dev/null
-printf 'Name: VERSES\n' | as a pause >/dev/null
-check 'between them and the end of the turn it is not taken' holds "$(as b take a stopped 2>&1)" "$kept_open"
-/bin/sleep 1
-finish a
-check 'after it, it is, with the last one' holds "$(as b take a stopped 2>&1)" 'Name: VERSES'
-
-part 'times that fall in one second, where no order is known'
-rested a POEMS >/dev/null
-touch -r "$store/a/note.md" "$store/a/state"
-check 'the end of a turn in the second of the note proves nothing' holds "$(as b take a stopped 2>&1)" "$kept_open"
-rested a POEMS >/dev/null
-second=$(LC_ALL=C date -r "$store/a/note.md" +%s)
-printf '{"prompt":"queued"}\n' >"$store/a/asked/$second.1"
-check 'nor does a message of that second count as before it' holds "$(as b take a stopped 2>&1)" "$kept_open"
-
 part 'what the old conversation does later is new work'
 ended pause a FIRST >/dev/null
 as b take a >/dev/null

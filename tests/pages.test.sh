@@ -56,14 +56,14 @@ said_in() { tr '\n' ' ' <"$1" | tr -s ' ' | grep -qF -e "$2"; }
 while IFS='|' read -r page words; do
   check "$page says what the code does: $words" said_in "$page" "$words"
 done <<TABLE
-docs/usage.md|1. Close the old windows. 2. Open one new window on your project. 3. Type \`/ligamen:reopen new\` there. 4. Press Enter in each tab that opens.
-docs/usage.fr.md|1. Fermez les anciennes fenêtres. 2. Ouvrez une seule nouvelle fenêtre sur votre projet. 3. Tapez-y \`/ligamen:reopen new\`. 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+docs/usage.md|1. Quit VS Code, or close the old conversations. 2. Open one new window on your project. 3. Type \`/ligamen:reopen new\` there. 4. Press Enter in each tab that opens.
+docs/usage.fr.md|1. Quittez VS Code, ou fermez les anciennes conversations. 2. Ouvrez une seule nouvelle fenêtre sur votre projet. 3. Tapez-y \`/ligamen:reopen new\`. 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 docs/usage.md|is written there and not sent
 docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter
 docs/usage.fr.md|est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée
-docs/usage.md|Any other one that is open and holds unfinished work has no tab
-docs/usage.fr.md|Toute autre conversation ouverte dont le travail n’est pas fini n’a pas d’onglet
+docs/usage.md|Any other one that is open and holds unfinished work is not moved
+docs/usage.fr.md|Toute autre conversation ouverte dont le travail n’est pas fini n’est pas déplacée
 docs/usage.md|One whose earlier work another conversation took has no new one
 docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
 docs/usage.md|For what the first did since, type \`/ligamen:continue\` with its own id

@@ -87,12 +87,9 @@ account](#after-a-change-of-account), the unfinished ones open as new ones inste
 Only one conversation can take a work over, and each goes on with one work: a second one needs its own conversation.
 
 A conversation that is open is not taken over: close it first, or, if it stays open after a `/clear`, close that window
-too and go on from another. On your word that it has stopped, the agent takes the work of an open one in two cases only:
-its last turn failed, or it is paused at rest, that is, the turn that wrote its note is over, no task or job is to wake
-it and nothing was typed there since. An answer alone is not enough: a message typed during a turn can still be waiting.
-Close the old one all the same: what is typed there starts it again, one at a usage limit goes on by itself at the reset,
-and a message queued before the note was written can be played after it. Where it cannot be told whether a conversation
-is open, the agent also takes the work on your word.
+too and go on from another. After a turn that failed, or where it cannot be told whether it is open, the agent takes the
+work only on your word that the conversation has stopped. One that is open at a usage limit goes on by itself at the
+reset: close it first.
 
 ## After a change of account
 
@@ -101,7 +98,7 @@ that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`. Si
 `/login`, or "Switch account" in the `/` menu of VS Code. Then, for each project (in VS Code, "Close All Editors" closes
 the tabs of a window at once):
 
-1. Close the old windows.
+1. Quit VS Code, or close the old conversations.
 2. Open one new window on your project.
 3. Type `/ligamen:reopen new` there.
 4. Press Enter in each tab that opens.
@@ -112,12 +109,10 @@ line given for it in a terminal, `claude "/ligamen:continue <id> stopped"`, whic
 that ended with an answer are not opened: the reply ends by naming them, the newest first, each with what to type in a
 new window once it is closed.
 
-- One that may still be open, as Ligamen cannot tell, or that is open after a turn that failed or paused at rest, is
-  opened too, and said so: close it before you press Enter. What is typed there starts it again, and at a usage limit it
-  goes on by itself at the reset.
-- Any other one that is open and holds unfinished work has no tab. A paused one is given its line: close it, then use the
-  line. One without a note that is at work, or waits for a task or a scheduled job, is named as `Still open`: close it,
-  then type `/ligamen:reopen new` again.
+- One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
+  before you press Enter. At a usage limit it goes on by itself at the reset.
+- Any other one that is open and holds unfinished work is not moved: it is named under `Still open`. If it is one of the
+  old account, close it, then type `/ligamen:reopen new` again.
 - One whose earlier work another conversation took has no new one: that other is named. For what the first did since,
   type `/ligamen:continue` with its own id in a new window.
 - A conversation of Codex gets its own line only.

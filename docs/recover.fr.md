@@ -78,8 +78,8 @@ Documentation : [status](https://git-scm.com/docs/git-status), [worktree](https
 
 Cette page est écrite par l’auteur de Ligamen, un plugin gratuit de Claude Code. Il rouvre les conversations pas finies,
 ou laisse une nouvelle reprendre le travail sans tout recharger. À une limite, cela n’aide que depuis un autre compte :
-connectez-vous-y, fermez les anciennes fenêtres, ouvrez-en une, tapez `/ligamen:reopen new`, comme
+connectez-vous-y, quittez VS Code ou fermez les conversations, rouvrez-le, tapez `/ligamen:reopen new`, comme
 [expliqué ici](usage.fr.md#après-un-changement-de-compte). Il ne connaît que les conversations qui ont tourné avec lui : il ne peut pas en
 retrouver une d’avant [son installation](../README.fr.md#installer).
 
-<!-- From docs/recover.md, bdd95357b27f -->
+<!-- From docs/recover.md, 3b7e4dd9f50c -->

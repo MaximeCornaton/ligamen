@@ -95,13 +95,9 @@ Une seule conversation peut reprendre un travail, et chacune n’en continue qu�
 conversation.
 
 Une conversation ouverte n’est pas reprise : fermez-la d’abord, ou, si elle reste ouverte après un `/clear`, fermez
-aussi cette fenêtre-là et continuez depuis une autre. Sur votre parole qu’elle est arrêtée, l’agent ne reprend le
-travail d’une conversation ouverte que dans deux cas : son dernier tour a échoué, ou elle est en pause et au repos,
-c’est-à-dire que le tour qui a écrit sa note est fini, qu’aucune tâche, planifiée ou non, ne doit la réveiller et que
-rien n’y a été tapé depuis. Une réponse seule ne suffit pas : un message tapé pendant un tour peut encore attendre.
-Fermez quand même l’ancienne : ce qu’on y tape la relance, celle qui est à une limite d’usage continue toute seule quand
-la limite est levée, et un message mis en attente avant l’écriture de la note peut être traité après elle. Quand on ne
-peut pas savoir si une conversation est ouverte, l’agent reprend aussi le travail sur votre parole.
+aussi cette fenêtre-là et continuez depuis une autre. Après un tour qui a échoué, ou quand on ne peut pas savoir si elle
+est ouverte, l’agent ne reprend le travail que sur votre parole qu’elle est arrêtée. Une conversation ouverte à une
+limite d’usage continue toute seule quand la limite est levée : fermez-la d’abord.
 
 ## Après un changement de compte
 
@@ -110,7 +106,7 @@ comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes
 Connectez-vous d’abord à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code. Puis, pour
 chaque projet (dans VS Code, « Close All Editors » ferme d’un coup les onglets d’une fenêtre) :
 
-1. Fermez les anciennes fenêtres.
+1. Quittez VS Code, ou fermez les anciennes conversations.
 2. Ouvrez une seule nouvelle fenêtre sur votre projet.
 3. Tapez-y `/ligamen:reopen new`.
 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
@@ -122,13 +118,11 @@ plus. Là où aucun onglet ne s’ouvre, collez dans un terminal la ligne donné
 sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord, chacune avec ce qu’il faut taper dans
 une nouvelle fenêtre une fois qu’elle est fermée.
 
-- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir, ou qui est ouverte après un tour qui a
-  échoué ou en pause et au repos, est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. Ce qu’on y
-  tape la relance, et à une limite d’usage elle continue toute seule quand la limite est levée.
-- Toute autre conversation ouverte dont le travail n’est pas fini n’a pas d’onglet. Celle qui est en pause a sa ligne :
-  fermez-la, puis servez-vous de la ligne. Celle qui n’a pas de note et qui est au travail, ou qui attend une tâche,
-  planifiée ou non, est nommée sous `Still open` (encore ouverte) : fermez-la, puis tapez de nouveau
-  `/ligamen:reopen new`.
+- Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
+  ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
+  quand la limite est levée.
+- Toute autre conversation ouverte dont le travail n’est pas fini n’est pas déplacée : elle est nommée sous `Still open`
+  (encore ouverte). Si elle est de l’ancien compte, fermez-la, puis tapez de nouveau `/ligamen:reopen new`.
 - Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée. Pour ce
   que la première a fait depuis, tapez `/ligamen:continue` avec son propre identifiant dans une nouvelle fenêtre.
 - Une conversation de Codex n’a que sa propre ligne.
@@ -252,4 +246,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, d34750ac6353 -->
+<!-- From docs/usage.md, 55a74ce9783d -->
