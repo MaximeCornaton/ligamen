@@ -26,6 +26,12 @@ claude_relayed() {
   printf '%s ' '<agent-message' '<cross-session-message' '<task-notification'
 }
 
+# No page says them: read in the VS Code extension 2.1.358, which writes such a block with the message for the file it
+# shows, the lines selected there, a terminal or a page that the message mentions, and a browser that is connected.
+claude_editor_tags() {
+  printf '%s ' ide_opened_file ide_selection terminal browser browser_instruction
+}
+
 # https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name: from any folder.
 claude_resume() {
   printf 'claude%s%s\n' "${1:+ --resume $1}" "${2:+ \"$2\"}"

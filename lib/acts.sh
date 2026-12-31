@@ -76,7 +76,7 @@ work_name() {
   if [ -n "$NOTED" ]; then
     from "$NOTED" note.md head -n 1
   else
-    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(relayed)" "$NAME_TRIES" 2>/dev/null)
+    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(of_all relayed)" "$NAME_TRIES" "$(of_all editor_tags)" 2>/dev/null)
     [ -z "$words" ] || printf 'first words: %s\n' "$words"
   fi | plain
 }
@@ -179,7 +179,7 @@ brief_messages() {
   names=$(printf '%s\n' "$names" | grep "^$3")
   [ -n "$names" ] || return 0
   shown=$(printf '%s\n' "$names" | told "$1" | ends "$MESSAGE_HEAD_BYTES" "$MESSAGE_TAIL_BYTES" "$PROMPT_FIELD" |
-    newest "$4" "$(relayed)" | plain)
+    newest "$4" "$(of_all relayed)" | plain)
   [ -z "$shown" ] || printf 'messages, oldest first:\n%s\n' "$shown"
   left=$(($(printf '%s\n' "$names" | wc -l) - $(printf '%s\n' "$shown" | grep -c .)))
   [ "$left" -eq 0 ] || printf 'messages not shown, of agents and jobs or older: %s, under: %s\n' "$left" \

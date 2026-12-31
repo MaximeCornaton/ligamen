@@ -24,10 +24,24 @@ plain() {
     LC_ALL=C sed -e :again -e "s/$(printf '\302')[$(printf '\200')-$(printf '\237')]//" -e 't again'
 }
 
-# What an awk program knows of a message, as JSON writes it: its text without its blank start, whether that
-# begins with one of <starts>, as a relay does, and where it can be cut.
+# What an awk program knows of a message, as JSON writes it: its text without its blank start and without the blocks
+# that an editor writes before it, whether it begins with one of <starts>, as a relay does, and where it can be cut.
 AWK_MESSAGE='
   function unblanked(text) { sub(/^( |\\[nrt])+/, "", text); return text }
+  # Without the blocks <tag>...</tag> at its start, one of each <tag>, with attributes or not, and the blanks after each.
+  # One that is not closed stays.
+  function typed(text, tag,   one, end, at, cut) {
+    do {
+      cut = 0
+      for (one in tag) {
+        end = "</" tag[one] ">"
+        if (text !~ ("^<" tag[one] "[ >]") || !(at = index(text, end))) continue
+        text = unblanked(substr(text, at + length(end)))
+        cut = 1
+      }
+    } while (cut)
+    return text
+  }
   function relayed(text, start,   one) {
     text = unblanked(text)
     for (one in start) if (index(text, start[one]) == 1) return 1
@@ -55,14 +69,14 @@ AWK_MESSAGE='
     return length(cut)
   }'
 
-# What a message, as the agent sent it, names a work by: the first line of the text after <field>, its blank start
-# apart, cut to <bytes>. Empty when it has no such field, and when it begins with one of <start>, as a relay does.
-# What JSON escapes is written back, but a character written by its number stays so: it cannot move a cursor. What
-# turns a line around, U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069, is taken out.
+# What a message, as the agent sent it, names a work by: the first line of the text after <field>, its blank start and
+# the blocks of <tag> apart, cut to <bytes>. Empty when it has no such field, and when it begins with one of <start>, as
+# a relay does. What JSON escapes is written back, but a character written by its number stays so: it cannot move a
+# cursor. What turns a line around, U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069, is taken out.
 AWK_NAME='
-  function name_in(message, field, bytes, start,   text, name, escaped) {
+  function name_in(message, field, bytes, start, tag,   text, name, escaped) {
     if (!index(message, field)) return ""
-    text = unblanked(string_of(message, field))
+    text = typed(unblanked(string_of(message, field)), tag)
     if (length(text) > bytes) text = substr(text, 1, whole(text, bytes)) "..."
     if (relayed(text, start)) return ""
     while (match(text, /\\./)) {
@@ -77,6 +91,13 @@ AWK_NAME='
     gsub(/\330\234|\342\200[\216\217\252-\256]|\342\201[\246-\251]/, "", name)
     return name
   }'
+
+# typed_in <input> <field> <tags, words parted by spaces>: the whole text that was typed, see typed. An input is one line.
+typed_in() {
+  printf '%s\n' "$1" | LC_ALL=C awk -v field="$2" -v tags="$3" "$AWK_MESSAGE"'
+    BEGIN { split(tags, tag, " ") }
+    { print typed(string_of($0, field), tag) }'
+}
 
 # ends <head> <tail> <after>: of each line, a name, ": " and a text, it keeps the name and of the text the JSON string
 # that follows <after>, else all of it. Of one longer than the two bounds, its head and its tail of that many bytes,

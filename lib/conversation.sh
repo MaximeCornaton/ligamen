@@ -15,12 +15,13 @@ is_id() {
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
 
-# only_opens <input of a message> <the command that opens others again>: whether the message is that command, with one
-# word for the place and new at most. Anything more, or written otherwise, is work.
+# only_opens <input of a message> <the command that opens others again> <what says the tags of an editor>: whether what
+# was typed is that command, with one word for the place and new at most. Anything more, or written otherwise, is work.
 only_opens() {
-  case $1 in *"$PROMPT_FIELD$2"*) ;; *) return 1 ;; esac
-  rest=${1#*"$PROMPT_FIELD$2"}
-  rest=${rest%%\"*}
+  case $1 in *"$PROMPT_FIELD"*"$2"*) ;; *) return 1 ;; esac
+  rest=$(typed_in "$1" "$PROMPT_FIELD" "$("$3")")
+  case $rest in "$2"*) ;; *) return 1 ;; esac
+  rest=${rest#"$2"}
   # A menu that completes a command leaves a space after it.
   rest=${rest% }
   case ${rest% new} in

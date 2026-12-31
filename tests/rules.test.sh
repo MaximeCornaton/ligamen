@@ -155,7 +155,7 @@ check 'for a new one too' not may_open new asked '' ''
 
 # Which message only opens others again, as JSON writes its text.
 while IFS='|' read -r is text; do
-  if only_opens "{\"a\":\"b\",\"prompt\":\"$text\",\"cwd\":\"x\"}" /ligamen:reopen; then got=opens; else got=work; fi
+  if only_opens "{\"a\":\"b\",\"prompt\":\"$text\",\"cwd\":\"x\"}" /ligamen:reopen claude_editor_tags; then got=opens; else got=work; fi
   check "$is: $text" is "$got" "$is"
 done <<'TABLE'
 opens|/ligamen:reopen
@@ -173,8 +173,16 @@ work|/ligamen:continue
 work|/ligamen:pause
 work|run /ligamen:reopen
 work|
+opens|<ide_opened_file>a</ide_opened_file>\n/ligamen:reopen
+opens|<ide_selection>a \"b\"\n</ide_opened_file></ide_selection>\n/ligamen:reopen new
+opens|<ide_opened_file>a</ide_opened_file>\n<ide_selection>b</ide_selection>\n/ligamen:reopen
+work|<ide_opened_file>a</ide_opened_file>\n/ligamen:reopen and fix the cart
+work|<ide_opened_file>a</ide_opened_file>\nrun /ligamen:reopen
+work|<ide_selection>/ligamen:reopen</ide_selection>
+work|<ide_selection>\n/ligamen:reopen
+work|<ide_other>a</ide_other>\n/ligamen:reopen
 TABLE
-check 'what is no message is work' not only_opens '{"a":"/ligamen:reopen"}' /ligamen:reopen
+check 'what is no message is work' not only_opens '{"a":"/ligamen:reopen"}' /ligamen:reopen claude_editor_tags
 
 # Which programs are left: pid, parent, terminal, age. 10 is a live agent. 20 and 22 carry the id and
 # have one tree, 30 has a terminal below, 60 has a live agent below, 40 and 41 go round, as a list read while pids are given again can.
@@ -381,14 +389,32 @@ check 'nothing of no line' is "$(printf '' | newest 100 '<x')" ''
 first() {
   printf '%s\n' "$@" | LC_ALL=C awk "$AWK_MESSAGE$AWK_NAME"'
     BEGIN { split("<x <y", start, " ") }
-    (name = name_in($0, "\"prompt\":\"", 100, start)) != "" { print name; exit }'
+    (name = name_in($0, "\"prompt\":\"", 100, start, tag)) != "" { print name; exit }'
 }
 # typed <text>: the input of a hook that holds it.
 typed() { printf '{"prompt":"%s"}' "$1"; }
 check 'the first line of the first message that no relay sent' is "$(first "$(typed '<x 1')" "$(typed '\n <y 2')" "$(typed ' \t\n  ')" "$(typed 'a\\nb \"c\"\td\nrest')" "$(typed later)")" 'a\nb "c" d'
 check 'none when every one is a relay' is "$(first "$(typed '<x 1')" "$(typed '<y 2')")" ''
 check 'nor of a message without the field' is "$(first '{"error":"<x"}')" ''
-check 'a message is known as a relay by how Claude Code begins it' is "$(relayed)" '<agent-message <cross-session-message <task-notification '
+# typed_as <text>: what was typed, of a message that holds it, by two tags.
+typed_as() { typed_in "$(typed "$1")" '"prompt":"' 'a b '; }
+while IFS='|' read -r text left; do
+  check "typed, of $text" is "$(typed_as "$text")" "$left"
+done <<'TABLE'
+x|x
+<a>1</a>\nx \"y\"\nz|x \"y\"\nz
+<a>1</a>\n<b>2</b>\n <a>3</a>x|x
+<a k=\"1\" l=\"2\">1</a>\nx|x
+<ab>1</ab>\nx|<ab>1</ab>\nx
+<a></b> </a>\nx|x
+<a>1</a>|
+<a>1</b>\nx|<a>1</b>\nx
+<a>1\nx|<a>1\nx
+<c>1</c>\nx|<c>1</c>\nx
+x <a>1</a>|x <a>1</a>
+TABLE
+check 'an editor writes these before a message in Claude Code' is "$(of_all editor_tags)" 'ide_opened_file ide_selection terminal browser browser_instruction '
+check 'a message is known as a relay by how Claude Code begins it' is "$(of_all relayed)" '<agent-message <cross-session-message <task-notification '
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"
 done

@@ -7,6 +7,8 @@
 #   <name>_wakes <input>     whether something will wake the conversation
 #   <name>_relayed           how a message begins that was not typed, but sent by an agent, another session or a
 #                            finished task: words, each followed by a space. A guess by shape, none when none is known.
+#   <name>_editor_tags       the tags of the blocks that an editor writes before what a person typed, <tag>...</tag>,
+#                            with attributes or not: words, each followed by a space, none when none is known
 #   <name>_resume <id> [prompt]  the line typed in a terminal to open that same conversation, the prompt in it
 #                            where the agent documents that. An empty id, given only where _successor answers,
 #                            is for the line that starts a new one
@@ -47,9 +49,10 @@ is_surface() {
   return 1
 }
 
-# Of every agent: a message does not say which one it was sent to, and what is kept is read from any shell.
-relayed() {
-  for one in $AGENTS; do "${one}_relayed"; done
+# of_all <function of the port>: what every agent says. A message does not say which one it was sent to, and what is
+# kept is read from any shell.
+of_all() {
+  for one in $AGENTS; do "${one}_$1"; done
 }
 
 # encoded <text>: every byte percent-encoded, which any part of a link accepts.

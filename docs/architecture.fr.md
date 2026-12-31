@@ -124,7 +124,12 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
 - **En rouvrir d’autres n’est pas un travail.** Le hook garde à part des autres un message qui est `reopen`, avec au plus
   sa place et `new` (`only_opens`) : il ne nomme donc aucun travail, et une conversation à qui rien d’autre n’a été envoyé
   n’est dans aucune liste, sauf si elle a une note, tient un travail repris ou attend une tâche (`only_opened`). Tout ce
-  qui est en plus est un travail, même ce qu’un éditeur écrit avant le message, et `continue` aussi, dont l’agent a pu travailler sans rien reprendre.
+  qui est en plus est un travail, et `continue` aussi, dont l’agent a pu travailler sans rien reprendre.
+- **Ce qu’un éditeur écrit avant un message n’est pas la parole de la personne.** Un nom commence après, et
+  `only_opens` juge ce qui suit (`typed`). Les adaptateurs disent les balises, et le message reste gardé tel qu’envoyé.
+  Un bloc qui n’est pas fermé, ou d’une autre balise, est laissé tel quel, comme celui qui est au milieu d’un message.
+  Un bloc finit à la première balise fermante de son nom : une sélection qui contient cette balise laisse le reste
+  d’elle-même comme des mots.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -245,4 +250,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, 7322fb5bbe8c -->
+<!-- From docs/architecture.md, cdfc94b453ca -->

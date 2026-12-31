@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.2
+
+- What VS Code writes before a message, as for the file it shows, the lines selected there or a connected browser, is no
+  longer read as words of the person. A work without a note is named by what was typed, one kept before this version
+  too. A lone `/ligamen:reopen` typed from this version on holds no work there either. The message stays kept as sent.
+
 ## 0.13.1
 
 - A conversation in which only `/ligamen:reopen` was typed holds no work: it is neither offered nor listed, and no longer
