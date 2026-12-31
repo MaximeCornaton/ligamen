@@ -121,8 +121,8 @@ odd=$base/$(printf 'od\033d')
 mkdir "$odd"
 git -C "$odd" init -q && mkdir "$odd/in"
 within "$odd" ended pause o ODD >/dev/null
-check 'a folder is shown without what moves a cursor' holds "$(within "$odd/in" as n reopen 2>/dev/null)" "    cd '$base/odd' && claude --resume o"
-check 'when it is read too' holds "$(as n read o)" "folder: $base/odd"
+check 'a line goes to no folder but that written, which without what moves a cursor is not there' is "$(within "$odd/in" as n reopen 2>/dev/null | tail -1)" '    claude --resume o "go on"'
+check 'a folder is shown without what moves a cursor' holds "$(as n read o)" "folder: $base/odd"
 
 part 'listed with when it was written, whatever a look did to its folder'
 pause a POEMS >/dev/null

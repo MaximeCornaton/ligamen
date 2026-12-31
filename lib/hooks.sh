@@ -38,7 +38,8 @@ tell_what_was_left() {
   # "go on" takes one work: with more, the road for all of them is named too.
   if [ "$left" -gt 1 ]; then
     all=$("${AGENT}_typed" reopen)
-    offer="Say: $GO_ON for one. For all: $all, with new after a change of account."
+    ! "${AGENT}_successor" any >/dev/null || all="$all, with new after a change of account"
+    offer="Say: $GO_ON for one, or say that it is finished. For all: $all."
   fi
   printf '{"systemMessage":"%s %s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s When the person says to go on, or that it is finished: skill ligamen:continue."}}\n' "$said" "$offer" "$said"
 }

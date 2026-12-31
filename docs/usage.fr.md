@@ -56,7 +56,7 @@ une erreur, en attente d’une tâche, planifiée ou non, mis en pause, ou repri
 nomme aussi `/ligamen:reopen`. Une conversation que vous reprenez depuis un autre dossier est proposée dans les deux
 projets.
 
-Une conversation fermée après sa réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
+Une conversation qui a fini sur une réponse passe pour finie et n’est pas proposée, sinon chacune de celles que vous avez
 fermées le serait. Mettez-la en pause avant de la fermer. Sinon, demandez à la nouvelle de la continuer : à votre
 demande, son agent lance `ligamen list finished`, qui montre les 20 écrites en dernier et dit combien il y en a
 d’autres, et `/ligamen:continue <id>` en reprend une. Une conversation à qui rien n’a été envoyé
@@ -65,10 +65,10 @@ n’est dans aucune des deux listes, et celle dont une autre a repris le travail
 ## Les rouvrir
 
 `/ligamen:reopen` rouvre les mêmes conversations, par leur identifiant. De chacune, il donne son nom et la ligne à coller
-dans un terminal, `claude --resume <id> "go on"`, après un `cd` quand son dossier n’est pas celui de la fenêtre. Dans
+dans un terminal, `claude --resume <id> "go on"`, après un `cd` vers son dossier. Dans
 VS Code, il ouvre aussi un onglet, `go on` déjà écrit, pour celle qui est fermée et du dossier de la fenêtre. La ligne
 demande la commande `claude`, que l’extension VS Code n’ajoute pas : voir
-[son installation](https://code.claude.com/docs/en/setup). Il finit en nommant les conversations fermées après une
+[son installation](https://code.claude.com/docs/en/setup). Il finit en nommant les conversations qui ont fini sur une
 réponse, les 5 écrites en dernier, chacune avec quoi taper pour la continuer. `/ligamen:continue` est pour celle qui est
 trop grosse pour être relue, ou refusée. [Après un changement de compte](#après-un-changement-de-compte), les inachevées
 s’ouvrent plutôt comme des neuves.
@@ -111,7 +111,7 @@ chaque projet (dans VS Code, « Close All Editors » ferme d’un coup les ongle
 Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
 `/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
 plus. Là où aucun onglet ne s’ouvre, collez dans un terminal la ligne donnée pour elle,
-`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt. Les conversations fermées après une réponse ne
+`claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt. Les conversations qui ont fini sur une réponse ne
 sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord.
 
 - Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
@@ -241,4 +241,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 1502fc8d37b7 -->
+<!-- From docs/usage.md, ff0d5069673c -->

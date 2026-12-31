@@ -143,7 +143,8 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   supprimé, est la ligne qui finit chaque réponse, et les skills disent seulement de la suivre.
 - **C’est la personne qui donne le départ.** Rien ne s’ouvre, ne se reprend ni ne s’envoie tout seul.
 - **C’est la même conversation qui est rouverte**, par son identifiant et par son propre agent, que `where` garde. Elle
-  a son historique : rien n’est repris. Sa ligne est toujours dite : un lien qui manque sa cible en démarre une neuve.
+  a son historique : rien n’est repris. Sa ligne est toujours dite, car un lien qui manque sa cible en démarre une neuve,
+  et passe d’abord dans son dossier : un travail est repris et gardé là où elle est collée.
   Celle qu’on ne sait pas fermée, ou dont une autre tient le travail, n’est pas rouverte. Aucune réservation n’est
   écrite pendant qu’une fenêtre démarre : VS Code montre l’onglet qui est là, et SessionStart note le processus.
 - **Après un changement de compte, une nouvelle conversation reprend chaque travail, sur la parole de la personne.**
@@ -240,4 +241,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ecc91eadd7cb -->
+<!-- From docs/architecture.md, 28c836b81fb0 -->

@@ -118,12 +118,6 @@ say_names() {
   }
 }
 
-# each_left <act>: runs it on each conversation with unfinished work.
-each_left() {
-  in_a_conversation || return
-  say_names say_or "$NONE_LEFT" left_here "$1"
-}
-
 # Said after the list, to who reads it: there is more than what is offered.
 tell_finished() {
   finished=$(($(finished_here one_id | wc -l)))
@@ -150,20 +144,13 @@ newest_finished() {
 }
 
 name_answered() {
-  printf '  %s: %s %s\n' "$(shown_name "$1")" "$("${AGENT}_typed" continue)" "$1"
-}
-
-# Nothing offers them: at a change of account they would be lost without a word.
-tell_answered() {
-  answered=$(newest_finished "$NAMED_ANSWERED" name_answered '  and %s more: ask to list them') || return
-  [ -z "$answered" ] ||
-    printf 'Ligamen: ended with an answer, not opened. To go on with one, type in a new window:\n%s\n' "$answered"
+  printf '  %s\n    %s %s\n' "$(shown_name "$1")" "$("${AGENT}_typed" continue)" "$1"
 }
 
 # act_list [finished]
 act_list() {
   case $#:${1:-} in
-    0:) each_left list_one && tell_finished ;;
+    0:) in_a_conversation && say_names say_or "$NONE_LEFT" left_here list_one && tell_finished ;;
     1:finished)
       in_a_conversation && say_names say_or "$NONE_FINISHED" newest_finished "$LISTED_FINISHED" list_finished_one \
         'ended with an answer before these and not shown: %s'
@@ -350,9 +337,8 @@ open_link() {
 open_tab() {
   if [ -z "$3" ]; then
     FATE='not opened: Ligamen starts no new one of its agent'
-  elif [ -z "$surface" ] || [ "$surface" = terminal ]; then
-    FATE=''
-    return 1
+  elif [ -z "$surface" ]; then
+    :
   elif link=$("${1}_link" "$surface" "$2" "$3"); [ -z "$link" ]; then
     FATE='not opened: no link opens it here'
   elif [ -n "$2" ] && [ "$FOLDER" != "$4" ]; then
@@ -383,29 +369,32 @@ reopen_one() {
     :same) tab=$1 new='' again=$GO_ON todo="send \"$GO_ON\"" ;;
     :new) tab='' new=$("${owner}_successor" "$1") again='' todo='press Enter' ;;
   esac
-  asked=
-  ! may_open "$opens" "$STATE" "$RUNS" "$HOLDER" || ! open_tab "$owner" "$tab" "${new:-$again}" "$2" "$todo" || asked=yes
+  how='paste each line in its own terminal'
+  ! may_open "$opens" "$STATE" "$RUNS" "$HOLDER" || ! open_tab "$owner" "$tab" "${new:-$again}" "$2" "$todo" ||
+    how='only where no tab opened, paste its line in a terminal'
   if [ -n "$HOLDER" ] && [ "$opens" = new ]; then
     how='for what it did since, type in a new window'
     line="$("${owner}_typed" continue) $1"
   else
-    how='paste each line in its own terminal'
-    [ -z "$asked" ] || how='only where no tab opened, paste its line in a terminal'
     [ -n "$WORD" ] || [ "$RUNS" = no ] || how="once it is closed, $how"
     [ -z "$new" ] || how="$how, where it starts work at once"
     if [ -n "$new" ]; then line=$("${owner}_resume" '' "$new"); else line=$("${owner}_resume" "$1" "$again"); fi
-    # Only where the folder is not that of this window, and is there.
-    [ "$FOLDER" = "$2" ] || [ ! -d "$FOLDER" ] || line="cd $(quoted "$(shown_folder)") && $line"
+    # A new terminal opens anywhere, and a work is taken and kept where it is pasted. What is tested is what is written.
+    folder=$(shown_folder)
+    [ ! -d "$folder" ] || line="cd $(quoted "$folder") && $line"
   fi
   said=${FATE:+$FATE${WORD:+: }}$WORD
   heading=${said:+$said; }$how
   printf '%s\t  %s (%s, %s)\n%s\t    %s\n' "$heading" "$(shown_name "$1")" "$HOW" "$(last_written "$1")" "$heading" "$line"
 }
 
+# Nothing offers those that ended with an answer: at a change of account they would be lost without a word.
 reopen_listed() {
   listed=$(say_or "$NONE_LEFT" left_here reopen_one) || return
   [ -z "$listed" ] || printf '%s\n' "$listed" | grouped
-  tell_answered
+  answered=$(newest_finished "$NAMED_ANSWERED" name_answered '  and %s more: ask to list them') || return
+  [ -z "$answered" ] ||
+    printf 'Ligamen: ended with an answer, not opened. To go on with one, close it if it is still open, then type in a new window:\n%s\n' "$answered"
 }
 
 # act_reopen [surface] [new]: says of each conversation of this project with unfinished work the line that opens that
@@ -413,14 +402,10 @@ reopen_listed() {
 # names those that ended with an answer. Sets surface and opens for reopen_one, which is given two arguments only.
 act_reopen() {
   [ "${1:-}" != new ] || set -- '' "$@"
-  surface=${1:-}
-  shape=$#:${2:-}
-  is_surface "$surface" || shape=refused
-  case $shape in
-    0: | 1:) opens=same ;;
-    2:new) opens=new ;;
-    *) fail 'ligamen reopen takes a surface, then new' || return ;;
-  esac
+  surface=${1:-} opens=${2:-same}
+  [ "$surface" != terminal ] || surface=
+  case $#:$opens in [01]:same | 2:new) is_surface "$surface" ;; *) false ;; esac ||
+    fail 'ligamen reopen takes a surface, then new' || return
   in_a_conversation || return
   say_names reopen_listed
 }

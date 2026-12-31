@@ -38,9 +38,9 @@ is_agent() {
   return 1
 }
 
-# A terminal, where no link opens one, or one that an agent has a link for.
+# None, or one that an agent has a link for.
 is_surface() {
-  case $1 in '' | terminal) return 0 ;; esac
+  [ -n "$1" ] || return 0
   for one in $AGENTS; do
     ! "${one}_link" "$1" id prompt >/dev/null || return 0
   done

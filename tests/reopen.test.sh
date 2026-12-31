@@ -11,10 +11,10 @@ here_not='Not opened here: it belongs to another folder; paste each line in its 
 link() { printf 'vscode://anthropic.claude-code/open?session=%s&prompt=%%67%%6f%%20%%6f%%6e' "$1"; }
 # reopened [surface]: what reopen says, without the times.
 reopened() { as d reopen "${1:-vscode}" 2>/dev/null | sed 's/, last written [^)]*//'; }
-# line <id>: what is pasted to open it, under its name.
-line() { printf '    claude --resume %s "go on"' "$1"; }
-# into <folder>: what a line for another folder begins with, written by another hand than the program's.
+# into <folder>: what a line begins with, written by another hand than the program's.
 into() { printf "cd '%s' && " "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
+# line <id>: what is pasted to open a work of the project, under its name.
+line() { printf '    %sclaude --resume %s "go on"' "$(into "$base/project")" "$1"; }
 
 part 'two that were paused'
 add_worktree "$base/tree"
@@ -73,7 +73,7 @@ check 'a link opens only what is of the folder of the window' is "$(within "$bas
 within "$base/tree" ended pause u TREE >/dev/null
 check 'one not asked to open says nothing of a link, after one that was' is "$(within "$base/tree" as t reopen vscode 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "$asked_head
   Name: TREE (paused)
-$(line u)
+    $(into "$base/tree")claude --resume u \"go on\"
 $here_not
   Name: POEMS (paused)
     $(into "$base/project")claude --resume a \"go on\"$(link u)"
@@ -81,7 +81,7 @@ rm -r "$store/u"
 sed -i.bak '2s/$/ gone/' "$store/a/where" && rm "$store/a/where.bak"
 check 'one whose folder is gone is pasted where the person stands' is "$(reopened)" "$here_not
   Name: POEMS (paused)
-$(line a)"
+    claude --resume a \"go on\""
 # Taken over, then used again: what it held is elsewhere.
 as d take a >/dev/null
 fail_at a
@@ -106,8 +106,9 @@ check 'cut again, it is offered again' holds "$(reopened)" 'cut in the middle of
 start c resume >/dev/null
 finish c
 event c SessionEnd
-check 'and once it has answered, it is only named' is "$(reopened)" 'Ligamen: ended with an answer, not opened. To go on with one, type in a new window:
-  no name: /ligamen:continue c'
+check 'and once it has answered, it is only named' is "$(reopened)" 'Ligamen: ended with an answer, not opened. To go on with one, close it if it is still open, then type in a new window:
+  no name
+    /ligamen:continue c'
 rm -f "$base/links"
 
 part 'what cannot be told of a process is unknown, never ended: who asks does not see its own agent, as in a sandbox'
@@ -135,7 +136,7 @@ mv "$base/$opener" "$base/bin/$opener"
 
 part 'after a change of account: each opens as a new one that takes its work'
 # successor <id>: the line that starts it. percent <text>: as a link holds it, written by another hand than the program's.
-successor() { printf '    claude "/ligamen:continue %s stopped"' "$1"; }
+successor() { printf '    %sclaude "/ligamen:continue %s stopped"' "$(into "$base/project")" "$1"; }
 percent() { python3 -c 'import sys; print("".join("%%%02x" % byte for byte in sys.argv[1].encode()))' "$1"; }
 tab() { printf 'vscode://anthropic.claude-code/open?prompt=%s' "$(percent "/ligamen:continue $1 stopped")"; }
 anew() { as d reopen "$@" 2>/dev/null | sed 's/, last written [^)]*//'; }
@@ -174,7 +175,9 @@ check 'one that is open and waits for the person is named' is "$(anew vscode new
   Name: POEMS (paused)
 $(successor a)"
 fail_at a
-check 'one that is open after a turn that failed is opened, and said to be open' holds "$(anew vscode new)" 'press Enter in each tab: the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset;'
+check 'one that is open after a turn that failed is opened, and said to be open' is "$(anew vscode new)" "Asked to open: press Enter in each tab: the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset; only where no tab opened, paste its line in a terminal, $at_once:
+  Name: POEMS (stopped by an error)
+$(successor a)"
 check 'as a new one, never by its id' is "$(opened)" "$(tab a)"
 afresh
 odd="$base/tree o'ne \$x"
@@ -204,19 +207,21 @@ turn() { say "$1" "$2" >/dev/null && finish "$1"; }
 answered() { ended turn "$1" "$2" && touch -t "$(days_ago "$3")" "$store/$1"; }
 ended pause a POEMS >/dev/null
 start d >/dev/null
-heading='Ligamen: ended with an answer, not opened. To go on with one, type in a new window:'
+heading='Ligamen: ended with an answer, not opened. To go on with one, close it if it is still open, then type in a new window:'
 check 'none, nothing is said' lacks "$(anew new)" 'ended with an answer'
 answered b 'Step one done' 2
 check 'one is named after what is opened, by its name and its id' is "$(anew new)" "$pasted
   Name: POEMS (paused)
 $(successor a)
 $heading
-  first words: Step one done: /ligamen:continue b"
+  first words: Step one done
+    /ligamen:continue b"
 check 'and nothing of it opens' lacks "$(anew vscode new >/dev/null; opened)" "$(tab b)"
 rm -r "$store/a"
 check 'named too when nothing has unfinished work, and said to be data' is "$(as d reopen new 2>&1)" "$(program NONE_LEFT)
 $heading
-  first words: Step one done: /ligamen:continue b
+  first words: Step one done
+    /ligamen:continue b
 $(program NAME_RULE)"
 n=3
 for id in c e f g h i; do
@@ -224,11 +229,16 @@ for id in c e f g h i; do
   n=$((n + 1))
 done
 check 'the newest few, and how many more there are' is "$(anew new)" "$heading
-  first words: Step one done: /ligamen:continue b
-  first words: work c: /ligamen:continue c
-  first words: work e: /ligamen:continue e
-  first words: work f: /ligamen:continue f
-  first words: work g: /ligamen:continue g
+  first words: Step one done
+    /ligamen:continue b
+  first words: work c
+    /ligamen:continue c
+  first words: work e
+    /ligamen:continue e
+  first words: work f
+    /ligamen:continue f
+  first words: work g
+    /ligamen:continue g
   and 2 more: ask to list them"
 as d take b >/dev/null
 check 'one whose work another holds is not named' lacks "$(as z reopen new 2>/dev/null)" 'continue b'

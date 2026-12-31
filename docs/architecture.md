@@ -128,7 +128,8 @@ holds its table. What ended with an answer and promised nothing is what the same
   stopping, and for what may be removed, is the line that ends every answer, and the skills only say to follow it.
 - **The person says go.** Nothing is opened, taken over or sent by itself.
 - **The same conversation is opened again**, by its id and its own agent, which `where` holds. It keeps its history, so
-  nothing is taken over. Its line is always said: a link that misses starts a fresh one. One not known to be closed, or
+  nothing is taken over. Its line is always said, since a link that misses starts a fresh one, and goes to its
+  folder first: a work is taken and kept where it is pasted. One not known to be closed, or
   whose work another holds, is not opened. No claim is written while a window starts: VS Code shows the tab that is
   there, and SessionStart records the process.
 - **After a change of account, a new conversation takes each work, on the person's word.** Claude Code may then not go

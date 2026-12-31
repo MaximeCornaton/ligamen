@@ -117,12 +117,9 @@ quoted() {
 
 # grouped: of lines "heading<tab>line", each heading once, with a capital, then its lines, in the order first met.
 grouped() {
-  LC_ALL=C awk '
-    { tab = index($0, "\t"); heading = substr($0, 1, tab - 1) }
-    !(heading in lines) { order[++n] = heading }
-    { lines[heading] = lines[heading] substr($0, tab + 1) "\n" }
-    END {
-      for (at = 1; at <= n; at++)
-        printf "%s%s:\n%s", toupper(substr(order[at], 1, 1)), substr(order[at], 2), lines[order[at]]
-    }'
+  LC_ALL=C awk -F '\t' '
+    !($1 in lines) { order[++n] = $1 }
+    { lines[$1] = lines[$1] substr($0, length($1) + 2) "\n" }
+    END { for (at = 1; at <= n; at++)
+      printf "%s%s:\n%s", toupper(substr(order[at], 1, 1)), substr(order[at], 2), lines[order[at]] }'
 }

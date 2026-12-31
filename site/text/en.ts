@@ -23,7 +23,7 @@ export const en: Words = {
   quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: `Usage limit reached? Sign in to another account (/login), close the old windows, open one, type ${REOPEN} new, press Enter in each tab.`,
+    lead: `A plugin that keeps your work: install it before the limit. Then /login, close all, open one, ${REOPEN} new, Enter.`,
     on: "For *Claude Code*, on macOS and Linux.",
   },
   how: {
@@ -63,7 +63,7 @@ export const en: Words = {
       ],
       [
         "It tells you",
-        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One closed after its answer is not offered, but can be asked for.",
+        "A conversation opened in the same project says that work was left: a turn cut short, an error, a pause. One that ended with an answer is not offered, but can be asked for.",
       ],
       [
         "It goes on",

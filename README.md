@@ -10,9 +10,11 @@ A new conversation takes the work over.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a> · <a href="README.fr.md">Français</a>
 </p>
 
-**Usage limit reached, and another account to go on with?** Sign in to it (`/login`; in VS Code, "Switch account" in the
-`/` menu), close the old windows ("Close All Editors" in VS Code), open one on your project, type `/ligamen:reopen new`
-there, then press Enter in each tab. In a terminal, it gives a line to paste for each. One window for each project.
+**Usage limit reached, and another account to go on with?** Ligamen, a plugin of Claude Code that keeps where each
+conversation is, has to be [installed](#install) before the limit. Then sign in to the other account (`/login`; in VS
+Code, "Switch account" in the `/` menu), close the old windows ("Close All Editors" in VS Code), open one on your
+project, type `/ligamen:reopen new` there and press Enter in each tab. In a terminal, it gives a line to paste for each.
+One window for each project.
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On “go on” it takes the work over, reads what was kept, checks the files and git, and finishes it (made-up task, Ligamen's real words, sped up)."></p>
 
@@ -50,12 +52,12 @@ conversation that it keeps. To try it: `/ligamen:pause`, close that conversation
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. After a change of account, add `new`: each opens as a new one that takes its work over. Those closed after an answer are named, not opened. |
+| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. After a change of account, add `new`: each opens as a new one that takes its work over. Those that ended with an answer are named, not opened. |
 | `/ligamen:continue` | For one too large to open again, or refused: a new conversation takes the work over, reads what was kept of it and checks it. Close the earlier one first: two must not do the same work. |
 
-A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close
-after its answer is read as finished and not offered: pause it first, or ask a new one to continue it, which can list
-those. See [What is offered](docs/usage.md#what-is-offered).
+A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that ended
+with an answer is read as finished and not offered: pause it before you close it, or ask a new one to continue it, which
+can list those. See [What is offered](docs/usage.md#what-is-offered).
 
 ## Where it works
 

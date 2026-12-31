@@ -51,7 +51,7 @@ A new conversation of the same project is told of the work that was left: cut be
 waiting for a task or a scheduled job, paused, or taken over and not ended. With more than one, it also names
 `/ligamen:reopen`. A conversation that you resume from another folder is offered in both projects.
 
-A conversation closed after its answer is read as finished and is not offered, or every one you ever closed would be.
+A conversation that ended with an answer is read as finished and is not offered, or every one you ever closed would be.
 Pause it before you close it. If you did not, ask the new one to continue it: asked to, its agent runs
 `ligamen list finished`, which shows the 20 last written and says how many more there are, and
 `/ligamen:continue <id>` takes one. A conversation that was never sent a message is in neither list, and one whose
@@ -60,10 +60,10 @@ work another conversation took is not among the finished.
 ## Opening them again
 
 `/ligamen:reopen` opens again the same conversations, by their id. Of each it gives its name and the line to paste in a
-terminal, `claude --resume <id> "go on"`, after a `cd` where its folder is not that of the window. In VS Code it also
+terminal, `claude --resume <id> "go on"`, after a `cd` to its folder. In VS Code it also
 opens a tab, with `go on` written, for one that is closed and of the folder of the window. The line needs the `claude`
 command, which the VS Code extension does not add: see [its setup](https://code.claude.com/docs/en/setup). It ends by
-naming the conversations closed after an answer, the 5 last written, each with what to type to go on with it.
+naming the conversations that ended with an answer, the 5 last written, each with what to type to go on with it.
 `/ligamen:continue` is for one too large to read again, or refused. [After a change of
 account](#after-a-change-of-account), the unfinished ones open as new ones instead.
 
@@ -104,7 +104,7 @@ the tabs of a window at once):
 Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
 written there and not sent, and your Enter is your word that the old one goes on no more. Where no tab opens, paste the
 line given for it in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once. Conversations
-closed after an answer are not opened: the reply ends by naming them, the newest first.
+that ended with an answer are not opened: the reply ends by naming them, the newest first.
 
 - One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
   before you press Enter. At a usage limit it goes on by itself at the reset.

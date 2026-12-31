@@ -10,10 +10,11 @@ Une nouvelle conversation reprend le travail.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>Voir comment ça marche</b></a> · <a href="README.md">English</a>
 </p>
 
-**Limite d’usage atteinte, et un autre compte pour continuer ?** Connectez-vous-y (`/login` ; dans VS Code, « Switch
-account » dans le menu `/`), fermez les anciennes fenêtres (« Close All Editors » dans VS Code), ouvrez-en une sur votre
-projet, tapez-y `/ligamen:reopen new`, puis appuyez sur Entrée dans chaque onglet. Dans un terminal, il donne une ligne à
-coller pour chacune. Une fenêtre par projet.
+**Limite d’usage atteinte, et un autre compte pour continuer ?** Ligamen, un plugin de Claude Code qui garde où en est
+chaque conversation, doit être [installé](#installer) avant la limite. Ensuite, connectez-vous à l’autre compte
+(`/login` ; dans VS Code, « Switch account » dans le menu `/`), fermez les anciennes fenêtres (« Close All Editors » dans
+VS Code), ouvrez-en une sur votre projet, tapez-y `/ligamen:reopen new` et appuyez sur Entrée dans chaque onglet. Dans un
+terminal, il donne une ligne à coller pour chacune. Une fenêtre par projet.
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle reprend le travail, lit ce qui a été gardé, vérifie les fichiers et git, et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
 
@@ -53,11 +54,11 @@ puis ouvrez-en une nouvelle et dites « continue ».
 | Vous tapez | Ce qui se passe |
 | :- | :- |
 | `/ligamen:pause` | L’agent amène le travail à un point sûr, cherche les programmes qu’il a laissés tourner, et écrit une note : le but, le plan, la suite. Vous pouvez fermer la conversation. |
-| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « go on » dans chacune. Après un changement de compte, ajoutez `new` : chacune s’ouvre comme une neuve qui reprend son travail. Celles fermées après une réponse sont nommées, pas ouvertes. |
+| `/ligamen:reopen` | Chaque conversation du projet dont le travail n’est pas fini se rouvre, la même. Vous envoyez « go on » dans chacune. Après un changement de compte, ajoutez `new` : chacune s’ouvre comme une neuve qui reprend son travail. Celles qui ont fini sur une réponse sont nommées, pas ouvertes. |
 | `/ligamen:continue` | Pour celle qui est trop grosse pour être rouverte, ou refusée : une nouvelle conversation reprend le travail, lit ce qui en a été gardé et le vérifie. Fermez d’abord la précédente : deux conversations ne doivent pas faire le même travail. |
 
-Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Une
-conversation que vous fermez après sa réponse passe pour finie et n’est pas proposée : mettez-la en pause d’abord, ou
+Une conversation coupée n’a pas besoin de pause : vos demandes et sa dernière réponse sont gardées à chaque tour. Celle
+qui a fini sur une réponse passe pour finie et n’est pas proposée : mettez-la en pause avant de la fermer, ou
 demandez à une nouvelle de la continuer, qui peut les lister. Voir [Ce qui est proposé](docs/usage.fr.md#ce-qui-est-proposé).
 
 ## Où ça marche
@@ -100,4 +101,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, af3d87e0932c -->
+<!-- From README.md, dce1942ca31f -->

@@ -104,12 +104,13 @@ codex_pause x VERSES >/dev/null
 codex_end x
 start d >/dev/null
 check 'a Codex conversation asked from Claude Code gives the line of Codex' holds "$(as d reopen vscode 2>/dev/null)" 'Not opened: no link opens it here; paste each line in its own terminal:'
-check 'and it is that of Codex' holds "$(as d reopen vscode 2>/dev/null)" '    codex resume x'
+there="    cd '$(printf %s "$base/project" | sed "s/'/'\\\\''/g")' && "
+check 'and it is that of Codex' holds "$(as d reopen vscode 2>/dev/null)" "${there}codex resume x"
 check 'and no tab of VS Code' is "$(opened)" ''
-check 'to open it as a new one, its line is all' is "$(as d reopen vscode new 2>/dev/null | sed -n '$p')$(opened)" '    codex resume x'
-check 'nor in the Codex app, which is told why' is "$(codex_start k >/dev/null && in_codex k reopen app new 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" 'Not opened: Ligamen starts no new one of its agent; paste each line in its own terminal:
+check 'to open it as a new one, its line is all' is "$(as d reopen vscode new 2>/dev/null | sed -n '$p')$(opened)" "${there}codex resume x"
+check 'nor in the Codex app, which is told why' is "$(codex_start k >/dev/null && in_codex k reopen app new 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" "Not opened: Ligamen starts no new one of its agent; paste each line in its own terminal:
   Name: VERSES (paused)
-    codex resume x'
+${there}codex resume x"
 codex_start k >/dev/null
 in_codex k reopen app >/dev/null 2>&1
 check 'the Codex app opens it' is "$(opened)" 'codex://threads/x'
@@ -123,6 +124,13 @@ sed -i.bak '$s/$/\
 claude codex/' "$store/a/where" && rm "$store/a/where.bak"
 check 'and so is one whose line names no agent' holds "$(as d reopen 2>&1)" 'claude --resume a'
 rm -f "$base/links"
+
+part 'what a new conversation of Codex is told of several works'
+codex_pause x VERSES >/dev/null
+codex_end x
+codex_pause y NOTES >/dev/null
+codex_end y
+check 'the skill that opens them all by its name, and no new ones, which Codex has not' holds "$(codex_start k)" 'Say: go on for one, or say that it is finished. For all: the skill ligamen:reopen."'
 
 part 'two agents, or none'
 pause a POEMS >/dev/null

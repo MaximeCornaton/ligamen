@@ -28,7 +28,7 @@ export const fr: Words = {
   quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: `Limite d’usage atteinte\u00a0? Connectez-vous à un autre compte (/login), fermez les anciennes fenêtres, ouvrez-en une, tapez ${REOPEN} new, puis Entrée dans chaque onglet.`,
+    lead: `Un plugin qui garde votre travail, à installer avant la limite. Puis /login, fermez tout, ouvrez une fenêtre, ${REOPEN} new, Entrée.`,
     on: "Pour *Claude Code*, sur macOS et Linux.",
   },
   how: {
@@ -68,7 +68,7 @@ export const fr: Words = {
       ],
       [
         "Il vous prévient",
-        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Une conversation fermée après sa réponse n’est pas proposée, mais peut être demandée.",
+        "Une conversation ouverte dans le même projet dit qu’un travail a été laissé\u00a0: tour coupé, erreur, pause. Celle qui a fini sur une réponse n’est pas proposée, mais peut être demandée.",
       ],
       [
         "Ça repart",
