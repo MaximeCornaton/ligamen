@@ -6,6 +6,7 @@
 #   state                one word, see state_after
 #   note.md              what its agent wrote when it paused
 #   asked/<seconds>.<pid>  a message as the agent sent it
+#   opener               the last message that only asked to open others again, kept apart: it is no work
 #   finished.<seconds>.<pid>/  what was asked/, once its work was said finished
 #   <event>.json         the last input of that hook, as the agent sent it. Before 0.8.0, that of
 #                        UserPromptSubmit was the one message kept: it is read as one of asked/
@@ -16,6 +17,7 @@ unset TAKEN
 FIRST_KEPT=
 KEPT_DAYS=30
 ASKED=asked
+OPENER=opener
 FINISHED=finished
 ASKED_BEFORE=UserPromptSubmit.json
 UNREAD='[cannot be read]'
@@ -80,20 +82,6 @@ unfinished() {
   names=$(asked "$1") || return
   [ -z "$names" ] || printf '%s\n' "$names" |
     LC_ALL=C awk -v since="${2:-0}" "$AWK_PATH"'!set_aside($0) && age($0) + 0 >= since + 0'
-}
-
-# all_said <id> <test>: whether it keeps messages of its own that no `finish` set aside, and the test holds for every
-# one. It starts no process and stops at the first that fails it: a list asks for each conversation.
-all_said() {
-  all=1
-  for file in "$STORE/$1/$ASKED"/* "$STORE/$1/$ASKED_BEFORE"; do
-    [ -f "$file" ] || continue
-    said=
-    IFS= read -r said 2>/dev/null <"$file"
-    "$2" "$said" || return
-    all=0
-  done
-  return "$all"
 }
 
 # What an awk program reads of a message: every line of its file, a space before each, or that it cannot be read.

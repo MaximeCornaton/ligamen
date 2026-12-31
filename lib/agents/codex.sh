@@ -41,7 +41,6 @@ codex_resume() {
 
 # By its name, since no page of Codex says what is typed.
 codex_typed() { printf 'the skill ligamen:%s\n' "$1"; }
-codex_reopens() { :; }
 
 # None, by design: a conversation of Codex gets its own line only. A link of its app writes a prompt in a new chat,
 # codex://threads/new?prompt= of https://learn.chatgpt.com/docs/reference/commands.md, but that a skill written there

@@ -11,7 +11,6 @@
 #                            where the agent documents that. An empty id, given only where _successor answers,
 #                            is for the line that starts a new one
 #   <name>_typed <skill>     what a person types to run that skill of Ligamen there
-#   <name>_reopens           how a message begins that runs the skill reopen, one word. Nothing where no page says it
 #   <name>_successor <id>    the prompt that a new conversation is given to take that work. False when none can be
 #   <name>_link <surface> <id> <prompt>  the link that opens that same conversation there, its prompt written and
 #                            not sent where the link can. An empty id, given only where _successor answers, is
@@ -51,11 +50,6 @@ is_surface() {
 # Of every agent: a message does not say which one it was sent to, and what is kept is read from any shell.
 relayed() {
   for one in $AGENTS; do "${one}_relayed"; done
-}
-
-# The same for reopen.
-reopens() {
-  for one in $AGENTS; do "${one}_reopens"; done
 }
 
 # encoded <text>: every byte percent-encoded, which any part of a link accepts.

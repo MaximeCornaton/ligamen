@@ -76,7 +76,7 @@ work_name() {
   if [ -n "$NOTED" ]; then
     from "$NOTED" note.md head -n 1
   else
-    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(relayed; reopens)" "$NAME_TRIES" 2>/dev/null)
+    words=$(named_by "$1" "$PROMPT_FIELD" "$NAME_BYTES" "$(relayed)" "$NAME_TRIES" 2>/dev/null)
     [ -z "$words" ] || printf 'first words: %s\n' "$words"
   fi | plain
 }

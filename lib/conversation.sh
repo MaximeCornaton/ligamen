@@ -14,23 +14,18 @@ is_id() {
 
 # What the text of a message follows in the input of the hook.
 PROMPT_FIELD='"prompt":"'
-# What `reopens` says, asked once.
-REOPENS=
 
-# only_reopens <input of a message>: whether the person only asked there to have conversations opened again: that
-# command, with one word for the place and new at most. Anything more, or written otherwise, is work.
-only_reopens() {
-  : "${REOPENS:=$(reopens)}"
-  for typed in $REOPENS; do
-    case $1 in *"$PROMPT_FIELD$typed"*) ;; *) continue ;; esac
-    rest=${1#*"$PROMPT_FIELD$typed"}
-    rest=${rest%%\"*}
-    case ${rest% new} in
-      '') return 0 ;;
-      ' '*[!a-z]*) ;;
-      ' '?*) return 0 ;;
-    esac
-  done
+# only_opens <input of a message> <the command that opens others again>: whether the message is that command, with one
+# word for the place and new at most. Anything more, or written otherwise, is work.
+only_opens() {
+  case $1 in *"$PROMPT_FIELD$2"*) ;; *) return 1 ;; esac
+  rest=${1#*"$PROMPT_FIELD$2"}
+  rest=${rest%%\"*}
+  case ${rest% new} in
+    '') return 0 ;;
+    ' '*[!a-z]*) return 1 ;;
+    ' '?*) return 0 ;;
+  esac
   return 1
 }
 
@@ -324,22 +319,22 @@ here() {
   done
 }
 
-# holds_no_work <id>: whether of the conversation looked at nothing is left but that it opened others: no note, nothing
-# taken over, nothing it waits for, and no other message.
-holds_no_work() {
-  [ "$PROMISE" = none ] && [ "$STATE" != waiting ] && all_said "$1" only_reopens
+# Whether the conversation looked at only opened others again: it holds no message of work, no note and nothing taken
+# over, and waits for nothing.
+only_opened() {
+  has "$1" "$OPENER" && ! has_messages "$1" && [ "$PROMISE" = none ] && [ "$STATE" != waiting ]
 }
 
 was_left() {
   how_left "$1"
-  [ -n "$HOW" ] && ! holds_no_work "$1"
+  [ -n "$HOW" ] && ! only_opened "$1"
 }
 
 # Ended with an answer: not left even once closed, by the same rule, so never offered. One whose work another holds
 # cannot be taken, so it is not one of them. It starts no process: whether it is still open is asked by who shows it.
 was_finished() {
   left_as "$STATE" no "$PROMISE"
-  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" && ! holds_no_work "$1" || return
+  [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
   holder_of "$1"
   [ -z "$HOLDER" ] && HOW=answered
 }

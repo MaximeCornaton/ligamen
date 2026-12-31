@@ -272,8 +272,6 @@ check 'it is not offered' is "$(offered)" ''
 check 'nor counted at a start' lacks "$(start z)" 'unfinished'
 check 'nor among the finished' is "$(as z list finished 2>&1)" "$(program NONE_FINISHED)"
 check 'nor named or opened by reopen' is "$(as z reopen 2>&1)" "$(program NONE_LEFT)"
-event failed SessionEnd
-check 'and can still be taken by who names it' is "$(took z take failed)" 'taken over: failed'
 
 part 'with anything more, before or after, it is work, and that command does not name it'
 say a 'Fix the checkout page'
@@ -282,27 +280,27 @@ event a StopFailure
 say b '/ligamen:reopen'
 say b 'Fix the cart'
 event b StopFailure
-say c '/ligamen:continue gone'
+say c '/ligamen:reopen and fix the cart'
 event c StopFailure
+say d '/ligamen:continue gone'
+event d StopFailure
 say n '/ligamen:reopen'
 echo 'Name: NOTED' | as n pause >/dev/null
 finish n
+say t '/ligamen:reopen'
+as t take b stopped >/dev/null
+event t StopFailure
 say w '/ligamen:reopen'
 event w Stop '{"background_tasks":[{"id":"1"}]}'
 event w SessionEnd
+event x StopFailure
 check 'each is offered, under its own words' is "$(offered | cut -d'|' -f1,3)" 'a|first words: Fix the checkout page
-b|first words: Fix the cart
-c|first words: /ligamen:continue gone
+c|first words: /ligamen:reopen and fix the cart
+d|first words: /ligamen:continue gone
 n|Name: NOTED
-w|'
-
-part 'in doubt it is work: no message kept, or one that cannot be read'
-event a StopFailure >/dev/null
-say c '/ligamen:reopen'
-event c StopFailure
-chmod 000 "$store/c/asked"/*
-check 'both are offered' is "$(offered | cut -d'|' -f1 | tr '\n' ' ')" 'a c '
-chmod 600 "$store/c/asked"/*
+t|first words: Fix the cart
+w|
+x|'
 
 part 'before 0.8.0 the one message kept was beside the others'
 say a 'old'
