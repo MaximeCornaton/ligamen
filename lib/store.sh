@@ -195,6 +195,11 @@ shown_store() {
   printf '%s/%s\n' '~' "${STORE##*/}"
 }
 
+# Asked before anything is read: what cannot be read would look the same as nothing kept. It starts no process.
+can_be_read() {
+  [ ! -e "$STORE" ] || { [ -d "$STORE" ] && [ -r "$STORE" ] && [ -x "$STORE" ]; } || fail "$(shown_store) cannot be read"
+}
+
 # Whether any conversation is kept with the place of its work. It starts no process.
 holds_work() {
   for one in "$STORE"/*/where; do

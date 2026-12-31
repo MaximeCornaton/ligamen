@@ -226,6 +226,9 @@ fi
 check 'nor without the process of the agent' ends "Ligamen: $refused" "$(CLAUDE_CODE_SESSION_ID=$me "$SH" "$root/bin/ligamen" running 2>&1)"
 # As in a sandbox with processes of its own, where the list does not hold the agent that asks.
 check 'nor when the list of programs lacks it' by 99999999 cannot "$refused"
+chmod 300 "$store"
+check 'nor when what is kept cannot be read' cannot '~/.ligamen cannot be read'
+chmod 700 "$store"
 check 'it takes no argument' is "$(as "$me" running "$old" 2>&1)" 'Ligamen: ligamen running takes no argument: it is about this conversation and the work it holds'
 check 'what Codex leaves cannot be told' ends 'Ligamen: what this agent leaves running cannot be told' "$(CODEX_SESSION_ID=$me CODEX_THREAD_ID=$me "$SH" "$root/bin/ligamen" running 2>&1)"
 check 'no environment reaches a file' is "$(grep -rl from-the-environment "$store" "$base/project")" ''

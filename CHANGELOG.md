@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+- When its folder cannot be read, every command says so. They answered as if nothing was kept.
+- `/ligamen:continue` goes on with the conversation that took a work over only when the one asked for is not taken for
+  that reason.
+
 ## 0.12.0
 
 - `ligamen reopen [surface] new`, for [after a change of account](docs/usage.md#after-a-change-of-account), when Claude

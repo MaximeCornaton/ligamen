@@ -35,6 +35,19 @@ claude"
 check 'a paused one is not offered to itself' is "$(as a list 2>/dev/null)" ''
 none_left=$(program NONE_LEFT)
 check 'and is told that there is no other' is "$(as a list 2>&1)|$(as a reopen vscode 2>&1)" "$none_left|$none_left"
+chmod 300 "$store"
+unread='1
+Ligamen: ~/.ligamen cannot be read'
+for act in list 'list finished' 'reopen vscode' 'read e' 'take e' 'forget e' 'forget a'; do
+  # shellcheck disable=SC2086 # an act and its words
+  check "$act: what cannot be read is not said to be nothing" is "$(refused a $act)" "$unread"
+done
+check 'nor is it paused there' is "$(pause a NOWHERE 2>&1)" "${unread#??}"
+chmod 700 "$store"
+before=$(as a list 2>/dev/null; offered)
+printf '#!/bin/sh\n/bin/ls "$@"\n[ "$1" != -t ] || exit 1\n' >"$base/bin/ls" && chmod +x "$base/bin/ls"
+check 'one that goes while they are listed takes nothing from the list' is "$(as a list 2>/dev/null; offered)" "$before"
+rm "$base/bin/ls"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
 within "$base/other" ask f

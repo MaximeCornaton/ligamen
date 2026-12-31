@@ -113,7 +113,7 @@ plus. La ligne qui démarre une telle neuve dans un terminal est donnée aussi,
   quand la limite est levée.
 - Celle qui est encore ouverte pour une autre raison n’a pas d’onglet : fermez-la, puis servez-vous de sa ligne.
 - Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée. Pour ce
-  qu’elle a fait depuis, tapez `/ligamen:continue <id>` dans une nouvelle fenêtre.
+  que la première a fait depuis, tapez `/ligamen:continue` avec son propre identifiant dans une nouvelle fenêtre.
 - Une conversation de Codex n’a que sa propre ligne.
 
 Pour une conversation dont tout l’historique compte, il y a une autre voie : « Continue in a copy » de Claude Code. La
@@ -233,4 +233,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, eaba103a7035 -->
+<!-- From docs/usage.md, 4261ad8dc0f2 -->
