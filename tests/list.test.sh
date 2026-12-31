@@ -208,7 +208,13 @@ brought() {
   mkdir -p "$store/a/from.$1.$2/asked" && printf '{"prompt":"%s"}\n' "$3" >"$store/a/from.$1.$2/asked/7.1"
 }
 for one in f b e c g d h; do brought 5 "$one" "words of $one"; done
-check 'of messages that nothing else tells apart, the first by its path names it' is "$(offered | cut -d'|' -f3)" 'first words: words of b'
+# Read by name, then the other way round: no order of a file system, nor of awk, gives b twice by chance.
+find=$(command -v find)
+for order in '' -r; do
+  printf '#!/bin/sh\n"%s" "$@" | LC_ALL=C sort %s\n' "$find" "$order" >"$base/bin/find" && chmod +x "$base/bin/find"
+  check "of messages that nothing else tells apart, the first by its path names it (sort $order)" is "$(offered | cut -d'|' -f3)" 'first words: words of b'
+done
+rm "$base/bin/find"
 brought 4 unfinished 'words of an id'
 check 'an id that holds the word of what is finished sets nothing aside' is "$(offered | cut -d'|' -f3)" 'first words: words of an id'
 
