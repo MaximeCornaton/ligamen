@@ -104,7 +104,9 @@ told() (
 # a `forget` of 0.7.0 left it where it was, beside the messages of a later work. A list asks for each work: one find
 # and one awk, however many messages there are.
 named_by() (
-  cd "${STORE:?}/${1:?}" && names=$(found) && [ -n "$names" ] || exit 0
+  cd "${STORE:?}/${1:?}" || exit 0
+  names=$(found) || exit 0
+  [ -n "$names" ] || exit 0
   printf '%s\n' "$names" | LC_ALL=C awk -v field="$2" -v bytes="$3" -v starts="$4" -v tries="$5" \
     -v before="$ASKED_BEFORE" -v unread="$UNREAD" "$AWK_AGE$AWK_SAID$AWK_MESSAGE$AWK_NAME"'
       {
