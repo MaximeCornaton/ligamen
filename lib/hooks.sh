@@ -37,7 +37,7 @@ drop_process() {
 
 # Said to the person, who alone decides, and to the agent, which does not know what "go on" means.
 tell_what_was_left() {
-  left=$(($(left_here one_id | wc -l)))
+  left=$(($(here was_left one_id | wc -l)))
   [ "$left" -ne 0 ] || return 0
   said="Ligamen: unfinished work of earlier conversations in this project: $left."
   offer="Say: $GO_ON, or say that it is finished."

@@ -177,9 +177,10 @@ $(successor p)
 $(successor a)"
 rm -r "$store/p" "$store/a/process.none"
 start a resume >/dev/null
-check 'one that is open and waits for the person is named' is "$(anew vscode new)$(opened)" "Not opened: it is still open: close it first, or if it stays open after a /clear, close the window where that was typed, and go on from another; $then_pasted
-  Name: POEMS (paused)
-$(successor a)"
+# The one line of those that are open and not moved, over their names.
+later='Still open, so not moved. One of the old account: close it, then run this again:'
+check 'one that is paused and open is only named' is "$(anew vscode new)$(opened)" "$later
+  Name: POEMS"
 fail_at a
 check 'one that is open after a turn that failed is opened, and said to be open' is "$(anew vscode new)" "Asked to open: press Enter in each tab: the old one is still open, and is to be closed first: at a usage limit it goes on by itself at the reset; only where no tab opened, paste its line in a terminal, $at_once:
   Name: POEMS (stopped by an error)
@@ -248,5 +249,44 @@ check 'the newest few, and how many more there are' is "$(anew new)" "$heading
   and 2 more: ask to list them"
 as d take b >/dev/null
 check 'one whose work another holds is not named' lacks "$(as z reopen new 2>/dev/null)" 'continue b'
+
+part 'with new, what is open and would be left once closed is named, though it cannot be taken'
+start d >/dev/null
+say d 'the one that asks'
+say a 'refactor the cart'
+check 'one at its turn' is "$(anew vscode new)$(opened)" "$later
+  first words: refactor the cart"
+check 'not without new' is "$(anew)" ''
+check 'where it is not said that nothing is unfinished, only of those that are closed' is "$(as d reopen 2>&1)|$(as d list 2>&1)" "$(program NONE_LEFT)|$(program NONE_LEFT)"
+check 'in those words' holds "$(program NONE_LEFT)" 'no closed conversation'
+event a Stop '{"session_crons":[{"id":"1"}]}'
+check 'one that waits for a job' is "$(anew new)" "$later
+  first words: refactor the cart"
+finish a
+check 'not one that only answered, which is named with those' lacks "$(anew new)" "$later"
+afresh
+say a /ligamen:reopen
+check 'nor one that was only asked to open others' is "$(anew new)" ''
+
+part 'a second reopen with new, while the new ones work'
+ended pause a POEMS >/dev/null
+ended fail_at b
+start d >/dev/null
+anew vscode new >/dev/null
+rm "$base/links"
+# Each tab: its Enter pressed, and the work taken.
+ask s >/dev/null
+as s take a stopped >/dev/null
+ask t >/dev/null
+as t take b stopped >/dev/null
+second() { anew vscode new | LC_ALL=C sort; }
+both=$(printf '%s\n  Name: POEMS\n  no name\n' "$later" | LC_ALL=C sort)
+check 'at work, they are named as open and nothing else is said of them' is "$(second)" "$both"
+check 'and nothing opens' is "$(opened)" ''
+finish s
+finish t
+check 'nor once they have answered' is "$(second)$(opened)" "$both"
+pause s VERSES >/dev/null
+check 'nor after a pause, which gives no line to paste' is "$(second | grep -c 'claude')$(opened)" 0
 
 done_testing

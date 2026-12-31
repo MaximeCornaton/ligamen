@@ -56,14 +56,16 @@ said_in() { tr '\n' ' ' <"$1" | tr -s ' ' | grep -qF -e "$2"; }
 while IFS='|' read -r page words; do
   check "$page says what the code does: $words" said_in "$page" "$words"
 done <<TABLE
-docs/usage.md|1. Close the old windows. 2. Open one new window on your project. 3. Type \`/ligamen:reopen new\` there. 4. Press Enter in each tab that opens.
-docs/usage.fr.md|1. Fermez les anciennes fenêtres. 2. Ouvrez une seule nouvelle fenêtre sur votre projet. 3. Tapez-y \`/ligamen:reopen new\`. 4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+docs/usage.md|Once, whatever the number of projects: 1. Sign in to the other account
+docs/usage.fr.md|Une seule fois, quel que soit le nombre de projets : 1. Connectez-vous à l’autre compte
+docs/usage.md|2. Quit VS Code, or close the old conversations ("Close All Editors" closes the tabs of a window at once). Then for each project, leaving the windows of the others open: 1. Open one new window on it. 2. Type \`/ligamen:reopen new\` there. 3. Press Enter in each tab that opens.
+docs/usage.fr.md|2. Quittez VS Code, ou fermez les anciennes conversations (« Close All Editors » ferme d’un coup les onglets d’une fenêtre). Puis pour chaque projet, en laissant ouvertes les fenêtres des autres : 1. Ouvrez-y une seule nouvelle fenêtre. 2. Tapez-y \`/ligamen:reopen new\`. 3. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 docs/usage.md|is written there and not sent
 docs/usage.fr.md|y est écrit et pas envoyé
 docs/usage.md|is opened too, and said so: close it before you press Enter
 docs/usage.fr.md|est ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée
-docs/usage.md|One that is open otherwise is not opened
-docs/usage.fr.md|Celle qui est encore ouverte pour une autre raison n’a pas d’onglet
+docs/usage.md|Any other one that is open and holds unfinished work is not moved
+docs/usage.fr.md|Toute autre conversation ouverte dont le travail n’est pas fini n’est pas déplacée
 docs/usage.md|One whose earlier work another conversation took has no new one
 docs/usage.fr.md|Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve
 docs/usage.md|For what the first did since, type \`/ligamen:continue\` with its own id
@@ -89,6 +91,8 @@ docs/usage.fr.md|depuis $((NOTE_WRITING_SECONDS / 60)) minutes avant sa note
 docs/usage.md|among its first $NAME_TRIES,
 docs/usage.fr.md|parmi ses $NAME_TRIES premiers
 docs/usage.md|one line of $NAME_BYTES bytes
+docs/usage.md|up to $TAG_LINES lines that are only an opening tag
+docs/usage.fr.md|balise ouvrante, $TAG_LINES au plus
 docs/usage.fr.md|une ligne de $NAME_BYTES octets
 docs/usage.md|the $LISTED_FINISHED last written
 docs/usage.fr.md|les $LISTED_FINISHED écrites en dernier
@@ -108,6 +112,5 @@ README.fr.md|Vous envoyez « $GO_ON » dans chacune
 README.fr.md|Sur « $GO_ON », elle reprend
 site/text/en.ts|const GO = "$GO_ON";
 skills/continue/SKILL.md|a clear "$GO_ON"
-skills/reopen/SKILL.md|they send \`$GO_ON\`
 TABLE
 done_testing

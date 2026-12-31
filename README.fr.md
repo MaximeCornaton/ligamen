@@ -12,8 +12,8 @@ Une nouvelle conversation reprend le travail.</p>
 
 **Limite d’usage atteinte, et un autre compte pour continuer ?** Ligamen, un plugin de Claude Code qui garde où en est
 chaque conversation, doit être [installé](#installer) avant la limite. Ensuite, connectez-vous à l’autre compte
-(`/login` ; dans VS Code, « Switch account » dans le menu `/`), fermez les anciennes fenêtres (« Close All Editors » dans
-VS Code), ouvrez-en une sur votre projet, tapez-y `/ligamen:reopen new` et appuyez sur Entrée dans chaque onglet. Dans un
+(`/login` ; dans VS Code, « Switch account » dans le menu `/`), quittez VS Code ou fermez les anciennes
+conversations, rouvrez-le sur votre projet, tapez-y `/ligamen:reopen new` et appuyez sur Entrée dans chaque onglet. Dans un
 terminal, il donne une ligne à coller pour chacune. Une fenêtre par projet.
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen : une conversation de Claude Code est coupée par la fermeture de sa fenêtre, sa tâche en partie faite. Une nouvelle, dans le même projet, dit qu’un travail est inachevé. Sur « go on », elle reprend le travail, lit ce qui a été gardé, vérifie les fichiers et git, et le termine (film en anglais : tâche inventée, les vrais mots de Ligamen, en accéléré)."></p>
@@ -101,4 +101,4 @@ l’instant : voir [CONTRIBUTING.md](CONTRIBUTING.md). Problèmes de sécurité
 
 [Apache 2.0](LICENSE), copyright 2026 les auteurs de Ligamen. La licence couvre le code, pas le nom ni le logo.
 
-<!-- From README.md, dce1942ca31f -->
+<!-- From README.md, 01240a2bc9a2 -->

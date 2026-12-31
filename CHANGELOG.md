@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0
+
+- `/ligamen:reopen new` now names, under `Still open`, each open conversation with unfinished work that it does not move,
+  a paused one too: close one of the old account, then run it again. It said that no other conversation had unfinished
+  work, or gave a paused one a line that was refused. At a change of account, first quit VS Code or close the
+  conversations, once for all projects.
+- `ligamen list` and `/ligamen:reopen` now say that no closed conversation has unfinished work. They said that no other
+  had, while an open one could be at work.
+- A message that begins with a long paste names its work by the first words pasted, not by `<pasted_content id="…">`.
+- The note of a pause keeps the questions put to you that you have not answered yet, and the agent that goes on puts them
+  to you first, one at a time.
+- The three skills are shorter: 1,198 words in place of 1,586, their headers included.
+
 ## 0.13.2
 
 - What VS Code writes before a message, as for the file it shows, the lines selected there or a connected browser, is no

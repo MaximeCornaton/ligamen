@@ -218,6 +218,31 @@ check 'a lone reopen after a block holds no work' is "$(named_as m)|$(cat "$stor
 check 'nor is it listed once it ended' lacks "$(as z list finished 2>/dev/null)" 'm	'
 rm -r "$store/g" "$store/h" "$store/i" "$store/j" "$store/k" "$store/l" "$store/m" "$store/n" "$store/o"
 
+part 'a long paste is a word of the person: it names by its first words'
+# As Claude Code 2.1.358 writes one, its closing tag with the same id.
+pasted='<pasted_content id=\"a0e6\">\nThe build fails on main\nand then more\n</pasted_content id=\"a0e6\">'
+say a "$pasted"
+say b "$pasted\n\nwhy does it fail"
+say c "<ide_opened_file>a.txt</ide_opened_file>\n\n\n$pasted"
+say e "why does this fail\n\n$pasted"
+for id in a b c e; do event "$id" StopFailure; done
+named_as() { offered | grep "^$1|" | cut -d'|' -f3; }
+check 'a paste alone' is "$(named_as a)" 'first words: The build fails on main'
+check 'a paste, then what was typed' is "$(named_as b)" 'first words: The build fails on main'
+check 'a paste under what an editor writes' is "$(named_as c)" 'first words: The build fails on main'
+check 'what was typed before a paste comes first' is "$(named_as e)" 'first words: why does this fail'
+say f '<a b\nreal words\nx>\nrest'
+say g '<pasted_content id=\"a0e6\">\n<div>\n<p>\nhi'
+say h '<a>\n<a>\n<a>\n<a>\n<a>\n<a>\nthe end'
+say i '<html>\n'
+say j '<a>\n<b>\n'
+for id in f g h i j; do event "$id" StopFailure; done
+check 'a tag that runs over lines is no line that is only a tag' is "$(named_as f)" 'first words: <a b'
+check 'a few tags in a row are passed over' is "$(named_as g)" 'first words: hi'
+check 'and no more than a few' is "$(named_as h)" 'first words: <a>'
+check 'a message that is only a tag still has a name' is "$(named_as i)" 'first words: <html>'
+check 'and of only tags, the last one' is "$(named_as j)" 'first words: <b>'
+
 part 'a work is named by what it holds, never by what was said finished, its own nor what it took over'
 say a 'Fix the checkout page'
 finish a

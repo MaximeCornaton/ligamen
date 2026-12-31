@@ -15,10 +15,11 @@ error and summary, the note of a pause, where the conversation runs, and the fol
   the same text on the same disk. A message that cannot be written, on a full disk for example, is not kept, and the
   conversation goes on.
 - The list of unfinished work names a work by its note, else by the first words of the first of its messages that no
-  relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list
-  too. What VS Code writes before a message, as for the file it shows or the lines selected there, is left out of the
-  name. Of a work that took others over, what it took names it, the first taken first. A name can be older than
-  the last message: before you forget another work, the agent tells you what it was last asked.
+  relay sent, among its first 20, as sent, on one line of 60 bytes: a password written there shows in the list too.
+  What VS Code writes before a message, as for the file it shows or the lines selected there, is left out of the name,
+  and so are up to 5 lines that are only an opening tag: of a message that begins with a long paste, the name is the
+  first words pasted. Of a work that took others over, what it took names it, the first taken first. A name can be older
+  than the last message: before you forget another work, the agent tells you what it was last asked.
 - To mark the work of a conversation finished, ask its agent to run `ligamen forget`: the note and the folders of the
   work it took over go, with their messages, and its own messages stay. Ask the agent to run `ligamen forget <id>` to
   remove all that is kept of another, except the work that was taken over from it: that stays with each conversation
@@ -93,23 +94,29 @@ reset: close it first.
 ## After a change of account
 
 After a change of account, Claude Code may not go on with a conversation of the old one: it stops and asks how, or says
-that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`. Sign in to the other account first, with
-`/login`, or "Switch account" in the `/` menu of VS Code. Then, for each project (in VS Code, "Close All Editors" closes
-the tabs of a window at once):
+that it cannot. Ligamen keeps nothing of accounts, so you say it, with `new`.
 
-1. Close the old windows.
-2. Open one new window on your project.
-3. Type `/ligamen:reopen new` there.
-4. Press Enter in each tab that opens.
+Once, whatever the number of projects:
+
+1. Sign in to the other account, with `/login`, or "Switch account" in the `/` menu of VS Code.
+2. Quit VS Code, or close the old conversations ("Close All Editors" closes the tabs of a window at once).
+
+Then for each project, leaving the windows of the others open:
+
+1. Open one new window on it.
+2. Type `/ligamen:reopen new` there.
+3. Press Enter in each tab that opens.
 
 Each tab is a new conversation that is to take over the work of an unfinished one: `/ligamen:continue <id> stopped` is
 written there and not sent, and your Enter is your word that the old one goes on no more. Where no tab opens, paste the
 line given for it in a terminal, `claude "/ligamen:continue <id> stopped"`, which starts work at once. Conversations
-that ended with an answer are not opened: the reply ends by naming them, the newest first.
+that ended with an answer are not opened: the reply ends by naming them, the newest first, each with what to type in a
+new window once it is closed.
 
 - One that may still be open, as Ligamen cannot tell or its last turn failed, is opened too, and said so: close it
   before you press Enter. At a usage limit it goes on by itself at the reset.
-- One that is open otherwise is not opened: close it, then use its line.
+- Any other one that is open and holds unfinished work is not moved: it is named under `Still open`. If it is one of the
+  old account, close it, then type `/ligamen:reopen new` again.
 - One whose earlier work another conversation took has no new one: that other is named. For what the first did since,
   type `/ligamen:continue` with its own id in a new window.
 - A conversation of Codex gets its own line only.

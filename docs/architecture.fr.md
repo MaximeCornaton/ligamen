@@ -129,7 +129,10 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   `only_opens` juge ce qui suit (`typed`). Les adaptateurs disent les balises, et le message reste gardé tel qu’envoyé.
   Un bloc qui n’est pas fermé, ou d’une autre balise, est laissé tel quel, comme celui qui est au milieu d’un message.
   Un bloc finit à la première balise fermante de son nom : une sélection qui contient cette balise laisse le reste
-  d’elle-même comme des mots.
+  d’elle-même comme des mots. Un long collage est mis sous une ligne qui n’est qu’une balise ouvrante, `pasted_content`
+  dans Claude Code, vu dans la 2.1.358 et dit par aucune page. Il porte les mots de la personne, ce n’est donc pas un
+  bloc à sauter : un nom passe une ligne qui n’est qu’une balise, et ses premiers mots nomment. Une telle balise tient sur
+  une ligne, peu sont passées (`TAG_LINES`), et jamais la dernière ligne d’un message.
 - **Aucune transcription n’est lue.** Son format n’est pas une interface. Les entrées des hooks, elles, sont
   documentées.
 - **Le projet est le dossier git que ses worktrees partagent** : le travail reprend donc depuis n’importe lequel. Il est
@@ -164,7 +167,9 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   qui n’en a pas n’en ouvre pas de neuve.
 - **`reopen` finit en nommant ce qu’il n’ouvre pas.** Celles qui ont fini sur une réponse ne sont pas proposées : à un
   changement de compte, on en perdrait sans un mot. Les plus récentes sont nommées, par le même parcours que
-  `list finished`. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles.
+  `list finished`. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles. Avec `new`, une conversation
+  ouverte qui serait laissée une fois fermée et dont le tour n’a pas échoué est seulement nommée (`to_reopen`). La ligne
+  au-dessus d’elle le dit et n’ordonne rien pour les neuves : un deuxième lancement les voit aussi.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
   lui, le sait. Celui qui n’est pas un terminal et pour lequel aucun agent n’a de lien est refusé.
 
@@ -250,4 +255,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, cdfc94b453ca -->
+<!-- From docs/architecture.md, 3662299f629e -->

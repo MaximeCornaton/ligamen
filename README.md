@@ -12,7 +12,7 @@ A new conversation takes the work over.</p>
 
 **Usage limit reached, and another account to go on with?** Ligamen, a plugin of Claude Code that keeps where each
 conversation is, has to be [installed](#install) before the limit. Then sign in to the other account (`/login`; in VS
-Code, "Switch account" in the `/` menu), close the old windows ("Close All Editors" in VS Code), open one on your
+Code, "Switch account" in the `/` menu), quit VS Code or close the old conversations, open it again on your
 project, type `/ligamen:reopen new` there and press Enter in each tab. In a terminal, it gives a line to paste for each.
 One window for each project.
 

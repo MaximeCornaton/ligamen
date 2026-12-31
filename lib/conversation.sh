@@ -301,8 +301,8 @@ how_left() {
 }
 
 # here <filter> <act>: looks at every other conversation whose work, all or a part of it, was done in this project or
-# in this folder. For each that the filter keeps, told its id, the act is given its id and this folder, as recorded:
-# the agent can stand in another one.
+# in this folder. For each that the filter keeps, told its id, which leaves HOW set, and RUNS for one that was left, the
+# act is given its id and this folder, as recorded: the agent can stand in another one.
 here() {
   look_at "$ME"
   project=$PROJECT
@@ -340,16 +340,6 @@ was_finished() {
   [ -z "$HOW" ] && [ "$STATE" = answered ] && has_messages "$1" || return
   holder_of "$1"
   [ -z "$HOLDER" ] && HOW=answered
-}
-
-# left_here <act>: on each whose work was left. finished_here <act>: on each that ended with an answer. Once it is
-# looked at, HOW is set, and RUNS for one that was left.
-left_here() {
-  here was_left "$1"
-}
-
-finished_here() {
-  here was_finished "$1"
 }
 
 # The id it is given, a line: to count conversations, or to list them.

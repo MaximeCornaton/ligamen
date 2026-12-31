@@ -116,7 +116,10 @@ holds its table. What ended with an answer and promised nothing is what the same
 - **What an editor writes before a message is no word of the person.** A name starts after it, and `only_opens` judges
   what follows it (`typed`). The adapters say the tags, and the message stays kept as sent. A block that is not closed,
   or of another tag, is left as it is, and so is one in the middle of a message. A block ends at the first closing tag
-  of its name: a selection that holds that tag leaves the rest of itself as words.
+  of its name: a selection that holds that tag leaves the rest of itself as words. A long paste is put under a line that
+  is only an opening tag, `pasted_content` in Claude Code, seen in 2.1.358 and said by no page. It holds words of the
+  person, so it is no block to skip: a name passes over a line that is only a tag, and its first words name. Such a tag
+  stands on one line, few are passed over (`TAG_LINES`), and never the last line of a message.
 - **No transcript is read.** Its format is not an interface. The inputs of hooks are documented.
 - **The project is the git directory its worktrees share**, so work goes on from any of them. Work is offered in every
   project and folder where a conversation that did a part of it has been: one can be resumed from any folder, so all of
@@ -147,7 +150,9 @@ holds its table. What ended with an answer and promised nothing is what the same
   person's word. The adapter says that prompt, and an agent that has none opens no new one.
 - **`reopen` ends by naming what it does not open.** Those that ended with an answer are not offered, so at a change of
   account one would be lost without a word: the newest few are named, by the same walk as `list finished`. What its
-  lines have alike is said once, over them.
+  lines have alike is said once, over them. With `new`, an open one that would be left once closed and whose turn did not
+  fail is only named (`to_reopen`). The line over it states that and orders nothing of the new ones: a second run sees
+  them too.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
   agent knows. One that is no terminal and that no agent has a link for is refused.
 

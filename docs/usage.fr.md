@@ -16,11 +16,13 @@ dossiers du travail qu’elle a repris.
   conversation sert. La transcription de Claude Code contient le même texte sur le même disque. Un message qui ne peut
   pas être écrit, disque plein par exemple, n’est pas gardé, et la conversation continue.
 - La liste du travail non terminé nomme un travail par sa note, sinon par les premiers mots du premier de ses messages
-  qu’aucun relais n’a envoyé, parmi ses 20 premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
+  qu’aucun relais n’a envoyé, parmi ses 20 premiers, tels qu’envoyés, sur une ligne de 60 octets : un mot de passe
   écrit là apparaît aussi dans la liste. Ce que VS Code écrit avant un message, comme pour le fichier qu’il montre ou les
-  lignes qui y sont sélectionnées, ne fait pas partie du nom. Un travail qui en a repris d’autres est nommé par ce qu’il
-  a repris, le premier repris d’abord. Un nom peut être plus ancien que le dernier message : avant que vous oubliiez un
-  autre travail, l’agent vous dit ce qui lui a été demandé en dernier.
+  lignes qui y sont sélectionnées, ne fait pas partie du nom, pas plus que les lignes qui ne sont qu’une balise
+  ouvrante, 5 au plus : d’un message qui commence par un long collage, le nom est fait des premiers mots collés. Un
+  travail qui en a repris d’autres est nommé par ce qu’il a repris, le premier repris d’abord. Un nom peut être plus
+  ancien que le dernier message : avant que vous oubliiez un autre travail, l’agent vous dit ce qui lui a été demandé en
+  dernier.
 - Pour marquer fini le travail d’une conversation, demandez à son agent de lancer `ligamen forget` : la note et les
   dossiers du travail qu’elle a repris disparaissent, avec leurs messages, et ses propres messages restent. Demandez à
   l’agent de lancer `ligamen forget <id>` pour supprimer tout ce qui est gardé d’une autre, sauf le travail qui lui a
@@ -101,24 +103,31 @@ limite d’usage continue toute seule quand la limite est levée : fermez-la d�
 
 Après un changement de compte, Claude Code peut ne pas continuer une conversation de l’ancien : il s’arrête et demande
 comment faire, ou dit qu’il ne peut pas. Ligamen ne garde rien sur les comptes : c’est vous qui le dites, avec `new`.
-Connectez-vous d’abord à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code. Puis, pour
-chaque projet (dans VS Code, « Close All Editors » ferme d’un coup les onglets d’une fenêtre) :
 
-1. Fermez les anciennes fenêtres.
-2. Ouvrez une seule nouvelle fenêtre sur votre projet.
-3. Tapez-y `/ligamen:reopen new`.
-4. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
+Une seule fois, quel que soit le nombre de projets :
+
+1. Connectez-vous à l’autre compte, avec `/login`, ou « Switch account » dans le menu `/` de VS Code.
+2. Quittez VS Code, ou fermez les anciennes conversations (« Close All Editors » ferme d’un coup les onglets d’une
+   fenêtre).
+
+Puis pour chaque projet, en laissant ouvertes les fenêtres des autres :
+
+1. Ouvrez-y une seule nouvelle fenêtre.
+2. Tapez-y `/ligamen:reopen new`.
+3. Appuyez sur Entrée dans chaque onglet qui s’ouvre.
 
 Chaque onglet est une conversation neuve qui doit reprendre le travail d’une inachevée :
 `/ligamen:continue <id> stopped` y est écrit et pas envoyé, et votre Entrée est votre parole que l’ancienne ne continue
 plus. Là où aucun onglet ne s’ouvre, collez dans un terminal la ligne donnée pour elle,
 `claude "/ligamen:continue <id> stopped"`, qui se met au travail aussitôt. Les conversations qui ont fini sur une réponse ne
-sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord.
+sont pas ouvertes : la réponse finit en les nommant, les plus récentes d’abord, chacune avec ce qu’il faut taper dans
+une nouvelle fenêtre une fois qu’elle est fermée.
 
 - Celle qui peut être encore ouverte, parce que Ligamen ne peut pas le savoir ou que son dernier tour a échoué, est
   ouverte aussi, et c’est dit : fermez-la avant d’appuyer sur Entrée. À une limite d’usage, elle continue toute seule
   quand la limite est levée.
-- Celle qui est encore ouverte pour une autre raison n’a pas d’onglet : fermez-la, puis servez-vous de sa ligne.
+- Toute autre conversation ouverte dont le travail n’est pas fini n’est pas déplacée : elle est nommée sous `Still open`
+  (encore ouverte). Si elle est de l’ancien compte, fermez-la, puis tapez de nouveau `/ligamen:reopen new`.
 - Celle dont une autre conversation a repris le travail précédent n’en a pas de neuve : cette autre est nommée. Pour ce
   que la première a fait depuis, tapez `/ligamen:continue` avec son propre identifiant dans une nouvelle fenêtre.
 - Une conversation de Codex n’a que sa propre ligne.
@@ -242,4 +251,4 @@ Pour l’y retirer :
 - Une conversation que vous passez en arrière-plan continue sous un autre identifiant : la première peut donc passer
   pour coupée.
 
-<!-- From docs/usage.md, 045966b2f660 -->
+<!-- From docs/usage.md, 9c9772308245 -->
