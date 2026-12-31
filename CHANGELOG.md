@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.2
+
+- `ligamen list` and `ligamen reopen` are faster when conversations have no note: a list of 30 took 1.0 s in place of
+  2.3 on a busy Mac.
+
 ## 0.12.1
 
 - When its folder cannot be read, every command says so. They answered as if nothing was kept.
