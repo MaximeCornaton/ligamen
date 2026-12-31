@@ -9,15 +9,10 @@ allowed-tools: Bash(ligamen list), Bash(ligamen list finished), Bash(ligamen reo
 
 Where the person asked to open them, here or in their message: "$ARGUMENTS"
 
-1. Run `ligamen list`. More than ten: ask first. None: go on, as the next command still names those that ended with
-   an answer.
-2. Run `ligamen reopen <where>`, always with a place: the one the person said, else where you run: `vscode` in the VS
-   Code extension of Claude Code, `app` in the ChatGPT desktop app, else `terminal`, where no link opens one. Add
-   `new` after it when they typed it, or say that they changed account or that the windows are refused, never by
-   yourself. A link opens in the window in front: before `vscode` or `app`, tell them to stay in this window until it
-   has ended.
-3. Give the person all that it printed but the rule on names, which is for you, its lines to paste as they are. In a
-   tab asked to open, they send `go on`, written already where the link can, or with `new` they close the old
-   conversation and press Enter on what is written. Without `new`, a tab that shows no earlier message is a new one:
-   send nothing there, close it and paste its line. Take none over yourself: with `new`, each new conversation takes
-   its own, else the skill `ligamen:continue` is only for one too large to read again, or refused.
+1. Run `ligamen list`. More than ten: ask first. None: still go on.
+2. Run `ligamen reopen <where>`, always with a place: the one they said, else where you run: `vscode` in the VS Code
+   extension of Claude Code, `app` in the ChatGPT desktop app, else `terminal`. Add `new` only when they typed it, or
+   say that they changed account or that the windows are refused. Before `vscode` or `app`, tell them to stay in this
+   window until it ends.
+3. Give the person all that it printed except the rule on names, its lines as they are. Without `new`, a tab with no
+   earlier message is a new one: send nothing there, close it, paste its line. Take no work over yourself.

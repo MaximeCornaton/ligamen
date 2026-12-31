@@ -108,6 +108,5 @@ README.fr.md|Vous envoyez « $GO_ON » dans chacune
 README.fr.md|Sur « $GO_ON », elle reprend
 site/text/en.ts|const GO = "$GO_ON";
 skills/continue/SKILL.md|a clear "$GO_ON"
-skills/reopen/SKILL.md|they send \`$GO_ON\`
 TABLE
 done_testing
