@@ -24,7 +24,8 @@ describe("the page shows what the program says, word for word", () => {
     expect(await read("lib/acts.sh")).toContain(`echo '${PAUSED}'`);
   });
   test.each([PAUSE, REOPEN])("the skill %s", async (skill) => {
-    expect(await read(`skills/${skill.split(":")[1]}/SKILL.md`)).toContain("description:");
+    const name = skill.split(":")[1];
+    expect(await read(`skills/${name}/SKILL.md`)).toContain(`\nname: ${name}\n`);
   });
   test("the days that a work waits", async () => {
     expect(await read("lib/store.sh")).toMatch(new RegExp(`^KEPT_DAYS=${KEPT_DAYS}$`, "m"));

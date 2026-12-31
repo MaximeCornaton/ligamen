@@ -8,11 +8,15 @@ check 'there are pages to read' [ -n "$pages" ]
 
 known=$(sed -n 's/^  \(hook .*\))$/\1/p' bin/ligamen | tr -d ' ')
 # The changelog is history: it names the acts of each release, those gone since too.
-for act in $(printf '%s\n' "$pages" | grep -vx CHANGELOG.md | tr '\n' '\0' | xargs -0 grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' | sed 's/.*ligamen //' | sort -u); do
+acts=$(printf '%s\n' "$pages" | grep -vx CHANGELOG.md | tr '\n' '\0' | xargs -0 grep -oh '`ligamen [a-z]*\|Bash(ligamen [a-z]*\|^ *ligamen [a-z]*' | sed 's/.*ligamen //' | sort -u)
+check 'the pages name acts' [ -n "$acts" ]
+for act in $acts; do
   check "an act that is named exists: $act" holds "|$known|" "|$act|"
 done
 
-for name in $(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '/ligamen:[a-z]*' | sed 's/.*://' | sort -u); do
+skills=$(printf '%s\n' "$pages" | tr '\n' '\0' | xargs -0 grep -oh '/ligamen:[a-z]*' | sed 's/.*://' | sort -u)
+check 'and skills' [ -n "$skills" ]
+for name in $skills; do
   check "a skill that is named exists: $name" [ -f "skills/$name/SKILL.md" ]
 done
 

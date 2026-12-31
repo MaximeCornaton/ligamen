@@ -354,10 +354,17 @@ c: six'
 check 'none that a relay sent, a blank before it or not' is "$(newest_of 100 'a: <x 1' 'b: \n <y 2' 'c: mine')" 'c: mine'
 check 'nothing when the newest does not fit' is "$(newest_of 3 'a: one')" ''
 check 'nothing of no line' is "$(printf '' | newest 100 '<x')" ''
-# first <line...>: of those, the text that names the work.
-first() { printf '%s\n' "$@" | opening '<x <y'; }
-check 'the first line of the first message that no relay sent' is "$(first 'a: <x 1' 'b: \n <y 2' 'c: \t\n  ' 'd: a\\nb \"c\"\td\nrest' 'e: later')" 'a\nb "c" d'
-check 'none when every one is a relay' is "$(first 'a: <x 1')" ''
+# first <message...>: of those, the name that the first one to give any gives.
+first() {
+  printf '%s\n' "$@" | LC_ALL=C awk "$AWK_MESSAGE$AWK_NAME"'
+    BEGIN { split("<x <y", start, " ") }
+    (name = name_in($0, "\"prompt\":\"", 100, start)) != "" { print name; exit }'
+}
+# typed <text>: the input of a hook that holds it.
+typed() { printf '{"prompt":"%s"}' "$1"; }
+check 'the first line of the first message that no relay sent' is "$(first "$(typed '<x 1')" "$(typed '\n <y 2')" "$(typed ' \t\n  ')" "$(typed 'a\\nb \"c\"\td\nrest')" "$(typed later)")" 'a\nb "c" d'
+check 'none when every one is a relay' is "$(first "$(typed '<x 1')" "$(typed '<y 2')")" ''
+check 'nor of a message without the field' is "$(first '{"error":"<x"}')" ''
 check 'a message is known as a relay by how Claude Code begins it' is "$(relayed)" '<agent-message <cross-session-message <task-notification '
 for skill in continue reopen; do
   check "what a name is, the list says, not $skill" not grep -qF 'no request' "$root/skills/$skill/SKILL.md"

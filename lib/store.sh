@@ -50,54 +50,91 @@ add() {
   put "$1" "$ASKED/$(date +%s).$$" "$2"
 }
 
+# What an awk program knows of a message from its path in the folder of a work: how old it is, its seconds then its
+# pid, as a text that sorts, and whether `finish` set it aside. The one of before 0.8.0 has neither second nor pid: it
+# counts as of 0. This is the one place that tells which messages are of a finished work.
+AWK_PATH='
+  function age(path,   part) {
+    sub(/.*\//, "", path)
+    split(path, part, ".")
+    return sprintf("%012d %012d", part[1], part[2])
+  }
+  function set_aside(path) { return index("/" path, "/'"$FINISHED"'.") > 0 }'
+
+# messages: in the folder of a work, the path of each message it keeps and of those it took over.
+messages() {
+  find . \( -path "*/$ASKED/*" -o -path "*/$FINISHED.*/*" -o -name "$ASKED_BEFORE" \) -type f
+}
+
 # asked <id>: the name of each message kept of that work and of those it took over, a path in its folder, the
-# oldest first by its seconds: the one of before 0.8.0 has none and leads. False when a folder cannot be read.
+# oldest first. False when a folder cannot be read.
 asked() (
   cd "${STORE:?}/${1:?}" || exit
-  names=$(find . \( -path "*/$ASKED/*" -o -path "*/$FINISHED.*/*" -o -name "$ASKED_BEFORE" \) -type f) || exit
+  names=$(messages) || exit
   [ -z "$names" ] || printf '%s\n' "$names" |
-    sed 's|.*/\(.*\)|\1/&|' | sort -t . -k 1,1n -k 2,2n | cut -d / -f 3-
+    LC_ALL=C awk "$AWK_PATH"'{ sub(/^\.\//, ""); print age($0), $0 }' | LC_ALL=C sort | cut -d ' ' -f 3-
 )
 
-# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after. The one of before
-# 0.8.0 has no time: it counts as of 0.
+# unfinished <id> [seconds]: those of `asked` that no `finish` set aside, of that second or after.
 unfinished() {
   names=$(asked "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" | grep -Ev "(^|/)$FINISHED\." |
-    awk -v since="${2:-0}" '{ name = $0; sub(/.*\//, "", name) } name + 0 >= since + 0'
+  [ -z "$names" ] || printf '%s\n' "$names" |
+    LC_ALL=C awk -v since="${2:-0}" "$AWK_PATH"'!set_aside($0) && age($0) + 0 >= since + 0'
 }
 
-# asked_now <id>: the same, all of them, in the order that names a work: of what it took over
-# first, the first taken first, then of its own. In each, that of before 0.8.0 comes last: a `forget` of 0.7.0 left it
-# where it was, beside the messages of a later work.
-asked_now() {
-  names=$(unfinished "$1") || return
-  [ -z "$names" ] || printf '%s\n' "$names" |
-    awk -v before="$ASKED_BEFORE" '{
-      own = 1
-      taken = 0
-      if ($0 ~ /^from\./) {
-        own = 0
-        split($0, part, ".")
-        taken = part[2]
-      }
-      print own, taken, (index($0, before) > 0), NR, $0
-    }' | sort -k 1,1n -k 2,2n -k 3,3n -k 4,4n | cut -d ' ' -f 5-
-}
+# What an awk program reads of a message: every line of its file, a space before each, or that it cannot be read.
+# getline, since an awk that is given a file it cannot open may stop.
+AWK_SAID='
+  function said(file, unread,   line, lines, text) {
+    for (lines = 0; (getline line <file) > 0; lines++) text = text " " line
+    close(file)
+    return lines ? text : " " unread
+  }'
 
 # told <id>: for each name of `asked` on stdin, one line: the name, ": " and the whole message, or that it cannot be
-# read. xargs, since a command refuses a long list. getline, since an awk that is given a file it cannot open may stop.
+# read. xargs, since a command refuses a long list.
 told() (
-  # shellcheck disable=SC2016 # awk reads it, not the shell
-  cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v unread="$UNREAD" -v ORS= '
-    BEGIN {
-      for (at = 1; at < ARGC; at++) {
-        print ARGV[at] ":"
-        for (lines = 0; (getline text <ARGV[at]) > 0; lines++) print " " text
-        print (lines ? "" : " " unread) "\n"
-        close(ARGV[at])
+  cd "${STORE:?}/${1:?}" && LC_ALL=C xargs awk -v unread="$UNREAD" "$AWK_SAID"'
+    BEGIN { for (at = 1; at < ARGC; at++) print ARGV[at] ":" said(ARGV[at], unread) }'
+)
+
+# named_by <id> <field> <bytes> <starts> <tries>: the name that a message of that work gives it, see name_in, or
+# nothing. Those set aside name nothing. The others are tried in the order that names a work, <tries> at most and none
+# after the one that names: of what it took over first, the first taken first, then of its own. In each, the oldest
+# first, and that of before 0.8.0 last: a `forget` of 0.7.0 left it where it was, beside the messages of a later work.
+# A list asks for each work: one find and one awk, however many messages there are.
+named_by() (
+  cd "${STORE:?}/${1:?}" || exit 0
+  names=$(messages) || exit 0
+  [ -n "$names" ] || exit 0
+  printf '%s\n' "$names" | LC_ALL=C awk -v field="$2" -v bytes="$3" -v starts="$4" -v tries="$5" \
+    -v before="$ASKED_BEFORE" -v unread="$UNREAD" "$AWK_PATH$AWK_SAID$AWK_MESSAGE$AWK_NAME"'
+      set_aside($0) { next }
+      {
+        sub(/^\.\//, "")
+        own = 1
+        taken = 0
+        if ($0 ~ /^from\./) {
+          own = 0
+          split($0, part, ".")
+          taken = part[2]
+        }
+        file[++kept] = $0
+        rank[kept] = sprintf("%d %012d %d %s %s", own, taken, index($0, before) > 0, age($0), $0)
       }
-    }'
+      END {
+        split(starts, start, " ")
+        for (try = 1; try <= tries && try <= kept; try++) {
+          next_one = ""
+          for (one in rank) if (next_one == "" || rank[one] < rank[next_one]) next_one = one
+          delete rank[next_one]
+          name = name_in(said(file[next_one], unread), field, bytes, start)
+          if (name != "") {
+            print name
+            exit
+          }
+        }
+      }'
 )
 
 # drop <id> <name>

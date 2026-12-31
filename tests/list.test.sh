@@ -43,10 +43,15 @@ for act in list 'list finished' 'reopen vscode' 'read e' 'take e' 'forget e' 'fo
   check "$act: what cannot be read is not said to be nothing" is "$(refused a $act)" "$unread"
 done
 check 'nor is it paused there' is "$(pause a NOWHERE 2>&1)" "${unread#??}"
+chmod 600 "$store"
+check 'nor what can be read but not entered' is "$(refused a list)" "$unread"
 chmod 700 "$store"
-before=$(as a list 2>/dev/null; offered)
+mv "$store" "$base/aside" && : >"$store" && chmod 700 "$store"
+check 'nor a plain file in its place' is "$(refused a list)" "$unread"
+rm "$store" && mv "$base/aside" "$store"
+before=$(as a list 2>&1; offered)
 printf '#!/bin/sh\n/bin/ls "$@"\n[ "$1" != -t ] || exit 1\n' >"$base/bin/ls" && chmod +x "$base/bin/ls"
-check 'one that goes while they are listed takes nothing from the list' is "$(as a list 2>/dev/null; offered)" "$before"
+check 'one that goes while they are listed takes nothing from the list' is "$(as a list 2>&1; offered)" "$before"
 rm "$base/bin/ls"
 mkdir "$base/other"
 check 'another folder is another project' is "$(offered "$base/other")" ''
@@ -195,16 +200,20 @@ as b take a >/dev/null
 event b SessionEnd
 check 'and once taken over' is "$(as c list 2>/dev/null | cut -f5)" "$now"
 
-part 'a name is read from as few messages as it takes'
-say a 'the first one'
-say a 'a second one'
+part 'a name costs no program more for a message that is tried and names nothing'
+say a 'Fix the checkout page'
 event a StopFailure
-real=$(command -v xargs)
-printf '#!/bin/sh\ntee -a "%s" | "%s" "$@"\n' "$base/read" "$real" >"$base/bin/xargs"
-chmod +x "$base/bin/xargs"
-as b list >/dev/null 2>&1
-rm "$base/bin/xargs"
-check 'no message is read after the one that names the work' is "$(($(wc -l <"$base/read")))" 1
+for one in awk find sed; do
+  printf '#!/bin/sh\necho >>"%s"\nexec "%s" "$@"\n' "$base/programs" "$(command -v "$one")" >"$base/bin/$one"
+  chmod +x "$base/bin/$one"
+done
+# cost: the programs that one list starts, of those three.
+cost() { rm -f "$base/programs" && as b list >/dev/null 2>&1 && echo "$(($(wc -l <"$base/programs")))"; }
+one=$(cost)
+for two in 1 2 3; do printf '{"prompt":"<task-notification>r</task-notification>"}\n' >"$store/a/asked/$two.1"; done
+check 'three that name nothing before it' is "$(cost)" "$one"
+check 'and it is the one that names' is "$(offered | cut -d'|' -f3)" 'first words: Fix the checkout page'
+rm "$base/bin/awk" "$base/bin/find" "$base/bin/sed"
 
 part 'as many messages are read for a name as the pages say, and no more'
 say a 'Fix the checkout page'
@@ -223,6 +232,12 @@ say a "$(printf '%70s' '')Fix it"
 event a StopFailure
 say b "$(printf 'one\177two\302\233three\342\200\256four\342\201\247five')"
 event b StopFailure
+say d "$(printf 'one\330\234two\342\200\216three\342\200\217four')"
+event d StopFailure
+say e "$(printf '%59s' '' | tr ' ' x)$(printf '\303\251')$(printf '%9s' '' | tr ' ' y)"
+event e StopFailure
+check 'nor a mark that says which way to read' is "$(as c list 2>/dev/null | grep '^d' | cut -f5)" 'first words: onetwothreefour'
+check 'a cut leaves no half of a character' is "$(as c list 2>/dev/null | grep '^e' | cut -f5)" "first words: $(printf '%59s' '' | tr ' ' x)..."
 check 'a long blank start is no name' is "$(as c list 2>/dev/null | grep '^a' | cut -f5)" 'first words: Fix it'
 check 'no control character nor change of direction is in one' is "$(as c list 2>/dev/null | grep '^b' | cut -f5)" 'first words: onetwothreefourfive'
 
@@ -232,6 +247,18 @@ finish a
 event a SessionEnd
 mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
 check 'a finished conversation of before 0.8.0 is listed too' is "$(as b list finished 2>/dev/null | cut -f1,5)" 'a	first words: old'
+
+part 'that one names nothing either once its work is finished, here or in the hands of another'
+say a 'old'
+mv "$store/a/asked"/* "$store/a/UserPromptSubmit.json" && rmdir "$store/a/asked"
+as a forget >/dev/null
+say a '<task-notification>a report</task-notification>'
+event a StopFailure
+check 'a work that only a relay began has no name' is "$(offered)" 'a|stopped by an error|'
+say b 'My own question'
+as b take a stopped >/dev/null
+event b StopFailure
+check 'nor does the old one name its taker' is "$(as c list 2>/dev/null | cut -f5)" 'first words: My own question'
 
 part 'the finished ones are bounded'
 for one in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
