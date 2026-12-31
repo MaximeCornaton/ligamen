@@ -20,7 +20,7 @@ keep() {
   state=$(state_after "$1" "$wakes")
   case $1 in
     UserPromptSubmit)
-      if only_opens "$2" "$("${AGENT}_typed" reopen)"; then
+      if only_opens "$2" "$("${AGENT}_typed" reopen)" "${AGENT}_editor_tags"; then
         write_kept put "$ME" "$OPENER" "$2"
       else
         write_kept add "$ME" "$2"

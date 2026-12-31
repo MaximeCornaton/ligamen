@@ -34,6 +34,11 @@ codex_relayed() {
   :
 }
 
+# Nor of what an editor writes before one.
+codex_editor_tags() {
+  :
+}
+
 # https://learn.chatgpt.com/docs/developer-commands.md
 codex_resume() {
   printf 'codex resume %s\n' "$1"

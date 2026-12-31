@@ -100,16 +100,16 @@ told() (
     BEGIN { for (at = 1; at < ARGC; at++) print ARGV[at] ":" said(ARGV[at], unread) }'
 )
 
-# named_by <id> <field> <bytes> <starts> <tries>: the name that a message of that work gives it, see name_in, or
-# nothing. Those set aside name nothing. The others are tried in the order that names a work, <tries> at most and none
-# after the one that names: of what it took over first, the first taken first, then of its own. In each, the oldest
-# first, and that of before 0.8.0 last: a `forget` of 0.7.0 left it where it was, beside the messages of a later work.
-# A list asks for each work: one find and one awk, however many messages there are.
+# named_by <id> <field> <bytes> <starts> <tries> <tags of an editor>: the name that a message of that work gives it, see
+# name_in, or nothing. Those set aside name nothing. The others are tried in the order that names a work, <tries> at most
+# and none after the one that names: of what it took over first, the first taken first, then of its own. In each, the
+# oldest first, and that of before 0.8.0 last: a `forget` of 0.7.0 left it where it was, beside the messages of a later
+# work. A list asks for each work: one find and one awk, however many messages there are.
 named_by() (
   cd "${STORE:?}/${1:?}" || exit 0
   names=$(messages) || exit 0
   [ -n "$names" ] || exit 0
-  printf '%s\n' "$names" | LC_ALL=C awk -v field="$2" -v bytes="$3" -v starts="$4" -v tries="$5" \
+  printf '%s\n' "$names" | LC_ALL=C awk -v field="$2" -v bytes="$3" -v starts="$4" -v tries="$5" -v tags="$6" \
     -v before="$ASKED_BEFORE" -v unread="$UNREAD" "$AWK_PATH$AWK_SAID$AWK_MESSAGE$AWK_NAME"'
       set_aside($0) { next }
       {
@@ -126,11 +126,12 @@ named_by() (
       }
       END {
         split(starts, start, " ")
+        split(tags, tag, " ")
         for (try = 1; try <= tries && try <= kept; try++) {
           next_one = ""
           for (one in rank) if (next_one == "" || rank[one] < rank[next_one]) next_one = one
           delete rank[next_one]
-          name = name_in(said(file[next_one], unread), field, bytes, start)
+          name = name_in(said(file[next_one], unread), field, bytes, start, tag)
           if (name != "") {
             print name
             exit
