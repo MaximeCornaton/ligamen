@@ -25,6 +25,9 @@ done
 address() { LC_ALL=C tr '[:upper:] ' '[:lower:]-' | LC_ALL=C tr -cd 'a-z0-9_\n-'; }
 headings() { sed -n 's/^##* //p' "$1" | address | tr '\n' '|'; }
 
+# What a person reads who types a wrong act.
+check 'the usage line gives pause its note' holds "$("$root/bin/ligamen" nothing 2>&1)" 'ligamen pause < note |'
+
 en=$(printf '\342\200\223') em=$(printf '\342\200\224')
 for page in $pages; do
   for link in $(grep -oE '\]\([^)#]*|(href|src)="[^"#]*' "$page" | sed 's/^[^("]*[("]//' | grep -v '^[a-z]*:'); do
@@ -89,6 +92,10 @@ docs/usage.md|one line of $NAME_BYTES bytes
 docs/usage.fr.md|une ligne de $NAME_BYTES octets
 docs/usage.md|the $LISTED_FINISHED last written
 docs/usage.fr.md|les $LISTED_FINISHED écrites en dernier
+docs/usage.md|the $NAMED_ANSWERED last written
+docs/usage.fr.md|les $NAMED_ANSWERED écrites en dernier
+README.md|type \`/ligamen:reopen new\` there
+README.fr.md|tapez-y \`/ligamen:reopen new\`
 docs/usage.md|claude --resume <id> "$GO_ON"
 docs/usage.md|with \`$GO_ON\` written
 docs/usage.fr.md|claude --resume <id> "$GO_ON"

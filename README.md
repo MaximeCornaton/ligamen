@@ -2,7 +2,7 @@
 
 <h1 align="center">Ligamen</h1>
 
-<p align="center">A window closed mid-task, a crash, or a usage limit you will not wait out?<br>
+<p align="center">Changing account at a usage limit, a window closed mid-task, or a crash?<br>
 A new conversation takes the work over.</p>
 
 <p align="center">
@@ -10,14 +10,18 @@ A new conversation takes the work over.</p>
   <br><a href="https://maximecornaton.github.io/ligamen/"><b>See how it works</b></a> · <a href="README.fr.md">Français</a>
 </p>
 
+**Usage limit reached, and another account to go on with?** Sign in to it (`/login`; in VS Code, "Switch account" in the
+`/` menu), close the old windows ("Close All Editors" in VS Code), open one on your project, type `/ligamen:reopen new`
+there, then press Enter in each tab. In a terminal, it gives a line to paste for each. One window for each project.
+
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On “go on” it takes the work over, reads what was kept, checks the files and git, and finishes it (made-up task, Ligamen's real words, sped up)."></p>
 
 Ligamen is a plugin of Claude Code. It keeps, in a folder on your machine, where each conversation is, your messages in
 clear, a password in them too. Open a new one in the same project: it tells you that work is unfinished. Say "go on",
-and it reads what matters, checks the files and git, and goes on from there.
+and it takes one over: it reads what matters, checks the files and git, and goes on from there.
 
 - **Without waiting.** At a usage limit, Claude Code goes on by itself once the limit resets, in a conversation that
-  stays open. Ligamen is for going on now, from another account that you signed in to, or after the window is gone.
+  stays open. Ligamen is for going on now, from another account, or after the window is gone.
 - **Without loading everything again.** A new conversation reads what you asked, the last answer, and the note of the
   pause or the last summary.
 - **Without the AI.** At each turn, a small shell program writes what is kept. Your agent writes only the note of a
@@ -34,6 +38,8 @@ In Claude Code, it needs version 2.1.214 or later, and nothing else.
     claude plugin marketplace add MaximeCornaton/ligamen
     claude plugin install ligamen@ligamen
 
+With a configuration folder of Claude Code for each account (`CLAUDE_CONFIG_DIR`), install it in each.
+
 After an install, or an update by `claude plugin update ligamen@ligamen`, type `/reload-plugins` in a conversation
 already open. Only what ran with Ligamen is known to it. While it has kept nothing yet, a conversation that starts
 says that Ligamen is on, to you only. To check later, `ls ~/.ligamen` in a terminal lists a folder for each
@@ -44,7 +50,7 @@ conversation that it keeps. To try it: `/ligamen:pause`, close that conversation
 | You type | What happens |
 | :- | :- |
 | `/ligamen:pause` | The agent brings the work to a safe point, looks for programs it left running, and writes a note: the goal, the plan, what comes next. You can close the conversation. |
-| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. Say that you changed account, and each opens as a new one that takes its work over. |
+| `/ligamen:reopen` | Every conversation of the project whose work is not finished opens again, the same one. You send "go on" in each. After a change of account, add `new`: each opens as a new one that takes its work over. Those closed after an answer are named, not opened. |
 | `/ligamen:continue` | For one too large to open again, or refused: a new conversation takes the work over, reads what was kept of it and checks it. Close the earlier one first: two must not do the same work. |
 
 A conversation that was cut needs no pause: what you asked and its last answer are kept at each turn. One that you close

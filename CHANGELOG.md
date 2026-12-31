@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0
+
+- With more than one unfinished work, a new conversation also names `/ligamen:reopen`, with `new` after a change of
+  account.
+- `ligamen reopen` is shorter: what its lines have alike is said once, then each conversation is its name and one line to
+  paste, after a `cd` where its folder is another, quoted for any folder. With `new`, the line that opens the same one is
+  no longer offered.
+- `ligamen reopen` ends by naming the conversations closed after an answer, the 5 last written, each with what to type to
+  go on with it.
+- A surface that no agent has a link for, as `chrome`, is refused. It was read as a terminal.
+- The usage line shows `pause < note`.
+- The pages say how to [change account at a usage limit](docs/usage.md#after-a-change-of-account), the sign-in first.
+
 ## 0.12.2
 
 - `ligamen list` and `ligamen reopen` are faster when conversations have no note: a list of 30 took 1.0 s in place of

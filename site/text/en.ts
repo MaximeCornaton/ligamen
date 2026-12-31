@@ -10,7 +10,7 @@ export const en: Words = {
   meta: {
     title: "Ligamen: your conversation stopped, its work goes on",
     description:
-      "Ligamen keeps where each Claude Code conversation is. When one stops, a new one takes its work over. Free, on macOS and Linux.",
+      "Change account at a usage limit, or lose a window: a new Claude Code conversation takes the work over. Free, on macOS and Linux.",
     imageAlt:
       "Ligamen. Conversations stop. Work goes on. Three conversations fit together like pieces, and a ball, the work, stands on the last one.",
   },
@@ -23,7 +23,7 @@ export const en: Words = {
   quoted,
   hero: {
     title: "Your conversation\nstopped. Its *work*\ngoes on.",
-    lead: "Keeps where your coding agent was, so that the next conversation takes over.",
+    lead: `Usage limit reached? Sign in to another account (/login), close the old windows, open one, type ${REOPEN} new, press Enter in each tab.`,
     on: "For *Claude Code*, on macOS and Linux.",
   },
   how: {

@@ -119,9 +119,9 @@ cp -R "$store/p" "$store/not an id"
 check 'a folder of the store that no id names is left alone' is "$(offered | cut -d'|' -f1 | tr '\n' ' ')" 'a p '
 odd=$base/$(printf 'od\033d')
 mkdir "$odd"
+git -C "$odd" init -q && mkdir "$odd/in"
 within "$odd" ended pause o ODD >/dev/null
-check 'a folder is shown without what moves a cursor' holds "$(within "$odd" as n reopen 2>/dev/null)" "from $base/odd:
-    claude --resume o"
+check 'a folder is shown without what moves a cursor' holds "$(within "$odd/in" as n reopen 2>/dev/null)" "    cd '$base/odd' && claude --resume o"
 check 'when it is read too' holds "$(as n read o)" "folder: $base/odd"
 
 part 'listed with when it was written, whatever a look did to its folder'
@@ -132,7 +132,7 @@ check 'a work says when it was last written' is "$(as b list 2>/dev/null | cut -
 rm "$store/a/state"
 touch -t 202604080910 "$store/a"
 check 'that of its folder when it has no state' is "$(as b list 2>/dev/null | cut -f2)" 'last written 08 Apr 09:10'
-check 'reopen says when it was last written too' holds "$(as b reopen 2>/dev/null)" 'Name: POEMS (paused, last written 08 Apr 09:10): '
+check 'reopen says when it was last written too' holds "$(as b reopen 2>/dev/null)" '  Name: POEMS (paused, last written 08 Apr 09:10)'
 : >"$store/a/note.md"
 check 'or after what says that it has none' holds "$(as b reopen 2>/dev/null)" 'no name (paused, last written '
 check 'a conversation that sent no hook finds the work of where it stands' is "$(as never list 2>/dev/null | cut -f1)" a

@@ -103,14 +103,13 @@ gaps_counted
 codex_pause x VERSES >/dev/null
 codex_end x
 start d >/dev/null
-check 'a Codex conversation asked from Claude Code gives the line of Codex' holds "$(as d reopen vscode 2>/dev/null)" "  in a terminal, from $base/project:
-    codex resume x"
+check 'a Codex conversation asked from Claude Code gives the line of Codex' holds "$(as d reopen vscode 2>/dev/null)" 'Not opened: no link opens it here; paste each line in its own terminal:'
+check 'and it is that of Codex' holds "$(as d reopen vscode 2>/dev/null)" '    codex resume x'
 check 'and no tab of VS Code' is "$(opened)" ''
-check 'to open it as a new one, its line is all' is "$(as d reopen vscode new 2>/dev/null | tail -2)$(opened)" "  in a terminal, from $base/project:
-    codex resume x"
-check 'nor in the Codex app, which is told why' is "$(codex_start k >/dev/null && in_codex k reopen app new 2>/dev/null | sed 's/.*): //')$(opened)" "not opened: Ligamen starts no new one of its agent
-  in a terminal, from $base/project:
-    codex resume x"
+check 'to open it as a new one, its line is all' is "$(as d reopen vscode new 2>/dev/null | sed -n '$p')$(opened)" '    codex resume x'
+check 'nor in the Codex app, which is told why' is "$(codex_start k >/dev/null && in_codex k reopen app new 2>/dev/null | sed 's/, last written [^)]*//')$(opened)" 'Not opened: Ligamen starts no new one of its agent; paste each line in its own terminal:
+  Name: VERSES (paused)
+    codex resume x'
 codex_start k >/dev/null
 in_codex k reopen app >/dev/null 2>&1
 check 'the Codex app opens it' is "$(opened)" 'codex://threads/x'

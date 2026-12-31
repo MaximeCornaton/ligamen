@@ -10,7 +10,7 @@ export const fr: Words = {
   meta: {
     title: "Ligamen\u00a0: votre conversation s’arrête, son travail continue",
     description:
-      "Ligamen garde où en est chaque conversation de Claude Code. Quand l’une s’arrête, une nouvelle reprend son travail. Gratuit, macOS et Linux.",
+      "Changez de compte à une limite d’usage, ou perdez une fenêtre\u00a0: une nouvelle conversation de Claude Code reprend le travail. Libre, sur macOS et Linux.",
     imageAlt:
       "Carte Ligamen : « Conversations stop. Work goes on. » Trois conversations s’emboîtent comme des pièces, et une bille, le travail, se tient sur la dernière.",
   },
@@ -28,7 +28,7 @@ export const fr: Words = {
   quoted,
   hero: {
     title: "Votre conversation\ns’arrête. Son *travail*\ncontinue.",
-    lead: "Garde où en était votre agent, pour que la conversation suivante prenne le relais.",
+    lead: `Limite d’usage atteinte\u00a0? Connectez-vous à un autre compte (/login), fermez les anciennes fenêtres, ouvrez-en une, tapez ${REOPEN} new, puis Entrée dans chaque onglet.`,
     on: "Pour *Claude Code*, sur macOS et Linux.",
   },
   how: {

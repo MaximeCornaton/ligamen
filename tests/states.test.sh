@@ -50,6 +50,11 @@ check 'the last answer outlives the failure' grep -q 'the answer' "$store/a/Stop
 finish a
 check 'an answer after a limit ends the failure' is "$(offered)" ''
 
+part 'more than one: the road for all of them is named too'
+ended ask a >/dev/null
+ended ask c >/dev/null
+check 'go on is for one, and reopen for all, with new after a change of account' is "$(start b | told | sed 's/ | SessionStart.*//')" 'Ligamen: unfinished work of earlier conversations in this project: 2. Say: go on for one. For all: /ligamen:reopen, with new after a change of account.'
+
 part 'cut'
 ended ask c >/dev/null
 check 'a turn whose process ended was cut' is "$(offered)" 'c|cut in the middle of a turn|'

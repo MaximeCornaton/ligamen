@@ -31,9 +31,12 @@ claude_resume() {
   printf 'claude%s%s\n' "${1:+ --resume $1}" "${2:+ \"$2\"}"
 }
 
+# https://code.claude.com/docs/en/skills: that of a plugin is named after it.
+claude_typed() { printf '/ligamen:%s\n' "$1"; }
+
 # The skill that takes that work, with the word of the person that it has stopped.
 claude_successor() {
-  printf '/ligamen:continue %s stopped\n' "$1"
+  printf '%s %s stopped\n' "$(claude_typed continue)" "$1"
 }
 
 claude_link() {

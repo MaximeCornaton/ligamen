@@ -152,8 +152,11 @@ règle laisse vide même une fois fermé : `ligamen list finished` le montre, et
   celle qu’il laisse passer, comme qu’elle peut être ouverte, est dit sous elle aussi. La neuve reçoit le skill qui
   reprend le travail, écrit et pas envoyé : l’Entrée est la parole de la personne. L’adaptateur dit ce prompt, et un agent
   qui n’en a pas n’en ouvre pas de neuve.
+- **`reopen` finit en nommant ce qu’il n’ouvre pas.** Celles qui ont fini sur une réponse ne sont pas proposées : à un
+  changement de compte, on en perdrait sans un mot. Les plus récentes sont nommées, par le même parcours que
+  `list finished`. Ce que ses lignes ont de commun est dit une fois, au-dessus d’elles.
 - **Le logiciel est un argument.** Aucun agent ne documente comment un programme saurait où il tourne, mais l’agent,
-  lui, le sait.
+  lui, le sait. Celui qui n’est pas un terminal et pour lequel aucun agent n’a de lien est refusé.
 
 ## Les tests
 
@@ -237,4 +240,4 @@ ses outils sont dans son propre `package.json` : le plugin reste sans dépendan
 
 `bun run dev` sert la page d’accueil. Les pages de texte sont écrites par `bun run build`, dans `site/dist`.
 
-<!-- From docs/architecture.md, ee9f5d0fc31c -->
+<!-- From docs/architecture.md, 802e4d8fb1ac -->

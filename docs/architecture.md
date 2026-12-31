@@ -136,8 +136,11 @@ holds its table. What ended with an answer and promised nothing is what the same
   `new`. What opens is `may_take` with `stopped`, and what it still says of one that it lets through, as that it may be
   open, is said under it too. The new one is given the skill that takes the work, written and not sent: the Enter is the
   person's word. The adapter says that prompt, and an agent that has none opens no new one.
+- **`reopen` ends by naming what it does not open.** Those that ended with an answer are not offered, so at a change of
+  account one would be lost without a word: the newest few are named, by the same walk as `list finished`. What its
+  lines have alike is said once, over them.
 - **The surface is an argument.** No agent documents a way for a program to know where it runs, but the
-  agent knows.
+  agent knows. One that is no terminal and that no agent has a link for is refused.
 
 ## Tests
 
