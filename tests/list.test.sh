@@ -195,16 +195,20 @@ as b take a >/dev/null
 event b SessionEnd
 check 'and once taken over' is "$(as c list 2>/dev/null | cut -f5)" "$now"
 
-part 'a name is read from as few messages as it takes'
-say a 'the first one'
-say a 'a second one'
+part 'a name costs no program more for a message that is tried and names nothing'
+say a 'Fix the checkout page'
 event a StopFailure
-real=$(command -v xargs)
-printf '#!/bin/sh\ntee -a "%s" | "%s" "$@"\n' "$base/read" "$real" >"$base/bin/xargs"
-chmod +x "$base/bin/xargs"
-as b list >/dev/null 2>&1
-rm "$base/bin/xargs"
-check 'no message is read after the one that names the work' is "$(($(wc -l <"$base/read")))" 1
+for one in awk find sed; do
+  printf '#!/bin/sh\necho >>"%s"\nexec "%s" "$@"\n' "$base/programs" "$(command -v "$one")" >"$base/bin/$one"
+  chmod +x "$base/bin/$one"
+done
+# cost: the programs that one list starts, of those three.
+cost() { rm -f "$base/programs" && as b list >/dev/null 2>&1 && echo "$(($(wc -l <"$base/programs")))"; }
+one=$(cost)
+for two in 1 2 3; do printf '{"prompt":"<task-notification>r</task-notification>"}\n' >"$store/a/asked/$two.1"; done
+check 'three that name nothing before it' is "$(cost)" "$one"
+check 'and it is the one that names' is "$(offered | cut -d'|' -f3)" 'first words: Fix the checkout page'
+rm "$base/bin/awk" "$base/bin/find" "$base/bin/sed"
 
 part 'as many messages are read for a name as the pages say, and no more'
 say a 'Fix the checkout page'
