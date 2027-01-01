@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- The note of 0.14.0 has one case wrong: an open conversation whose last turn failed, and whose earlier work another one
-  took, is not named under `Still open` by `/ligamen:reopen new`, but under `Not opened`, with who took it and the line
-  for what it did since.
+- The note of 0.14.0 says too much. `/ligamen:reopen new` names two open conversations under `Not opened`, not under
+  `Still open`: one whose earlier work another one took, when its last turn since then failed, with who took it and the
+  line for what it did since; and one of Codex, since Ligamen cannot tell that it is open.
 
 ## 0.14.0
 

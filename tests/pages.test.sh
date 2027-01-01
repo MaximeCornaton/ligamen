@@ -44,7 +44,9 @@ said=$(sed -n 's/^ *"description": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)
 check 'the plugin says what it is' [ -n "$said" ]
 check 'the README says it under its title' holds "$(sed '1,/<h1/d; /^$/d; s/<br>//' README.md | head -2 | tr '\n' ' ')" "$said"
 check 'the changelog begins with the version of the plugin' is \
-  "$(sed -n '/^## Unreleased$/!s/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
+  "$(sed -n 's/^## //p' CHANGELOG.md | sed '1{/^Unreleased$/d;}' | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
+check 'what is not released yet stands first, or nowhere' is \
+  "$(sed -n 's/^## //p' CHANGELOG.md | sed 1d | grep -cx Unreleased)" 0
 # Each value of the code, written as each page says it.
 . lib/basics.sh
 . lib/store.sh
