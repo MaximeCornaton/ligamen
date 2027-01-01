@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The note of 0.14.0 says too much. `/ligamen:reopen new` names two open conversations under `Not opened`, not under
+  `Still open`: one whose earlier work another one took, when its last turn since then failed, with who took it and the
+  line for what it did since; and one of Codex, since Ligamen cannot tell that it is open.
+
 ## 0.14.0
 
 - `/ligamen:reopen new` now names, under `Still open`, each open conversation with unfinished work that it does not move,
