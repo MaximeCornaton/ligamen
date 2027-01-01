@@ -12,9 +12,9 @@ A new conversation takes the work over.</p>
 
 **Usage limit reached, and another account to go on with?** Ligamen, a plugin of Claude Code that keeps where each
 conversation is, has to be [installed](#install) before the limit. Then sign in to the other account (`/login`; in VS
-Code, "Switch account" in the `/` menu), quit VS Code or close the old conversations, open it again on your
-project, type `/ligamen:reopen new` there and press Enter in each tab. In a terminal, it gives a line to paste for each.
-One window for each project.
+Code, "Switch account" in the `/` menu), quit VS Code or close the old conversations, once for all projects, open it
+again on your project, type `/ligamen:reopen new` there and press Enter in each tab. In a terminal, it gives a line to
+paste for each. One window for each project.
 
 <p align="center"><img src="docs/demo.svg" width="600" alt="Ligamen: a conversation of Claude Code is cut when its window is closed, its task part done. A new one in the same project says that work is unfinished. On “go on” it takes the work over, reads what was kept, checks the files and git, and finishes it (made-up task, Ligamen's real words, sped up)."></p>
 

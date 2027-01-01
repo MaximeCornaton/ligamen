@@ -355,7 +355,7 @@ pause|in doubt files are kept|In doubt, keep
 pause|nothing is ended when the save failed|Anything but `paused, safe to close`: end nothing
 reopen|new only when the person says so, or a change of account|Add `new` only when they typed it, or say that they changed account
 reopen|a work is taken over by the program only|Take no work over yourself
-reopen|the one way at a change of account|quit VS Code or close the conversations, open it again and type `/ligamen:reopen new`
+reopen|the one way at a change of account|quit VS Code or close the conversations, once for all projects, open it again and type `/ligamen:reopen new`
 TABLE
 
 # The note of the pause skill, run as it is written there, with what a shell would expand: it must reach the store as

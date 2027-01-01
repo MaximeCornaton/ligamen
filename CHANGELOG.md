@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The note of 0.14.0 has one case wrong: an open conversation whose last turn failed, and whose earlier work another one
+  took, is not named under `Still open` by `/ligamen:reopen new`, but under `Not opened`, with who took it and the line
+  for what it did since.
+
 ## 0.14.0
 
 - `/ligamen:reopen new` now names, under `Still open`, each open conversation with unfinished work that it does not move,

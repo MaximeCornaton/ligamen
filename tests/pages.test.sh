@@ -44,7 +44,7 @@ said=$(sed -n 's/^ *"description": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)
 check 'the plugin says what it is' [ -n "$said" ]
 check 'the README says it under its title' holds "$(sed '1,/<h1/d; /^$/d; s/<br>//' README.md | head -2 | tr '\n' ' ')" "$said"
 check 'the changelog begins with the version of the plugin' is \
-  "$(sed -n 's/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
+  "$(sed -n '/^## Unreleased$/!s/^## //p' CHANGELOG.md | head -1)" "$(sed -n 's/^ *"version": "\(.*\)",$/\1/p' .claude-plugin/plugin.json)"
 # Each value of the code, written as each page says it.
 . lib/basics.sh
 . lib/store.sh
@@ -98,6 +98,10 @@ docs/usage.md|the $LISTED_FINISHED last written
 docs/usage.fr.md|les $LISTED_FINISHED écrites en dernier
 docs/usage.md|the $NAMED_ANSWERED last written
 docs/usage.fr.md|les $NAMED_ANSWERED écrites en dernier
+README.md|quit VS Code or close the old conversations, once for all projects,
+README.fr.md|quittez VS Code ou fermez les anciennes conversations, une seule fois pour tous les projets,
+docs/recover.md|quit VS Code or close the conversations, once for all projects,
+docs/recover.fr.md|quittez VS Code ou fermez les conversations, une seule fois pour tous les projets,
 README.md|type \`/ligamen:reopen new\` there
 README.fr.md|tapez-y \`/ligamen:reopen new\`
 docs/usage.md|claude --resume <id> "$GO_ON"
